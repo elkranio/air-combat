@@ -21,18 +21,19 @@ namespace AirCombat
         [SerializeField, Min(1f)] private float taxiSpeed = 19f;
         [SerializeField, Min(1f)] private float holdingSpeed = 85f;
         [SerializeField, Range(2f, 3f)] private float departureGap = 2.5f;
+        [SerializeField, Range(40f, 60f)] private float trailingApproachSpeed = 45f;
         private enum Phase { Parked, Queued, TaxiOut, Takeoff, HoldingTurn, HoldingLeg, Approach, TaxiIn }
         private sealed class Unit
         {
             public Aircraft art;
             public Phase phase;
             public float standX, altitude, along, speed, bank;
-            public float liftOffAt = -1f;
+            public float liftOffAt = -1f, touchdownAt = -1f;
             public Path outbound, inbound, holding;
         }
         private Unit[] units;
-        // Departure is a timed two-ship sequence; only recovery reserves the runway/taxiway.
-        private int runwayOwner = -1;
+        // Return is a spaced pair on the same circuit, not a parking reservation.
+        private const float RecoveryGateSpacing = 100f;
         private float bravoTaxiDelay, trialElapsed;
         private bool returnRequested, paused;
         private int rate = 1;
@@ -127,10 +128,10 @@ namespace AirCombat
                 case Phase.HoldingTurn:
                     if (Follow(u, u.holding, u.altitude, holdingSpeed, 20f, dt, true, false))
                     {
-                        // Lower holding lane lands first; its descent cannot cross the upper lane.
-                        if (returnRequested && runwayOwner < 0 && AllDeparted() &&
-                            (i == 1 || units[1].phase == Phase.Parked))
-                        { runwayOwner = i; Change(u, Phase.Approach); }
+                        // Alpha is ahead on the circuit. Land in flight order so
+                        // Bravo can use this same circuit instead of waiting for parking.
+                        if (returnRequested && AllDeparted() && CanApproach(i))
+                            Change(u, Phase.Approach);
                         else Change(u, Phase.HoldingLeg);
                     }
                     break;
@@ -146,10 +147,12 @@ namespace AirCombat
                 case Phase.Approach:
                 {
                     float z = ApproachGate + u.along;
-                    float desired = z < -150f ? 65f : Mathf.Lerp(65f, taxiSpeed, Mathf.InverseLerp(-150f, 130f, z));
+                    float approachSpeed = i == 0 ? 65f : trailingApproachSpeed;
+                    float desired = z < -150f ? approachSpeed : Mathf.Lerp(approachSpeed, taxiSpeed, Mathf.InverseLerp(-150f, 130f, z));
                     u.speed = Mathf.MoveTowards(u.speed, desired, 18f * dt);
                     u.along = Mathf.Min(ExitZ - ApproachGate, u.along + u.speed * dt);
                     z = ApproachGate + u.along;
+                    if (u.touchdownAt < 0f && z >= -150f) u.touchdownAt = trialElapsed;
                     float descent = Mathf.InverseLerp(ApproachGate, -150f, z);
                     float height = Mathf.Lerp(u.altitude, u.art.groundY, Mathf.SmoothStep(0f, 1f, descent));
                     // A small flare fades out before taxi; the ground pose never dips below the slab.
@@ -163,7 +166,7 @@ namespace AirCombat
                 }
                 case Phase.TaxiIn:
                     if (Follow(u, u.inbound, u.art.groundY, taxiSpeed, 12f, dt, false, true))
-                    { Park(u); Release(i); if (AllParked()) returnRequested = false; }
+                    { Park(u); if (AllParked()) returnRequested = false; }
                     break;
             }
         }
@@ -192,10 +195,13 @@ namespace AirCombat
         private void Pose(Unit u, Vector3 local, Quaternion rotation)
         { u.art.root.SetPositionAndRotation(transform.TransformPoint(local), transform.rotation * rotation); }
         private static void Change(Unit u, Phase phase) { u.phase = phase; u.along = 0f; }
-        private void Release(int i)
+        private bool CanApproach(int i)
         {
-            if (runwayOwner != i) { Debug.LogError("OPS01: runway ownership violation.", this); paused = true; return; }
-            runwayOwner = -1;
+            if (i == 0) return true;
+            Unit lead = units[0];
+            // A parked Alpha with no touchdown is not a completed recovery.
+            return (lead.phase == Phase.Approach && lead.along >= RecoveryGateSpacing) ||
+                lead.phase == Phase.TaxiIn || (lead.phase == Phase.Parked && lead.touchdownAt >= 0f);
         }
         private bool AllParked() => Array.TrueForAll(units, u => u.phase == Phase.Parked);
         private bool AllDeparted() => Array.TrueForAll(units, u => u.phase != Phase.Queued && u.phase != Phase.TaxiOut && u.phase != Phase.Takeoff);
@@ -216,16 +222,16 @@ namespace AirCombat
             bravoTaxiDelay = Mathf.Max(0f, departureGap - routeDelay);
             foreach (Unit u in units)
             {
-                u.liftOffAt = -1f;
+                u.liftOffAt = u.touchdownAt = -1f;
                 Change(u, Phase.Queued);
             }
         }
         private void RequestReturn() { if (!AllParked()) returnRequested = true; }
         private void ResetTrial()
         {
-            runwayOwner = -1; returnRequested = paused = false; rate = 1;
+            returnRequested = paused = false; rate = 1;
             bravoTaxiDelay = trialElapsed = 0f;
-            foreach (Unit u in units) { Park(u); u.liftOffAt = -1f; }
+            foreach (Unit u in units) { Park(u); u.liftOffAt = u.touchdownAt = -1f; }
         }
         private void SetView(int view)
         {
@@ -242,12 +248,17 @@ namespace AirCombat
         {
             if (units == null) return;
             if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 14, normal = { textColor = Color.white } };
-            GUILayout.BeginArea(new Rect(12, 12, 360, 260), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(12, 12, 360, 280), GUI.skin.box);
             GUILayout.Label("OPS01 / DOMINION AIRFIELD", label);
-            string clearance = !AllDeparted() ? "DEPARTURE" : runwayOwner < 0 ? "FREE" : runwayOwner == 0 ? "ALPHA" : "BRAVO";
+            bool alphaRecovery = units[0].phase == Phase.Approach || units[0].phase == Phase.TaxiIn;
+            bool bravoRecovery = units[1].phase == Phase.Approach || units[1].phase == Phase.TaxiIn;
+            string clearance = !AllDeparted() ? "DEPARTURE" : alphaRecovery && bravoRecovery ? "PAIR RECOVERY" :
+                alphaRecovery ? "ALPHA RECOVERY" : bravoRecovery ? "BRAVO RECOVERY" : "FREE";
             GUILayout.Label($"Runway: {clearance} | Return: {(returnRequested ? "REQUESTED" : "NO")}", label);
             string gap = units[1].liftOffAt >= 0f ? $"{units[1].liftOffAt - units[0].liftOffAt:F2}s" : "--";
             GUILayout.Label($"Lift-off gap: {gap} / target {departureGap:F1}s", label);
+            string arrivalGap = units[1].touchdownAt >= 0f ? $"{units[1].touchdownAt - units[0].touchdownAt:F2}s" : "--";
+            GUILayout.Label($"Touchdown gap: {arrivalGap}", label);
             for (int i = 0; i < units.Length; i++) GUILayout.Label($"{(i == 0 ? "ALPHA" : "BRAVO")}  {units[i].phase}  |  {units[i].speed:F0} u/s", label);
             GUILayout.BeginHorizontal();
             GUI.enabled = AllParked(); if (GUILayout.Button("T / Scramble")) Scramble();
