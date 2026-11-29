@@ -122,12 +122,12 @@ namespace AirCombat
             return true;
         }
 
-        // Bastion shares the Picket projectile and acquisition timing, but commits
+        // Bastion owns independent projectile and weapon policy, and commits
         // two shots from the two visual pods before starting a common reload.
-        internal bool BindBastion(SurfaceToAirLauncher template, Transform aircraft,
-            PlayerHitPoints health, AircraftRadar sensor, float gap)
+        internal bool BindBastion(BastionSamLoadout loadout, Transform aircraft,
+            PlayerHitPoints health, AircraftRadar sensor)
         {
-            if (template == null || !template.IsConfigured || aircraft == null ||
+            if (loadout == null || !loadout.IsConfigured || aircraft == null ||
                 health == null || sensor == null) return false;
             var yaw = transform.Find("Visual/Yaw");
             var left = yaw != null ? yaw.Find("Left") : null;
@@ -136,12 +136,13 @@ namespace AirCombat
             bastionYaw = yaw;
             launchSocket = BastionSocket(left, -3.58f);
             bastionRightSocket = BastionSocket(right, 3.58f);
-            missilePrefab = template.missilePrefab;
-            engagementRange = template.engagementRange;
-            lockSeconds = template.lockSeconds;
-            reloadSeconds = template.reloadSeconds;
-            prelaunchWarningSeconds = template.prelaunchWarningSeconds;
-            bastionGap = Mathf.Max(.1f, gap);
+            missilePrefab = loadout.Projectile;
+            engagementRange = loadout.EngagementRange;
+            lockSeconds = loadout.LockSeconds;
+            reloadSeconds = loadout.ReloadSeconds;
+            prelaunchWarningSeconds = loadout.PrelaunchWarningSeconds;
+            bastionGap = loadout.SalvoGap;
+            maxHp = loadout.MaxHp;
             profile = LaunchProfile.Bastion;
             armed = false;
             BindTarget(aircraft, health, sensor);

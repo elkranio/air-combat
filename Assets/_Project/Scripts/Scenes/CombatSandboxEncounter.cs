@@ -31,8 +31,7 @@ namespace AirCombat
         private InterceptorPairTrial interceptor;
         [Header("SAM02 / Bastion sandbox")]
         [SerializeField] private GameObject bastionPrefab;
-        [SerializeField] private SurfaceToAirLauncher bastionPicketTemplate;
-        [SerializeField, Min(.1f)] private float bastionSalvoGap = .8f;
+        [SerializeField] private BastionSamLoadout bastionLoadout;
         [SerializeField] private bool bastionSixSiteTest = true;
         private bool bastionMode;
         private readonly List<SurfaceToAirLauncher> bastions = new List<SurfaceToAirLauncher>(6);
@@ -185,7 +184,7 @@ namespace AirCombat
                 (interceptionMode && sparrowPrefab == null) ||
                 (mothAttackMode && mothVisualPrefab == null) ||
                 (interceptorMode && (interceptorPrefab == null || interceptorAam == null || !interceptorAam.IsConfigured)) ||
-                (bastionMode && (bastionPrefab == null || bastionPicketTemplate == null || convoyTerrain == null)) ||
+                (bastionMode && (bastionPrefab == null || bastionLoadout == null || !bastionLoadout.IsConfigured || convoyTerrain == null)) ||
                 ((destructionMode || mothAttackMode) && (destructionBuildingPrefab == null || convoyTerrain == null)) ||
                 player == null || radar == null || playerHealth == null)
             {
@@ -411,9 +410,9 @@ namespace AirCombat
                 var instance = Instantiate(bastionPrefab, position, Quaternion.identity, transform);
                 instance.name = $"SAM02 / Bastion {i + 1:00} - COMBAT TRIAL";
                 var site = instance.AddComponent<SurfaceToAirLauncher>();
-                if (!site.BindBastion(bastionPicketTemplate, player.transform, playerHealth, radar, bastionSalvoGap))
+                if (!site.BindBastion(bastionLoadout, player.transform, playerHealth, radar))
                 {
-                    Debug.LogError("SAM02: incomplete Bastion visual or Picket template.", instance);
+                    Debug.LogError("SAM02: incomplete Bastion visual or loadout.", instance);
                     instance.SetActive(false);
                     Destroy(instance);
                     ReleaseBastions();

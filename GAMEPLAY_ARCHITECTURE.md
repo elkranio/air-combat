@@ -34,6 +34,13 @@ M01/Sandbox in Build Settings, M02 editor-only; M03 not built. FlightSession (-8
 - `Settings/AAM_Tiger_Loadout.asset` and `Settings/AAM_Interceptor_Loadout.asset` own enemy attack policy plus the projectile reference. Sandbox and M03 bind the same interceptor loadout. Scenes do not own enemy AAM tuning. Runtime warning, radar, cancellation and salvo behavior remain in `EnemyMissileStressTest`.
 - MAINT02b preserves the values from `503875b`; the original IN02 balance restoration is deferred to MAINT03. The legacy `Art/Weapons/Missile.prefab` is retained pending the dependency sweep in MAINT02d.
 
+## SAM asset ownership (MAINT02c)
+
+- Stationary and mobile Picket intentionally use the same weapon tuning from `Environment/SAM01_Picket.prefab` and `Enemies/SAM01_PicketMissile.prefab` (paths relative to `Prefabs/`). Mobile Picket keeps its existing rail and damage ownership.
+- Bastion uses `Settings/SAM02_Bastion_Loadout.asset` for its independent weapon policy, HP, salvo spacing and projectile reference. Its `Enemies/SAM02_BastionMissile.prefab` has independent projectile settings and shares existing visual resources with Picket. The visual-only Bastion prefab and its generator are unchanged.
+- The Sandbox selects the Bastion loadout; the shared launcher still owns timing, targeting, radar, audio, salvo and reset. No Picket template is consulted by Bastion. Current balance is copied unchanged from `c13e36c`.
+- Legacy launch behavior and decorative Sentinel are retained; no new unused legacy/Sentinel assets are introduced.
+
 ## Presentation
 
 `CombatCameraRig` binds one `ArcadeCameraFollow` (fixed world yaw, heading/boost lead). `AircraftRadar` receives explicit `IRadarContact` sources. CombatHud, RadarHud, FlightHud, WeaponHud, TargetMarkerHud, EnemyMissileThreatHud and TerrainCollisionWarning display runtime state. Mission01ObjectiveHud/Mission01StatusHud are runtime views. TacticalMapView owns UI/input; objective state remains in controllers. `Mission01EngineAudio` retains its historical name/GUID but reads `IPlayerEngineAudioContext` from M01/M02; shared mixer reuses Lynx cruise/boost loops. `CockpitWarningAudio` handles warnings. Future radio/debrief systems not implemented.
