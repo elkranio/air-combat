@@ -22,14 +22,19 @@ namespace AirCombat
         [SerializeField, Min(1f)] private float holdingSpeed = 85f;
         [SerializeField, Range(2f, 3f)] private float departureGap = 2.5f;
         [SerializeField, Range(40f, 60f)] private float trailingApproachSpeed = 45f;
-        private enum Phase { Parked, Queued, TaxiOut, Takeoff, HoldingTurn, HoldingLeg, Approach, TaxiIn }
+        [SerializeField] private Transform repairHangar;
+        private enum Phase { Parked, Queued, TaxiOut, Takeoff, HoldingTurn, HoldingLeg, Approach, TaxiIn, Hangared }
         private sealed class Unit
         {
             public Aircraft art;
             public Phase phase;
             public float standX, altitude, along, speed, bank;
             public float liftOffAt = -1f, touchdownAt = -1f;
-            public Path outbound, inbound, holding;
+            public Path outbound, inbound, holding, repairInbound;
+            public bool burning, toHangar;
+            public PlayerHitPoints damage;
+            public CombatHitFeedback damageFx;
+            public ParticleSystem[] particles;
         }
         private Unit[] units;
         // Return is a spaced pair on the same circuit, not a parking reservation.
@@ -42,9 +47,13 @@ namespace AirCombat
         public static float StandX(int i) => i == 0 ? 88f : 124f;
         public const float StandZ = -90f;
         public const float PavementTop = .08f;
+        // B1f has an open -X entrance and a 29-unit clear interior width.
+        public const float HangarX = 178f, HangarZ = 50f;
+        public static float BayZ(int i) => HangarZ + (i == 0 ? -8f : 8f);
 
 #if UNITY_EDITOR
         public void Configure(Aircraft[] actors, Camera camera) { aircraft = actors; observer = camera; }
+        public void ConfigureHangar(Transform hangar) { repairHangar = hangar; }
 #endif
         private static Vector3 P(float x, float z) => new Vector3(x, 0f, z);
 
@@ -60,7 +69,9 @@ namespace AirCombat
                 units[i] = new Unit { art = aircraft[i], standX = x, altitude = 104f - i * 26f,
                     outbound = new Path(12f, P(x, StandZ), P(x, -40), P(48, -40), P(48, -200), P(0, -200), P(0, TakeoffStart)),
                     inbound = new Path(12f, P(0, ExitZ), P(0, 190), P(48, 190), P(48, -135), P(x, -135), P(x, StandZ)),
-                    holding = new Path(120f, P(0, AirGate), P(0, 480), P(-420, 480), P(-420, -600), P(0, -600), P(0, ApproachGate)) };
+                    holding = new Path(120f, P(0, AirGate), P(0, 480), P(-420, 480), P(-420, -600), P(0, -600), P(0, ApproachGate)),
+                    repairInbound = new Path(12f, P(0, ExitZ), P(0, 190), P(48, 190), P(48, BayZ(i)), P(HangarX, BayZ(i))) };
+                if (repairHangar != null) CreateDamageFx(units[i], i);
             }
             ResetTrial(); SetView(1);
         }
@@ -74,8 +85,11 @@ namespace AirCombat
                 if (keys.tKey.wasPressedThisFrame) Scramble();
                 if (keys.lKey.wasPressedThisFrame) RequestReturn();
                 if (keys.rKey.wasPressedThisFrame) ResetTrial();
-                if (keys.pKey.wasPressedThisFrame) paused = !paused;
-                if (keys.fKey.wasPressedThisFrame) rate = rate == 1 ? 2 : 1;
+                if (keys.pKey.wasPressedThisFrame) SetPaused(!paused);
+                if (keys.fKey.wasPressedThisFrame) SetRate(rate == 1 ? 2 : 1);
+                if (keys.digit4Key.wasPressedThisFrame) SetView(4);
+                if (keys.digit5Key.wasPressedThisFrame) ToggleBurn(0);
+                if (keys.digit6Key.wasPressedThisFrame) ToggleBurn(1);
                 if (keys.digit1Key.wasPressedThisFrame) SetView(1);
                 if (keys.digit2Key.wasPressedThisFrame) SetView(2);
                 if (keys.digit3Key.wasPressedThisFrame) SetView(3);
@@ -161,12 +175,35 @@ namespace AirCombat
                     u.bank = Mathf.MoveTowards(u.bank, 0f, 45f * dt);
                     Pose(u, new Vector3(0, height, z), Quaternion.Euler(-pitch, 0, u.bank));
                     u.art.gear.SetActive(true);
-                    if (z >= ExitZ) Change(u, Phase.TaxiIn);
+                    if (z >= ExitZ)
+                    {
+                        // Commit the destination once the aircraft leaves the runway.
+                        u.toHangar = repairHangar != null && u.burning;
+                        Change(u, Phase.TaxiIn);
+                    }
                     break;
                 }
                 case Phase.TaxiIn:
-                    if (Follow(u, u.inbound, u.art.groundY, taxiSpeed, 12f, dt, false, true))
-                    { Park(u); if (AllParked()) returnRequested = false; }
+                    bool arrived = Follow(u, u.toHangar ? u.repairInbound : u.inbound,
+                        u.art.groundY, taxiSpeed, 12f, dt, false, true);
+                    if (u.toHangar)
+                    {
+                        // Existing B1f floor is at Y .16 vs OPS pavement .08.
+                        Vector3 local = transform.InverseTransformPoint(u.art.root.position);
+                        local.y += .08f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(HangarX - 19f, HangarX - 10f, local.x));
+                        u.art.root.position = transform.TransformPoint(local);
+                    }
+                    if (arrived)
+                    {
+                        if (u.toHangar)
+                        {
+                            Change(u, Phase.Hangared); u.speed = u.bank = 0f;
+                            // Keep the persistent aircraft under the roof. Only its own FX are cleared.
+                            SetBurn(u, false);
+                        }
+                        else Park(u);
+                        if (AllSettled()) returnRequested = false;
+                    }
                     break;
             }
         }
@@ -201,9 +238,10 @@ namespace AirCombat
             Unit lead = units[0];
             // A parked Alpha with no touchdown is not a completed recovery.
             return (lead.phase == Phase.Approach && lead.along >= RecoveryGateSpacing) ||
-                lead.phase == Phase.TaxiIn || (lead.phase == Phase.Parked && lead.touchdownAt >= 0f);
+                lead.phase == Phase.TaxiIn || lead.phase == Phase.Hangared || (lead.phase == Phase.Parked && lead.touchdownAt >= 0f);
         }
         private bool AllParked() => Array.TrueForAll(units, u => u.phase == Phase.Parked);
+        private bool AllSettled() => Array.TrueForAll(units, u => u.phase == Phase.Parked || u.phase == Phase.Hangared);
         private bool AllDeparted() => Array.TrueForAll(units, u => u.phase != Phase.Queued && u.phase != Phase.TaxiOut && u.phase != Phase.Takeoff);
         private void Park(Unit u)
         {
@@ -226,20 +264,77 @@ namespace AirCombat
                 Change(u, Phase.Queued);
             }
         }
-        private void RequestReturn() { if (!AllParked()) returnRequested = true; }
+        private void RequestReturn() { if (!AllSettled()) returnRequested = true; }
+
+        private void CreateDamageFx(Unit u, int i)
+        {
+            // Reuse production critical-fire presentation, but isolate the two
+            // effect pools so entering one bay never clears the other jet's trail.
+            u.damage = u.art.root.gameObject.AddComponent<PlayerHitPoints>();
+            u.damage.ConfigureAircraftHealth(5);
+            var host = new GameObject(i == 0 ? "OPS / Alpha damage FX" : "OPS / Bravo damage FX");
+            host.transform.SetParent(transform, false);
+            u.damageFx = host.AddComponent<CombatHitFeedback>();
+            u.damageFx.Bind(observer);
+            u.particles = host.GetComponentsInChildren<ParticleSystem>(true);
+        }
+        private bool CanBurn(Unit u) => u.damageFx != null && u.phase != Phase.Parked &&
+            u.phase != Phase.TaxiIn && u.phase != Phase.Hangared;
+        private void ToggleBurn(int i)
+        {
+            Unit u = units[i];
+            if (CanBurn(u)) SetBurn(u, !u.burning);
+        }
+        private void SetBurn(Unit u, bool burning)
+        {
+            u.burning = burning;
+            if (u.damageFx == null) return;
+            // No hit flash or sound: lab command only changes the persistent damage state.
+            u.damageFx.Untrack(u.damage);
+            u.damageFx.ResetEffects();
+            u.damage.ResetHealth();
+            if (burning)
+            {
+                u.damage.ApplyDamage(u.art.root.position, 4);
+                u.damageFx.Track(u.damage, false, u.art.root.Find("Visual"));
+            }
+        }
+        private void SetPaused(bool value)
+        {
+            paused = value;
+            foreach (Unit u in units)
+            {
+                if (u.damage == null) continue;
+                u.damage.enabled = !value;
+                foreach (var ps in u.particles)
+                    if (ps != null) { if (value) ps.Pause(false); else ps.Play(false); }
+            }
+        }
+        private void SetRate(int value)
+        {
+            rate = value;
+            foreach (Unit u in units)
+                if (u.particles != null)
+                    foreach (var ps in u.particles)
+                        if (ps != null) { var main = ps.main; main.simulationSpeed = value; }
+        }
         private void ResetTrial()
         {
-            returnRequested = paused = false; rate = 1;
+            returnRequested = false; SetPaused(false); SetRate(1);
             bravoTaxiDelay = trialElapsed = 0f;
-            foreach (Unit u in units) { Park(u); u.liftOffAt = u.touchdownAt = -1f; }
+            foreach (Unit u in units)
+            {
+                SetBurn(u, false); u.toHangar = false;
+                Park(u); u.liftOffAt = u.touchdownAt = -1f;
+            }
         }
         private void SetView(int view)
         {
             // No follow, zoom animation or camera shake. Change angle only by explicit input.
-            Vector3 center = view == 2 ? P(-175, -60) : view == 3 ? P(80, -105) : P(35, 0);
-            float size = view == 2 ? 620f : view == 3 ? 95f : 230f;
-            float distance = view == 2 ? 1100f : view == 3 ? 230f : 470f;
-            Quaternion rotation = transform.rotation * Quaternion.Euler(50f, 0f, 0f);
+            Vector3 center = view == 4 ? P(133, 50) : view == 2 ? P(-175, -60) : view == 3 ? P(80, -105) : P(35, 0);
+            float size = view == 4 ? 85f : view == 2 ? 620f : view == 3 ? 95f : 230f;
+            float distance = view == 4 ? 220f : view == 2 ? 1100f : view == 3 ? 230f : 470f;
+            Quaternion rotation = transform.rotation * Quaternion.Euler(50f, view == 4 ? 55f : 0f, 0f);
             observer.orthographic = true; observer.orthographicSize = size;
             observer.farClipPlane = 3000f;
             observer.transform.SetPositionAndRotation(transform.TransformPoint(center) - rotation * Vector3.forward * distance, rotation);
@@ -248,7 +343,7 @@ namespace AirCombat
         {
             if (units == null) return;
             if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 14, normal = { textColor = Color.white } };
-            GUILayout.BeginArea(new Rect(12, 12, 360, 280), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(12, 12, 400, 335), GUI.skin.box);
             GUILayout.Label("OPS01 / DOMINION AIRFIELD", label);
             bool alphaRecovery = units[0].phase == Phase.Approach || units[0].phase == Phase.TaxiIn;
             bool bravoRecovery = units[1].phase == Phase.Approach || units[1].phase == Phase.TaxiIn;
@@ -259,21 +354,32 @@ namespace AirCombat
             GUILayout.Label($"Lift-off gap: {gap} / target {departureGap:F1}s", label);
             string arrivalGap = units[1].touchdownAt >= 0f ? $"{units[1].touchdownAt - units[0].touchdownAt:F2}s" : "--";
             GUILayout.Label($"Touchdown gap: {arrivalGap}", label);
-            for (int i = 0; i < units.Length; i++) GUILayout.Label($"{(i == 0 ? "ALPHA" : "BRAVO")}  {units[i].phase}  |  {units[i].speed:F0} u/s", label);
+            for (int i = 0; i < units.Length; i++) GUILayout.Label($"{(i == 0 ? "ALPHA" : "BRAVO")}  {units[i].phase}  |  {units[i].speed:F0} u/s{(units[i].burning ? " / FIRE" : "")}", label);
             GUILayout.BeginHorizontal();
             GUI.enabled = AllParked(); if (GUILayout.Button("T / Scramble")) Scramble();
-            GUI.enabled = !AllParked(); if (GUILayout.Button("L / Land both")) RequestReturn();
+            GUI.enabled = !AllSettled(); if (GUILayout.Button("L / Land both")) RequestReturn();
             GUI.enabled = true; GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(paused ? "P / Resume" : "P / Pause")) paused = !paused;
-            if (GUILayout.Button($"F / x{rate}")) rate = rate == 1 ? 2 : 1;
+            if (GUILayout.Button(paused ? "P / Resume" : "P / Pause")) SetPaused(!paused);
+            if (GUILayout.Button($"F / x{rate}")) SetRate(rate == 1 ? 2 : 1);
             if (GUILayout.Button("R / Reset")) ResetTrial();
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("1 / Base")) SetView(1);
             if (GUILayout.Button("2 / Airspace")) SetView(2);
             if (GUILayout.Button("3 / Apron")) SetView(3);
-            GUILayout.EndHorizontal(); GUILayout.EndArea();
+            GUI.enabled = repairHangar != null;
+            if (GUILayout.Button("4 / Hangar")) SetView(4);
+            GUI.enabled = true; GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            GUI.enabled = CanBurn(units[0]);
+            if (GUILayout.Button(units[0].burning ? "5 / Clear Alpha" : "5 / Burn Alpha")) ToggleBurn(0);
+            GUI.enabled = CanBurn(units[1]);
+            if (GUILayout.Button(units[1].burning ? "6 / Clear Bravo" : "6 / Burn Bravo")) ToggleBurn(1);
+            GUI.enabled = true; GUILayout.EndHorizontal();
+            if (repairHangar == null) GUILayout.Label("Run OPS01d - Add Repair Hangar in editor.", label);
+            else if (AllSettled() && !AllParked()) GUILayout.Label("R resets after hangar trial.", label);
+            GUILayout.EndArea();
         }
 
         // Rounded authored route, arc-length sampled. Endpoints have exact headings;

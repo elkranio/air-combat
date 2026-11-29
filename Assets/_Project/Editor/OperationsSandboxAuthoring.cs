@@ -97,6 +97,50 @@ namespace AirCombat
             catch (Exception ex) { Debug.LogException(ex); Debug.LogError("OPS01 stopped. Inspect any partial new scene/assets; generator never overwrites them."); }
         }
 
+        [MenuItem("Air Combat/Sandbox/OPS01d - Add Repair Hangar")]
+        private static void AddRepairHangar()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            var scene = SceneManager.GetActiveScene();
+            if (scene.path != ScenePath)
+            { Debug.LogError("OPS01d: open the existing OperationsSandbox scene first."); return; }
+            var sector = Array.Find(scene.GetRootGameObjects(), g => g.GetComponent<AirfieldOperationsTrial>() != null);
+            if (sector == null) { Debug.LogError("OPS01d: sector missing."); return; }
+            var trial = sector.GetComponent<AirfieldOperationsTrial>();
+            var pavement = sector.transform.Find("Pavement and markings");
+            if (sector.transform.Find("OPS / Repair hangar") != null ||
+                (pavement != null && pavement.Find("Repair apron") != null))
+            { Debug.LogWarning("OPS01d: repair hangar or apron already exists; nothing changed."); return; }
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Prefabs/Environment/Base/B1f_ArchHangar.prefab");
+            var apron = AssetDatabase.LoadAssetAtPath<Material>(ArtFolder + "/Apron.mat");
+            var amber = AssetDatabase.LoadAssetAtPath<Material>(ArtFolder + "/Dominion_marks.mat");
+            if (prefab == null || apron == null || amber == null || pavement == null)
+            { Debug.LogError("OPS01d: missing B1f, pavement or existing OPS materials; nothing changed."); return; }
+            Undo.IncrementCurrentGroup(); int group = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName("OPS01d repair hangar");
+            var hangar = Place(prefab, scene, "OPS / Repair hangar");
+            Undo.RegisterCreatedObjectUndo(hangar, "Create repair hangar");
+            hangar.transform.SetParent(sector.transform, false);
+            hangar.transform.SetLocalPositionAndRotation(new Vector3(AirfieldOperationsTrial.HangarX, 0f,
+                AirfieldOperationsTrial.HangarZ), Quaternion.identity);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(hangar.transform);
+            Slab(pavement, "Repair apron", 60, 198, 20, 78, apron);
+            Undo.RegisterCreatedObjectUndo(pavement.Find("Repair apron").gameObject, "Create repair apron");
+            for (int i = 0; i < 2; i++)
+            {
+                string name = "Repair bay guide " + i;
+                Mark(pavement, name, 110, AirfieldOperationsTrial.BayZ(i), 100f, .38f, amber);
+                Undo.RegisterCreatedObjectUndo(pavement.Find(name).gameObject, "Create bay guide");
+            }
+            Undo.RecordObject(trial, "Bind repair hangar");
+            trial.ConfigureHangar(hangar.transform);
+            EditorUtility.SetDirty(trial);
+            EditorSceneManager.MarkSceneDirty(scene);
+            Undo.CollapseUndoOperations(group);
+            Selection.activeGameObject = hangar;
+            Debug.Log("OPS01d: hangar installed. Save scene; Play, T, 5/6 burn, L land, 4 hangar view, R reset.", trial);
+        }
+
         private static GameObject Load(string relative)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Root + relative);
