@@ -25,3 +25,7 @@ Open the saved ArtLab scene and run `Air Combat > Art Lab > ART01c - Build Fight
 ## ART01c2 — fighter V2 comparison
 
 Run `Air Combat > Art Lab > ART01c2 - Build Fighter V2` in the saved ArtLab scene. V2 has independent geometry/material assets in `Generated/AircraftStudyV2/`. V1 and production Lynx remain untouched. Compare three aircraft in the same fixed view. V2 has a blended canopy sill and spine, tapered radome, recessed intake/nozzle ducts, tapered fin thickness, wider gear stance and wheel hubs. Paint values remain identical to V1 to isolate the geometry experiment. `ART01c2 - Toggle V2 85 Percent Scale` switches between 100% and 85%, keeping wheels on the apron; save if desired. Neither menu changes the camera or combat assets. Inspect silhouettes, cavity shading, seams, ground contact and small-scale legibility. Static only; no flight rig. Next: alternate material palettes on the accepted geometry.
+
+### ART01c3 — continuous fuselage
+
+Run `Air Combat > Art Lab > ART01c3 - Blend V2 Fuselage` in saved ArtLab. The V2 dorsal tube is removed from the prefab and the central hull crown is widened and blended into one mesh using the hull material. The old unused spine mesh is retained for rollback. V1, wings, gear, ducts, paint slots and camera are unchanged. The V2 builder also uses the continuous hull for fresh creation.

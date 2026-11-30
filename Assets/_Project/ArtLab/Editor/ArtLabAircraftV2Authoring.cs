@@ -61,15 +61,9 @@ namespace AirCombat.ArtLab
                 var gear = Group(model.transform,"Landing gear / deployed");
 
                 // Sections: z, x, y, half-width, half-height. Nose is a solid taper.
-                Loft(body,"Central fuselage",hull,12,
-                    R(-5.65f,0,.03f,.52f,.29f),R(-4.4f,0,.11f,.92f,.49f),
-                    R(-1.7f,0,.15f,1.22f,.66f),R(.8f,0,.15f,1.17f,.71f),
-                    R(2.6f,0,.10f,.87f,.62f),R(4.25f,0,.035f,.62f,.47f),
-                    R(5.15f,0,-.03f,.43f,.34f));
+                Part(body,"Central fuselage",hull,Fuselage());
                 Loft(body,"Radome",underside,12,R(5.15f,0,-.03f,.43f,.34f),
                     R(6.15f,0,-.055f,.23f,.19f),R(6.8f,0,-.085f,.075f,.07f),R(7.05f,0,-.085f,.025f,.025f));
-                Loft(body,"Dorsal spine",shoulder,10,R(-3.55f,0,.53f,.36f,.15f),
-                    R(-1.7f,0,.65f,.56f,.24f),R(.55f,0,.68f,.54f,.25f),R(1.9f,0,.68f,.44f,.17f));
                 Loft(cockpit,"Canopy sill",frame,12,R(1.28f,0,.66f,.29f,.12f),
                     R(2.1f,0,.72f,.60f,.22f),R(3.12f,0,.67f,.60f,.22f),R(4.1f,0,.48f,.43f,.17f),R(4.85f,0,.36f,.10f,.045f));
                 Loft(cockpit,"Raised tinted canopy",glass,12,R(1.43f,0,.73f,.29f,.13f),
@@ -137,6 +131,49 @@ namespace AirCombat.ArtLab
                 Debug.LogException(ex); Debug.LogError("ART01c2 stopped; removed new aircraft assets.");
             }
         }
+        [MenuItem("Air Combat/Art Lab/ART01c3 - Blend V2 Fuselage")]
+        private static void BlendExisting()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            var scene = SceneManager.GetActiveScene();
+            if (scene.path != ScenePath || scene.isDirty)
+            { Debug.LogWarning("ART01c3: open and save ArtLab first."); return; }
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(Folder + "/Central_fuselage.asset");
+            if (prefab == null || mesh == null)
+            { Debug.LogError("ART01c3: missing V2 prefab or central mesh."); return; }
+            var airframe = prefab.transform.Find("Airframe");
+            var center = airframe != null ? airframe.Find("Central fuselage") : null;
+            var spine = airframe != null ? airframe.Find("Dorsal spine") : null;
+            if (center == null || center.GetComponent<MeshFilter>()?.sharedMesh != mesh)
+            { Debug.LogError("ART01c3: unexpected V2 layout; nothing changed."); return; }
+            // Validate/construct replacement before touching the persistent prefab or mesh.
+            var replacement = Fuselage().Mesh("Central fuselage");
+            GameObject contents = null;
+            try
+            {
+                if (spine != null)
+                {
+                    contents = PrefabUtility.LoadPrefabContents(PrefabPath);
+                    var oldSpine = contents.transform.Find("Airframe/Dorsal spine");
+                    if (oldSpine == null) throw new InvalidOperationException("V2 spine not found in prefab contents.");
+                    Object.DestroyImmediate(oldSpine.gameObject);
+                    PrefabUtility.SaveAsPrefabAsset(contents,PrefabPath,out bool saved);
+                    if (!saved) throw new IOException("V2 prefab save failed.");
+                }
+                // Preserve the central mesh GUID and all existing instance transforms/materials.
+                EditorUtility.CopySerialized(replacement,mesh);
+                EditorUtility.SetDirty(mesh);
+                AssetDatabase.SaveAssets();
+                Debug.Log("ART01c3: V2 continuous hull updated. Old unused spine mesh retained for now; V1 and combat Lynx unchanged.");
+            }
+            catch (Exception ex) { Debug.LogException(ex); }
+            finally
+            {
+                if (contents != null) PrefabUtility.UnloadPrefabContents(contents);
+                Object.DestroyImmediate(replacement);
+            }
+        }
         private static Transform Group(Transform parent,string name)
         { var t = new GameObject(name).transform; t.SetParent(parent,false); return t; }
         private static Material Mat(Shader shader,string name,byte r,byte g,byte b,float smooth)
@@ -151,7 +188,15 @@ namespace AirCombat.ArtLab
         private static WingPoint W(float x,float z,float top,float bottom) => new WingPoint{x=x,z=z,top=top,bottom=bottom};
         private static Vector3 Avg(params Vector3[] p)
         { Vector3 c=Vector3.zero; foreach(var v in p)c+=v; return c/p.Length; }
+        // The dorsal crown is part of the continuous hull, not a second contrasting tube.
+        private static Builder Fuselage() => LoftBuilder(12,
+            R(-5.65f,0,.03f,.52f,.29f),R(-4.4f,0,.11f,.92f,.49f),
+            R(-1.7f,0,.185f,1.25f,.695f),R(.8f,0,.185f,1.20f,.745f),
+            R(2.6f,0,.11f,.87f,.63f),R(4.25f,0,.035f,.62f,.47f),
+            R(5.15f,0,-.03f,.43f,.34f));
         private static void Loft(Transform parent,string name,Material mat,int sides,params Ring[] rings)
+        { Part(parent,name,mat,LoftBuilder(sides,rings)); }
+        private static Builder LoftBuilder(int sides,params Ring[] rings)
         {
             var b=new Builder(); var sections=new Vector3[rings.Length][];
             for(int j=0;j<rings.Length;j++)
@@ -165,7 +210,7 @@ namespace AirCombat.ArtLab
                 for(int i=0;i<sides;i++){int k=(i+1)%sides;b.Face(inside,a[i],a[k],c[k],c[i]);}
             }
             b.Face(Avg(sections[1]),sections[0]); b.Face(Avg(sections[sections.Length-2]),sections[sections.Length-1]);
-            Part(parent,name,mat,b);
+            return b;
         }
         private static Vector3[] Section(Ring r,int n)
         {
