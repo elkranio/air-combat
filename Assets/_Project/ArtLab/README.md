@@ -17,3 +17,7 @@ Open the saved ArtLab scene and run `Air Combat > Art Lab > ART01b - Build Arch 
 ### ART01b camera adjustment
 
 Open ArtLab and run `Air Combat > Art Lab > ART01b - Apply Oblique Camera`, then save the scene. The menu restores the existing hangar prefab only if its mouth anchor is empty. The runtime view uses the same fixed pose. No model or mission assets are changed.
+
+## ART01c — fighter visual study
+
+Open the saved ArtLab scene and run `Air Combat > Art Lab > ART01c - Build Fighter Study` once, then save. Creates `Generated/AircraftStudy/AL02_Lynx_Study.prefab` and its own materials and faceted meshes. Fictional twin-engine Lynx study, approximately 13.42 units nose-to-tail and 10.32 wingspan. Local +Z forward; parked facing the taxiway in front of the arch shelter. Blue-grey two-tone paint, orange wing tips, contrasting canopy, graphic intake faces, exhausts, separate control surface meshes and deployed gear. Static visual only: no collision, player controller, weapons, animated gear or combat prefab changes. Compare using the existing oblique camera at orthographic size 80, with readability at smaller apparent scale as a design constraint; no camera changes. Acceptance: clean silhouette, gear sits on pavement, visible color separation, no holes or obvious intersecting surfaces, prefab/scene save and reopen. Future animation requires real pivot and rig authoring; the separated meshes alone are not a finished rig.
