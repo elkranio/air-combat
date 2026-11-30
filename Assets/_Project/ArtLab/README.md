@@ -29,3 +29,7 @@ Run `Air Combat > Art Lab > ART01c2 - Build Fighter V2` in the saved ArtLab scen
 ### ART01c3 — continuous fuselage
 
 Run `Air Combat > Art Lab > ART01c3 - Blend V2 Fuselage` in saved ArtLab. The V2 dorsal tube is removed from the prefab and the central hull crown is widened and blended into one mesh using the hull material. The old unused spine mesh is retained for rollback. V1, wings, gear, ducts, paint slots and camera are unchanged. The V2 builder also uses the continuous hull for fresh creation.
+
+### ART01c4 — low-profile fuselage
+
+Run `Air Combat > Art Lab > ART01c4 - Flatten V2 Fuselage` in saved ArtLab. The central crown is lowered about 23–25% behind the cockpit, widened slightly, with unchanged belly height and forward rings. The editor saves a new `Central_fuselage_C4.asset`, updates the existing V2 prefab, removes any remaining separate `Dorsal spine`, and verifies the saved prefab after reimport. Old geometry assets remain for rollback. Fresh builds use the new hull profile. No changes to camera, paint, V1, wings, gear, ducts or production Lynx. Save and commit the new mesh, its meta, and the changed prefab, not just the generator. Inspect the result at the same fixed camera scale before paint trials.

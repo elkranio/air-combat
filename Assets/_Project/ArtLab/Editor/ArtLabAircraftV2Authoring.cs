@@ -131,47 +131,74 @@ namespace AirCombat.ArtLab
                 Debug.LogException(ex); Debug.LogError("ART01c2 stopped; removed new aircraft assets.");
             }
         }
-        [MenuItem("Air Combat/Art Lab/ART01c3 - Blend V2 Fuselage")]
-        private static void BlendExisting()
+        [MenuItem("Air Combat/Art Lab/ART01c4 - Flatten V2 Fuselage")]
+        private static void FlattenExisting()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             var scene = SceneManager.GetActiveScene();
             if (scene.path != ScenePath || scene.isDirty)
-            { Debug.LogWarning("ART01c3: open and save ArtLab first."); return; }
+            { Debug.LogWarning("ART01c4: open and save ArtLab first."); return; }
+            const string meshPath = Folder + "/Central_fuselage_C4.asset";
+            const string originalPath = Folder + "/Central_fuselage.asset";
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
-            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(Folder + "/Central_fuselage.asset");
-            if (prefab == null || mesh == null)
-            { Debug.LogError("ART01c3: missing V2 prefab or central mesh."); return; }
-            var airframe = prefab.transform.Find("Airframe");
-            var center = airframe != null ? airframe.Find("Central fuselage") : null;
-            var spine = airframe != null ? airframe.Find("Dorsal spine") : null;
-            if (center == null || center.GetComponent<MeshFilter>()?.sharedMesh != mesh)
-            { Debug.LogError("ART01c3: unexpected V2 layout; nothing changed."); return; }
-            // Validate/construct replacement before touching the persistent prefab or mesh.
-            var replacement = Fuselage().Mesh("Central fuselage");
+            var center = prefab != null ? prefab.transform.Find("Airframe/Central fuselage") : null;
+            var current = center != null ? center.GetComponent<MeshFilter>() : null;
+            string currentPath = current != null ? AssetDatabase.GetAssetPath(current.sharedMesh) : "";
+            if (currentPath != originalPath && currentPath != meshPath)
+            { Debug.LogError("ART01c4: unexpected V2 mesh binding; nothing changed."); return; }
             GameObject contents = null;
+            Mesh temporary = null;
             try
             {
-                if (spine != null)
+                // Persist a new mesh asset rather than copying into the imported mesh in memory.
+                // Old assets remain for rollback, and every prefab instance uses the same new mesh.
+                var replacement = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+                temporary = Fuselage().Mesh("Central fuselage C4");
+                if (replacement == null)
                 {
-                    contents = PrefabUtility.LoadPrefabContents(PrefabPath);
-                    var oldSpine = contents.transform.Find("Airframe/Dorsal spine");
-                    if (oldSpine == null) throw new InvalidOperationException("V2 spine not found in prefab contents.");
-                    Object.DestroyImmediate(oldSpine.gameObject);
-                    PrefabUtility.SaveAsPrefabAsset(contents,PrefabPath,out bool saved);
-                    if (!saved) throw new IOException("V2 prefab save failed.");
+                    AssetDatabase.CreateAsset(temporary, meshPath);
+                    temporary = null; // ownership transferred to AssetDatabase
                 }
-                // Preserve the central mesh GUID and all existing instance transforms/materials.
-                EditorUtility.CopySerialized(replacement,mesh);
-                EditorUtility.SetDirty(mesh);
+                else
+                {
+                    // A retry is allowed only for a mesh with our expected geometry.
+                    if (replacement.vertexCount != temporary.vertexCount ||
+                        (replacement.bounds.min - temporary.bounds.min).sqrMagnitude > .000001f ||
+                        (replacement.bounds.max - temporary.bounds.max).sqrMagnitude > .000001f)
+                        throw new InvalidOperationException("Unexpected existing C4 mesh; inspect it before retry.");
+                    var a = replacement.vertices; var b = temporary.vertices;
+                    for (int i = 0; i < a.Length; i++)
+                        if ((a[i] - b[i]).sqrMagnitude > .000001f)
+                            throw new InvalidOperationException("Existing C4 mesh has different vertices.");
+                }
                 AssetDatabase.SaveAssets();
-                Debug.Log("ART01c3: V2 continuous hull updated. Old unused spine mesh retained for now; V1 and combat Lynx unchanged.");
+                AssetDatabase.ImportAsset(meshPath, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+                replacement = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+                if (replacement == null) throw new IOException("C4 mesh could not be reloaded.");
+                contents = PrefabUtility.LoadPrefabContents(PrefabPath);
+                var target = contents.transform.Find("Airframe/Central fuselage");
+                if (target == null || target.GetComponent<MeshFilter>() == null)
+                    throw new InvalidOperationException("V2 central mesh filter is missing.");
+                target.GetComponent<MeshFilter>().sharedMesh = replacement;
+                var oldSpine = contents.transform.Find("Airframe/Dorsal spine");
+                if (oldSpine != null) Object.DestroyImmediate(oldSpine.gameObject);
+                PrefabUtility.SaveAsPrefabAsset(contents, PrefabPath, out bool saved);
+                if (!saved) throw new IOException("V2 prefab save failed.");
+                PrefabUtility.UnloadPrefabContents(contents); contents = null;
+                AssetDatabase.SaveAssets();
+                AssetDatabase.ImportAsset(PrefabPath, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+                var verified = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+                var verifiedCenter = verified != null ? verified.transform.Find("Airframe/Central fuselage") : null;
+                if (verifiedCenter == null || verified.transform.Find("Airframe/Dorsal spine") != null ||
+                    AssetDatabase.GetAssetPath(verifiedCenter.GetComponent<MeshFilter>().sharedMesh) != meshPath)
+                    throw new IOException("C4 prefab verification failed after import.");
+                Debug.Log("ART01c4: verified saved prefab uses Central_fuselage_C4.asset and has no separate dorsal spine. Save scene; commit mesh, meta and prefab.", verified);
             }
-            catch (Exception ex) { Debug.LogException(ex); }
+            catch (Exception ex) { Debug.LogException(ex); Debug.LogError("ART01c4 stopped; new mesh, if created, is retained for safe retry."); }
             finally
             {
                 if (contents != null) PrefabUtility.UnloadPrefabContents(contents);
-                Object.DestroyImmediate(replacement);
+                if (temporary != null) Object.DestroyImmediate(temporary);
             }
         }
         private static Transform Group(Transform parent,string name)
@@ -188,10 +215,12 @@ namespace AirCombat.ArtLab
         private static WingPoint W(float x,float z,float top,float bottom) => new WingPoint{x=x,z=z,top=top,bottom=bottom};
         private static Vector3 Avg(params Vector3[] p)
         { Vector3 c=Vector3.zero; foreach(var v in p)c+=v; return c/p.Length; }
-        // The dorsal crown is part of the continuous hull, not a second contrasting tube.
+        // C4: lower the dorsal crown by ~23-25% behind the canopy, keep the belly
+        // at the original height, and widen the shoulders to merge into the pods.
+        // Forward rings, canopy, radome and gear remain unchanged.
         private static Builder Fuselage() => LoftBuilder(12,
-            R(-5.65f,0,.03f,.52f,.29f),R(-4.4f,0,.11f,.92f,.49f),
-            R(-1.7f,0,.185f,1.25f,.695f),R(.8f,0,.185f,1.20f,.745f),
+            R(-5.65f,0,.03f,.52f,.29f),R(-4.4f,0,.045f,.98f,.425f),
+            R(-1.7f,0,.075f,1.35f,.585f),R(.8f,0,.08f,1.28f,.64f),
             R(2.6f,0,.11f,.87f,.63f),R(4.25f,0,.035f,.62f,.47f),
             R(5.15f,0,-.03f,.43f,.34f));
         private static void Loft(Transform parent,string name,Material mat,int sides,params Ring[] rings)
