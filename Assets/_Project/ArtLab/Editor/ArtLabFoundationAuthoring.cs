@@ -111,7 +111,7 @@ namespace AirCombat.ArtLab
                 AssetDatabase.SaveAssets();
                 if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("ART01 scene save failed.");
                 Selection.activeGameObject = camObject;
-                Debug.Log("ART01 created. Game view / Play: 1 reference, 2 gameplay framing, 3 overview. Static only. No campaign files changed.");
+                Debug.Log("ART01 created. Game view / Play: fixed gameplay framing (50/0/80). Static only. No campaign files changed.");
             }
             catch (Exception ex) { Debug.LogException(ex); Debug.LogError("ART01 stopped; inspect new ArtLab assets before retry. Existing missions untouched."); }
         }

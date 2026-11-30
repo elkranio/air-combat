@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
@@ -17,7 +16,9 @@ namespace AirCombat.ArtLab
 #endif
         private void OnEnable()
         {
-            if (!Application.isPlaying || pipeline == null) return;
+            if (!Application.isPlaying) return;
+            SetView(1);
+            if (pipeline == null) return;
             previous = QualitySettings.renderPipeline;
             QualitySettings.renderPipeline = pipeline;
             ownsPipeline = true;
@@ -27,23 +28,15 @@ namespace AirCombat.ArtLab
             if (ownsPipeline && QualitySettings.renderPipeline == pipeline) QualitySettings.renderPipeline = previous;
             ownsPipeline = false;
         }
-        private void Update()
-        {
-            var keyboard = Keyboard.current;
-            if (keyboard == null || !Application.isFocused) return;
-            if (keyboard.digit1Key.wasPressedThisFrame) SetView(1);
-            if (keyboard.digit2Key.wasPressedThisFrame) SetView(2);
-            if (keyboard.digit3Key.wasPressedThisFrame) SetView(3);
-        }
+        // One acceptance camera: production pitch, fixed world heading and zoom.
+        // Retain the argument for the original foundation authoring API.
         public void SetView(int view)
         {
             var cam = GetComponent<Camera>();
-            Vector3 center = view == 3 ? new Vector3(0,0,-5) : new Vector3(-16,0,-8);
-            float size = view == 3 ? 140f : view == 2 ? 80f : 74f;
-            float yaw = view == 2 ? 0f : -35f;
-            var rotation = Quaternion.Euler(50f,yaw,0);
-            cam.orthographic = true; cam.orthographicSize = size;
-            transform.SetPositionAndRotation(center - rotation * Vector3.forward * (view == 3 ? 340f : 210f), rotation);
+            var center = new Vector3(-16f, 0f, -8f);
+            var rotation = Quaternion.Euler(50f, 0f, 0f);
+            cam.orthographic = true; cam.orthographicSize = 80f;
+            transform.SetPositionAndRotation(center - rotation * Vector3.forward * 210f, rotation);
         }
     }
 }
