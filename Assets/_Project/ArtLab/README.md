@@ -33,3 +33,8 @@ Run `Air Combat > Art Lab > ART01c3 - Blend V2 Fuselage` in saved ArtLab. The V2
 ### ART01c4 — low-profile fuselage
 
 Run `Air Combat > Art Lab > ART01c4 - Flatten V2 Fuselage` in saved ArtLab. The central crown is lowered about 23–25% behind the cockpit, widened slightly, with unchanged belly height and forward rings. The editor saves a new `Central_fuselage_C4.asset`, updates the existing V2 prefab, removes any remaining separate `Dorsal spine`, and verifies the saved prefab after reimport. Old geometry assets remain for rollback. Fresh builds use the new hull profile. No changes to camera, paint, V1, wings, gear, ducts or production Lynx. Save and commit the new mesh, its meta, and the changed prefab, not just the generator. Inspect the result at the same fixed camera scale before paint trials.
+
+
+## ART01d — livery comparison
+
+Open and save ArtLab, run `Air Combat > Art Lab > ART01d - Build Livery Comparison`, then save again. Adds a three-aircraft row on the left of the apron: baseline Trident, Dark Combat (graphite and muted red), Arctic (light grey, slate blue and orange). All use the accepted C4 geometry, at identical size and heading, with the original gear, intake/nozzle and metal materials. Dark Combat and Arctic are prefab variants with independent paint materials in `Generated/LynxLiveries/`; base meshes are inherited rather than copied. Existing comparison aircraft and camera are untouched. No texture patterns, camouflage decals, flight controls or campaign changes. Compare silhouette and contrast in the same fixed game view. Commit the scene and all new assets/metas together.
