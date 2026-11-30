@@ -28,13 +28,13 @@ namespace AirCombat.ArtLab
             if (ownsPipeline && QualitySettings.renderPipeline == pipeline) QualitySettings.renderPipeline = previous;
             ownsPipeline = false;
         }
-        // One acceptance camera: production pitch, fixed world heading and zoom.
+        // One static comparison camera: production pitch and zoom, lab-only oblique yaw.
         // Retain the argument for the original foundation authoring API.
         public void SetView(int view)
         {
             var cam = GetComponent<Camera>();
             var center = new Vector3(-16f, 0f, -8f);
-            var rotation = Quaternion.Euler(50f, 0f, 0f);
+            var rotation = Quaternion.Euler(50f, -25f, 0f);
             cam.orthographic = true; cam.orthographicSize = 80f;
             transform.SetPositionAndRotation(center - rotation * Vector3.forward * 210f, rotation);
         }

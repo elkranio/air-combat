@@ -19,6 +19,46 @@ namespace AirCombat.ArtLab
         private const float Outer = 18.5f, Inner = 17.45f, Spring = 3.2f, Depth = 46f;
         private const int Segments = 24;
 
+        [MenuItem("Air Combat/Art Lab/ART01b - Apply Oblique Camera")]
+        private static void ApplyObliqueCamera()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            var scene = SceneManager.GetActiveScene();
+            if (scene.path != ScenePath)
+            { Debug.LogError("ART01b: open ArtLab_HighEndLowPoly first."); return; }
+            var sector = Array.Find(scene.GetRootGameObjects(), g => g.name == "ART01 / Hero sector");
+            var cameraRoot = Array.Find(scene.GetRootGameObjects(), g => g.GetComponent<ArtLabStaticViews>() != null);
+            Transform anchor = null;
+            if (sector != null)
+            {
+                var group = sector.transform.Find("Authoring anchors (empty)");
+                if (group != null) foreach (Transform child in group)
+                    if (child.name == "A / Arch hangar mouth") { anchor = child; break; }
+            }
+            if (anchor == null || cameraRoot == null)
+            { Debug.LogError("ART01b: missing foundation references; nothing changed."); return; }
+            // The green contains the prefab but not its scene instance. Recover it only
+            // if the anchor is empty; preserve any existing authored placement.
+            if (anchor.childCount == 0)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/AL01_ArchHangar.prefab");
+                if (prefab == null)
+                { Debug.LogError("ART01b: existing hangar prefab missing; nothing changed."); return; }
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+                if (instance == null)
+                { Debug.LogError("ART01b: prefab placement failed; nothing changed."); return; }
+                Undo.RegisterCreatedObjectUndo(instance, "Restore arch hangar instance");
+                instance.transform.SetParent(anchor, false);
+                instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(instance.transform);
+            }
+            Undo.RecordObjects(new Object[] { cameraRoot.transform, cameraRoot.GetComponent<Camera>() }, "ART01b oblique view");
+            cameraRoot.GetComponent<ArtLabStaticViews>().SetView(1);
+            EditorSceneManager.MarkSceneDirty(scene);
+            Selection.activeGameObject = cameraRoot;
+            Debug.Log("ART01b: camera 50/-25/80. Save scene (Ctrl+S). Existing hangar preserved.", cameraRoot);
+        }
+
         [MenuItem("Air Combat/Art Lab/ART01b - Build Arch Hangar")]
         private static void Build()
         {
@@ -121,7 +161,7 @@ namespace AirCombat.ArtLab
                 EditorSceneManager.MarkSceneDirty(scene);
                 AssetDatabase.SaveAssets();
                 Selection.activeGameObject = instance;
-                Debug.Log("ART01b: hangar installed. Save scene. Compare in Game view or Play: fixed gameplay camera, 50/0/80. No other scenes changed.", instance);
+                Debug.Log("ART01b: hangar installed. Save scene. Compare in Game view or Play: fixed lab camera, 50/-25/80. No other scenes changed.", instance);
             }
             catch (Exception ex)
             {
