@@ -132,6 +132,91 @@ namespace AirCombat.ArtLab
                 Debug.LogException(ex);
             }
         }
+        [MenuItem("Air Combat/Art Lab/ART01e2 - Separate Parking and Hangar")]
+        private static void SeparateParkingAndHangar()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            var scene = SceneManager.GetActiveScene();
+            if (scene.path != ScenePath || scene.isDirty)
+            { Debug.LogWarning("ART01e2: open and save ArtLab first."); return; }
+            var sector = Array.Find(scene.GetRootGameObjects(), g => g.name == "ART01 / Hero sector");
+            var layout = sector != null ? sector.transform : null;
+            var parking = Child(layout, ParkingName);
+            var marks = Child(parking, "Apron markings");
+            var aircraft = Child(parking, "Parked aircraft");
+            var paving = Child(layout, "Pavement");
+            var hangar = Child(Child(layout, "Authoring anchors (empty)"), "A / Arch hangar mouth");
+            var lead = Child(paving, "Hangar lead-in");
+            var spine = Child(marks, "Common taxi spine");
+            var threshold = Child(marks, "Hangar threshold guide");
+            if (parking == null) { Debug.LogWarning("ART01e2: build ART01e parking and save the scene first."); return; }
+            if (Child(marks, "Independent taxi access / E2") != null)
+            { Debug.LogWarning("ART01e2: already applied; nothing changed."); return; }
+            var yellow = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Generated/Marking_yellow.mat");
+            var bays = new Transform[4];
+            for (int i = 0; i < bays.Length; i++) bays[i] = Child(marks, "Stand 0" + (i + 1));
+            // Fail closed on manually rearranged layouts; never translate an arbitrary group.
+            if (marks == null || aircraft == null || hangar == null || lead == null || spine == null || threshold == null ||
+                yellow == null || hangar.childCount != 1 ||
+                !IsInstance(hangar.GetChild(0).gameObject, Root + "/Generated/ArchHangar/AL01_ArchHangar.prefab") ||
+                !CollectAircraft(aircraft, new[] { Base, Dark, Arctic }, null) ||
+                Array.Exists(bays, b => b == null || b.localPosition.sqrMagnitude > .0001f) ||
+                parking.localPosition.sqrMagnitude > .0001f || marks.localPosition.sqrMagnitude > .0001f ||
+                aircraft.localPosition.sqrMagnitude > .0001f ||
+                (hangar.localPosition - new Vector3(-12f,.08f,4f)).sqrMagnitude > .0001f ||
+                Mathf.Abs(lead.localPosition.x + 12f) > .01f ||
+                spine.childCount != 0 || threshold.childCount != 0)
+            { Debug.LogError("ART01e2: unexpected parking/hangar layout; no changes made."); return; }
+
+            // Existing apron is x [-120,52]. The old row can move only 10 units west
+            // without extending paving over the meadow. Move the shelter 20 east as well.
+            // Final stand centers: -109,-87,-65,-43; east bay edge -34.
+            // New mouth x=8, shell west edge=-10.5: 23.5 units of clear separation.
+            const float rowShift = -10f, hangarShift = 20f;
+            Undo.IncrementCurrentGroup(); int undo = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName("ART01e2 separate parking and hangar");
+            Transform access = null;
+            try
+            {
+                access = Group(marks, "Independent taxi access / E2");
+                // The parking spine turns south into the taxiway independently of the shelter.
+                // Last bay branch ends at (-36,-52); the spine continues east to -27.
+                Line(access, "Parking taxi spine", P(-102,-52), P(-27,-52), .32f, yellow);
+                Vector3 last = P(-27,-52);
+                for (int j = 1; j <= 12; j++)
+                {
+                    float angle = j * Mathf.PI / 24f;
+                    Vector3 next = P(-27f+7f*Mathf.Sin(angle), -52f-7f*(1f-Mathf.Cos(angle)));
+                    Line(access, "Parking exit curve", last, next, .32f, yellow);
+                    last = next;
+                }
+                Line(access, "Parking exit to taxiway", P(-20,-59), P(-20,-84), .32f, yellow);
+                Line(access, "Hangar threshold guide", P(8,0), P(8,4), .55f, yellow);
+                Undo.RegisterCreatedObjectUndo(access.gameObject, "Independent taxi access");
+                foreach (var bay in bays)
+                {
+                    Undo.RecordObject(bay, "Move parking marks west");
+                    bay.localPosition += Vector3.right * rowShift;
+                }
+                Undo.RecordObjects(new Object[] { aircraft, hangar, lead }, "Separate aircraft and shelter");
+                aircraft.localPosition += Vector3.right * rowShift;
+                hangar.localPosition += Vector3.right * hangarShift;
+                lead.localPosition += Vector3.right * hangarShift;
+                Undo.DestroyObjectImmediate(spine.gameObject);
+                Undo.DestroyObjectImmediate(threshold.gameObject);
+                Undo.CollapseUndoOperations(undo);
+                EditorSceneManager.MarkSceneDirty(scene);
+                Selection.activeGameObject = parking.gameObject;
+                Debug.Log("ART01e2: separate parking/taxi and hangar access; 23.5-unit bay-to-shell gap. Save scene.", parking);
+            }
+            catch (Exception ex)
+            {
+                Undo.RevertAllDownToGroup(undo);
+                if (access != null) Object.DestroyImmediate(access.gameObject);
+                Debug.LogException(ex);
+            }
+        }
+
         private static bool IsInstance(GameObject go, string assetPath) =>
             go != null && PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(go) == assetPath;
         private static bool CollectAircraft(Transform parent, string[] paths, List<GameObject> removal)
