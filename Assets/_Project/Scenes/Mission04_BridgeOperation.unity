@@ -198,7 +198,6 @@ GameObject:
   - component: {fileID: 389119556}
   - component: {fileID: 389119558}
   - component: {fileID: 389119557}
-  - component: {fileID: 389119559}
   m_Layer: 0
   m_Name: M04 Water04
   m_TagString: Untagged
@@ -246,7 +245,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: fe03010858dac6e438e46cd5c9ce2bac, type: 2}
+  - {fileID: 2100000, guid: fc7ba7c80b12179448a9a2fc001830e5, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -278,22 +277,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 389119555}
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &389119559
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 389119555}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cb68f2ef2807790479371b3581710e11, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.Mission04WaterMotion
-  baseTiling: {x: 32, y: 32}
-  detailTiling: {x: 76, y: 76}
-  baseSpeed: {x: 0.025, y: 0.055}
-  detailSpeed: {x: -0.04, y: 0.085}
 --- !u!1 &625335892
 GameObject:
   m_ObjectHideFlags: 0
