@@ -1,23 +1,30 @@
-# Mission03 — working design
+# Mission03 — Sparrow Interception
 
-Design discussion, not a built scene. Current implementation is [IN02 one-pass Sandbox](IN_02_INTERCEPTOR_PASS.md). No commitment to final counts/timing/map yet.
+Reviewed 2026-12-02 against master `015f4a11`. Existing editor-playable scene: `Assets/_Project/Scenes/Mission03_SparrowInterception.unity`. Do not regenerate it. Separate current implementation from the agreed redesign below.
 
-## Mission concept
+## Current implementation
 
-Primary: intercept two groups of moving strike UAVs before they leave the operation area toward friendly targets (targets need not be on the map). First group initially unescorted; enemy airfield scrambles interceptors in response to the player's attack. They reach the second group while the player is intercepting it. Proposed optional task: destroy the two specific enemy interceptors. Once all UAVs are destroyed, player can RTB or risk staying to finish the optional task. No endless replacement of killed aircraft. Lynx AC01 + existing two-round regenerating AAM; no NURS/bombs. New air combat introduction should be approachable, not harder merely because M02 was intense.
+- `Mission03Flight` owns takeoff, flight, safety, retry, early-landing test, shared Lynx AC01 + regenerating AAM, no NURS. `Mission03PowerComplex` binds the destructible power-site props. Additional friendly sites are decorative in this preview.
+- `Mission03WavePreview` is one scripted wave: nine actors (historical Moth names in runtime), 1.15 s spawn interval, authored path and terminal dive to power-site targets. Existing AAM cannot acquire a new lock once the actor dives; previously launched missiles can still hit. HUD reports down, dive saves, impacts and live/queued actors. Not yet the final primary objective manager.
+- Current interceptor logic starts `InterceptorPairTrial` after `wave.AllDown`; wingman delay 2 s, offset 120, authored entry (950, 750). The pair uses shared interceptor AAM settings. This is the old trigger, not the intended optional engagement. No integrated airfield departure/return/rearm loop in this controller.
+- Boundary warnings are shared through `CombatHud` (BOUNDARY01); 250/100-unit caution/critical thresholds. R resets encounter, Tab pauses, W starts takeoff with normal debug flags. Landing uses the existing early-landing cheat for testing; final success/results logic not implemented.
 
-Real enemy airfield on map: runway, infrastructure, parked aircraft, visible launches, return, landing, rearm and next sortie. Strong defensive AA discourages assault with air-only loadout. Do not add artificial invulnerability by default; decide ground attack edge cases during design. No base scene or flight logistics implemented yet. Geography candidate: open terrain with room for air combat; final biome/layout undecided.
+## Agreed redesign — not implemented yet
+
+Primary: defend the power station from two Sparrow waves. Wave one unescorted; wave two likely escorted by Wardens, reusing M02's defensive drone archetype. Counts, spawn timing, route length, protection criteria and Warden count require playtesting. Keep the introduction to air combat approachable.
+
+Optional: a separate airborne Dominion target, e.g. a reconnaissance aircraft. The player chooses whether to attack it to provoke a response from the enemy airfield. Only that optional interaction should trigger the interceptor scramble; interceptors must no longer attack the player merely for completing the primary wave. Destroying the resulting interceptors is optional. Primary urgency comes from the Sparrow threat to the power station, not an arbitrary restriction on when the player may try the optional objective. First hit vs destruction trigger, exact target identity and whether to allow an attempt after both waves are resolved remain open; the latter is preferred for early-mission fairness.
+
+Use the existing airfield operations sandbox as the basis for visible departure, paired launch, return and damaged recovery. Interceptors should not be freely farmable by dragging them to friendly AA; choose game-specific rules during integration. No infinite replacement of killed interceptors. Do not introduce invulnerability or guaranteed extra sorties without a gameplay reason.
 
 ## Interceptor archetype
 
-Heavy fast long-dart silhouette, less maneuverable than Lynx; not a weaker Tiger dogfighter. V2 chosen shape, C graphite selected as next livery application. Attack cycle: parked -> takeoff -> approach -> two staggered AAM -> slowing breakaway turn -> fast RTB -> landing -> rearm -> next sortie. Main counterattack window is breakaway, but no invulnerability in other airborne phases. Player should be able to evade and then attack; the defense must not consume the entire window. Test early evasive maneuvers: avoid either trivially dodging all acquisition or unrealistically giving it fighter-like steering. A gun-strafe boom-and-zoom archetype is an alternative for another enemy, not the current IN02 implementation.
+Heavy fast long-dart silhouette, less maneuverable than Lynx; not a weaker Tiger dogfighter. Two staggered AAM, readable breakaway counterattack window, fast RTB. Player must be able to evade and then attack. Use shared loadout/projectile assets; verify current prefab and Inspector values instead of copying historical IN02 tuning. Finite enemy sortie ammunition vs regenerating player ammunition is intentional arcade asymmetry.
 
-AAM should differ from Picket SAM by speed and limited turning rather than simply being stronger. Finite ammunition for enemy sortie and regenerating player ammo are intentional arcade asymmetry; no elaborate lore required. Rearm timing must not force players to circle an airfield for long after primary completion. Optional target destruction should actually stop repeat attacks.
+## Next passes
 
-## Development order
+1. Implement/tune two Sparrow waves and Warden escort, preserving existing power-site damage feedback and shared safety.
+2. Replace the old completion-driven pair trigger with a distinct optional target and integrate airfield operations. Verify primary-only flight never triggers the pair.
+3. Test primary-only vs full optional attempts, missed targets, damage, evasion/counterattack, R and landing. Finish mission objectives and radio/results later through shared campaign systems.
 
-1. Accept IN02 one-pass behavior through local tests; tune acquisition, missile pressure, counterattack window. Finalize graphite livery and remove comparison artifacts after validation.
-2. Prototype repeated sorties and two interceptors with readable timing; only then build functioning airfield and M03 geography/waves.
-3. Tune UAV route/speed and scramble/rearm timings together. Test primary-only vs full optional route. Later use shared campaign result and tactical radio system.
-
-Radio examples are working design only: warn of incoming enemy aircraft, UAV escape risk, and rearm/scramble changes early enough for meaningful decisions. No numeric player countdown by default; exact telemetry in debug.
+Related: [IN02 trial](IN_02_INTERCEPTOR_PASS.md), [Operations Sandbox](OPS01_OPERATIONS_SANDBOX.md), [Power complex](M03_POWER_COMPLEX.md).

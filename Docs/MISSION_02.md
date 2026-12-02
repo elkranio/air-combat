@@ -4,7 +4,7 @@ Gameplay slice accepted for now (2026-11-27). Source of truth: `Assets/_Project/
 
 ## Full sortie and debug modes
 
-Saved scene: `Base Assault Trial` ON, `Base Deployment Trial` OFF, `Carryall Firing Range` OFF, `Start Airborne` OFF, `Picket Sam Enabled` and `Escort Enabled` ON. Cargo `Test Site = Full Sortie`, `Hold Test Aircraft` OFF. For normal sortie disable Base Assault Trial, R, W to take off. Lynx at Y78, AC01 + NURS. Tab pauses, R rebuilds encounter. No player AAM here.
+Saved scene (2026-12-02): `Base Assault Trial`, `Base Deployment Trial`, `Carryall Firing Range` and `Compact Depot Defense` OFF; `Picket Sam Enabled` and `Escort Enabled` ON. Cargo `Test Site = Full Sortie`, `Hold Test Aircraft` OFF. Player `skipTakeoff` and `tripleSpeed` overrides are OFF. W to take off normally. Lynx at Y78, AC01 + NURS. Tab pauses, R rebuilds encounter. No player AAM here. Shared boundary HUD restored by BOUNDARY01: caution 250, critical 100, distance banner and audio, clear on disable/retry.
 
 Primary design: destroy six mobile Pickets (and clear supporting enemy combatants as applicable; final scoring/completion not implemented). Intercept convoy while mobile for an easier fight or pursue optional cargo first and face deployed defenses. Two Wardens independently patrol/escort. User completed the distributed base assault on first isolated attempt; retain current balance for now. Full-sortie replay has no checkpoint/lives; optional success must not be free.
 

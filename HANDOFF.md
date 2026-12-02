@@ -1,30 +1,32 @@
 # Air Combat — current handoff
 
-2026-11-27 | Code baseline `dbbb8a1b7a56d3836f7d17a5ec57ab45ca8d62ad` (IN02 committed). Work on master in small verifiable atoms; review/apply patches locally, compile and Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing scenes, never regenerate them.
+2026-12-02 | Reviewed code baseline `015f4a11f2e1c4fc4f8a23ac0565d624b0ce6f3c` (BOUNDARY01 committed). Master, small verifiable atoms; review/apply locally, compile and Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing scenes; never regenerate authored scenes.
 
-## Resume here: IN02
+## Resume here
 
-1. Open `CombatSandbox.unity`, Play. Saved `CombatSandboxEncounter.Mode = Interceptor` (5). One IN01 V2 interceptor vs existing Kestrel with AC01 and two regenerating AAM; deterministic 600-unit head-on start at Y78. R retries. See [IN02 implementation and playtest](Docs/IN_02_INTERCEPTOR_PASS.md).
-2. Test straight flight, early left/right turn, boost and S-turn. Can a novice evade the two missiles and still counterattack during the breakaway? Can the interceptor acquire a maneuvering player without fighter-like agility or unfair snap aim? Record behavior and adjust one thing at a time. Do not add a full enemy airfield before this combat loop is fun.
-3. Visual selection: user prefers C, dark graphite, from the four IN01 V2 liveries. **Not yet applied to the production prefab/generator** in the reviewed commit; A slate remains the original. Temporary comparison exists in Sandbox. Apply C coherently to the main palette and editable generator, preserve GUIDs, then remove temporary comparisons/materials only after checking references. Do not remodel accepted V2 just for paint.
-4. IN02 is a single pass, no rearm/landing/respawn. Next design after acceptance: real enemy sortie cycle and M03 layout. [M03 working design](Docs/MISSION_03.md).
-
-No direct local Play Mode report for IN02 yet in the available conversation; committed is not the same as gameplay-accepted. No final tuning claims.
+1. M03 is the next major gameplay pass. Open the existing `Mission03_SparrowInterception.unity`, not an old authoring menu. Current code is a first-wave preview with a subsequent IN02 pair; the agreed two-wave/optional scramble redesign is not implemented. See [M03 working design](Docs/MISSION_03.md).
+2. Prototype the two Sparrow waves and Warden escort on wave two. Tune timing/counts using playtests. Detach the interceptors from primary wave completion; only an optional attack on a separate airborne target should cause the scramble. Integrate the accepted airfield operations behavior rather than adding a second parallel lifecycle. Exact trigger and timings remain open.
+3. ArtLab is parked as a reusable visual/modeling sandbox. Existing C4 Lynx study, three liveries, apron, rectangular maintenance hangar and three individual concrete shelters are present. No campaign art migration yet. See [ArtLab](Assets/_Project/ArtLab/README.md).
+4. Continue small refactors as needed; do not broaden scope to a campaign editor, multiplayer or new player aircraft now.
 
 ## Campaign status
 
 - M01: playable through assisted landing. Three required Watchers, optional escaping Overlord, six Pickets, AC01 only. Final debrief/reward/progression deferred. [Mission01](Docs/MISSION_01.md).
-- M02: gameplay design accepted by developer after full-sortie and distributed base assault testing. Keep six Pickets and current BD07 geometry/tuning; no immediate nerfs. V07B organic canyons, real C1/C2 evacuation and convoy deployment. Full sortie victory/RTB/debrief presentation still not finished. Saved Base Assault Trial ON; disable for a normal sortie. [Mission02](Docs/MISSION_02.md).
-- M03: design only; no scene. Two waves of hostile strike UAVs, two persistent missile interceptors as proposed optional objective, protected operating enemy airfield, AC01 + AAM. Prototype and balance first.
+- M02: gameplay slice accepted for now; retain six Pickets, BD07 geometry/tuning and two Wardens. Real C1/C2 evacuation and convoy deployment. Saved Base Assault Trial OFF; normal sortie flags restored in the reviewed scene. Victory/RTB/debrief presentation still unfinished. [Mission02](Docs/MISSION_02.md).
+- M03: editor-playable prototype; Lynx AC01 + AAM, power complex, shared flight safety and early-landing test, first wave of nine preview actors and subsequent interceptor pair. New design pending. [Mission03](Docs/MISSION_03.md).
+- OperationsSandbox: separate airfield visual/operations trial; use for paired takeoff, recovery and damaged aircraft behavior. [OPS01](Docs/OPS01_OPERATIONS_SANDBOX.md). Do not treat it as integrated M03 combat AI.
+- Build Settings currently include M01 and CombatSandbox only; M02/M03 remain editor-only.
 
 ## Design decisions
 
-One aircraft, one sortie; no extra lives or intermediate checkpoints in current design. Optional objectives may be harder and compete naturally with primary timing. Player can skip optional tasks to complete primary objectives. Numerical evacuation timers stay diagnostic; eventual in-flight tactical radio from a communications/tactical-control character gives actionable warnings rather than exact countdowns. Keep lines short, event-based, non-repetitive; preserve critical warnings when banter is disabled. No radio system implemented here.
+One Lynx, one sortie; no extra lives or intermediate checkpoints. Authored arcade campaign centered on precision and maneuverability. Optional tasks can compete for time but must be genuinely optional, especially early on. No permanent AI wingmen: allied groups may carry out parallel authored operations or distinct roles, without deciding mission success by uncontrolled RNG. Future radio replaces diagnostic evacuation timers with actionable event-based warnings; preserve critical warnings when banter is disabled. No finished radio/debrief/progression system yet.
 
-Campaign identity: arcade controls, tactical sorties, authored missions, a world with character. Target readable low-poly art and authored reactive details rather than realism. Trident Elite vs Dominion. Final result UI, progression, scoring, audio polish, mission balancing and wider campaign systems deferred.
+Trident vs Dominion; target readable low-poly art and a distinctive character-driven world. Later mission concepts, additional enemy archetypes, bosses, airshow, canyon/ace pair and airborne service are design ideas, not implemented commitments. Public editor and co-op are possible follow-ups, not current scope.
 
 ## Regression gates
 
-Compile and inspect Console; no missing references. IN02: kill before/mid/after salvo, surviving missiles, radar/target marker/props, R during warning and after death/escape; previous Dogfight and Convoy modes remain available. M02: full sortie and Base Assault, C1/C2 loaded/empty outcomes, reserve, SAM arming and pause/R. M01: normal no-debug launch, objectives, optional escape and kill, boundary/terrain, landing, retry. Automated regression suite is still planned, not installed by this doc pass.
+BOUNDARY01: M01/M02/M03 use the same `CombatHud` warning banner bound to `MissionBoundaryGuard`. Check caution at 250 units and critical at 100 (verify authored M01 values), displayed distance, clear on turning away, no duplicate labels, Tab/pause/focus, failure and R retry. Audio and failure policy remain mission-owned; M02 clears on disable. Latest code is committed; no new local Play Mode test performed by this documentation pass.
+
+M01: normal launch, primary/optional, terrain/boundary, landing, retry. M02: full sortie and Base Assault, C1/C2 outcomes, reserve, SAM arming and pause/R. M03: preview wave, dives/impacts, pair and AAM, retry/landing; then separately test revised design once implemented. Bake/validate tactical maps after geography changes; M02/M03 map source fingerprints were cleared in the reviewed commit. Automated regression suite still planned.
 
 Use current scene Inspector values and code over historical documents. [Architecture](GAMEPLAY_ARCHITECTURE.md) | [Combat](GAMEPLAY_COMBAT.md) | [History](Docs/Archive/README.md).

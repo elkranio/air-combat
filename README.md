@@ -2,17 +2,21 @@
 
 Unity 6000.6.10f1 / URP / Input System. Stylized top-down arcade jet combat: responsive flight, readable threats, tactical sorties and authored missions. Gameplay before simulation realism.
 
-**Start here: [HANDOFF.md](HANDOFF.md).** M01/M02 gameplay slices accepted for now; current development is M03's interceptor in CombatSandbox (IN02). Final balance, radio, campaign results and polish are deferred.
+**Start here: [HANDOFF.md](HANDOFF.md).** M01/M02 gameplay slices accepted for now; M03 is an existing playable prototype awaiting its two-wave/optional scramble redesign. Final balance, radio, campaign results and polish are deferred.
 
 ## Open and play
 
-Open the existing project in Unity Hub. Never regenerate authored scenes. M01 and Sandbox are enabled in Build Settings; M02 remains editor-only. No M03 scene yet.
+Open the existing project in Unity Hub. Never regenerate authored scenes. M01 and CombatSandbox are enabled in Build Settings; M02 and M03 remain editor-only.
 
 | Scene under `Assets/_Project/Scenes/` | Current use |
 | --- | --- |
-| `CombatSandbox.unity` | Active IN02 single interceptor test. Mode = Interceptor (5). Existing Kestrel, AC01 + AAM. R retries. |
+| `CombatSandbox.unity` | Isolated combat and weapon tests; choose the required mode in Inspector. R retries. |
 | `Mission01_FirstSortie.unity` | Lynx, three Watchers, optional Overlord, six Pickets, RTB/assisted landing. Turn off mission debug shortcuts for normal play. |
-| `Mission02_ConvoyInterdiction.unity` | Lynx, six mobile Pickets, two Wardens, C1/C2 optional cargo evacuation. Saved Base Assault Trial is ON; turn it OFF for the full sortie. |
+| `Mission02_ConvoyInterdiction.unity` | Lynx, six mobile Pickets, two Wardens, C1/C2 optional cargo evacuation. Saved Base Assault Trial is OFF. |
+| `Mission03_SparrowInterception.unity` | Lynx, power complex, first-wave preview and subsequent interceptor pair; revised design pending. |
+| `OperationsSandbox.unity` | Paired aircraft departure/recovery and airfield operations trial. |
+
+ArtLab is a separate visual study at `Assets/_Project/ArtLab/ArtLab_HighEndLowPoly.unity`; see its [README](Assets/_Project/ArtLab/README.md). It is not a campaign scene.
 
 | Input | Action |
 | --- | --- |
@@ -27,7 +31,7 @@ Open the existing project in Unity Hub. Never regenerate authored scenes. M01 an
 
 - [Handoff](HANDOFF.md) — read first for each new development chat.
 - [M01](Docs/MISSION_01.md) · [M02](Docs/MISSION_02.md) · [M03 working design](Docs/MISSION_03.md).
-- [IN02 interceptor trial](Docs/IN_02_INTERCEPTOR_PASS.md) — current implementation, visual selection, tuning and next playtest.
+- [IN02 interceptor trial](Docs/IN_02_INTERCEPTOR_PASS.md) — historical prototype and tuning reference; [Operations Sandbox](Docs/OPS01_OPERATIONS_SANDBOX.md).
 - [Combat](GAMEPLAY_COMBAT.md) · [Architecture](GAMEPLAY_ARCHITECTURE.md).
 - [Art pipeline](ART_PIPELINE.md) · [Model authoring](ART_AUTHORING.md) · [Lighting](LIGHTING_L1.md) · [Third-party assets](THIRD_PARTY_ASSETS.md).
 - [Historical snapshots](Docs/Archive/README.md) — retired atom logs and old installer instructions, not current setup.

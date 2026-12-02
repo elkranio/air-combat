@@ -6,9 +6,10 @@
 | --- | --- | --- |
 | Mission01_FirstSortie | FlightSession + Mission01LaunchSequence | Campaign phase, takeoff/landing, objectives, failure/retry |
 | Mission02_ConvoyInterdiction | FlightSession + Mission02RouteTrial | Sortie clock, flight/safety, convoy/escort/cargo composition, diagnostic modes/reset |
+| Mission03_SparrowInterception | FlightSession + Mission03Flight | Flight lifecycle, wave preview, interceptor pair, early landing test |
 | CombatSandbox | FlightSession + CombatSandboxEncounter | Selectable isolated combat trials, loadout, enemies, retry and cleanup |
 
-M01/Sandbox in Build Settings, M02 editor-only; M03 not built. FlightSession (-80) binds player, camera, health, radar, flight tuning and HUD; owns common pose/camera reset. `IFlightSessionEncounter` provides bind/restart/altitude/status without dependency on concrete mission or sandbox. Campaign owns its retry lifecycle. Do not regenerate authored scenes.
+M01/CombatSandbox in Build Settings, M02/M03 editor-only. FlightSession (-80) binds player, camera, health, radar, flight tuning and HUD; owns common pose/camera reset. `IFlightSessionEncounter` provides bind/restart/altitude/status without dependency on concrete mission or sandbox. Campaign owns its retry lifecycle. Do not regenerate authored scenes. OperationsSandbox and ArtLab are separate labs, not campaign scenes.
 
 ## Campaign lifecycle
 
@@ -17,6 +18,7 @@ M01/Sandbox in Build Settings, M02 editor-only; M03 not built. FlightSession (-8
 - `MissionPause` owns exclusive tactical-map/failure pause and time/audio restoration. `MissionRetry` registers owner and publishes accepted retry. No competing time-scale writers or duplicate R paths.
 - `Mission01ReconEncounter` binds `WatcherTarget` and `AirTargetCombatEffects`; `DestroyTargetsObjective` reads `IObjectiveTarget`, exposes `ObjectiveProgress` via `IPrimaryObjectiveSource`. Missing/unready targets cannot silently complete. `OverlordTarget` uses `IAirTargetFlightContext` / `IAirTargetEffects`; escape != destruction.
 - `Mission02RouteTrial` owns clock and composition; `ConvoyMarchPreview` shares convoy motion/slot/deployment across M02 and sandbox, validates depot route, manages mobile SAM arming and destruction. `Mission02ConvoyEscort` composes two independent `WardenCombat` units. `Mission02CargoEvacuation` owns two sites and optional outcome; `CarryallEvacuationSite` owns individual dispatch/reserve/escape and damage linkage, reusing `CarryallPickupSequence` and crash/breakup visuals. No finished M02 mission-end controller yet. See [M02](Docs/MISSION_02.md).
+- `Mission03Flight` composes `Mission03WavePreview`, `Mission03PowerComplex` and `InterceptorPairTrial`; shared takeoff/landing/safety, prototype objectives. New optional scramble design is pending. See [M03](Docs/MISSION_03.md).
 - `SurfaceToAirLauncher` owns arming, warning, rail/vertical launch profile and owned projectiles. Mission owns when sites are armed. Picket mobile controller uses existing template, PicketHealth owns damage.
 
 ## Aircraft, weapons and enemies
@@ -24,7 +26,7 @@ M01/Sandbox in Build Settings, M02 editor-only; M03 not built. FlightSession (-8
 - `JetAssembly` / `JetChassis` configured visual and sockets; `FlightController` + `AircraftMotor` player movement, `Afterburner` shared resource, `AfterburnerVfx` presentation. `CombatAircraftFlight` takes enemy pilot commands. No legacy player Q/E break turn.
 - `PlayerWeaponTrigger` dispatches independent `ITriggeredWeapon` slots; `IWeaponHudStatus` reports readiness. `AutocannonWeapon` uses `AutocannonPreset`, `AutocannonEmitter`, `BallisticProjectile`; `ArcadeMissileLauncher`, `TargetDesignation`, `WeaponLock`, `TargetingCursor`, `MissileProjectile` implement AAM; `ArcadeNursLauncher`, `NursProjectile`, `NursImpactMarker` implement ground salvos. No legacy WeaponController/TargetLock.
 - `ArcadeFighterUnit` owns Tiger flight/health/weapon/pilot binding, `ArcadeFighterPilot` owns individual decisions. `EnemyMissileStressTest` owns hostile AAM launch scheduling, warning and live radar contacts (historical name). IN02 adds manual two-shot salvo alongside unchanged Tiger cooldown policy.
-- `InterceptorPassTrial` is a sandbox-owned single-aircraft composition with phase/motion, damage, launch props and explicit contact registration. It uses the IN01 visual-only prefab; not a Tiger pilot. Reuse or extract reusable encounter-independent behavior before M03, rather than making campaign depend on Sandbox.
+- `InterceptorPassTrial` provides single-aircraft phase/motion, damage, launch props and explicit contact registration; `InterceptorPairTrial` is used by M03. Uses the IN01 visual-only prefab, not a Tiger pilot. Keep airfield logistics separate from the current combat-pass trial until integrated.
 - `GroundPatrolRoute` / `GroundPatrolPath` authored route/rounded geometry, `GroundPatrolMotor` motion, `MantisGun` / `MantisVerticalRocket` mobile rocket AA. `DamageableTarget` separates air/ground; `PlayerHitPoints` and ground receivers own health. `CombatHitFeedback` / `AirTargetCombatEffects` own effects, not objectives.
 
 ## AAM asset ownership (MAINT02b)
@@ -43,7 +45,9 @@ M01/Sandbox in Build Settings, M02 editor-only; M03 not built. FlightSession (-8
 
 ## Presentation
 
-`CombatCameraRig` binds one `ArcadeCameraFollow` (fixed world yaw, heading/boost lead). `AircraftRadar` receives explicit `IRadarContact` sources. CombatHud, RadarHud, FlightHud, WeaponHud, TargetMarkerHud, EnemyMissileThreatHud and TerrainCollisionWarning display runtime state. Mission01ObjectiveHud/Mission01StatusHud are runtime views. TacticalMapView owns UI/input; objective state remains in controllers. `Mission01EngineAudio` retains its historical name/GUID but reads `IPlayerEngineAudioContext` from M01/M02; shared mixer reuses Lynx cruise/boost loops. `CockpitWarningAudio` handles warnings. Future radio/debrief systems not implemented.
+`CombatCameraRig` binds one `ArcadeCameraFollow` (fixed world yaw, heading/boost lead). `AircraftRadar` receives explicit `IRadarContact` sources. CombatHud, RadarHud, FlightHud, WeaponHud, TargetMarkerHud, EnemyMissileThreatHud and TerrainCollisionWarning display runtime state. Mission01ObjectiveHud/Mission01StatusHud are runtime views. TacticalMapView owns UI/input; objective state remains in controllers. `Mission01EngineAudio` retains its historical name/GUID and reads `IPlayerEngineAudioContext` implemented by M01/M02/M03; shared mixer reuses Lynx cruise/boost loops. `CockpitWarningAudio` handles warnings. Future radio/debrief systems not implemented.
+
+BOUNDARY01: `CombatHud.BindOperationBoundary` binds the mission-owned `MissionBoundaryGuard` to both radar and the common screen banner. HUD reads level/distance, shows amber caution and pulsing red critical, hides on tactical map or loss of focus; no per-mission duplicate boundary text. The guard owns warning state/audio, `MissionFlightSafety` checks exits, mission controllers own failure/reset and clear state on disable. M01/M03 landing/status presentation remains separate. Banner uses a fixed screen-relative Y of .66 to avoid diagnostic panels.
 
 ## Reusable authoring
 
