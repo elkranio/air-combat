@@ -18,6 +18,7 @@ namespace AirCombat
         private readonly GameObject mothVisualPrefab;
         private float safeExtent;
         private readonly List<CruiseMissileTarget> live = new List<CruiseMissileTarget>();
+        private readonly CruiseMissileWrecks wrecks = new CruiseMissileWrecks();
         private Vector3[] route;
         private float nextSpawn;
         private int spawned, destroyed, escaped, diveIntercepted, impacts;
@@ -71,6 +72,7 @@ namespace AirCombat
         public void Tick(float now, float dt)
         {
             if (!running) return;
+            wrecks.Tick(dt, feedback);
             for (int i = live.Count - 1; i >= 0; i--)
             {
                 var target = live[i];
@@ -79,8 +81,8 @@ namespace AirCombat
                 {
                     destroyed++;
                     if (target.IsDiving) diveIntercepted++;
-                    if (feedback != null) feedback.EmitInterceptionBurst(target.transform.position, target.transform.forward);
-                    Remove(i);
+                    if (!diveTrial) feedback?.EmitInterceptionBurst(target.transform.position, target.transform.forward);
+                    Remove(i, diveTrial);
                     continue;
                 }
                 target.Tick(dt);
@@ -130,7 +132,7 @@ namespace AirCombat
                 nextSpawn = now + interval;
             }
             if (live.Count > 0) Physics.SyncTransforms();
-            if (spawned == count && live.Count == 0) running = false;
+            if (spawned == count && live.Count == 0 && !wrecks.HasWrecks) running = false;
         }
 
         public void SetAltitude(float y)
@@ -141,15 +143,19 @@ namespace AirCombat
             Physics.SyncTransforms();
         }
 
-        private void Remove(int i)
+        private void Remove(int i, bool leaveWreck = false)
         {
             var target = live[i];
             if (radar != null) radar.Unregister(target);
             if (target != null)
             {
                 if (aam != null) aam.Unregister(target);
-                target.gameObject.SetActive(false);
-                Object.Destroy(target.gameObject);
+                if (leaveWreck) wrecks.Add(target);
+                else
+                {
+                    target.gameObject.SetActive(false);
+                    Object.Destroy(target.gameObject);
+                }
             }
             live.RemoveAt(i);
         }
@@ -158,6 +164,7 @@ namespace AirCombat
         {
             running = false;
             for (int i = live.Count - 1; i >= 0; i--) Remove(i);
+            wrecks.Clear();
         }
     }
 }

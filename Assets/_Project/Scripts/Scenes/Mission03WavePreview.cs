@@ -20,6 +20,7 @@ namespace AirCombat
         private const int PreviewCount = 9;
         private const float PreviewSpawnInterval = 1.15f;
         private readonly List<Entry> live = new List<Entry>(PreviewCount);
+        private readonly CruiseMissileWrecks wrecks = new CruiseMissileWrecks();
         private float spawnClock;
         private int total, spawned, down, saves, impacts;
         private bool started;
@@ -103,6 +104,7 @@ namespace AirCombat
         internal void Tick(float dt)
         {
             if (!started) return;
+            wrecks.Tick(dt, feedback);
             for (int i = live.Count - 1; i >= 0; i--)
             {
                 var entry = live[i];
@@ -112,8 +114,7 @@ namespace AirCombat
                 {
                     down++;
                     if (actor.IsDiving) saves++;
-                    feedback?.EmitInterceptionBurst(actor.transform.position, actor.transform.forward);
-                    Remove(i);
+                    Remove(i, true);
                     continue;
                 }
                 actor.Tick(dt);
@@ -143,15 +144,19 @@ namespace AirCombat
             if (live.Count > 0) Physics.SyncTransforms();
         }
 
-        private void Remove(int index)
+        private void Remove(int index, bool leaveWreck = false)
         {
             var actor = live[index].Actor;
             radar?.Unregister(actor);
             if (actor != null)
             {
                 aam?.Unregister(actor);
-                actor.gameObject.SetActive(false);
-                Object.Destroy(actor.gameObject);
+                if (leaveWreck) wrecks.Add(actor);
+                else
+                {
+                    actor.gameObject.SetActive(false);
+                    Object.Destroy(actor.gameObject);
+                }
             }
             live.RemoveAt(index);
         }
@@ -159,6 +164,7 @@ namespace AirCombat
         internal void Clear()
         {
             for (int i = live.Count - 1; i >= 0; i--) Remove(i);
+            wrecks.Clear();
             started = false;
             total = spawned = down = saves = impacts = 0;
             spawnClock = 0f;

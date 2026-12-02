@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace AirCombat
@@ -92,6 +93,99 @@ namespace AirCombat
             hp = Mathf.Max(0, hp - damage);
             if (!Alive) hitbox.enabled = false;
             return true;
+        }
+    }
+
+    // Presentation only. Dead drones are no longer in the encounter's live list.
+    // Use the existing model, then play the existing burst at terrain contact.
+    internal sealed class CruiseMissileWrecks
+    {
+        private sealed class Wreck
+        {
+            internal CruiseMissileTarget Actor;
+            internal Vector3 Velocity;
+            internal float Age;
+        }
+
+        private readonly List<Wreck> falling = new List<Wreck>();
+        private Terrain[] terrains;
+        internal bool HasWrecks => falling.Count > 0;
+
+        internal void Add(CruiseMissileTarget actor)
+        {
+            if (actor == null || actor.Alive) return;
+            if (falling.Count == 0) terrains = Terrain.activeTerrains;
+            // Deliberately arcade-sized glide, not the live dive/route motor.
+            Vector3 velocity = actor.transform.forward * 40f;
+            velocity.y = Mathf.Min(-5f, velocity.y);
+            falling.Add(new Wreck { Actor = actor, Velocity = velocity });
+        }
+
+        private float GroundY(CruiseMissileTarget actor, Vector3 point)
+        {
+            if (terrains != null)
+                foreach (var terrain in terrains)
+                {
+                    if (terrain == null || terrain.terrainData == null ||
+                        terrain.gameObject.scene != actor.gameObject.scene) continue;
+                    Vector3 origin = terrain.transform.position;
+                    Vector3 size = terrain.terrainData.size;
+                    if (point.x < origin.x || point.x > origin.x + size.x ||
+                        point.z < origin.z || point.z > origin.z + size.z) continue;
+                    return origin.y + terrain.SampleHeight(point);
+                }
+            return 0f; // Flat sandbox / outside authored terrain.
+        }
+
+        internal void Tick(float dt, CombatHitFeedback feedback)
+        {
+            if (dt <= 0f) return;
+            const float gravity = 65f, clearance = .4f;
+            for (int i = falling.Count - 1; i >= 0; i--)
+            {
+                var wreck = falling[i];
+                var actor = wreck.Actor;
+                if (actor == null) { falling.RemoveAt(i); continue; }
+                Transform pose = actor.transform;
+                Vector3 from = pose.position;
+                Vector3 next = from + wreck.Velocity * dt + Vector3.down * (.5f * gravity * dt * dt);
+                wreck.Velocity += Vector3.down * (gravity * dt);
+                wreck.Age += dt;
+                float groundFrom = GroundY(actor, from);
+                float groundNext = GroundY(actor, next);
+                float above = from.y - groundFrom - clearance;
+                float below = next.y - groundNext - clearance;
+                if (above <= 0f || below <= 0f)
+                {
+                    float fraction = above <= 0f ? 0f : Mathf.Clamp01(above / (above - below));
+                    Vector3 impact = Vector3.Lerp(from, next, fraction);
+                    impact.y = GroundY(actor, impact) + clearance;
+                    feedback?.EmitInterceptionBurst(impact, pose.forward);
+                    Remove(i);
+                    continue;
+                }
+                pose.position = next;
+                Quaternion rotation = Quaternion.LookRotation(wreck.Velocity, Vector3.up) *
+                    Quaternion.Euler(0f, 0f, 45f * Mathf.Clamp01(wreck.Age));
+                pose.rotation = Quaternion.RotateTowards(pose.rotation, rotation, 180f * dt);
+            }
+        }
+
+        private void Remove(int index)
+        {
+            var actor = falling[index].Actor;
+            if (actor != null)
+            {
+                actor.gameObject.SetActive(false);
+                Object.Destroy(actor.gameObject);
+            }
+            falling.RemoveAt(index);
+        }
+
+        internal void Clear()
+        {
+            for (int i = falling.Count - 1; i >= 0; i--) Remove(i);
+            terrains = null;
         }
     }
 }
