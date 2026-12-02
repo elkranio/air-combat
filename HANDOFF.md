@@ -12,7 +12,7 @@
 ## Campaign status
 
 - M01: playable through assisted landing. Three required Watchers, optional escaping Overlord, six Pickets, AC01 only. Final debrief/reward/progression deferred. [Mission01](Docs/MISSION_01.md).
-- M02: gameplay slice accepted for now; retain six Pickets, BD07 geometry/tuning and two Wardens. Real C1/C2 evacuation and convoy deployment. Saved Base Assault Trial OFF; normal sortie flags restored in the reviewed scene. M02-RTB01 adds recovery after six Pickets and three warehouses are destroyed; optional cargo and Warden survival do not block RTB. Assisted landing and completion banner pending Play Mode acceptance; final debrief deferred. [Mission02](Docs/MISSION_02.md).
+- M02: gameplay slice accepted for now; retain six Pickets, BD07 geometry/tuning and two Wardens. Real C1/C2 evacuation and convoy deployment. Saved Base Assault Trial OFF; normal sortie flags restored in the reviewed scene. M02-RTB01 adds recovery after six Pickets and five buildings are destroyed; optional cargo and Warden survival do not block RTB. Assisted landing and completion banner pending Play Mode acceptance; final debrief deferred. [Mission02](Docs/MISSION_02.md).
 - M03: editor-playable prototype; Lynx AC01 + AAM, power complex, shared flight safety and early-landing test, first wave of nine preview actors and subsequent interceptor pair. New design pending. [Mission03](Docs/MISSION_03.md).
 - OperationsSandbox: separate airfield visual/operations trial; use for paired takeoff, recovery and damaged aircraft behavior. [OPS01](Docs/OPS01_OPERATIONS_SANDBOX.md). Do not treat it as integrated M03 combat AI.
 - Build Settings currently include M01 and CombatSandbox only; M02/M03 remain editor-only.

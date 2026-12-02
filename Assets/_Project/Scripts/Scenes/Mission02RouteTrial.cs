@@ -73,7 +73,7 @@ namespace AirCombat
         private Quaternion runwayRotation, visualRest;
         private ScriptedTakeoff takeoff;
         private ScriptedLanding landing;
-        private const int RequiredWarehouseCount = 3;
+        private const int RequiredWarehouseCount = 5;
         private readonly List<DepotBuildingTarget> warehouses = new List<DepotBuildingTarget>();
         private bool landingTestOnly;
         private string optionalAtLanding;
