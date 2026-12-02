@@ -15,7 +15,7 @@ A/D steer, W boosts with reduced turn authority, S slows with increased turn aut
 | Sandbox Dogfight / Interception / Interceptor | AC01 | AAM |
 | Sandbox Ground Attack / Convoy | AC01 | NURS |
 | Sandbox Warden | AC01 | None |
-| M03 (planned) | AC01 | AAM |
+| M03 | AC01 | AAM |
 
 AC01 nose-forward physical burst rounds, independent of cursor. AC02 continuous/heat remains optional, not equipped by default. AAM cursor designation, short lock/grace, guided projectile; two-shot magazine regenerates only after both spent. Finite steering/turn budget. NURS ground salvos, predicted footprint uses launch state; boost increases spread, tight turn improves precision, turning adds spread; each round samples pose. Ground targets/destruction active in M02. Legacy bombs, Gauss and cabrage retired.
 
@@ -38,8 +38,12 @@ M01: six live SAMs, three required Watchers, optional Overlord (destruction or e
 
 M02: six Pickets march, branch into fixed slots, park/unfold/arm; two Wardens escort. AC01/NURS; base defenses distributed BD07. Two optional cargo targets both must be destroyed; either escape fails optional. Empty Carryall kills count as air kills but not optional cargo success; one reserve with intact cargo. See [M02](Docs/MISSION_02.md) for timing, debug modes and outcomes. M02 assisted landing and shared STAT02 results card confirmed in Play Mode.
 
-One aircraft, one sortie, no extra lives/checkpoints planned; optional tasks may compete with primary objectives. Terrain has explicit aircraft collision and projectile blocking, warning cues; operation boundary fails sortie. M01–M03 share the amber/red boundary banner with distance and the existing warning audio; the mission owns the failure response. Aircraft collision/evasion penalties removed from campaign. M03 working design is [here](Docs/MISSION_03.md).
+M03: two Sparrow waves (9 + 12), two Wardens with wave two, optional Overlord and one interceptor pair triggered only by accepted damage to Overlord. Both waves cruise at 49.5 units/s; base gameplay accepted. Normal objectives/RTB and enemy airfield remain unfinished. See [M03](Docs/MISSION_03.md).
+
+One aircraft, one sortie, no extra lives/checkpoints planned; optional tasks may compete with primary objectives. Terrain has explicit aircraft collision and projectile blocking, warning cues; operation boundary fails sortie. M01–M03 share the amber/red boundary banner with distance and the existing warning audio; the mission owns the failure response. Aircraft collision/evasion penalties removed from campaign.
+
+Future weapon/input prototypes and authored mission order: [next gameplay passes](Docs/NEXT_GAMEPLAY.md). JDAM, controller support and airborne retry are planned, not current behavior.
 
 ## Feedback
 
-Hit flashes, sparks, smoke/fire, wreckage, camera shake, radar threats, selected-target marks and offscreen bearings communicate actual gameplay. Warning != hit. Tab pauses through shared campaign owner. M01/M02 share engine mixer; final sound/juice deferred. Future radio warnings replace exact player-facing evacuation timers, not diagnostic data.
+Hit flashes, sparks, smoke/fire, wreckage, camera shake, radar threats, selected-target marks and offscreen bearings communicate actual gameplay. Warning != hit. Tab pauses through shared campaign owner. M01–M03 share engine mixer; final sound/juice deferred. Future radio warnings replace exact player-facing evacuation timers, not diagnostic data.

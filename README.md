@@ -2,7 +2,7 @@
 
 Unity 6000.6.10f1 / URP / Input System. Stylized top-down arcade jet combat: responsive flight, readable threats, tactical sorties and authored missions. Gameplay before simulation realism.
 
-**Start here: [HANDOFF.md](HANDOFF.md).** M01/M02 gameplay slices accepted for now; M03 is an existing playable prototype awaiting its two-wave/optional scramble redesign. Final balance, radio, campaign results and polish are deferred.
+**Start here: [HANDOFF.md](HANDOFF.md).** M01–M03 base gameplay accepted for now. M03 has two waves and a player-triggered optional interceptor response; normal victory/RTB is unfinished. Next: JDAM Sandbox experiment, fictional M04 bridge operation, then gamepad testing. See [next gameplay passes](Docs/NEXT_GAMEPLAY.md).
 
 ## Open and play
 
@@ -13,7 +13,7 @@ Open the existing project in Unity Hub. Never regenerate authored scenes. M01 an
 | `CombatSandbox.unity` | Isolated combat and weapon tests; choose the required mode in Inspector. R retries. |
 | `Mission01_FirstSortie.unity` | Lynx, three Watchers, optional Overlord, six Pickets, RTB/assisted landing. Turn off mission debug shortcuts for normal play. |
 | `Mission02_ConvoyInterdiction.unity` | Lynx, six mobile Pickets, two Wardens, C1/C2 optional cargo evacuation. Saved Base Assault Trial is OFF. |
-| `Mission03_SparrowInterception.unity` | Lynx, power complex, first-wave preview and subsequent interceptor pair; revised design pending. |
+| `Mission03_SparrowInterception.unity` | Lynx, two Sparrow waves, two Wardens and optional Overlord-triggered interceptor pair; test landing only. |
 | `OperationsSandbox.unity` | Paired aircraft departure/recovery and airfield operations trial. |
 
 ArtLab is a separate visual study at `Assets/_Project/ArtLab/ArtLab_HighEndLowPoly.unity`; see its [README](Assets/_Project/ArtLab/README.md). It is not a campaign scene.
@@ -30,7 +30,7 @@ ArtLab is a separate visual study at `Assets/_Project/ArtLab/ArtLab_HighEndLowPo
 ## Active documentation
 
 - [Handoff](HANDOFF.md) — read first for each new development chat.
-- [M01](Docs/MISSION_01.md) · [M02](Docs/MISSION_02.md) · [M03 working design](Docs/MISSION_03.md).
+- [M01](Docs/MISSION_01.md) · [M02](Docs/MISSION_02.md) · [M03](Docs/MISSION_03.md) · [Next gameplay passes](Docs/NEXT_GAMEPLAY.md).
 - [IN02 interceptor trial](Docs/IN_02_INTERCEPTOR_PASS.md) — historical prototype and tuning reference; [Operations Sandbox](Docs/OPS01_OPERATIONS_SANDBOX.md).
 - [Combat](GAMEPLAY_COMBAT.md) · [Architecture](GAMEPLAY_ARCHITECTURE.md).
 - [Art pipeline](ART_PIPELINE.md) · [Model authoring](ART_AUTHORING.md) · [Lighting](LIGHTING_L1.md) · [Third-party assets](THIRD_PARTY_ASSETS.md).
