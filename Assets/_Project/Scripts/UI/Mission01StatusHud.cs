@@ -22,6 +22,11 @@ namespace AirCombat
             if (mission == null || !mission.isActiveAndEnabled || Event.current.type != EventType.Repaint ||
                 MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
             var State = mission.State;
+            if (State == Phase.Landed && mission.Results != null)
+            {
+                SortieResultsView.Draw(mission.Results);
+                return;
+            }
             if (State == Phase.Flight)
             {
                 DrawApproach(mission.Landing);

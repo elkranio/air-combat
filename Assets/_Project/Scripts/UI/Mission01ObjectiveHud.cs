@@ -14,20 +14,7 @@ namespace AirCombat
             var view = mission.GetComponent<Mission01ObjectiveHud>();
             if (view == null) view = mission.gameObject.AddComponent<Mission01ObjectiveHud>();
             view.primary = mission.GetComponent<Mission01ReconEncounter>();
-            view.secondary = null;
-            // Mission01 has one optional aircraft. Resolve once, within this scene,
-            // without changing any prefab or serialized scene references.
-            foreach (var root in mission.gameObject.scene.GetRootGameObjects())
-                foreach (var candidate in root.GetComponentsInChildren<OverlordTarget>(true))
-                {
-                    if (view.secondary != null)
-                    {
-                        view.secondary = null;
-                        Debug.LogWarning("Mission01 objectives HUD: multiple Overlords; optional label not bound.", mission);
-                        return;
-                    }
-                    view.secondary = candidate;
-                }
+            view.secondary = mission.OptionalTarget;
         }
 
         private void OnGUI()

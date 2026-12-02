@@ -46,6 +46,11 @@ namespace AirCombat
         private ScriptedLanding landing;
         private IPrimaryObjectiveSource primaryObjectives;
         private bool landingTestOnly;
+        private SortieStatistics statistics;
+        private AutocannonWeapon statisticsGun;
+        private OverlordTarget optionalTarget;
+        internal SortieResult Results { get; private set; }
+        internal OverlordTarget OptionalTarget => optionalTarget;
         private Transform aircraft;
         private Transform visual;
         private Afterburner boost;
@@ -145,6 +150,7 @@ namespace AirCombat
                 if (flightSession != null) break;
             }
             primaryObjectives = GetComponent<IPrimaryObjectiveSource>();
+            ResolveOptionalTarget();
             Mission01ObjectiveHud.Attach(this);
             Mission01StatusHud.Attach(this);
             samRadar = aircraft.GetComponent<AircraftRadar>();
@@ -185,6 +191,8 @@ namespace AirCombat
                 }
                 missionHud.gameObject.SetActive(false);
             }
+            statisticsGun = weaponTrigger.PrimaryHudStatus as AutocannonWeapon;
+            ResetStatistics();
 #if UNITY_EDITOR
             if (cheats != null && cheats.SkipTakeoff)
             {
@@ -221,6 +229,7 @@ namespace AirCombat
                 MissionRetry.MarkRequested(this);
                 return;
             }
+            statistics?.Tick(Time.deltaTime);
             // A lethal missile hit uses the same mission-loss/retry path as terrain.
             if (State == Phase.Flight && playerHealth != null && !playerHealth.IsAlive)
             {
@@ -232,6 +241,7 @@ namespace AirCombat
                 takeoff.ResetTimer();
                 handoverPending = false;
                 State = Phase.Takeoff;
+                statistics?.Begin();
                 // Existing straight twin plumes, independent of the gameplay tank.
                 flames.SetManeuverFlames(true);
                 return;
@@ -242,7 +252,58 @@ namespace AirCombat
                     handoverPending = true;
             }
             else if (State == Phase.Landing && landing.TickLanding(aircraft, visual, Time.deltaTime))
+            {
                 State = Phase.Landed;
+                FinishStatistics();
+            }
+        }
+
+        private void ResolveOptionalTarget()
+        {
+            optionalTarget = null;
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+                foreach (var candidate in root.GetComponentsInChildren<OverlordTarget>(true))
+                {
+                    if (optionalTarget != null)
+                    {
+                        optionalTarget = null;
+                        Debug.LogWarning("M01: multiple Overlords; optional result unavailable.", this);
+                        return;
+                    }
+                    optionalTarget = candidate;
+                }
+        }
+
+        private void ResetStatistics()
+        {
+            statistics?.Stop();
+            statistics = new SortieStatistics();
+            Results = null;
+            if (statisticsGun != null) statisticsGun.BindSortieStatistics(statistics);
+        }
+
+        private void FinishStatistics()
+        {
+            if (statistics == null) return;
+            statistics.Stop();
+            if (missionHud != null) missionHud.gameObject.SetActive(false);
+            var primary = PrimaryProgress;
+            var optional = optionalTarget != null ? optionalTarget.ObjectiveState : ObjectiveTargetState.Pending;
+            bool optionalDone = optional == ObjectiveTargetState.Destroyed;
+            // All destroyable aircraft in M01 are these objective targets;
+            // no allied kill sources exist in this mission.
+            Results = new SortieResult("M01 / FIRST SORTIE", !landingTestOnly, statistics.Elapsed,
+                playerHealth != null ? playerHealth.DamageTaken : -1,
+                primary.Destroyed + (optionalDone ? 1 : 0), 0, 0,
+                new[] {
+                    new SortieObjectiveResult("Destroy Watchers", primary.Destroyed, primary.Total,
+                        primary.Complete ? SortieObjectiveOutcome.Complete : primary.IsReady ?
+                            SortieObjectiveOutcome.Incomplete : SortieObjectiveOutcome.Unavailable, false),
+                    new SortieObjectiveResult("Destroy Overlord", optionalDone ? 1 : 0, 1,
+                        optionalDone ? SortieObjectiveOutcome.Complete : optional == ObjectiveTargetState.Escaped ?
+                            SortieObjectiveOutcome.Escaped : optional == ObjectiveTargetState.Pending ?
+                            SortieObjectiveOutcome.Unavailable : SortieObjectiveOutcome.Incomplete, true)
+                }, statistics.SnapshotWeapons());
         }
 
         private void LateUpdate()
@@ -302,6 +363,7 @@ namespace AirCombat
         {
             if (State != Phase.Flight) return;
             State = Phase.Crashed;
+            statistics?.Stop();
             landing?.Clear();
             boundary?.Clear();
             SetSamArmed(false);
@@ -320,6 +382,7 @@ namespace AirCombat
         {
             if (State != Phase.Flight) return;
             State = Phase.BoundaryFailed;
+            statistics?.Stop();
             landing?.Clear();
             aircraft.position = stop;
             flight.enabled = false;
@@ -342,6 +405,7 @@ namespace AirCombat
 #if UNITY_EDITOR
         private void StartAirborne()
         {
+            statistics?.Begin();
             takeoff.PlaceAtEnd(flight.CruiseSpeed, rollSeconds, climbSeconds, cruiseAltitude);
             EnterFlight();
             var camera = FindAnyObjectByType<ArcadeCameraFollow>();
@@ -384,6 +448,7 @@ namespace AirCombat
             boundary?.Clear();
             landing?.Clear();
             landingTestOnly = false;
+            ResetStatistics();
             SetSamArmed(false);
             if (samSites != null) foreach (var site in samSites)
                 if (site != null) site.ResetEncounter();
@@ -406,6 +471,8 @@ namespace AirCombat
 
         private void OnDestroy()
         {
+            statistics?.Stop();
+            if (statisticsGun != null) statisticsGun.BindSortieStatistics(null);
             if (missionHud != null && missionHud.Marker != null) missionHud.Marker.BindNavigationTarget(null);
             ReleaseBoundaryPause();
             boundary?.Dispose();
@@ -416,6 +483,7 @@ namespace AirCombat
 
         private void OnDisable()
         {
+            statistics?.Stop();
             MissionRetry.Unregister(this);
             ReleaseBoundaryPause();
             boundary?.Clear();

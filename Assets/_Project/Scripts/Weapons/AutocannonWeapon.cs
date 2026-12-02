@@ -13,6 +13,14 @@ namespace AirCombat
         private JetAssembly aircraft;
         private Autocannon cadence;
         private ContinuousCannon continuousCadence;
+        private SortieStatistics sortieStatistics;
+        private System.Action burstHit;
+
+        internal void BindSortieStatistics(SortieStatistics statistics)
+        {
+            sortieStatistics = statistics;
+            burstHit = null;
+        }
 
         public AutocannonPreset Preset => preset;
         public string HudName => (preset != null ? preset.WeaponId : "AUTOCANNON") +
@@ -93,7 +101,14 @@ namespace AirCombat
         private void FireRound()
         {
             // Always nose-forward: no camera projection or mouse angle.
-            emitter.Emit(aircraft.transform.forward, RegisterHit, FiredCount);
+            // Each physical round retains the callback for its own actual burst.
+            // Cancelled bursts still count if they fired, and late hits cannot
+            // accidentally credit the next burst or a retried sortie.
+            if (sortieStatistics != null && cadence != null && cadence.IsFirstRoundOfBurst)
+                burstHit = sortieStatistics.BeginAttack(preset.WeaponId);
+            System.Action hit = RegisterHit;
+            if (burstHit != null) hit += burstHit;
+            emitter.Emit(aircraft.transform.forward, hit, FiredCount);
             FiredCount++;
         }
 

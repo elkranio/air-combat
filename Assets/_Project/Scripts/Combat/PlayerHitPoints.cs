@@ -16,6 +16,7 @@ namespace AirCombat
         public int Hp { get; private set; }
         public int MaxHp => maxHp;
         public int HitCount { get; private set; }
+        public int DamageTaken { get; private set; }
         public override bool IsAlive => Hp > 0;
         public float LastHitTime { get; private set; }
         public override CombatTargetDomain Domain => CombatTargetDomain.Air;
@@ -40,6 +41,7 @@ namespace AirCombat
         {
             Hp = maxHp;
             HitCount = 0;
+            DamageTaken = 0;
             LastHitTime = -10f;
         }
 
@@ -50,7 +52,9 @@ namespace AirCombat
             // Only the authored player carries this component; enemies share this receiver.
             if (TryGetComponent<MissionCheats>(out var cheats) && cheats.Invulnerable) return false;
 #endif
+            int before = Hp;
             Hp = Mathf.Max(0, Hp - damage);
+            DamageTaken += before - Hp;
             HitCount++;
             LastHitTime = Time.time;
             Damaged?.Invoke(this, point);

@@ -11,7 +11,7 @@
 
 ## Campaign status
 
-- M01: playable through assisted landing. Three required Watchers, optional escaping Overlord, six Pickets, AC01 only. Final debrief/reward/progression deferred. [Mission01](Docs/MISSION_01.md).
+- M01: playable through assisted landing. Three required Watchers, optional escaping Overlord, six Pickets, AC01 only. STAT01 compact results card after landing (AC01 burst effectiveness, time, damage, objectives and kills); playtest pending. Final rewards/progression deferred. [Mission01](Docs/MISSION_01.md).
 - M02: gameplay slice accepted for now; retain six Pickets, BD07 geometry/tuning and two Wardens. Real C1/C2 evacuation and convoy deployment. Saved Base Assault Trial OFF; normal sortie flags restored in the reviewed scene. M02-RTB01 adds recovery after six Pickets and five buildings are destroyed; optional cargo and Warden survival do not block RTB. Assisted landing and completion banner pending Play Mode acceptance; final debrief deferred. [Mission02](Docs/MISSION_02.md).
 - M03: editor-playable prototype; Lynx AC01 + AAM, power complex, shared flight safety and early-landing test, first wave of nine preview actors and subsequent interceptor pair. New design pending. [Mission03](Docs/MISSION_03.md).
 - OperationsSandbox: separate airfield visual/operations trial; use for paired takeoff, recovery and damaged aircraft behavior. [OPS01](Docs/OPS01_OPERATIONS_SANDBOX.md). Do not treat it as integrated M03 combat AI.
@@ -27,6 +27,6 @@ Trident vs Dominion; target readable low-poly art and a distinctive character-dr
 
 BOUNDARY01: M01/M02/M03 use the same `CombatHud` warning banner bound to `MissionBoundaryGuard`. Check caution at 250 units and critical at 100 (verify authored M01 values), displayed distance, clear on turning away, no duplicate labels, Tab/pause/focus, failure and R retry. Audio and failure policy remain mission-owned; M02 clears on disable. Latest code is committed; no new local Play Mode test performed by this documentation pass.
 
-M01: normal launch, primary/optional, terrain/boundary, landing, retry. M02: full sortie and Base Assault, C1/C2 outcomes, reserve, SAM arming and pause/R; verify M02-RTB01 objective gate, return marker, approach capture, optional outcome and retry during/after landing. M03: preview wave, dives/impacts, pair and AAM, retry/landing; then separately test revised design once implemented. Bake/validate tactical maps after geography changes; M02/M03 map source fingerprints were cleared in the reviewed commit. Automated regression suite still planned.
+M01: normal launch, primary/optional, terrain/boundary, landing, retry; STAT01 results card, burst counts, accepted damage and reset. M02: full sortie and Base Assault, C1/C2 outcomes, reserve, SAM arming and pause/R; verify M02-RTB01 objective gate, return marker, approach capture, optional outcome and retry during/after landing. M03: preview wave, dives/impacts, pair and AAM, retry/landing; then separately test revised design once implemented. Bake/validate tactical maps after geography changes; M02/M03 map source fingerprints were cleared in the reviewed commit. Automated regression suite still planned.
 
 Use current scene Inspector values and code over historical documents. [Architecture](GAMEPLAY_ARCHITECTURE.md) | [Combat](GAMEPLAY_COMBAT.md) | [History](Docs/Archive/README.md).
