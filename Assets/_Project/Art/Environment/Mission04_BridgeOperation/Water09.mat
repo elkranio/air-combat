@@ -27,9 +27,11 @@ Material:
     m_Floats:
     - _CrestStrength: 0.68
     - _FlowSpeed: 6.8
+    - _FoamStrength: 0.58
     m_Colors:
     - _CrestColor: {r: 0.45, g: 0.57, b: 0.58, a: 1}
     - _DeepColor: {r: 0.224, g: 0.416, b: 0.465, a: 1}
+    - _FoamColor: {r: 0.62, g: 0.7, b: 0.68, a: 1}
     - _ShallowColor: {r: 0.29, g: 0.465, b: 0.485, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

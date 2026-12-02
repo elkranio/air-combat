@@ -4,7 +4,7 @@
 
 ## Mission04 water
 
-`Mission04_BridgeOperation` saves with **WATER09** on the existing river plane. The current version is matte, with sparse angular crests, depth-based shallows and the existing realtime shadows. It supersedes the earlier soft-glint version after the full-size view showed a plastic look against the faceted banks. Play Mode checks on Direct3D 12 covered both banks and Y78 cruise. The WATER09 → WATER04 → WATER09 menu switch was verified. [Water study and comparisons](Docs/MISSION_04_WATER.md)
+`Mission04_BridgeOperation` saves with **WATER09** on the existing river plane. The current version is matte, with sparse angular crests, depth-based shallows, broken shoreline foam and the existing realtime shadows. It supersedes the earlier soft-glint version after the full-size view showed a plastic look against the faceted banks. Play Mode checks on Direct3D 12 covered both banks and Y78 cruise. The WATER09 → WATER04 → WATER09 menu switch was verified. [Water study and comparisons](Docs/MISSION_04_WATER.md)
 
 ## Resume here
 

@@ -17,6 +17,8 @@ The first procedural pass used warped sine waves and produced long parallel band
 
 The current WATER09 uses a matte base close to WATER04, with broad tonal changes and short, two-tone angular crests. The crests vary in length and intensity as they drift downstream. The selected tuning is deliberately quiet in a still frame so Lynx and its shadow remain easy to track. The existing `ArcadeCombat_URP` depth texture and main-light shadows supply the shallow tint and the Lynx shadow.
 
+Shore foam drifts in short, muted patches. A narrow submerged depth band places the main patches, and nearby depth samples keep a faint fringe visible where a steep bank hides the shallows in the game camera. WATER09 exposes **Bank foam opacity** and **Bank foam** color in the material Inspector.
+
 ## Unity captures
 
 Unity 6000.6.10f1, Direct3D 12, 1280 × 720, existing gameplay camera, orthographic size 80, pitch 50°, yaw 0°, Lynx Y78. The comparison and animation sequence use the same fixed pose. The crests travel about 4.6 world units per 0.68 s frame interval, and the sampled land patch matches across the first two frames. Additional captures use the opposite bank and the live flight controller during cruise.
@@ -25,3 +27,4 @@ Unity 6000.6.10f1, Direct3D 12, 1280 × 720, existing gameplay camera, orthograp
 - [Original WATER09 and the matte revision](Mission04Water/style-comparison.png)
 - [Three WATER09 frames at 0.00, 0.68 and 1.36 seconds](Mission04Water/animation.png)
 - [WATER09 full-resolution frame](Mission04Water/river.png) · [Opposite bank](Mission04Water/opposite-bank.png) · [Cruise](Mission04Water/cruise.png)
+- [Shore foam at Y78](Mission04Water/shore-foam.png) · [Foam at the opposite bank](Mission04Water/shore-foam-opposite.png)

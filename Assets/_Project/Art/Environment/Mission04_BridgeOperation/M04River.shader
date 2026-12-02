@@ -5,8 +5,10 @@ Shader "Air Combat/M04 River"
         _DeepColor ("Channel", Color) = (0.224, 0.416, 0.465, 1)
         _ShallowColor ("Shallows", Color) = (0.29, 0.465, 0.485, 1)
         _CrestColor ("Crests", Color) = (0.45, 0.57, 0.58, 1)
+        _FoamColor ("Bank foam", Color) = (0.62, 0.70, 0.68, 1)
         _FlowSpeed ("Current (m/s)", Float) = 6.8
         _CrestStrength ("Crest contrast", Range(0, 1)) = 0.68
+        _FoamStrength ("Bank foam opacity", Range(0, 1)) = 0.58
     }
 
     SubShader
@@ -35,8 +37,10 @@ Shader "Air Combat/M04 River"
                 half4 _DeepColor;
                 half4 _ShallowColor;
                 half4 _CrestColor;
+                half4 _FoamColor;
                 float _FlowSpeed;
                 half _CrestStrength;
+                half _FoamStrength;
             CBUFFER_END
 
             struct Varyings
@@ -86,9 +90,8 @@ Shader "Air Combat/M04 River"
                 return 65 * (Corner(cell, a) + Corner(cell + middle, b) + Corner(cell + 1, c));
             }
 
-            float BedDepth(float4 positionCS, float waterY)
+            float BedDepth(float2 uv, float waterY)
             {
-                float2 uv = GetNormalizedScreenSpaceUV(positionCS);
                 float raw = SampleSceneDepth(uv);
                 #if UNITY_REVERSED_Z
                     if (raw <= 0.00001) return 30;
@@ -99,7 +102,13 @@ Shader "Air Combat/M04 River"
                 #endif
                 // Inverse VP preserves the per-pixel ray origin of the orthographic camera.
                 float3 bed = ComputeWorldSpacePosition(uv, clipDepth, UNITY_MATRIX_I_VP);
-                return max(0, waterY - bed.y);
+                return waterY - bed.y;
+            }
+
+            half BankRim(float2 uv, float waterY)
+            {
+                float aboveWater = -BedDepth(uv, waterY);
+                return smoothstep(0.5, 2, aboveWater) * (1 - smoothstep(17.5, 20, aboveWater));
             }
 
             float2 Crest(float2 flow, float time)
@@ -137,7 +146,8 @@ Shader "Air Combat/M04 River"
                 float2 slowFlow = input.river - float2(0, travel * 0.38);
                 float broad = Noise(slowFlow * float2(0.029, 0.019));
 
-                float depth = BedDepth(input.positionCS, input.positionWS.y);
+                float2 screenUV = GetNormalizedScreenSpaceUV(input.positionCS);
+                float depth = max(0, BedDepth(screenUV, input.positionWS.y));
                 half shallow = 1 - smoothstep(0.4, 19, depth);
                 half bank = (1 - smoothstep(0.25, 2.8, depth)) * smoothstep(-0.4, 0.4, broad);
                 half3 water = lerp(_DeepColor.rgb, _ShallowColor.rgb, shallow);
@@ -146,6 +156,24 @@ Shader "Air Combat/M04 River"
                 half2 crests = Crest(flow, time) * lerp(0.42, 1, smoothstep(-0.32, 0.46, broad));
                 half crestTint = dot(crests, half2(0.40, 0.60)) * _CrestStrength;
                 water = lerp(water, _CrestColor.rgb, crestTint + bank * 0.12);
+
+                // Broken foam ribbons stay close to the visible bed and drift slower than the current.
+                float foamShape = Noise(slowFlow * float2(0.17, 0.095) + float2(7.4, 19.2));
+                float foamDepth = 2.15 + foamShape * 1.1;
+                float edgeWidth = clamp(fwidth(depth) * 0.52, 0.08, 0.60);
+                half foamBand = 1 - smoothstep(foamDepth - edgeWidth, foamDepth + edgeWidth, depth);
+                half foamPatches = smoothstep(0.02, 0.32, foamShape + broad * 0.22);
+                // The raised lip can hide the shallow bed on the camera-facing bank.
+                // Look across the current within one world unit for the nearby bank rim.
+                float2 crossRiver = float2(ddx(input.river.x), ddy(input.river.x));
+                float2 bankOffset = crossRiver / max(dot(crossRiver, crossRiver), 0.0001) / _ScaledScreenParams.xy;
+                if (depth < 24 && foamPatches > 0 && foamBand < 0.5)
+                {
+                    half rim = max(BankRim(screenUV - bankOffset, input.positionWS.y),
+                                   BankRim(screenUV + bankOffset, input.positionWS.y));
+                    foamBand = max(foamBand, rim * 0.52 * (1 - smoothstep(18, 24, depth)));
+                }
+                water = lerp(water, _FoamColor.rgb, foamBand * foamPatches * _FoamStrength);
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half shadow = lerp(sun.shadowAttenuation, 1, GetMainLightShadowFade(input.positionWS));
