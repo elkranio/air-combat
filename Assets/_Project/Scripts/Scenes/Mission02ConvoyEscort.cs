@@ -2,13 +2,29 @@ using UnityEngine;
 
 namespace AirCombat
 {
-    // M02 composition of the existing Warden combat module and CV06 orbit.
-    // No SAM deployment, new weapon tuning or mandatory objective policy.
-    internal sealed class Mission02ConvoyEscort
+    // M02 adapter: keep the original convoy policy and tuning.
+    internal sealed class Mission02ConvoyEscort : WardenOrbitEscort
+    {
+        internal Mission02ConvoyEscort(ConvoyMarchPreview convoy, WardenCombat prefab,
+            AircraftRadar radar, Transform owner, PlayerHitPoints player, FlightController flight,
+            CombatHitFeedback feedback, float lateralRadius, float endClearance, float speed,
+            float alphaDelay, float bravoDelay)
+            : base(() => convoy.HeadPosition, () => convoy.Forward,
+                () => convoy.AliveCount > 0 ? convoy.Speed : 0f, convoy.HalfLength, 78f,
+                prefab, radar, owner, player, flight, feedback, lateralRadius, endClearance,
+                speed, alphaDelay, bravoDelay, "M02", null) { }
+    }
+
+    // Shared moving ellipse; the encounter supplies a stable formation reference.
+    internal class WardenOrbitEscort
     {
         private const int Count = 2, ArcSamples = 256;
         private const float OrbitTurnRate = 4f; // degrees per second; shared orbit basis
-        private readonly ConvoyMarchPreview convoy;
+        private readonly System.Func<Vector3> headPosition, routeForward;
+        private readonly System.Func<float> groupSpeed;
+        private readonly float halfLength, altitude;
+        private readonly string label;
+        private readonly ArcadeMissileLauncher aam;
         private readonly WardenCombat prefab;
         private readonly AircraftRadar radar;
         private readonly Transform owner;
@@ -22,15 +38,18 @@ namespace AirCombat
         private float phaseDistance, orbitYaw;
         private bool ready;
 
-        internal Mission02ConvoyEscort(ConvoyMarchPreview convoy, WardenCombat prefab,
+        internal WardenOrbitEscort(System.Func<Vector3> headPosition, System.Func<Vector3> routeForward,
+            System.Func<float> groupSpeed, float halfLength, float altitude, WardenCombat prefab,
             AircraftRadar radar, Transform owner, PlayerHitPoints player, FlightController flight,
             CombatHitFeedback feedback, float lateralRadius, float endClearance, float speed,
-            float alphaDelay, float bravoDelay)
+            float alphaDelay, float bravoDelay, string label, ArcadeMissileLauncher aam)
         {
-            this.convoy = convoy; this.prefab = prefab; this.radar = radar; this.owner = owner;
+            this.headPosition = headPosition; this.routeForward = routeForward; this.groupSpeed = groupSpeed;
+            this.halfLength = halfLength; this.altitude = altitude; this.label = label; this.aam = aam;
+            this.prefab = prefab; this.radar = radar; this.owner = owner;
             this.player = player; this.flight = flight; this.feedback = feedback;
             lateral = Mathf.Max(10f, lateralRadius);
-            longitudinal = convoy.HalfLength + Mathf.Max(10f, endClearance);
+            longitudinal = halfLength + Mathf.Max(10f, endClearance);
             patrolSpeed = Mathf.Max(1f, speed);
             acquireDelay = new[] { alphaDelay, bravoDelay };
             Vector2 previous = Offset(0f);
@@ -52,17 +71,20 @@ namespace AirCombat
             }
         }
 
+        internal int DestroyedCount => ready ? Count - AliveCount : 0;
+
         internal bool Spawn()
         {
             orbitYaw = RouteYaw();
             for (int i = 0; i < Count; i++)
             {
                 var unit = units[i] = Object.Instantiate(prefab, owner);
-                unit.name = i == 0 ? "M02 / Warden Alpha" : "M02 / Warden Bravo";
+                unit.name = label + (i == 0 ? " / Warden Alpha" : " / Warden Bravo");
                 if (!unit.Bind(player, flight, feedback)) { Dispose(); return false; }
                 unit.ResetCombat(Time.time, false, acquireDelay[i]);
                 Place(i);
                 radar.Register(unit.Contact);
+                aam?.Register(unit.Health);
             }
             ready = true;
             return true;
@@ -92,6 +114,7 @@ namespace AirCombat
                 {
                     ClearRounds(unit.transform);
                     radar.Unregister(unit.Contact);
+                    aam?.Unregister(unit.Health);
                     unit.HideDestroyed(worldSpeed[i]);
                 }
             }
@@ -121,7 +144,7 @@ namespace AirCombat
 
         private float RouteYaw()
         {
-            Vector3 direction = convoy.Forward;
+            Vector3 direction = routeForward();
             return Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
         }
 
@@ -131,15 +154,15 @@ namespace AirCombat
             Vector2 offset = Offset(angle);
             Vector3 forward = Quaternion.Euler(0f, orbitYaw, 0f) * Vector3.forward;
             Vector3 right = Vector3.Cross(Vector3.up, forward);
-            Vector3 head = convoy.HeadPosition;
-            Vector3 p = head - forward * convoy.HalfLength + right * offset.x + forward * offset.y;
-            p.y = 78f; // M02 fixed flight plane, not the runway spawn altitude.
+            Vector3 head = headPosition();
+            Vector3 p = head - forward * halfLength + right * offset.x + forward * offset.y;
+            p.y = altitude;
             Vector3 tangent = (right * (lateral * Mathf.Sin(angle)) + forward * (longitudinal * Mathf.Cos(angle))).normalized;
             // Actual world displacement includes the head translation and the
             // gentle rotation of the ellipse. Use it for wreck speed.
             // Spawn uses the analytical tangent because there is no prior pose.
             Vector3 velocity = dt > 0f ? (p - placedPosition[index]) / dt :
-                tangent * patrolSpeed + convoy.Forward * (convoy.AliveCount > 0 ? convoy.Speed : 0f);
+                tangent * patrolSpeed + routeForward() * groupSpeed();
             placedPosition[index] = p;
             worldSpeed[index] = velocity.magnitude;
             Transform unit = units[index].transform;
@@ -147,7 +170,7 @@ namespace AirCombat
             // includes the transient from starting/stopping rotation of the orbit
             // and the instantaneous heading change of the convoy at a route node.
             // Keep that displacement for wreck speed, not for the model's nose.
-            Vector3 course = tangent * patrolSpeed + forward * (convoy.AliveCount > 0 ? convoy.Speed : 0f);
+            Vector3 course = tangent * patrolSpeed + forward * groupSpeed();
             Quaternion heading = Quaternion.LookRotation(course.sqrMagnitude > .01f ? course : tangent, Vector3.up);
             // Position follows the orbit exactly; only the model heading is rate-limited.
             const float headingTurnRate = 90f;
@@ -179,6 +202,7 @@ namespace AirCombat
                 var unit = units[i];
                 if (unit == null) continue;
                 if (unit.Contact != null) radar.Unregister(unit.Contact);
+                if (unit.Health != null) aam?.Unregister(unit.Health);
                 if (feedback != null && unit.Health != null) feedback.Untrack(unit.Health);
                 unit.gameObject.SetActive(false);
                 Object.Destroy(unit.gameObject);

@@ -17,10 +17,15 @@ namespace AirCombat
         [SerializeField] private CruiseMissileTarget waveTargetPrefab;
         [SerializeField] private GameObject mothVisualPrefab;
         [SerializeField, Range(20f, 100f)] private float waveSpacing = 55f;
+        [Header("M03 / second wave Warden escort")]
+        [SerializeField] private WardenCombat escortPrefab;
+        [SerializeField, Min(10f)] private float escortLateralRadius = 85f;
+        [SerializeField, Min(10f)] private float escortEndClearance = 45f;
+        [SerializeField, Min(1f)] private float escortPatrolSpeed = 80f;
         [Header("M03 / optional Overlord transit")]
         [SerializeField] private OverlordTarget overlordPrefab;
         [SerializeField] private Vector2 overlordEntry = new Vector2(1020f, 900f);
-        [SerializeField] private Vector2 overlordExit = new Vector2(420f, -1090f);
+        [SerializeField] private Vector2 overlordExit = new Vector2(720f, -1090f);
         [SerializeField, Min(.1f)] private float overlordChargeSeconds = 6f;
         [Header("M03 / IN02 arcade encounter")]
         [SerializeField] private GameObject interceptorPrefab;
@@ -62,6 +67,9 @@ namespace AirCombat
         private Camera view;
         internal Mission03PowerComplex PowerComplex { get; private set; }
         private Mission03WavePreview wave;
+        private WardenOrbitEscort escort;
+        private AircraftRadar escortRadar;
+        private bool escortAttempted;
         private OverlordTarget overlord;
         private AirTargetCombatEffects overlordEffects;
         private bool overlordSpawnAttempted;
@@ -107,6 +115,7 @@ namespace AirCombat
             PlayerHitPoints playerHealth, float halfExtent)
         {
             aircraft = player.transform; health = playerHealth; view = camera;
+            escortRadar = radar;
             flight = player.GetComponent<FlightController>();
             boost = player.GetComponent<Afterburner>();
             cheats = player.GetComponent<MissionCheats>();
@@ -211,6 +220,7 @@ namespace AirCombat
             ClearOverlord();
             overlordEffects?.Reset();
             overlordSpawnAttempted = false;
+            ClearEscort(); escortAttempted = false;
             wave?.Clear();
             interceptors?.Clear();
             if (interceptorThreats != null) interceptorThreats.ResetTest();
@@ -273,6 +283,12 @@ namespace AirCombat
             {
                 sortieTime += Time.deltaTime;
                 wave?.Tick(Time.deltaTime, sortieTime);
+                if (!escortAttempted && wave != null && wave.SecondWaveStarted)
+                {
+                    escortAttempted = true;
+                    SpawnEscort();
+                }
+                else escort?.TickMovement(Time.deltaTime);
                 if (waveResolvedAt < 0f && wave != null && wave.IsComplete) waveResolvedAt = sortieTime;
                 if (!overlordSpawnAttempted && sortieTime >= Mission03WavePreview.SecondWaveAt)
                 {
@@ -295,6 +311,22 @@ namespace AirCombat
                 phase = Phase.Landed;
                 results = statistics?.FinishLanding(results, health);
             }
+        }
+
+        private void SpawnEscort()
+        {
+            if (escortPrefab == null) { Debug.LogError("M03: missing Warden escort prefab.", this); return; }
+            escort = new WardenOrbitEscort(() => wave.EscortHead, () => wave.EscortForward,
+                () => wave.EscortSpeed, Mission03WavePreview.EscortHalfLength, cruiseAltitude,
+                escortPrefab, escortRadar, transform, health, flight, feedback, escortLateralRadius,
+                escortEndClearance, escortPatrolSpeed, .15f, 1.25f, "M03", missiles);
+            if (!escort.Spawn()) ClearEscort();
+        }
+
+        private void ClearEscort()
+        {
+            escort?.Dispose();
+            escort = null;
         }
 
         private void SpawnOverlord()
@@ -351,6 +383,7 @@ namespace AirCombat
                 interceptorThreats.Tick(Time.time);
                 interceptorResolved = interceptors.IsResolved && interceptorThreats.InFlight == 0;
             }
+            escort?.TickFire(Time.time, Time.deltaTime);
             if (!Application.isFocused) { landing.Clear(); return; }
             // No normal victory/RTB before actual objectives exist. DEV01 can
             // already exercise the same assisted landing path as M01.
@@ -370,7 +403,7 @@ namespace AirCombat
             bool reconDown = recon == ObjectiveTargetState.Destroyed;
             // Preview-only report: no production M03 success/optional policy yet.
             results = statistics?.CaptureLanding("M03 / SPARROW INTERCEPTION", false, health,
-                down + fighterKills + (reconDown ? 1 : 0), 0, 0, new[]
+                down + fighterKills + (escort?.DestroyedCount ?? 0) + (reconDown ? 1 : 0), 0, 0, new[]
                 {
                     new SortieObjectiveResult("Intercept incoming drones", down, total,
                         wave == null ? SortieObjectiveOutcome.Unavailable : down == total ?
@@ -388,6 +421,7 @@ namespace AirCombat
         private void StopCombat()
         {
             ClearOverlord();
+            ClearEscort();
             wave?.Clear();
             interceptors?.Clear();
             if (interceptorThreats != null) interceptorThreats.StopTest();
@@ -431,7 +465,7 @@ namespace AirCombat
             if (phase == Phase.Flight && wave != null)
             {
                 float width = Mathf.Min(960f, Screen.width - 24f);
-                GUI.Box(new Rect((Screen.width - width) * .5f, 12f, width, 30f), wave.Status);
+                GUI.Box(new Rect((Screen.width - width) * .5f, 12f, width, 30f), wave.Status + (escort != null ? $" | WARDENS {escort.AliveCount}/2" : ""));
                 GUI.Box(new Rect((Screen.width - width) * .5f, 42f, width, 25f), SortieTiming);
                 string reconStatus = overlord != null ? overlord.ObjectiveStatus + (overlord.IsAlive ? $" / HP {overlord.HitPoints}" : "") :
                     !overlordSpawnAttempted ? "ETA " + Mathf.Max(0f, Mission03WavePreview.SecondWaveAt - sortieTime).ToString("F1") + "s" : "UNAVAILABLE";
@@ -470,6 +504,7 @@ namespace AirCombat
             statistics?.Stop();
             ClearOverlord();
             overlordEffects?.Reset();
+            ClearEscort();
             wave?.Clear();
             interceptors?.Clear();
             if (interceptorThreats != null) interceptorThreats.StopTest();

@@ -18,7 +18,15 @@ namespace AirCombat
         private readonly Rect bounds;
         // Game-only preview pacing: three repetitions of the existing animation clips.
         private const int PreviewCount = 9, SecondCount = 12;
-        internal const float SecondWaveAt = 30f;
+        internal const float SecondWaveAt = 35f;
+        private const float RowPitch = 65f;
+        internal const float EscortHalfLength = RowPitch * 1.5f;
+        private readonly float formationSpeed;
+        private Vector3 formationEnd, formationForward, formationHead;
+        internal bool SecondWaveStarted => started && spawned == total && total > 0;
+        internal Vector3 EscortHead => formationHead;
+        internal Vector3 EscortForward => formationForward;
+        internal float EscortSpeed => SecondWaveStarted && (formationHead - formationEnd).sqrMagnitude > .001f ? formationSpeed : 0f;
         private const float PreviewSpawnInterval = 1.15f;
         private readonly List<Entry> live = new List<Entry>(PreviewCount);
         private readonly CruiseMissileWrecks wrecks = new CruiseMissileWrecks();
@@ -41,6 +49,7 @@ namespace AirCombat
             this.radar = radar; this.aam = aam; this.feedback = feedback;
             this.altitude = altitude; this.bounds = bounds;
             this.spacing = Mathf.Clamp(spacing, 20f, 100f);
+            formationSpeed = prefab.GetComponent<AirRouteMotor>().RouteSpeed;
         }
 
         internal bool IsComplete => started && total > 0 && spawned == total && live.Count == 0;
@@ -105,6 +114,13 @@ namespace AirCombat
                 center /= props.Count;
                 center.y = altitude;
                 Vector3 approach = (center - entry).normalized;
+                if (waveIndex == 0)
+                {
+                    formationHead = entry;
+                    formationForward = approach;
+                    // Finish the nominal orbit at the site; never recenter on surviving actors.
+                    formationEnd = center + approach * EscortHalfLength;
+                }
                 Vector3 lateral = Vector3.Cross(Vector3.up, approach);
                 // Match columns to the visual left/right order of the props.
                 int column = 0;
@@ -116,7 +132,7 @@ namespace AirCombat
                 }
                 Vector3 lane = lateral * ((column - (props.Count - 1) * .5f) * spacing);
                 int row = waveIndex / props.Count;
-                start = entry - approach * (row * 65f) + lane;
+                start = entry - approach * (row * RowPitch) + lane;
                 // Stay parallel until the final section of the scripted route.
                 Vector3 split = center - approach * 320f + lane;
                 Vector3 terminal = mark - (mark - split).normalized * 120f;
@@ -136,6 +152,8 @@ namespace AirCombat
         {
             if (!started) return;
             wrecks.Tick(dt, feedback);
+            if (SecondWaveStarted)
+                formationHead = Vector3.MoveTowards(formationHead, formationEnd, formationSpeed * Mathf.Max(0f, dt));
             for (int i = live.Count - 1; i >= 0; i--)
             {
                 var entry = live[i];
@@ -202,6 +220,7 @@ namespace AirCombat
             started = false;
             total = spawned = down = firstDown = saves = impacts = 0;
             spawnClock = 0f;
+            formationHead = formationEnd = formationForward = Vector3.zero;
         }
     }
 }
