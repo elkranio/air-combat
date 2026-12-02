@@ -97,14 +97,30 @@ namespace AirCombat
                 mark + Vector3.forward * 300f, mark + Vector3.forward * 120f };
             if (secondWave)
             {
-                // Four staggered rows of three. Every actor has a straight approach
-                // to its assigned power-site prop and uses the existing terminal dive.
+                // One common axis for the entire visual formation. Independent
+                // target bearings used to collapse the columns during cruise.
                 Vector3 entry = Scenic(.90f, .89f, 0f, 0f);
-                Vector3 approach = Vector3.ProjectOnPlane(mark - entry, Vector3.up).normalized;
+                Vector3 center = Vector3.zero;
+                foreach (var target in props) center += target.transform.position;
+                center /= props.Count;
+                center.y = altitude;
+                Vector3 approach = (center - entry).normalized;
                 Vector3 lateral = Vector3.Cross(Vector3.up, approach);
+                // Match columns to the visual left/right order of the props.
+                int column = 0;
+                float projection = Vector3.Dot(mark - center, lateral);
+                for (int j = 0; j < props.Count; j++)
+                {
+                    float other = Vector3.Dot(props[j].transform.position - center, lateral);
+                    if (other < projection || (other == projection && j < i)) column++;
+                }
+                Vector3 lane = lateral * ((column - (props.Count - 1) * .5f) * spacing);
                 int row = waveIndex / props.Count;
-                start = entry - approach * (row * 45f) + lateral * (side * spacing);
-                clip = new[] { start, mark - (mark - start).normalized * 120f };
+                start = entry - approach * (row * 65f) + lane;
+                // Stay parallel until the final section of the scripted route.
+                Vector3 split = center - approach * 320f + lane;
+                Vector3 terminal = mark - (mark - split).normalized * 120f;
+                clip = new[] { start, split, terminal };
             }
             var actor = Object.Instantiate(prefab, start, Quaternion.identity);
             SceneManager.MoveGameObjectToScene(actor.gameObject, prop.gameObject.scene);
