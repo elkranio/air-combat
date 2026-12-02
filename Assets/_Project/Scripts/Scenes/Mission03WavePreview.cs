@@ -42,6 +42,17 @@ namespace AirCombat
 
         internal bool IsComplete => started && total > 0 && spawned == total && live.Count == 0;
         internal bool AllDown => IsComplete && down == total;
+        internal int TargetCount => PreviewCount;
+        internal int DestroyedCount
+        {
+            get
+            {
+                int count = down;
+                foreach (var entry in live)
+                    if (entry.Actor != null && !entry.Actor.Alive) count++;
+                return count;
+            }
+        }
 
         internal string Status => !started ? "WAVE 1 / READY" :
             $"WAVE 1 / {down}/{total} DOWN / {saves} DIVE SAVES / {impacts} IMPACTS / {live.Count} LIVE" +

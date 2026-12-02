@@ -47,6 +47,11 @@ namespace AirCombat
         private int pending, firedInSalvo, fired, impacts;
         private float nextShot, readyAt, turn01, residual, lastYaw;
         private bool heldLast = true, configured, sampledYaw;
+        private SortieStatistics sortieStatistics;
+        private System.Action salvoHit;
+        internal void BindSortieStatistics(SortieStatistics statistics)
+        { sortieStatistics = statistics; salvoHit = null; }
+
         private readonly List<NursProjectile> live = new List<NursProjectile>();
         private readonly List<GameObject> effects = new List<GameObject>();
 
@@ -181,8 +186,13 @@ namespace AirCombat
             var root = new GameObject("Arcade NURS");
             root.transform.SetPositionAndRotation(Origin(index), Quaternion.LookRotation(velocity.normalized, Vector3.up));
             var rocket = root.AddComponent<NursProjectile>();
-            rocket.Launch(velocity, owner, shell, trail, null, null, OnImpact, blastRadius, false,
-                e => effects.Add(e), impactParticles);
+            if (index == 0) salvoHit = sortieStatistics?.BeginAttack("NURS ROCKETS");
+            var hit = salvoHit;
+            rocket.Launch(velocity, owner, shell, trail, null, null, damagedParts =>
+                {
+                    if (damagedParts > 0) hit?.Invoke();
+                    OnImpact(damagedParts);
+                }, blastRadius, false, e => effects.Add(e), impactParticles);
             live.Add(rocket);
             fired++;
             if (audioSource != null && launchSound != null)

@@ -35,6 +35,7 @@ namespace AirCombat
         private Quaternion alignFrom;
         private Vector3 velocity;
         internal CargoResult Result { get; private set; }
+        internal int DestroyedCarriers { get; private set; }
 
         internal CarryallEvacuationSite(string label, Transform owner, GameObject hullPrefab,
             GameObject cargoPrefab, Terrain terrain, AircraftRadar radar, Vector3[] path,
@@ -308,6 +309,7 @@ namespace AirCombat
         private void KillHull()
         {
             if (state == State.Crashing || state == State.Done || state == State.Waiting) return;
+            DestroyedCarriers++;
             bool loaded = sequence != null && sequence.IsLoaded;
             hullTarget.Deactivate();
             if (loaded)

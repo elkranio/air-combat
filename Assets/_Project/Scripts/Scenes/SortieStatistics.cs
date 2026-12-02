@@ -17,6 +17,39 @@ namespace AirCombat
         private bool recording, stopped;
         internal double Elapsed { get; private set; }
 
+        // Bind only the equipped player slots. AI and unused mounts stay unbound.
+        internal void BindWeapons(PlayerWeaponTrigger trigger)
+        {
+            if (trigger == null) return;
+            BindWeapon(trigger.PrimaryHudStatus);
+            BindWeapon(trigger.SecondaryHudStatus);
+        }
+
+        private void BindWeapon(object weapon)
+        {
+            if (weapon is AutocannonWeapon gun) gun.BindSortieStatistics(this);
+            else if (weapon is ArcadeNursLauncher nurs) nurs.BindSortieStatistics(this);
+            else if (weapon is ArcadeMissileLauncher aam) aam.BindSortieStatistics(this);
+        }
+
+        // Capture combat state before the mission clears its runtime actors.
+        internal SortieResult CaptureLanding(string mission, bool success, PlayerHitPoints health,
+            int air, int ground, int structures, SortieObjectiveResult[] objectives)
+        {
+            return new SortieResult(mission, success, Elapsed, health != null ? health.DamageTaken : -1,
+                air, ground, structures, objectives, SnapshotWeapons());
+        }
+
+        // Keep the clock running through rollout, not the combat actors.
+        internal SortieResult FinishLanding(SortieResult captured, PlayerHitPoints health)
+        {
+            Stop();
+            if (captured == null) return null;
+            return new SortieResult(captured.Mission, captured.Success, Elapsed,
+                health != null ? health.DamageTaken : -1, captured.Air, captured.Ground, captured.Structures,
+                captured.Objectives, captured.Weapons);
+        }
+
         internal void Begin()
         {
             if (!stopped) recording = true;

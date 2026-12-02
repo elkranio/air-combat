@@ -65,6 +65,8 @@ namespace AirCombat
         private MissionFlightSafety safety;
         private ScriptedTakeoff takeoff;
         private ScriptedLanding landing;
+        private SortieStatistics statistics;
+        private SortieResult results;
         private GUIStyle messageStyle;
         private float sortieTime;
         private string SortieTiming => wave != null && wave.IsComplete
@@ -192,6 +194,10 @@ namespace AirCombat
         public void Restart()
         {
             if (!bound) return;
+            statistics?.Stop();
+            statistics = new SortieStatistics();
+            statistics.BindWeapons(trigger);
+            results = null;
             wave?.Clear();
             interceptors?.Clear();
             if (interceptorThreats != null) interceptorThreats.ResetTest();
@@ -239,9 +245,10 @@ namespace AirCombat
                 if (keys.f8Key.wasPressedThisFrame) PowerComplex.PreviewDestroy(2);
             }
 #endif
+            statistics?.Tick(Time.deltaTime);
             if (phase == Phase.Ready && Application.isFocused && keys != null && keys.wKey.wasPressedThisFrame)
             {
-                phase = Phase.Takeoff; flames.SetManeuverFlames(true); return;
+                phase = Phase.Takeoff; statistics?.Begin(); flames.SetManeuverFlames(true); return;
             }
             if (phase == Phase.Takeoff)
             {
@@ -264,7 +271,10 @@ namespace AirCombat
                 }
             }
             else if (phase == Phase.Landing && landing.TickLanding(aircraft, visual, Time.deltaTime))
+            {
                 phase = Phase.Landed;
+                results = statistics?.FinishLanding(results, health);
+            }
         }
 
         private void EnterFlight()
@@ -272,6 +282,7 @@ namespace AirCombat
             handover = false; visual.localRotation = visualRest;
             flames.SetManeuverFlames(false); flight.PrepareCruiseHandover();
             phase = Phase.Flight;
+            statistics?.Begin();
             if (safety.Begin(aircraft.position, out Vector3 stop))
             { Fail(stop, "OPERATION AREA ABANDONED", false, true); return; }
             flight.enabled = true; trigger.enabled = true; cursor.enabled = true;
@@ -301,8 +312,27 @@ namespace AirCombat
             // already exercise the same assisted landing path as M01.
             if (landing.TickApproach(aircraft, visual, flight.CurrentSpeed, EarlyLanding, Time.deltaTime))
             {
+                CaptureResults();
                 phase = Phase.Landing; boundary.Clear(); StopCombat();
             }
+        }
+
+        private void CaptureResults()
+        {
+            int down = wave != null ? wave.DestroyedCount : 0;
+            int total = wave != null ? wave.TargetCount : 0;
+            int fighterKills = interceptorStarted && interceptors != null ? interceptors.DestroyedCount : 0;
+            // Preview-only report: no production M03 success/optional policy yet.
+            results = statistics?.CaptureLanding("M03 / SPARROW INTERCEPTION", false, health,
+                down + fighterKills, 0, 0, new[]
+                {
+                    new SortieObjectiveResult("Intercept incoming drones", down, total,
+                        wave == null ? SortieObjectiveOutcome.Unavailable : down == total ?
+                            SortieObjectiveOutcome.Complete : SortieObjectiveOutcome.Incomplete, false),
+                    new SortieObjectiveResult("Destroy interceptors", fighterKills, 2,
+                        !interceptorStarted ? SortieObjectiveOutcome.Unavailable : fighterKills == 2 ?
+                            SortieObjectiveOutcome.Complete : SortieObjectiveOutcome.Incomplete, true)
+                });
         }
 
         private void StopCombat()
@@ -318,6 +348,7 @@ namespace AirCombat
 
         private void Fail(Vector3 stop, string reason, bool terrain, bool edge)
         {
+            statistics?.Stop();
             aircraft.position = stop; phase = Phase.Failed; failure = reason;
             boundary.Clear(); landing.Clear(); StopCombat();
             if (terrain)
@@ -341,6 +372,11 @@ namespace AirCombat
         private void OnGUI()
         {
             if (!bound || Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            if (phase == Phase.Landed && results != null)
+            {
+                SortieResultsView.Draw(results);
+                return;
+            }
             if (phase == Phase.Flight && wave != null)
             {
                 float width = Mathf.Min(720f, Screen.width - 24f);
@@ -377,6 +413,7 @@ namespace AirCombat
 
         private void OnDisable()
         {
+            statistics?.Stop();
             wave?.Clear();
             interceptors?.Clear();
             if (interceptorThreats != null) interceptorThreats.StopTest();

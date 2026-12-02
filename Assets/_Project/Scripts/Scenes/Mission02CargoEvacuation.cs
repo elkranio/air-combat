@@ -24,6 +24,10 @@ namespace AirCombat
         private CarryallEvacuationSite first, second;
         private TestSite activeTest;
         internal bool Active => first != null && second != null;
+        internal int DestroyedCargo => Active ?
+            (first.Result == CarryallEvacuationSite.CargoResult.Destroyed ? 1 : 0) +
+            (second.Result == CarryallEvacuationSite.CargoResult.Destroyed ? 1 : 0) : 0;
+        internal int DestroyedCarriers => Active ? first.DestroyedCarriers + second.DestroyedCarriers : 0;
         internal bool Failed => Active && (first.Result == CarryallEvacuationSite.CargoResult.Escaped || second.Result == CarryallEvacuationSite.CargoResult.Escaped);
         internal bool Succeeded => Active && first.Result == CarryallEvacuationSite.CargoResult.Destroyed && second.Result == CarryallEvacuationSite.CargoResult.Destroyed;
         internal bool HoldTestAircraft { get; private set; }

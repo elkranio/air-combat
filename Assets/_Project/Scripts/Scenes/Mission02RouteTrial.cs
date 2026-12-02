@@ -76,7 +76,8 @@ namespace AirCombat
         private const int RequiredWarehouseCount = 5;
         private readonly List<DepotBuildingTarget> warehouses = new List<DepotBuildingTarget>();
         private bool landingTestOnly;
-        private string optionalAtLanding;
+        private SortieStatistics statistics;
+        private SortieResult results;
         private MissionBoundaryGuard boundary;
         private MissionFlightSafety safety;
         private enum Phase { Ready, Takeoff, Flight, Failed, Range, Landing, Landed }
@@ -245,7 +246,11 @@ namespace AirCombat
         {
             if (!bound) return;
             landing.Clear(); boundary.Clear();
-            landingTestOnly = false; optionalAtLanding = null;
+            landingTestOnly = false;
+            statistics?.Stop();
+            statistics = new SortieStatistics();
+            statistics.BindWeapons(trigger);
+            results = null;
             flight.enabled = false; trigger.enabled = false;
             nurs.ResetMagazine();
             foreach (var gun in aircraft.GetComponentsInChildren<AutocannonWeapon>()) gun.ResetContinuous(Time.time);
@@ -420,10 +425,12 @@ namespace AirCombat
                 if (phase == Phase.Ready && keyboard.wKey.wasPressedThisFrame)
                 {
                     phase = Phase.Takeoff;
+                    statistics?.Begin();
                     flames?.SetManeuverFlames(true);
                     return;
                 }
             }
+            statistics?.Tick(Time.deltaTime);
             if (phase == Phase.Takeoff || phase == Phase.Flight)
             {
                 sortieTime += Time.deltaTime;
@@ -447,7 +454,10 @@ namespace AirCombat
             if (phase == Phase.Takeoff)
                 handover = takeoff.Tick(Time.deltaTime, flight.CruiseSpeed, 2.2f, 2.5f, 78f, 18f);
             else if (phase == Phase.Landing && landing.TickLanding(aircraft, visual, Time.deltaTime))
+            {
                 phase = Phase.Landed;
+                results = statistics?.FinishLanding(results, playerHealth);
+            }
         }
 
         private void EnterFlight()
@@ -457,6 +467,7 @@ namespace AirCombat
             flight.PrepareCruiseHandover();
             if (safety.Begin(aircraft.position, out Vector3 stop)) { Fail(stop, "BOUNDARY EXIT"); return; }
             phase = Phase.Flight;
+            statistics?.Begin(); // Also starts the clock for airborne debug entries.
             flight.enabled = true;
             trigger.enabled = true;
         }
@@ -500,14 +511,38 @@ namespace AirCombat
             { landing.Clear(); return; }
             if (!landing.TickApproach(aircraft, visual, flight.CurrentSpeed, LandingAvailable, Time.deltaTime)) return;
             landingTestOnly = !PrimaryComplete;
-            if (!landingTestOnly && cargoEvacuation != null && cargoEvacuation.Active)
-                optionalAtLanding = cargoEvacuation.Succeeded ? "OPTIONAL COMPLETE / BOTH CARGO DESTROYED" :
-                    cargoEvacuation.Failed ? "OPTIONAL FAILED / CARGO ESCAPED" : "OPTIONAL NOT COMPLETED";
+            CaptureResults();
             phase = Phase.Landing;
             boundary.Clear();
             StopCombat();
             // Preserve the result before disposing the remaining optional actors.
             cargoEvacuation?.Clear();
+        }
+
+        private void CaptureResults()
+        {
+            int pickets = convoy != null ? ConvoyMarchPreview.Count - convoy.AliveCount : 0;
+            int buildings = DestroyedWarehouses;
+            int wardens = escort != null ? 2 - escort.AliveCount : 0;
+            int cargo = cargoEvacuation != null ? cargoEvacuation.DestroyedCargo : 0;
+            int carriers = cargoEvacuation != null ? cargoEvacuation.DestroyedCarriers : 0;
+            var objectives = new List<SortieObjectiveResult>
+            {
+                new SortieObjectiveResult("Destroy the convoy", pickets, ConvoyMarchPreview.Count,
+                    convoy == null ? SortieObjectiveOutcome.Unavailable : pickets == ConvoyMarchPreview.Count ?
+                        SortieObjectiveOutcome.Complete : SortieObjectiveOutcome.Incomplete, false),
+                new SortieObjectiveResult("Destroy supply depot", buildings, RequiredWarehouseCount,
+                    warehouses.Count != RequiredWarehouseCount ? SortieObjectiveOutcome.Unavailable :
+                        buildings == RequiredWarehouseCount ? SortieObjectiveOutcome.Complete : SortieObjectiveOutcome.Incomplete, false)
+            };
+            if (cargoEvacuation != null && cargoEvacuation.Active)
+                objectives.Add(new SortieObjectiveResult("Intercept cargo", cargo, 2,
+                    cargoEvacuation.Succeeded ? SortieObjectiveOutcome.Complete : cargoEvacuation.Failed ?
+                        SortieObjectiveOutcome.Escaped : SortieObjectiveOutcome.Incomplete, true));
+            // No allied kill sources in M02. Linked cargo/hull destruction
+            // counts each actual object once, including a replacement carrier.
+            results = statistics?.CaptureLanding("M02 / CONVOY INTERDICTION", !landingTestOnly,
+                playerHealth, wardens + carriers, pickets + cargo, buildings, objectives.ToArray());
         }
 
         private void StopCombat()
@@ -521,6 +556,7 @@ namespace AirCombat
 
         private void Fail(Vector3 stop, string reason)
         {
+            statistics?.Stop();
             aircraft.position = stop;
             StopCombat();
             landing?.Clear(); boundary.Clear(); failure = reason; phase = Phase.Failed;
@@ -532,6 +568,11 @@ namespace AirCombat
         private void OnGUI()
         {
             if (!bound || Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            if (phase == Phase.Landed && results != null)
+            {
+                SortieResultsView.Draw(results);
+                return;
+            }
             if (textStyle == null)
             {
                 textStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = Color.white } };
@@ -592,12 +633,9 @@ namespace AirCombat
             else return;
 
             float width = Mathf.Min(Screen.width * .9f, 660f);
-            bool showOptional = phase == Phase.Landed && optionalAtLanding != null;
-            var box = new Rect((Screen.width - width) * .5f, Screen.height * .76f, width, showOptional ? 60f : 34f);
+            var box = new Rect((Screen.width - width) * .5f, Screen.height * .76f, width, 34f);
             GUI.Box(box, GUIContent.none);
             GUI.Label(new Rect(box.x, box.y, width, 34f), message, pointStyle);
-            if (showOptional)
-                GUI.Label(new Rect(box.x, box.y + 31f, width, 26f), optionalAtLanding, pointStyle);
         }
 
         private void DrawPoint(Vector3 point, string label)
@@ -618,6 +656,7 @@ namespace AirCombat
 
         private void OnDisable()
         {
+            statistics?.Stop();
             landing?.Clear();
             boundary?.Clear();
         }

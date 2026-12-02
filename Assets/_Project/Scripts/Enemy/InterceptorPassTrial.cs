@@ -57,6 +57,7 @@ namespace AirCombat
         }
 
         internal bool IsResolved => phase == Phase.Escaped || phase == Phase.Destroyed;
+        internal bool IsDestroyed => phase == Phase.Destroyed || (health != null && !health.IsAlive);
         internal string Status => $"{phase}{(passedWithoutShot ? " / NO LOCK" : "")} | " +
             $"HP {(health != null ? health.Hp.ToString() : phase == Phase.Destroyed ? "0" : "-")} | " +
             $"{speed:F0} u/s | AAM {shots}/2";
@@ -241,6 +242,8 @@ namespace AirCombat
                 enemyMissiles, feedback, tuning, boundary, campaignBounds, campaignEntry);
         }
 
+        internal int DestroyedCount => running ? (alpha.IsDestroyed ? 1 : 0) +
+            (bravoStarted && bravo.IsDestroyed ? 1 : 0) : 0;
         internal bool IsResolved => running && alpha.IsResolved && !bravoPending &&
             (!bravoStarted || bravo.IsResolved);
         internal string Status

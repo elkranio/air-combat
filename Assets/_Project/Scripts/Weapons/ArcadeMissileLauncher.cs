@@ -30,6 +30,8 @@ namespace AirCombat
         private bool selected, heldLast = true;
         private float releasedUntil;
         private GUIStyle label;
+        private SortieStatistics sortieStatistics;
+        internal void BindSortieStatistics(SortieStatistics statistics) { sortieStatistics = statistics; }
 
         public string HudName => "AAM LAUNCHER";
         public string AmmoName => "GUIDED MISSILE";
@@ -111,9 +113,10 @@ namespace AirCombat
                 {
                     if (feedback != null) feedback.EmitMissileExhaust(from, to, ref coreDebt, ref cloudDebt);
                 });
+            var effective = sortieStatistics?.BeginAttack("AAM MISSILES");
             missile.Launch(target.transform, (point, hit) =>
             {
-                if (WeaponLock.Alive(target)) target.ApplyDamage(point, hitDamage);
+                if (WeaponLock.Alive(target) && target.ApplyDamage(point, hitDamage)) effective?.Invoke();
             }, terrainPoint =>
             {
                 if (feedback != null) feedback.EmitInterceptionBurst(terrainPoint, missile.transform.forward);
