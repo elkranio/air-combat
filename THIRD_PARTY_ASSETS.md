@@ -9,6 +9,7 @@ Preserve license files for **surviving assets** under `Assets/ThirdParty`. Clean
 | Kenney Skyboxes | Kenney / CC0 | https://kenney.nl/assets/skyboxes | Any retained skybox dependency |
 | Kenney City Kit Industrial | Kenney / CC0 | https://kenney.nl/assets/city-kit-industrial | Any retained city/industrial asset dependency |
 | Kenney City Kit Suburban | Kenney / CC0 | https://kenney.nl/assets/city-kit-suburban | Any retained city asset dependency |
+| Uber Stylized Water 1.1.6 | MatrixRex / MIT | https://github.com/MatrixRex/Uber-Stylized-Water/releases/tag/release/v1.1.6 | URP water shader, material presets and demo in `Assets/ThirdParty/Uber Stylized Water` |
 
 Original third-party files must not be redistributed without following their licenses. New B1 buildings will be independently modeled from references; photos are not meshes and must not be copied as assets without license permission. Removed historical sources remain in Git history.
 
