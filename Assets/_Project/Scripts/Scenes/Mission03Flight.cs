@@ -361,9 +361,7 @@ namespace AirCombat
                 Phase.Landing => "AUTOPILOT / LANDING",
                 Phase.Landed => "LANDING TEST COMPLETE / R TO RETRY",
                 Phase.Failed => failure + " / R TO RETRY",
-                _ => boundary.WarningLevel == 2 ? "RETURN TO COMBAT AREA" :
-                    boundary.WarningLevel == 1 ? "APPROACHING OPERATION BOUNDARY" :
-                    landing.ApproachVisible ? "ALIGN WITH LANDING CORRIDOR" : null
+                _ => landing.ApproachVisible ? "ALIGN WITH LANDING CORRIDOR" : null
             };
             if (message == null) return;
             if (messageStyle == null) messageStyle = new GUIStyle(GUI.skin.label)
@@ -372,7 +370,7 @@ namespace AirCombat
             var rect = new Rect(0f, Screen.height * (phase == Phase.Flight ? .085f : .84f), Screen.width, 42f);
             messageStyle.normal.textColor = new Color(.05f, .07f, .09f, .9f);
             GUI.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), message, messageStyle);
-            messageStyle.normal.textColor = phase == Phase.Failed || boundary.WarningLevel == 2
+            messageStyle.normal.textColor = phase == Phase.Failed
                 ? new Color(1f, .40f, .32f) : Color.white;
             GUI.Label(rect, message, messageStyle);
         }

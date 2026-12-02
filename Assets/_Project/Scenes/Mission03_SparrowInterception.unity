@@ -1722,6 +1722,10 @@ PrefabInstance:
       value: 640
       objectReference: {fileID: 0}
     - target: {fileID: 2999560883395447343, guid: cd38b7cdb2e78ff44947608ba34e5738, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.98768834
+      objectReference: {fileID: 0}
+    - target: {fileID: 2999560883395447343, guid: cd38b7cdb2e78ff44947608ba34e5738, type: 3}
       propertyPath: m_LocalRotation.x
       value: 0
       objectReference: {fileID: 0}
@@ -1732,10 +1736,6 @@ PrefabInstance:
     - target: {fileID: 2999560883395447343, guid: cd38b7cdb2e78ff44947608ba34e5738, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2999560883395447343, guid: cd38b7cdb2e78ff44947608ba34e5738, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.98768834
       objectReference: {fileID: 0}
     - target: {fileID: 2999560883395447343, guid: cd38b7cdb2e78ff44947608ba34e5738, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
@@ -1776,6 +1776,10 @@ PrefabInstance:
       value: 460
       objectReference: {fileID: 0}
     - target: {fileID: 2999560883395447343, guid: cd38b7cdb2e78ff44947608ba34e5738, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9612617
+      objectReference: {fileID: 0}
+    - target: {fileID: 2999560883395447343, guid: cd38b7cdb2e78ff44947608ba34e5738, type: 3}
       propertyPath: m_LocalRotation.x
       value: 0
       objectReference: {fileID: 0}
@@ -1786,10 +1790,6 @@ PrefabInstance:
     - target: {fileID: 2999560883395447343, guid: cd38b7cdb2e78ff44947608ba34e5738, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2999560883395447343, guid: cd38b7cdb2e78ff44947608ba34e5738, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.9612617
       objectReference: {fileID: 0}
     - target: {fileID: 2999560883395447343, guid: cd38b7cdb2e78ff44947608ba34e5738, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y

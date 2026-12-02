@@ -525,6 +525,11 @@ namespace AirCombat
                 { round.gameObject.SetActive(false); Destroy(round.gameObject); }
         }
 
+        private void OnDisable()
+        {
+            boundary?.Clear();
+        }
+
         private void OnDestroy()
         {
             escort?.Dispose();
