@@ -9,13 +9,14 @@ namespace AirCombat
     {
         [SerializeField] private Material baseline;
         [SerializeField] private Material[] presets;
-        private static readonly string[] Names = { "WATER04", "Murky", "Wavy", "Clear", "Wavy 2", "Tropical", "Genshin", "Anime", "Old School" };
+        private static readonly string[] Names = { "WATER04", "Clear Lite", "Genshin Lite", "Wavy Lite" };
         private MeshRenderer target;
         private Material original;
         private Material[] preview;
         private int current;
         private bool showPanel = true;
-        private static readonly int Planar = Shader.PropertyToID("_ENABLEPLANERREFLECTION");
+        // Preserve WATER07 serialized array: Clear, Genshin, Wavy 2.
+        private static readonly int[] SourceIndices = { 2, 5, 3 };
 
         public void Configure(Material flat, Material[] materials)
         {
@@ -27,12 +28,12 @@ namespace AirCombat
         {
             target = GetComponent<MeshRenderer>();
             if (!baseline || presets == null || presets.Length != 8)
-            { Debug.LogError("WATER07: missing comparison materials.", this); enabled = false; return; }
+            { Debug.LogError("WATER08: missing comparison materials.", this); enabled = false; return; }
             foreach (var m in presets)
                 if (!m || !m.shader || !m.shader.isSupported)
-                { Debug.LogError("WATER07: missing or unsupported Uber preset.", this); enabled = false; return; }
+                { Debug.LogError("WATER08: missing or unsupported Uber preset.", this); enabled = false; return; }
             original = target.sharedMaterial;
-            preview = new Material[8];
+            preview = new Material[SourceIndices.Length];
             Select(0);
         }
 
@@ -44,16 +45,51 @@ namespace AirCombat
                 int i = index - 1;
                 if (!preview[i])
                 {
-                    var copy = new Material(presets[i]) { name = presets[i].name + " (M04 preview)" };
-                    // No planar reflection volume in M04. Use probe fallback instead.
-                    if (copy.HasProperty(Planar)) copy.SetFloat(Planar, 0f);
-                    copy.DisableKeyword("_ENABLEPLANERREFLECTION");
+                    var copy = new Material(presets[SourceIndices[i]]) { name = Names[index] + " (M04 preview)" };
+                    Tune(copy, i);
                     preview[i] = copy;
                 }
                 target.sharedMaterial = preview[i];
             }
             current = index;
-            Debug.Log("WATER07: " + Names[current], this);
+            Debug.Log("WATER08: " + Names[current], this);
+        }
+
+        private static void Tune(Material m, int i)
+        {
+            // No displacement on the existing coarse plane; isolate animated normals.
+            foreach (string key in new[] { "_ENABLECAUSTICS", "_ENABLEREFRACTION", "_ENABLEPLANERREFLECTION",
+                "_ENABLESHORELINE", "_ENABLE_UNDERWATERLAYER", "_ENABLEWAVE" }) Toggle(m, key, false);
+            Toggle(m, "_ENABLENORMAL", true);
+            Set(m, "_Enable_SurfaceFoam", 0f);
+            Set(m, "_Enable_Intersection", 0f);
+            Set(m, "_DistanceMask_Start", 250f);
+            Set(m, "_DistanceMask_Fade", 150f);
+            Set(m, "_Water_Depth", 4f);
+            Set(m, "_Reflection_Strength", .05f);
+            Set(m, "_ShoreFade", 1f);
+            Set(m, "_ShoreFade_Smoothness", .22f);
+            Set(m, "_Normal_Scale", i == 0 ? .25f : i == 1 ? .35f : .5f);
+            Set(m, "_Normal_Pan", i == 0 ? .09f : i == 1 ? .11f : .15f);
+            Set(m, "_Normal_Strength", i == 0 ? .16f : i == 1 ? .24f : .35f);
+            Set(m, "_Normal_DistanceStrength", i == 0 ? .10f : i == 1 ? .16f : .22f);
+            Set(m, "_Specular_Size", .25f);
+            Set(m, "_Specular_Spread", .15f);
+            Set(m, "_Specular_Hardness", .3f);
+            m.SetColor("_Specular_Color", new Color(1.3f, 1.3f, 1.3f, 1f));
+            m.SetColor("_Color_Shallow", new Color(.30f, .62f, .69f, 1f));
+            m.SetColor("_Color_Deep", new Color(.16f, .39f, .52f, 1f));
+        }
+
+        private static void Set(Material m, string property, float value)
+        {
+            if (m.HasProperty(property)) m.SetFloat(property, value);
+        }
+
+        private static void Toggle(Material m, string keyword, bool on)
+        {
+            Set(m, keyword, on ? 1f : 0f);
+            if (on) m.EnableKeyword(keyword); else m.DisableKeyword(keyword);
         }
 
         private void Update()
@@ -66,20 +102,16 @@ namespace AirCombat
             else if (k.digit1Key.wasPressedThisFrame) Select(1);
             else if (k.digit2Key.wasPressedThisFrame) Select(2);
             else if (k.digit3Key.wasPressedThisFrame) Select(3);
-            else if (k.digit4Key.wasPressedThisFrame) Select(4);
-            else if (k.digit5Key.wasPressedThisFrame) Select(5);
-            else if (k.digit6Key.wasPressedThisFrame) Select(6);
-            else if (k.digit7Key.wasPressedThisFrame) Select(7);
-            else if (k.digit8Key.wasPressedThisFrame) Select(8);
+
         }
 
         private void OnGUI()
         {
             if (!showPanel || preview == null) return;
             GUI.Box(new Rect(12, 12, 366, 88), GUIContent.none);
-            GUI.Label(new Rect(22, 18, 346, 21), "WATER07 / " + current + " - " + Names[current] + "   (F8 hide)");
-            GUI.Label(new Rect(22, 39, 346, 21), "0 Flat   1 Murky   2 Wavy   3 Clear   4 Wavy 2");
-            GUI.Label(new Rect(22, 60, 346, 21), "5 Tropical   6 Genshin   7 Anime   8 Old School");
+            GUI.Label(new Rect(22, 18, 346, 21), "WATER08 / " + current + " - " + Names[current] + "   (F8 hide)");
+            GUI.Label(new Rect(22, 39, 346, 21), "0 Flat   1 Clear Lite");
+            GUI.Label(new Rect(22, 60, 346, 21), "2 Genshin Lite   3 Wavy Lite");
         }
 
         private void OnDisable()
