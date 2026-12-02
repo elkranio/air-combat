@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace AirCombat
 {
-    // M02 timing trial. Visual deployment only; no SAM arming or objectives yet.
+    // M02 sortie, encounter timing, primary objectives and assisted recovery.
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-40)]
     public sealed class Mission02RouteTrial : MonoBehaviour, IFlightSessionEncounter, IPlayerEngineAudioContext
@@ -71,9 +72,14 @@ namespace AirCombat
         private Vector3 runwayPosition;
         private Quaternion runwayRotation, visualRest;
         private ScriptedTakeoff takeoff;
+        private ScriptedLanding landing;
+        private const int RequiredWarehouseCount = 3;
+        private readonly List<DepotBuildingTarget> warehouses = new List<DepotBuildingTarget>();
+        private bool landingTestOnly;
+        private string optionalAtLanding;
         private MissionBoundaryGuard boundary;
         private MissionFlightSafety safety;
-        private enum Phase { Ready, Takeoff, Flight, Failed, Range }
+        private enum Phase { Ready, Takeoff, Flight, Failed, Range, Landing, Landed }
         private Phase phase;
         private bool bound, handover;
         private float elapsed, timeA = -1f, timeB = -1f, timeC = -1f, timeAfterC = -1f;
@@ -98,6 +104,7 @@ namespace AirCombat
             Phase.Ready => PlayerEnginePhase.Ready,
             Phase.Takeoff => PlayerEnginePhase.Takeoff,
             Phase.Flight => PlayerEnginePhase.Flight,
+            Phase.Landing => PlayerEnginePhase.Landing,
             _ => PlayerEnginePhase.Silent
         };
 
@@ -115,6 +122,30 @@ namespace AirCombat
         {
             position = default;
             return escort != null && escort.TryGetPosition(index, out position);
+        }
+
+        private int DestroyedWarehouses
+        {
+            get
+            {
+                int count = 0;
+                foreach (var building in warehouses)
+                    if (building != null && building.IsDestroyed) count++;
+                return count;
+            }
+        }
+
+        // Escort and both cargo sites are not gates for primary success.
+        private bool PrimaryComplete => convoy != null && convoy.AliveCount == 0 &&
+            warehouses.Count == RequiredWarehouseCount && DestroyedWarehouses == RequiredWarehouseCount;
+
+        private bool LandingAvailable => PrimaryComplete || (cheats != null && cheats.AllowEarlyLanding);
+
+        private Vector3? ReturnNavigationPoint()
+        {
+            if (!bound || !isActiveAndEnabled || phase != Phase.Flight || !flight.enabled ||
+                !playerHealth.IsAlive || !LandingAvailable || landing == null) return null;
+            return landing.NavigationPoint;
         }
 
         private bool BuildConvoy()
@@ -191,6 +222,10 @@ namespace AirCombat
             hitFeedback = gameObject.AddComponent<CombatHitFeedback>();
             hitFeedback.Bind(view);
             hitFeedback.Track(playerHealth, true);
+            // M02 uses the same authored C6 Airfield_B runway as M01.
+            var landingRunway = Mission01RunwayGeometry.Resolve(transform, runwayPosition, runwayRotation, 150f);
+            landing = new ScriptedLanding(transform, landingRunway, visualRest, operationBounds,
+                150f, 350f, 1f, 550f, 15f, 1f, 65f, 65f);
             bound = true;
         }
 
@@ -200,6 +235,7 @@ namespace AirCombat
             if (hud != null)
             {
                 hud.BindOperationBoundary(boundary);
+                if (hud.Marker != null) hud.Marker.BindNavigationTarget(ReturnNavigationPoint);
                 TerrainCollisionWarning.Create(hud.transform, flight, view);
             }
             Restart();
@@ -208,16 +244,24 @@ namespace AirCombat
         public void Restart()
         {
             if (!bound) return;
+            landing.Clear(); boundary.Clear();
+            landingTestOnly = false; optionalAtLanding = null;
             flight.enabled = false; trigger.enabled = false;
             nurs.ResetMagazine();
             foreach (var gun in aircraft.GetComponentsInChildren<AutocannonWeapon>()) gun.ResetContinuous(Time.time);
             ClearRounds();
             hitFeedback.ResetEffects();
             cargoEvacuation?.Clear();
-            // Reset only targets owned by this scene, including the BD02 preview instances.
+            // Reset scene-owned targets; cache only active authored warehouses for the sortie.
+            warehouses.Clear();
             foreach (var root in gameObject.scene.GetRootGameObjects())
                 foreach (var building in root.GetComponentsInChildren<DepotBuildingTarget>(true))
+                {
                     building.ResetTarget();
+                    if (building.isActiveAndEnabled) warehouses.Add(building);
+                }
+            if (!carryallFiringRange && warehouses.Count != RequiredWarehouseCount)
+                Debug.LogError($"M02 RTB: expected {RequiredWarehouseCount} active warehouse targets, found {warehouses.Count}.", this);
             escort?.Dispose(); escort = null;
             playerHealth.ResetHealth();
             rangeAimAtCargo = false;
@@ -402,6 +446,8 @@ namespace AirCombat
             }
             if (phase == Phase.Takeoff)
                 handover = takeoff.Tick(Time.deltaTime, flight.CruiseSpeed, 2.2f, 2.5f, 78f, 18f);
+            else if (phase == Phase.Landing && landing.TickLanding(aircraft, visual, Time.deltaTime))
+                phase = Phase.Landed;
         }
 
         private void EnterFlight()
@@ -445,17 +491,39 @@ namespace AirCombat
                 float lastOptional = twoPartRoute ? timeC2 : timeC;
                 if (lastOptional >= 0f && timeAfterC < 0f) timeAfterC = sortieTime - lastOptional;
             }
+            TickLandingApproach();
         }
 
-        private void Fail(Vector3 stop, string reason)
+        private void TickLandingApproach()
         {
-            aircraft.position = stop;
+            if (!Application.isFocused || !flight.enabled || !playerHealth.IsAlive)
+            { landing.Clear(); return; }
+            if (!landing.TickApproach(aircraft, visual, flight.CurrentSpeed, LandingAvailable, Time.deltaTime)) return;
+            landingTestOnly = !PrimaryComplete;
+            if (!landingTestOnly && cargoEvacuation != null && cargoEvacuation.Active)
+                optionalAtLanding = cargoEvacuation.Succeeded ? "OPTIONAL COMPLETE / BOTH CARGO DESTROYED" :
+                    cargoEvacuation.Failed ? "OPTIONAL FAILED / CARGO ESCAPED" : "OPTIONAL NOT COMPLETED";
+            phase = Phase.Landing;
+            boundary.Clear();
+            StopCombat();
+            // Preserve the result before disposing the remaining optional actors.
+            cargoEvacuation?.Clear();
+        }
+
+        private void StopCombat()
+        {
             flight.enabled = false; boost.enabled = false; trigger.enabled = false;
             nurs?.ResetMagazine(); ClearRounds();
             escort?.Stop();
             convoy?.StopSam();
             flames?.SetManeuverFlames(false);
-            boundary.Clear(); failure = reason; phase = Phase.Failed;
+        }
+
+        private void Fail(Vector3 stop, string reason)
+        {
+            aircraft.position = stop;
+            StopCombat();
+            landing?.Clear(); boundary.Clear(); failure = reason; phase = Phase.Failed;
         }
 
         private float Distance(Vector3 p) => Vector2.Distance(new Vector2(p.x, p.z), new Vector2(aircraft.position.x, aircraft.position.z));
@@ -492,6 +560,8 @@ namespace AirCombat
             GUI.Label(new Rect(22f, 158f, 450f, 22f), $"All Pickets down {Split(clearedTime)} | B ETA {(convoy != null && convoy.AliveCount > 0 && convoySpeed > 0f ? convoy.RemainingDistance / convoySpeed : 0f):F1}s", textStyle);
             GUI.Label(new Rect(22f, 181f, 470f, 22f), $"{EscortStatus} | Down {Split(escortClearedTime)} | All down {Split(allClearedTime)}", textStyle);
             GUI.Label(new Rect(22f, 204f, 470f, 22f), DeploymentStatus, textStyle);
+            int picketsDown = convoy != null ? ConvoyMarchPreview.Count - convoy.AliveCount : 0;
+            GUI.Label(new Rect(22f, 227f, 470f, 22f), $"PRIMARY / Pickets {picketsDown}/{ConvoyMarchPreview.Count} | Warehouses {DestroyedWarehouses}/{RequiredWarehouseCount}", textStyle);
             if (picketSamActive && convoy != null)
             {
                 GUI.Box(new Rect(12f, 255f, 490f, 29f), GUIContent.none);
@@ -507,6 +577,27 @@ namespace AirCombat
             }
             DrawPoint(a, "A"); DrawPoint(b, "B"); DrawPoint(c, twoPartRoute ? "C1" : "C");
             if (twoPartRoute) DrawPoint(c2, "C2");
+            DrawLandingStatus();
+        }
+
+        private void DrawLandingStatus()
+        {
+            string message;
+            if (phase == Phase.Flight && LandingAvailable)
+                message = landing.ApproachVisible ?
+                    (landing.ApproachAligned ? "HOLD COURSE / LANDING CAPTURE" : "ALIGN WITH LANDING CORRIDOR") :
+                    (PrimaryComplete ? "PRIMARY COMPLETE / RETURN TO BASE" : "LANDING TEST / RETURN TO BASE");
+            else if (phase == Phase.Landing) message = "AUTOPILOT / LANDING";
+            else if (phase == Phase.Landed) message = landingTestOnly ? "LANDING TEST COMPLETE / R TO RETRY" : "MISSION COMPLETE / R TO RETRY";
+            else return;
+
+            float width = Mathf.Min(Screen.width * .9f, 660f);
+            bool showOptional = phase == Phase.Landed && optionalAtLanding != null;
+            var box = new Rect((Screen.width - width) * .5f, Screen.height * .76f, width, showOptional ? 60f : 34f);
+            GUI.Box(box, GUIContent.none);
+            GUI.Label(new Rect(box.x, box.y, width, 34f), message, pointStyle);
+            if (showOptional)
+                GUI.Label(new Rect(box.x, box.y + 31f, width, 26f), optionalAtLanding, pointStyle);
         }
 
         private void DrawPoint(Vector3 point, string label)
@@ -521,17 +612,20 @@ namespace AirCombat
         {
             if (aircraft == null) return;
             foreach (var round in FindObjectsByType<BallisticProjectile>())
-                if (round.IsOwnedBy(aircraft))
+                if (round.gameObject.scene == gameObject.scene && round.IsOwnedBy(aircraft))
                 { round.gameObject.SetActive(false); Destroy(round.gameObject); }
         }
 
         private void OnDisable()
         {
+            landing?.Clear();
             boundary?.Clear();
         }
 
         private void OnDestroy()
         {
+            if (hud != null && hud.Marker != null) hud.Marker.BindNavigationTarget(null);
+            landing?.Dispose();
             escort?.Dispose();
             convoy?.Dispose();
             boundary?.Dispose();

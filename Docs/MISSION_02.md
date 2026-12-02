@@ -1,12 +1,14 @@
 # Mission02 — Convoy Interdiction
 
-Gameplay slice accepted for now (2026-11-27). Source of truth: `Assets/_Project/Scenes/Mission02_ConvoyInterdiction.unity`, `Mission02RouteTrial`, `Mission02CargoEvacuation`, `ConvoyMarchPreview`, `Mission02ConvoyEscort`, `CarryallEvacuationSite`. No scene regeneration or historical authoring menus required. Editor-only; final mission completion/landing/debrief/rewards remain deferred.
+Gameplay slice accepted for now (2026-11-27). Source of truth: `Assets/_Project/Scenes/Mission02_ConvoyInterdiction.unity`, `Mission02RouteTrial`, `Mission02CargoEvacuation`, `ConvoyMarchPreview`, `Mission02ConvoyEscort`, `CarryallEvacuationSite`. No scene regeneration or historical authoring menus required. Editor-only; M02-RTB01 adds primary completion, RTB and assisted landing; Play Mode acceptance pending. Final debrief/rewards remain deferred.
 
 ## Full sortie and debug modes
 
 Saved scene (2026-12-02): `Base Assault Trial`, `Base Deployment Trial`, `Carryall Firing Range` and `Compact Depot Defense` OFF; `Picket Sam Enabled` and `Escort Enabled` ON. Cargo `Test Site = Full Sortie`, `Hold Test Aircraft` OFF. Player `skipTakeoff` and `tripleSpeed` overrides are OFF. W to take off normally. Lynx at Y78, AC01 + NURS. Tab pauses, R rebuilds encounter. No player AAM here. Shared boundary HUD restored by BOUNDARY01: caution 250, critical 100, distance banner and audio, clear on disable/retry.
 
-Primary design: destroy six mobile Pickets (and clear supporting enemy combatants as applicable; final scoring/completion not implemented). Intercept convoy while mobile for an easier fight or pursue optional cargo first and face deployed defenses. Two Wardens independently patrol/escort. User completed the distributed base assault on first isolated attempt; retain current balance for now. Full-sortie replay has no checkpoint/lives; optional success must not be free.
+Primary objective: destroy all six mobile Pickets and all three active warehouse targets. Intercept convoy while mobile for an easier fight or pursue optional cargo first and face deployed defenses. Two Wardens independently patrol/escort; their destruction and C1/C2 are not required for RTB. User completed the distributed base assault on first isolated attempt; retain current balance for now. Full-sortie replay has no checkpoint/lives; optional success must not be free.
+
+M02-RTB01: primary counters in diagnostic HUD; after completion the existing navigation marker points to the home runway. Enter its approach corridor and hold the aligned course to capture the shared `ScriptedLanding` autopilot (M01 runway geometry, M01/M03 landing defaults). Combat stops at capture; C1/C2 outcome is retained before optional actors are cleared. Touchdown displays MISSION COMPLETE and optional outcome; R retries and resets all targets. Existing Allow Early Landing cheat permits a landing test, not primary victory. Test no early normal capture, all six Pickets/three warehouses, surviving escort, optional success/failure/skip, approach, touchdown, and R during/after landing.
 
 | Trial | Use |
 | --- | --- |
@@ -40,6 +42,6 @@ Carryall cruise 60, acceleration 20, reserve dispatch delay 60 s after unloaded 
 
 ## Deferred
 
-Campaign victory/RTB/landing and results, radio lines, exact final timing/difficulty, art polish. Do not present diagnostic cargo outcomes as finished campaign progression. Timer UX: exact digits debug-only, future event-driven tactical radio. Shared engine audio already installed in M02 (AUD02).
+Final debrief, scoring/rewards and campaign progression, radio lines, exact final timing/difficulty, art polish. Do not present diagnostic cargo outcomes as finished campaign progression. Timer UX: exact digits debug-only, future event-driven tactical radio. Shared engine audio already installed in M02 (AUD02).
 
 Historical art, depot, route, evacuation and audio atoms: [snapshot index](Archive/README.md).
