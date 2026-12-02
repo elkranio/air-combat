@@ -30,13 +30,13 @@ AC01 nose-forward physical burst rounds, independent of cursor. AC02 continuous/
 | 4 | Convoy | Straight six mobile Pickets and optional two Wardens, NURS |
 | 5 | Interceptor | Current IN02 single fast interceptor, two staggered AAM, vulnerable breakaway and escape |
 
-Do not reorder enum IDs. [IN02 tuning and test](Docs/IN_02_INTERCEPTOR_PASS.md). Hostile AAM warnings/audio precede actual launch; kills cancel pending hostile shot but not its already launched AAM (SAM lifetime differs). Reset cancels owned live projectiles and cleans radar/FX.
+Do not reorder enum IDs. [IN02 tuning and test](Docs/IN_02_INTERCEPTOR_PASS.md). Hostile AAM warnings/audio precede actual launch; kills cancel pending hostile shots but not already launched AAMs. Mobile Picket SAMs likewise survive launcher death, including their pitch-over phase (PICKET-SAM01). Reset cancels owned live projectiles and cleans radar/FX.
 
 ## Campaign
 
 M01: six live SAMs, three required Watchers, optional Overlord (destruction or escape), objective-gated assisted RTB/landing. [M01](Docs/MISSION_01.md).
 
-M02: six Pickets march, branch into fixed slots, park/unfold/arm; two Wardens escort. AC01/NURS; base defenses distributed BD07. Two optional cargo targets both must be destroyed; either escape fails optional. Empty Carryall kills no reward; one reserve with intact cargo. See [M02](Docs/MISSION_02.md) for timing, debug modes and outcomes. M02 mission-end presentation still unfinished.
+M02: six Pickets march, branch into fixed slots, park/unfold/arm; two Wardens escort. AC01/NURS; base defenses distributed BD07. Two optional cargo targets both must be destroyed; either escape fails optional. Empty Carryall kills count as air kills but not optional cargo success; one reserve with intact cargo. See [M02](Docs/MISSION_02.md) for timing, debug modes and outcomes. M02 assisted landing and shared STAT02 results card confirmed in Play Mode.
 
 One aircraft, one sortie, no extra lives/checkpoints planned; optional tasks may compete with primary objectives. Terrain has explicit aircraft collision and projectile blocking, warning cues; operation boundary fails sortie. M01–M03 share the amber/red boundary banner with distance and the existing warning audio; the mission owns the failure response. Aircraft collision/evasion penalties removed from campaign. M03 working design is [here](Docs/MISSION_03.md).
 

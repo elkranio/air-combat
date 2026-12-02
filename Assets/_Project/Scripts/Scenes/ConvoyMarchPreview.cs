@@ -226,12 +226,20 @@ namespace AirCombat
             if (site == null) return;
             radar?.Unregister(site);
             site.SetArmed(false);
-            site.CancelProjectiles();
+            // Vehicle death only stops acquisition and future launches.
+            // Already emitted missiles are independent scene actors.
         }
 
         internal void StopSam()
         {
-            for (int i = 0; i < Count; i++) DisarmSam(i);
+            // Encounter shutdown/retry must also clear missiles launched by
+            // destroyed Pickets: their inactive controllers retain ownership.
+            for (int i = 0; i < Count; i++)
+            {
+                DisarmSam(i);
+                var site = samSites[i];
+                if (site != null) site.CancelProjectiles();
+            }
         }
 
         internal string SamStatus

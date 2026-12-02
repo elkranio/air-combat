@@ -1,6 +1,6 @@
 # Mission02 — Convoy Interdiction
 
-Gameplay slice accepted for now (2026-11-27). Source of truth: `Assets/_Project/Scenes/Mission02_ConvoyInterdiction.unity`, `Mission02RouteTrial`, `Mission02CargoEvacuation`, `ConvoyMarchPreview`, `Mission02ConvoyEscort`, `CarryallEvacuationSite`. No scene regeneration or historical authoring menus required. Editor-only; M02-RTB01 adds primary completion, RTB and assisted landing; Play Mode acceptance pending. Final debrief/rewards remain deferred.
+Gameplay slice accepted for now (2026-11-27). Source of truth: `Assets/_Project/Scenes/Mission02_ConvoyInterdiction.unity`, `Mission02RouteTrial`, `Mission02CargoEvacuation`, `ConvoyMarchPreview`, `Mission02ConvoyEscort`, `CarryallEvacuationSite`. No scene regeneration or historical authoring menus required. Editor-only; M02-RTB01 adds primary completion, RTB and assisted landing; full sortie and STAT02 results card confirmed in Play Mode. Final debrief polish/rewards remain deferred.
 
 ## Full sortie and debug modes
 
@@ -24,7 +24,7 @@ Base Assault overrides base deployment, cargo test pose and Start Airborne. Rang
 
 Six Pickets, spacing 30, march speed 24. Vehicles keep their slot when losses occur. BD07 distributed defense: slots 1–2 near buildings as before; 3–4 branch 360 units before B (+180/-145 lateral), 5–6 branch 850 units before B (+190/-135). Park then unfold then arm. Outer pairs become active earlier, with less overlap than compact layout. Two Wardens keep independent acquisition delays and patrol the convoy/base. Existing building targets and destructible warehouses are retained.
 
-Mobile Picket 2 HP, SAM template range 430, lock 2 s, reload 5 s, warning .65 s. Existing rail and missile physics; no shots during march, radar contact swaps on arm. Death cancels owned live SAM missiles. R clears actors, shots and effects. At BD06 start closest Picket is ~520 units away. Keep BD07; no additional move or weapon nerf unless later playtests justify it.
+Mobile Picket 2 HP, SAM template range 430, lock 2 s, reload 5 s, warning .65 s. Existing rail and missile physics; no shots during march, radar contact swaps on arm. PICKET-SAM01: death cancels acquisition and future launches, but already emitted SAMs continue independently through pitch-over and flight. R, landing capture, mission failure and encounter disposal still clear owned missiles, including shots from inactive destroyed vehicles. Verify in Play Mode. At BD06 start closest Picket is ~520 units away. Keep BD07; no additional move or weapon nerf unless later playtests justify it.
 
 ## C1/C2 optional evacuation
 
