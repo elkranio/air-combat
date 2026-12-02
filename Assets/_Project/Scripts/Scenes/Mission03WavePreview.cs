@@ -95,7 +95,7 @@ namespace AirCombat
             SceneManager.MoveGameObjectToScene(actor.gameObject, prop.gameObject.scene);
             actor.name = $"M03 / UD01 Moth {++spawned:00}";
             actor.InstallMothVisual(visualPrefab);
-            actor.Begin(clip);
+            actor.Begin(clip, feedback);
             live.Add(new Entry { Actor = actor, Prop = prop });
             radar.Register(actor);
             aam.Register(actor);

@@ -125,7 +125,7 @@ namespace AirCombat
                     UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(target.gameObject, demoSite.gameObject.scene);
                     target.InstallMothVisual(mothVisualPrefab);
                 }
-                target.Begin(lane);
+                target.Begin(lane, diveTrial ? feedback : null);
                 live.Add(target);
                 radar.Register(target);
                 if (aam != null) aam.Register(target);

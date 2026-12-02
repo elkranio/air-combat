@@ -324,7 +324,14 @@ namespace AirCombat
             wrecks.Clear();
         }
 
-        // Interception targets detonate in place instead of creating a fighter wreck.
+        // Accepted hit feedback, independent of the later ground explosion.
+        internal void EmitInterceptionHit(Vector3 point, Vector3 forward)
+        {
+            EmitBurst(point, forward, false, true);
+            EmitPuffs(point, false);
+        }
+
+        // Interception/impact burst; callers decide when to detonate.
         public void EmitInterceptionBurst(Vector3 point, Vector3 forward)
         {
             EmitBurst(point, forward, true, true);
