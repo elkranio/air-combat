@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 namespace AirCombat
 {
-    // One authored arcade encounter. Uses fictional scene props and the existing
+    // Two authored arcade waves. Uses fictional scene props and the existing
     // Sandbox flight and dive animation; no objective manager or enemy AI here.
     internal sealed class Mission03WavePreview
     {
@@ -17,18 +17,20 @@ namespace AirCombat
         private readonly float altitude, spacing;
         private readonly Rect bounds;
         // Game-only preview pacing: three repetitions of the existing animation clips.
-        private const int PreviewCount = 9;
+        private const int PreviewCount = 9, SecondCount = 12;
+        internal const float SecondWaveAt = 30f;
         private const float PreviewSpawnInterval = 1.15f;
         private readonly List<Entry> live = new List<Entry>(PreviewCount);
         private readonly CruiseMissileWrecks wrecks = new CruiseMissileWrecks();
         private float spawnClock;
-        private int total, spawned, down, saves, impacts;
+        private int total, spawned, down, firstDown, saves, impacts;
         private bool started;
 
         private sealed class Entry
         {
             public CruiseMissileTarget Actor;
             public BuildingDestructionTrial Prop;
+            public bool SecondWave;
         }
 
         internal Mission03WavePreview(Mission03PowerComplex site, CruiseMissileTarget prefab,
@@ -43,7 +45,7 @@ namespace AirCombat
 
         internal bool IsComplete => started && total > 0 && spawned == total && live.Count == 0;
         internal bool AllDown => IsComplete && down == total;
-        internal int TargetCount => PreviewCount;
+        internal int TargetCount => PreviewCount + SecondCount;
         internal int DestroyedCount
         {
             get
@@ -56,7 +58,7 @@ namespace AirCombat
         }
 
         internal string Status => !started ? "WAVE 1 / READY" :
-            $"WAVE 1 / {down}/{total} DOWN / {saves} DIVE SAVES / {impacts} IMPACTS / {live.Count} LIVE" +
+            $"W1 {firstDown}/{PreviewCount} | W2 {down - firstDown}/{SecondCount} DOWN / {saves} SAVES / {impacts} IMPACTS / {live.Count} LIVE" +
             (spawned < total ? $" / {total - spawned} QUEUED" :
                 live.Count == 0 ? " / COMPLETE" : "");
 
@@ -64,7 +66,7 @@ namespace AirCombat
         {
             Clear();
             started = true;
-            total = PreviewCount;
+            total = TargetCount;
             SpawnNext();
             spawnClock = PreviewSpawnInterval;
             Physics.SyncTransforms();
@@ -73,7 +75,9 @@ namespace AirCombat
         private void SpawnNext()
         {
             var props = site.Targets;
-            int i = spawned % props.Count;
+            bool secondWave = spawned >= PreviewCount;
+            int waveIndex = secondWave ? spawned - PreviewCount : spawned;
+            int i = waveIndex % props.Count;
             var prop = props[i];
             // Hand-authored arcade animation based on the M03 composition sketch.
             // Decorative sites have no effect on actor behavior.
@@ -91,17 +95,28 @@ namespace AirCombat
             mark.y = altitude;
             var clip = new[] { start, scenicA, scenicB, scenicC, scenicD, scenicE,
                 mark + Vector3.forward * 300f, mark + Vector3.forward * 120f };
+            if (secondWave)
+            {
+                // Four staggered rows of three. Every actor has a straight approach
+                // to its assigned power-site prop and uses the existing terminal dive.
+                Vector3 entry = Scenic(.90f, .89f, 0f, 0f);
+                Vector3 approach = Vector3.ProjectOnPlane(mark - entry, Vector3.up).normalized;
+                Vector3 lateral = Vector3.Cross(Vector3.up, approach);
+                int row = waveIndex / props.Count;
+                start = entry - approach * (row * 45f) + lateral * (side * spacing);
+                clip = new[] { start, mark - (mark - start).normalized * 120f };
+            }
             var actor = Object.Instantiate(prefab, start, Quaternion.identity);
             SceneManager.MoveGameObjectToScene(actor.gameObject, prop.gameObject.scene);
             actor.name = $"M03 / UD01 Moth {++spawned:00}";
             actor.InstallMothVisual(visualPrefab);
             actor.Begin(clip, feedback);
-            live.Add(new Entry { Actor = actor, Prop = prop });
+            live.Add(new Entry { Actor = actor, Prop = prop, SecondWave = secondWave });
             radar.Register(actor);
             aam.Register(actor);
         }
 
-        internal void Tick(float dt)
+        internal void Tick(float dt, float sortieTime)
         {
             if (!started) return;
             wrecks.Tick(dt, feedback);
@@ -113,6 +128,7 @@ namespace AirCombat
                 if (!actor.Alive)
                 {
                     down++;
+                    if (!entry.SecondWave) firstDown++;
                     if (actor.IsDiving) saves++;
                     Remove(i, true);
                     continue;
@@ -132,7 +148,7 @@ namespace AirCombat
                 else feedback?.EmitInterceptionBurst(actor.transform.position, actor.transform.forward);
                 Remove(i);
             }
-            if (spawned < total)
+            if (spawned < PreviewCount)
             {
                 spawnClock -= Mathf.Max(0f, dt);
                 if (spawnClock <= 0f)
@@ -141,6 +157,8 @@ namespace AirCombat
                     spawnClock = PreviewSpawnInterval;
                 }
             }
+            if (spawned == PreviewCount && sortieTime >= SecondWaveAt)
+                while (spawned < total) SpawnNext();
             if (live.Count > 0) Physics.SyncTransforms();
         }
 
@@ -166,7 +184,7 @@ namespace AirCombat
             for (int i = live.Count - 1; i >= 0; i--) Remove(i);
             wrecks.Clear();
             started = false;
-            total = spawned = down = saves = impacts = 0;
+            total = spawned = down = firstDown = saves = impacts = 0;
             spawnClock = 0f;
         }
     }

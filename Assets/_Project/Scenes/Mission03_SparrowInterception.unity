@@ -1260,8 +1260,12 @@ MonoBehaviour:
   waveTargetPrefab: {fileID: 8176654010010000020, guid: 69cd2d1011a85dce9593357073f49dbc, type: 3}
   mothVisualPrefab: {fileID: 8100100000000000001, guid: 461f726aabf4212f1d14a29124d0862f, type: 3}
   waveSpacing: 55
+  overlordPrefab: {fileID: 798103821, guid: 4e9930e7d4bb4b8cbd85a539d7f451af, type: 3}
+  overlordEntry: {x: 1020, y: 900}
+  overlordExit: {x: 420, y: -1090}
+  overlordChargeSeconds: 6
   interceptorPrefab: {fileID: 585073388258483318, guid: 0ca69e2e1dc70e44ea012bf38b3d7521, type: 3}
-  interceptorEntry: {x: 950, y: 750}
+  interceptorEntry: {x: 1320, y: 1000}
   interceptorWingmanDelay: 2
   interceptorWingmanOffset: 120
   interceptorPass:

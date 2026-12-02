@@ -6,20 +6,25 @@ namespace AirCombat
     // Flight lifecycle and shared aircraft systems. Wave presentation is owned separately.
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-40)]
-    public sealed class Mission03Flight : MonoBehaviour, IFlightSessionEncounter, IPlayerEngineAudioContext
+    public sealed class Mission03Flight : MonoBehaviour, IFlightSessionEncounter, IPlayerEngineAudioContext, IAirTargetFlightContext
     {
         [SerializeField] private CombatHud hud;
         [SerializeField] private Renderer ground;
         [SerializeField] private Transform runway;
         [SerializeField] private Rect operationBounds = new Rect(-1500f, -1200f, 3000f, 2400f);
         [SerializeField, Min(1f)] private float cruiseAltitude = 78f;
-        [Header("M03 / first arcade wave preview")]
+        [Header("M03 / two-wave arcade preview")]
         [SerializeField] private CruiseMissileTarget waveTargetPrefab;
         [SerializeField] private GameObject mothVisualPrefab;
         [SerializeField, Range(20f, 100f)] private float waveSpacing = 55f;
+        [Header("M03 / optional Overlord transit")]
+        [SerializeField] private OverlordTarget overlordPrefab;
+        [SerializeField] private Vector2 overlordEntry = new Vector2(1020f, 900f);
+        [SerializeField] private Vector2 overlordExit = new Vector2(420f, -1090f);
+        [SerializeField, Min(.1f)] private float overlordChargeSeconds = 6f;
         [Header("M03 / IN02 arcade encounter")]
         [SerializeField] private GameObject interceptorPrefab;
-        [SerializeField] private Vector2 interceptorEntry = new Vector2(950f, 750f);
+        [SerializeField] private Vector2 interceptorEntry = new Vector2(1320f, 1000f);
         [SerializeField, Min(0f)] private float interceptorWingmanDelay = 2f;
         [SerializeField, Min(0f)] private float interceptorWingmanOffset = 120f;
         [SerializeField] private InterceptorPassTrial.Settings interceptorPass = new InterceptorPassTrial.Settings();
@@ -57,6 +62,9 @@ namespace AirCombat
         private Camera view;
         internal Mission03PowerComplex PowerComplex { get; private set; }
         private Mission03WavePreview wave;
+        private OverlordTarget overlord;
+        private AirTargetCombatEffects overlordEffects;
+        private bool overlordSpawnAttempted;
         private InterceptorPairTrial interceptors;
         private EnemyMissileStressTest interceptorThreats;
         private bool interceptorAttempted, interceptorStarted, interceptorResolved;
@@ -68,9 +76,9 @@ namespace AirCombat
         private SortieStatistics statistics;
         private SortieResult results;
         private GUIStyle messageStyle;
-        private float sortieTime;
-        private string SortieTiming => wave != null && wave.IsComplete
-            ? $"SORTIE {sortieTime:F1}s / {(wave.AllDown ? "LAST TARGET DOWN" : "WAVE RESOLVED / NOT ALL DOWN")}"
+        private float sortieTime, waveResolvedAt;
+        private string SortieTiming => waveResolvedAt >= 0f
+            ? $"SORTIE {sortieTime:F1}s / WAVES RESOLVED {waveResolvedAt:F1}s"
             : $"SORTIE {sortieTime:F1}s";
         private const float Roll = 2.2f, Climb = 2.5f, MaxPitch = 18f;
 
@@ -148,6 +156,8 @@ namespace AirCombat
                 wave = new Mission03WavePreview(PowerComplex, waveTargetPrefab, mothVisualPrefab,
                     radar, missiles, feedback, cruiseAltitude, operationBounds, waveSpacing);
             else Debug.LogError("M03: wave preview is missing a game prop or prefab.", this);
+            if (overlordPrefab != null) overlordEffects = new AirTargetCombatEffects(transform, aircraft, view);
+            else Debug.LogError("M03: missing Overlord combat prefab.", this);
             if (interceptorPrefab != null)
             {
                 interceptorThreats = gameObject.AddComponent<EnemyMissileStressTest>();
@@ -198,6 +208,9 @@ namespace AirCombat
             statistics = new SortieStatistics();
             statistics.BindWeapons(trigger);
             results = null;
+            ClearOverlord();
+            overlordEffects?.Reset();
+            overlordSpawnAttempted = false;
             wave?.Clear();
             interceptors?.Clear();
             if (interceptorThreats != null) interceptorThreats.ResetTest();
@@ -216,6 +229,7 @@ namespace AirCombat
             aircraft.SetPositionAndRotation(spawn, spawnRotation); visual.localRotation = visualRest;
             takeoff.ResetTimer(); handover = false; failure = null; phase = Phase.Ready;
             sortieTime = 0f;
+            waveResolvedAt = -1f;
             PowerComplex?.ResetTargets();
             hud.gameObject.SetActive(false);
 #if UNITY_EDITOR
@@ -257,9 +271,15 @@ namespace AirCombat
             }
             else if (phase == Phase.Flight)
             {
-                if (wave != null && !wave.IsComplete) sortieTime += Time.deltaTime;
-                wave?.Tick(Time.deltaTime);
-                if (!interceptorAttempted && wave != null && wave.AllDown && health.IsAlive)
+                sortieTime += Time.deltaTime;
+                wave?.Tick(Time.deltaTime, sortieTime);
+                if (waveResolvedAt < 0f && wave != null && wave.IsComplete) waveResolvedAt = sortieTime;
+                if (!overlordSpawnAttempted && sortieTime >= Mission03WavePreview.SecondWaveAt)
+                {
+                    overlordSpawnAttempted = true;
+                    SpawnOverlord();
+                }
+                if (!interceptorAttempted && overlord != null && overlord.WasAttacked && health.IsAlive)
                 {
                     interceptorAttempted = true;
                     interceptorStarted = interceptors != null && interceptors.Restart();
@@ -275,6 +295,30 @@ namespace AirCombat
                 phase = Phase.Landed;
                 results = statistics?.FinishLanding(results, health);
             }
+        }
+
+        private void SpawnOverlord()
+        {
+            if (overlordPrefab == null || overlordEffects == null) return;
+            Vector3 start = new Vector3(overlordEntry.x, cruiseAltitude, overlordEntry.y);
+            Vector3 end = new Vector3(overlordExit.x, cruiseAltitude, overlordExit.y);
+            if (!operationBounds.Contains(overlordEntry) || !operationBounds.Contains(overlordExit) ||
+                (end - start).sqrMagnitude < 1f)
+            { Debug.LogError("M03: invalid Overlord transit points.", this); return; }
+            overlord = Instantiate(overlordPrefab, start, Quaternion.LookRotation(end - start, Vector3.up), transform);
+            overlord.name = "M03 / AE01 Overlord";
+            if (!overlord.BindTransit(this, overlordEffects, flight, view, end, feedback.Surface, overlordChargeSeconds))
+            { ClearOverlord(); return; }
+            missiles.Register(overlord);
+        }
+
+        private void ClearOverlord()
+        {
+            if (overlord == null) return;
+            missiles?.Unregister(overlord);
+            overlord.gameObject.SetActive(false);
+            Destroy(overlord.gameObject);
+            overlord = null;
         }
 
         private void EnterFlight()
@@ -322,13 +366,19 @@ namespace AirCombat
             int down = wave != null ? wave.DestroyedCount : 0;
             int total = wave != null ? wave.TargetCount : 0;
             int fighterKills = interceptorStarted && interceptors != null ? interceptors.DestroyedCount : 0;
+            var recon = overlord != null ? overlord.ObjectiveState : ObjectiveTargetState.Pending;
+            bool reconDown = recon == ObjectiveTargetState.Destroyed;
             // Preview-only report: no production M03 success/optional policy yet.
             results = statistics?.CaptureLanding("M03 / SPARROW INTERCEPTION", false, health,
-                down + fighterKills, 0, 0, new[]
+                down + fighterKills + (reconDown ? 1 : 0), 0, 0, new[]
                 {
                     new SortieObjectiveResult("Intercept incoming drones", down, total,
                         wave == null ? SortieObjectiveOutcome.Unavailable : down == total ?
                             SortieObjectiveOutcome.Complete : SortieObjectiveOutcome.Incomplete, false),
+                    new SortieObjectiveResult("Destroy Overlord", reconDown ? 1 : 0, 1,
+                        reconDown ? SortieObjectiveOutcome.Complete : recon == ObjectiveTargetState.Escaped ?
+                            SortieObjectiveOutcome.Escaped : recon == ObjectiveTargetState.Pending ?
+                            SortieObjectiveOutcome.Unavailable : SortieObjectiveOutcome.Incomplete, true),
                     new SortieObjectiveResult("Destroy interceptors", fighterKills, 2,
                         !interceptorStarted ? SortieObjectiveOutcome.Unavailable : fighterKills == 2 ?
                             SortieObjectiveOutcome.Complete : SortieObjectiveOutcome.Incomplete, true)
@@ -337,6 +387,7 @@ namespace AirCombat
 
         private void StopCombat()
         {
+            ClearOverlord();
             wave?.Clear();
             interceptors?.Clear();
             if (interceptorThreats != null) interceptorThreats.StopTest();
@@ -379,15 +430,18 @@ namespace AirCombat
             }
             if (phase == Phase.Flight && wave != null)
             {
-                float width = Mathf.Min(720f, Screen.width - 24f);
+                float width = Mathf.Min(960f, Screen.width - 24f);
                 GUI.Box(new Rect((Screen.width - width) * .5f, 12f, width, 30f), wave.Status);
                 GUI.Box(new Rect((Screen.width - width) * .5f, 42f, width, 25f), SortieTiming);
+                string reconStatus = overlord != null ? overlord.ObjectiveStatus + (overlord.IsAlive ? $" / HP {overlord.HitPoints}" : "") :
+                    !overlordSpawnAttempted ? "ETA " + Mathf.Max(0f, Mission03WavePreview.SecondWaveAt - sortieTime).ToString("F1") + "s" : "UNAVAILABLE";
+                GUI.Box(new Rect((Screen.width - width) * .5f, 67f, width, 25f), "OVERLORD / " + reconStatus + (interceptorAttempted ? " / RESPONSE TRIGGERED" : ""));
                 if (interceptorAttempted)
                 {
                     float inWidth = Mathf.Min(1050f, Screen.width - 24f);
                     string status = !interceptorStarted ? "IN02 / UNAVAILABLE" :
                         $"{interceptors.Status} | PHASE {interceptorTime:F1}s{(interceptorResolved ? " / COMPLETE" : "")}";
-                    GUI.Box(new Rect((Screen.width - inWidth) * .5f, 67f, inWidth, 25f), status);
+                    GUI.Box(new Rect((Screen.width - inWidth) * .5f, 92f, inWidth, 25f), status);
                 }
             }
             string message = phase switch
@@ -414,6 +468,8 @@ namespace AirCombat
         private void OnDisable()
         {
             statistics?.Stop();
+            ClearOverlord();
+            overlordEffects?.Reset();
             wave?.Clear();
             interceptors?.Clear();
             if (interceptorThreats != null) interceptorThreats.StopTest();
@@ -422,6 +478,7 @@ namespace AirCombat
         }
         private void OnDestroy()
         {
+            overlordEffects?.Dispose();
             if (hud != null && hud.Marker != null) hud.Marker.BindNavigationTarget(null);
             boundary?.Dispose(); landing?.Dispose();
             if (cursor != null) Destroy(cursor);

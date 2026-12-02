@@ -41,6 +41,11 @@ namespace AirCombat
         private Afterburner playerBoost;
         private Camera viewCamera;
         private bool useSoutheastEscapeRoute;
+        private bool transit;
+        private Vector3 transitDestination;
+        private GroundSurface transitSurface;
+        internal bool WasAttacked { get; private set; }
+        internal int HitPoints => hp;
         private Vector3 escapeDestination;
         private Renderer[] glow = new Renderer[2];
         private MaterialPropertyBlock properties;
@@ -74,16 +79,9 @@ namespace AirCombat
 
         private void Start()
         {
-            hitboxes = GetComponents<BoxCollider>();
+            if (ready) return; // Runtime transit is initialized before Start.
             flightContext = launch as IAirTargetFlightContext;
             airEffects = effects as IAirTargetEffects;
-            if (launch == null || effects == null || flightContext == null || airEffects == null ||
-                player == null || visual == null || hitboxes.Length == 0)
-            { Debug.LogError("Overlord: missing or incompatible flight context/effects/player/visual references.", this); enabled = false; return; }
-            authoredCenter = transform.position;
-            rest = visual.localRotation;
-            radar = player.GetComponent<AircraftRadar>();
-            playerBoost = player.GetComponent<Afterburner>();
             // Resolve the same fixed-world flight camera used by the combat HUD.
             foreach (var root in gameObject.scene.GetRootGameObjects())
             {
@@ -92,6 +90,38 @@ namespace AirCombat
                 viewCamera = follow.GetComponent<Camera>();
                 if (viewCamera != null) break;
             }
+            Initialize();
+        }
+
+        // A mission may spawn the same combat prefab as a transit aircraft.
+        // M01 keeps its serialized racetrack and escape tuning.
+        internal bool BindTransit(IAirTargetFlightContext context, IAirTargetEffects fx,
+            FlightController controller, Camera camera, Vector3 destination,
+            GroundSurface surface, float chargeSeconds)
+        {
+            if (ready) return false;
+            transit = true;
+            flightContext = context;
+            airEffects = fx;
+            player = controller;
+            viewCamera = camera;
+            transitDestination = destination;
+            transitSurface = surface;
+            preparationSeconds = Mathf.Max(.1f, chargeSeconds);
+            edgeReserve = 100f;
+            return Initialize();
+        }
+
+        private bool Initialize()
+        {
+            hitboxes = GetComponents<BoxCollider>();
+            if (flightContext == null || airEffects == null || player == null ||
+                visual == null || hitboxes.Length == 0)
+            { Debug.LogError("Overlord: missing or incompatible flight context/effects/player/visual references.", this); enabled = false; return false; }
+            authoredCenter = transform.position;
+            rest = visual.localRotation;
+            radar = player.GetComponent<AircraftRadar>();
+            playerBoost = player.GetComponent<Afterburner>();
             if (viewCamera == null)
                 Debug.LogWarning("AE01D: flight camera missing; damage can still trigger escape.", this);
             var l = visual.Find("GlowL"); var r = visual.Find("GlowR");
@@ -102,9 +132,10 @@ namespace AirCombat
             ready = true;
             ResetTarget();
             radar?.Register(this);
+            return true;
         }
 
-        internal bool FlightActive => launch != null && flightContext != null && flightContext.FlightActive;
+        internal bool FlightActive => (transit || launch != null) && flightContext != null && flightContext.FlightActive;
 
         private void ResetTarget()
         {
@@ -128,6 +159,7 @@ namespace AirCombat
             }
 #endif
             hp = Mathf.Max(1, maxHp);
+            WasAttacked = false;
             State = Phase.Patrol;
             patrolDistance = Mathf.Max(10f, patrolLegHalfLength);
             timer = smokeDebt = 0f;
@@ -140,6 +172,7 @@ namespace AirCombat
             foreach (var box in hitboxes) box.enabled = true;
             SetGlow(0f);
             escapeVfx?.Clear();
+            if (transit) transform.position = authoredCenter;
             PlaceOnPatrol(0f);
         }
 
@@ -147,6 +180,17 @@ namespace AirCombat
         // semicircles. No teleport or heading reversal at either endpoint.
         private void PlaceOnPatrol(float dt)
         {
+            if (transit)
+            {
+                Vector3 delta = transitDestination - transform.position;
+                delta.y = 0f;
+                if (delta.sqrMagnitude < .01f) { Escape(); return; }
+                transform.rotation = Quaternion.LookRotation(delta, Vector3.up);
+                float travel = Mathf.Min(delta.magnitude, speed * dt);
+                MoveForward(travel);
+                if (travel >= delta.magnitude) Escape();
+                return;
+            }
             float h = Mathf.Max(10f, patrolLegHalfLength);
             float r = Mathf.Max(10f, patrolRadius);
             float straight = 2f * h, arc = Mathf.PI * r;
@@ -212,6 +256,22 @@ namespace AirCombat
         {
             State = Phase.Preparing;
             timer = chargeProgress = 0f;
+            if (transit)
+            {
+                // Pick the nearest map edge once, on detection or first damage.
+                useSoutheastEscapeRoute = false;
+                Vector3 p = transform.position;
+                escapeHeading = Vector3.right;
+                float nearest = DistanceToEdge(p, escapeHeading);
+                foreach (var direction in new[] { Vector3.left, Vector3.forward, Vector3.back })
+                {
+                    float distance = DistanceToEdge(p, direction);
+                    if (distance < nearest) { nearest = distance; escapeHeading = direction; }
+                }
+                // A fixed test charge gives the player a readable attack window.
+                chargeDuration = preparationSeconds;
+                return;
+            }
             // Budget charge time before the chase, so the glow reaches full
             // intensity even when the authored outbound reserve is tight.
             float room = DistanceToEdge(transform.position, escapeHeading) - edgeReserve;
@@ -238,7 +298,7 @@ namespace AirCombat
             if (State == Phase.Destroyed) { if (falling) TickWreck(dt); return; }
             if (!IsAlive) return;
             Vector3 toPlayer = player.transform.position - transform.position; toPlayer.y = 0f;
-            if (State == Phase.Patrol && toPlayer.sqrMagnitude <= visualDetectionRadius * visualDetectionRadius &&
+            if (State == Phase.Patrol && (transit || toPlayer.sqrMagnitude <= visualDetectionRadius * visualDetectionRadius) &&
                 VisibleToPlayer()) BeginPreparation();
             if (State == Phase.Patrol) PlaceOnPatrol(dt);
             else if (State == Phase.Preparing)
@@ -264,7 +324,7 @@ namespace AirCombat
                 // Approach the end of the charge if clearance shrinks earlier
                 // than predicted. Keep the reserve; never force a boundary chase.
                 float remaining = Mathf.Max(0f, room - RequiredBoostRoom);
-                chargeProgress = Mathf.Max(chargeProgress, Mathf.Max(charge,
+                chargeProgress = transit ? charge : Mathf.Max(chargeProgress, Mathf.Max(charge,
                     1f - remaining / Mathf.Max(1f, EscapeSpeed * chargeDuration)));
                 charge = chargeProgress;
                 float pulse = .82f + .18f * Mathf.Sin(2f * Mathf.PI * timer * (1f + 1.5f * charge));
@@ -274,7 +334,7 @@ namespace AirCombat
                 // speed, then start the boost clock on the next frame.
                 float travelRoom = DistanceToEdge(transform.position, transform.forward) - edgeReserve;
                 MoveForward(Mathf.Min(speed * dt, Mathf.Max(0f, travelRoom)));
-                if (timer >= chargeDuration || room <= RequiredBoostRoom + speed * dt)
+                if (timer >= chargeDuration || (!transit && room <= RequiredBoostRoom + speed * dt))
                     BeginBoost();
             }
             else if (State == Phase.Boost)
@@ -332,6 +392,7 @@ namespace AirCombat
         public override bool ApplyDamage(Vector3 point, int damage)
         {
             if (!IsAlive || damage <= 0 || !FlightActive) return false;
+            WasAttacked = true;
             hp = Mathf.Max(0, hp - damage);
             if (State == Phase.Patrol && hp > 0) BeginPreparation();
             if (hp == 0)
@@ -352,7 +413,8 @@ namespace AirCombat
             timer += dt;
             float u = Mathf.Clamp01((timer - .5f) / 3.3f);
             Vector3 p = deathStart + deathForward * (deathSpeed * (timer + .08f * timer * timer));
-            p.y = Mathf.Lerp(deathStart.y, groundY + 8f, u * u);
+            float floor = transitSurface != null ? transitSurface.HeightOr(p, groundY) : groundY;
+            p.y = Mathf.Lerp(deathStart.y, floor + 8f, u * u);
             transform.position = p;
             var pose = rest * Quaternion.Euler(Mathf.Lerp(0f, 52f, u), 0f, Mathf.Lerp(-12f, -62f, u));
             visual.localRotation = Quaternion.Slerp(deathPose, pose, Mathf.SmoothStep(0f, 1f, timer / .55f));
@@ -364,7 +426,7 @@ namespace AirCombat
                 airEffects.AirBurst(visual.TransformPoint(new Vector3(5f, .2f, -6f)), deathForward);
             }
             if (u >= 1f)
-            { falling = false; visual.gameObject.SetActive(false); airEffects.GroundBurst(new Vector3(p.x, groundY + 1f, p.z), deathForward); }
+            { falling = false; visual.gameObject.SetActive(false); airEffects.GroundBurst(new Vector3(p.x, floor + 1f, p.z), deathForward); }
         }
 
         private void Trail(float dt, float rate, bool burning)
