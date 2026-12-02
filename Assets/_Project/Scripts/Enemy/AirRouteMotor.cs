@@ -19,6 +19,7 @@ namespace AirCombat
         private float phase, frequencyScale, amplitudeScale, rollScale;
         public bool Finished => points != null && next >= points.Length;
         internal float RouteSpeed => Mathf.Max(0f, speed);
+        internal void SetRouteSpeed(float value) => speed = Mathf.Max(.1f, value);
 
         public void Begin(Vector3[] route)
         {

@@ -20,6 +20,7 @@ namespace AirCombat
         private const int PreviewCount = 9, SecondCount = 12;
         internal const float SecondWaveAt = 35f;
         private const float RowPitch = 65f;
+        private const float SparrowSpeedScale = .9f;
         internal const float EscortHalfLength = RowPitch * 1.5f;
         private readonly float formationSpeed;
         private Vector3 formationEnd, formationForward, formationHead;
@@ -49,7 +50,7 @@ namespace AirCombat
             this.radar = radar; this.aam = aam; this.feedback = feedback;
             this.altitude = altitude; this.bounds = bounds;
             this.spacing = Mathf.Clamp(spacing, 20f, 100f);
-            formationSpeed = prefab.GetComponent<AirRouteMotor>().RouteSpeed;
+            formationSpeed = Mathf.Max(.1f, prefab.GetComponent<AirRouteMotor>().RouteSpeed * SparrowSpeedScale);
         }
 
         internal bool IsComplete => started && total > 0 && spawned == total && live.Count == 0;
@@ -142,6 +143,8 @@ namespace AirCombat
             SceneManager.MoveGameObjectToScene(actor.gameObject, prop.gameObject.scene);
             actor.name = $"M03 / UD01 Moth {++spawned:00}";
             actor.InstallMothVisual(visualPrefab);
+            // Use the same cruise speed as the nominal Warden formation.
+            actor.GetComponent<AirRouteMotor>().SetRouteSpeed(formationSpeed);
             actor.Begin(clip, feedback);
             live.Add(new Entry { Actor = actor, Prop = prop, SecondWave = secondWave });
             radar.Register(actor);
