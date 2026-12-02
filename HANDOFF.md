@@ -2,6 +2,10 @@
 
 2026-12-02 | Reviewed code baseline `e285aff173878b2667d56847b0fe20eef1971758` (M03-SPEED01 committed). Master, small verifiable atoms; review/apply locally, compile and Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing scenes; never regenerate authored scenes.
 
+## Mission04 water
+
+`Mission04_BridgeOperation` saves with **WATER09** on the existing river plane. The current version is matte, with sparse angular crests, depth-based shallows and the existing realtime shadows. It supersedes the earlier soft-glint version after the full-size view showed a plastic look against the faceted banks. Play Mode checks on Direct3D 12 covered both banks and Y78 cruise. The WATER09 → WATER04 → WATER09 menu switch was verified. [Water study and comparisons](Docs/MISSION_04_WATER.md)
+
 ## Resume here
 
 1. **Next atom: JDAM01.** Prototype the fictional arcade guided ground weapon in CombatSandbox. AC01 + JDAM, existing S maneuver mode for acquisition/release, no new input or art pass. Test whether the speed trade-off creates interesting decisions. Read [next gameplay passes](Docs/NEXT_GAMEPLAY.md) before touching code.

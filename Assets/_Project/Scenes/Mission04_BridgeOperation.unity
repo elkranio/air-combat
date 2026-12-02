@@ -198,7 +198,6 @@ GameObject:
   - component: {fileID: 389119556}
   - component: {fileID: 389119558}
   - component: {fileID: 389119557}
-  - component: {fileID: 389119559}
   m_Layer: 0
   m_Name: M04 Water04
   m_TagString: Untagged
@@ -246,7 +245,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: fc7ba7c80b12179448a9a2fc001830e5, type: 2}
+  - {fileID: 2100000, guid: 9ef8a255da8b4829986c026420e6e5f7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -278,28 +277,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 389119555}
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &389119559
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 389119555}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 898a8ef463294e5db81cefd436aab908, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.Mission04WaterPresetTrial
-  baseline: {fileID: 2100000, guid: fc7ba7c80b12179448a9a2fc001830e5, type: 2}
-  presets:
-  - {fileID: 2100000, guid: 0457ede2091a8654fb00f0e302d1ad55, type: 2}
-  - {fileID: 2100000, guid: 8b0ab6029a086a74295a82ce2374f033, type: 2}
-  - {fileID: 2100000, guid: 4003079702dcc7148a05fbec8dddc9f6, type: 2}
-  - {fileID: 2100000, guid: b69c51b79cb141240b7c8603fb8d4675, type: 2}
-  - {fileID: 2100000, guid: 929b8a76313f3ff49ba737551b8b62e3, type: 2}
-  - {fileID: 2100000, guid: 5c8f46605fb614b43a571f6c3d041ccd, type: 2}
-  - {fileID: 2100000, guid: bb6266f65ae02e7419e9bc6a1671c0c8, type: 2}
-  - {fileID: 2100000, guid: db89c2f442dcabe4eb79fa2900dcceca, type: 2}
 --- !u!1 &625335892
 GameObject:
   m_ObjectHideFlags: 0

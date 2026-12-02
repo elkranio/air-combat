@@ -11,11 +11,17 @@ namespace AirCombat
         const string Root = "Assets/_Project/";
         const string Folder = Root + "Art/Environment/Mission04_BridgeOperation/";
         const string MaterialPath = Folder + "Water06.mat";
+        const string RiverPath = Folder + "Water09.mat";
+
+        private enum Surface { Flat, Textured, River }
+
         [MenuItem("Air Combat/Missions/M04 - Apply WATER06 Surface")]
-        static void Apply() => SetSurface(true);
+        static void Apply() => SetSurface(Surface.Textured);
+        [MenuItem("Air Combat/Missions/M04 - Apply WATER09 River")]
+        static void ApplyRiver() => SetSurface(Surface.River);
         [MenuItem("Air Combat/Missions/M04 - Restore WATER04 Surface")]
-        static void Restore() => SetSurface(false);
-        static void SetSurface(bool animated)
+        static void Restore() => SetSurface(Surface.Flat);
+        static void SetSurface(Surface surface)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             var scene = SceneManager.GetActiveScene();
@@ -29,12 +35,17 @@ namespace AirCombat
                         renderer = t.GetComponent<MeshRenderer>();
                     }
             var original = AssetDatabase.LoadAssetAtPath<Material>(Folder + "Water04.mat");
-            var lit = Shader.Find("Universal Render Pipeline/Lit");
-            if (!renderer || !original || !lit || !lit.isSupported) { Debug.LogError("Missing WATER04 surface or URP Lit; unchanged."); return; }
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            Material mat = original;
-            if (animated)
+            var mat = surface == Surface.River ? AssetDatabase.LoadAssetAtPath<Material>(RiverPath) : original;
+            if (!renderer || !original || !mat || !mat.shader || !mat.shader.isSupported)
             {
+                Debug.LogError("M04 water renderer or requested material is unavailable.");
+                return;
+            }
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            bool textured = surface == Surface.Textured;
+            if (textured)
+            {
+                var lit = original.shader;
                 mat = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
                 if (!mat) { mat = new Material(lit); AssetDatabase.CreateAsset(mat,MaterialPath); }
                 mat.shader = lit;
@@ -49,15 +60,20 @@ namespace AirCombat
                 mat.SetTextureScale("_DetailAlbedoMap",new Vector2(76,76));
                 mat.EnableKeyword("_NORMALMAP"); mat.DisableKeyword("_DETAIL_MULX2"); mat.EnableKeyword("_DETAIL_SCALED");
                 EditorUtility.SetDirty(mat);
+                AssetDatabase.SaveAssetIfDirty(mat);
             }
-            Undo.RecordObject(renderer,"Water surface"); renderer.sharedMaterial = mat;
+            Undo.RecordObject(renderer, "Water surface");
+            renderer.sharedMaterial = mat;
+            var trial = renderer.GetComponent<Mission04WaterPresetTrial>();
+            if (trial) Undo.DestroyObjectImmediate(trial);
             var motion = renderer.GetComponent<Mission04WaterMotion>();
-            if (animated && !motion) Undo.AddComponent<Mission04WaterMotion>(renderer.gameObject);
-            if (!animated && motion) Undo.DestroyObjectImmediate(motion);
+            if (textured && !motion) Undo.AddComponent<Mission04WaterMotion>(renderer.gameObject);
+            if (!textured && motion) Undo.DestroyObjectImmediate(motion);
             renderer.SetPropertyBlock(null);
-            EditorSceneManager.MarkSceneDirty(scene); AssetDatabase.SaveAssets(); EditorSceneManager.SaveScene(scene);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) { Debug.LogError("M04 water scene save failed."); return; }
             Selection.activeGameObject = renderer.gameObject;
-            Debug.Log(animated ? "WATER06: Play to see animated surface. Geometry untouched." : "WATER04 surface restored.");
+            Debug.Log($"M04 water material saved: {mat.name}.");
         }
         // Periodic directional wave field; integer frequencies make the textures seamless.
         static float Height(float u,float v,int variant)
