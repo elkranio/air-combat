@@ -23,10 +23,10 @@ MonoBehaviour:
   geography: {fileID: 3833600863163010633}
   obstacleCount: 0
   sectionTriangleCount: 0
-  hasAirfield: 0
-  airfieldPosition: {x: 0, y: 0}
-  airfieldForward: {x: 0, y: 1}
-  sourceFingerprint: 7f7247e0fdd6757557c09ed95d6aba03
+  hasAirfield: 1
+  airfieldPosition: {x: -1500, y: -1000}
+  airfieldForward: {x: 0.8339597, y: 0.5518254}
+  sourceFingerprint: f18cc6044f7ac7dad81622d35aa70a1e
   terrainSectionVersion: 1
   terrainEdges: []
   terrainFill: []

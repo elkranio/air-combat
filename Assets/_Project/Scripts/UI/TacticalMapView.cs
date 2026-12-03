@@ -354,6 +354,18 @@ namespace AirCombat
                 Stroke(p-new Vector2(f.x,-f.y)*12,p+new Vector2(f.x,-f.y)*12,5,Cyan);
                 Text(new Rect(p.x+12,p.y-10,96,20),"AIRFIELD",12,Ink,true);
             }
+            var m04Launch = GetComponent<M04AirfieldLaunch>();
+            if (m04Launch != null && m04Launch.MapBridge != null && Inside(map.WorldToUV(m04Launch.MapBridge.position)))
+            {
+                Vector2 p = Point(rect, m04Launch.MapBridge);
+                Vector3 axis = m04Launch.MapBridge.forward;
+                Vector2 f = Display(new Vector2(axis.x, axis.z)).normalized;
+                Vector2 d = new Vector2(f.x, -f.y);
+                Stroke(p-d*12f, p+d*12f, 4f, Gold);
+                Diamond(p, 4f, Gold);
+                float x = p.x > rect.xMax-110f ? p.x-105f : p.x+12f;
+                Text(new Rect(x,p.y-20f,100f,20f),"RAIL BRIDGE",12,Gold,true);
+            }
             if (plannedSam != null) foreach (var sam in plannedSam)
             {
                 if (!sam.Visible || !Inside(map.WorldToUV(sam.site.position))) continue;
@@ -480,14 +492,15 @@ namespace AirCombat
             {
                 Solid(rect,new Color(.075f,.115f,.13f));
                 float left=rect.x+20, top=rect.y+15, width=rect.width-40;
-                Text(new Rect(left,top,width,30),"M04 / TERRAIN REVIEW",20,Ink,true);
+                Text(new Rect(left,top,width,30),"M04 / FLIGHT TRIAL",20,Ink,true);
                 Text(new Rect(left,top+48,width,25),"LAYOUT02 / RIVER JUNCTION",16,Cyan,true);
-                Text(new Rect(left,top+82,width,25),"Free flight — no objectives yet.",14,Muted);
+                Text(new Rect(left,top+82,width,25),"Flight to bridge — no objectives yet.",14,Muted);
                 Solid(new Rect(left,top+130,width,1),new Color(.23f,.34f,.35f));
-                Legend(left,top+156,Cyan,"Player");
+                Legend(left,top+156,Cyan,"Player / airfield");
                 Legend(left,top+191,new Color32(112,132,98,255),"Land");
                 Legend(left,top+226,new Color32(75,120,139,255),"Water");
-                Text(new Rect(left,top+288,width,25),"Map pauses flight and timing.",14,Muted);
+                Legend(left,top+261,Gold,"Rail bridge");
+                Text(new Rect(left,top+308,width,25),"Map pauses flight and timing.",14,Muted);
                 return;
             }
             if (GetComponent<Mission03Flight>() != null)

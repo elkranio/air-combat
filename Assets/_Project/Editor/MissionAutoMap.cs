@@ -59,7 +59,8 @@ namespace AirCombat
             {
                 var environment = roots.SingleOrDefault(r => r.name == "M04 Environment");
                 ground = environment != null ? environment.transform.Find("M04 - LAYOUT02 riverbed")?.GetComponent<Renderer>() : null;
-                // Airfield is not built yet. Do not mark the temporary airborne spawn as a runway.
+                var launch = roots.SelectMany(r => r.GetComponentsInChildren<M04AirfieldLaunch>(true)).SingleOrDefault();
+                if (launch != null) { runway = launch.MapRunway; altitude = launch.CruiseAltitude; }
                 return true;
             }
             var m03 = roots.SelectMany(r => r.GetComponentsInChildren<Mission03Flight>(true)).SingleOrDefault();

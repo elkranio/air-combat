@@ -33,6 +33,7 @@ namespace AirCombat
         private CombatHitFeedback feedback;
         private TargetingCursor cursor;
         private JdamLauncher jdam;
+        private M04AirfieldLaunch launch;
         private Material rocketHull, rocketFx;
         private GameObject boatRoot;
         private bool bound, ready, defeated;
@@ -77,6 +78,9 @@ namespace AirCombat
             rocketHull.SetColor("_BaseColor", new Color(.52f, .59f, .57f));
             rocketHull.SetFloat("_Smoothness", .08f);
             rocketFx = new Material(fx) { name = "SHIP05 rocket FX / runtime" };
+            launch = GetComponent<M04AirfieldLaunch>();
+            if (launch && !launch.Bind(flight, trigger, cursor, camera))
+            { Debug.LogError("AIRFIELD01: launch binding failed.", this); return; }
             bound = true;
         }
 
@@ -92,9 +96,9 @@ namespace AirCombat
             trigger.enabled = false;
             foreach (var gun in player.GetComponentsInChildren<AutocannonWeapon>()) gun.ResetContinuous(Time.time);
             health.ResetHealth();
-            flight.enabled = true; flight.PrepareCruiseHandover();
             boost.enabled = false; boost.enabled = true;
-            trigger.enabled = true;
+            if (launch) launch.RestartLaunch();
+            else { flight.enabled = true; flight.PrepareCruiseHandover(); trigger.enabled = true; }
             shots = hits = destroyed = 0;
             patrolTravel = 0f;
             boatRoot = new GameObject("SHIP05 / patrol units");
@@ -122,6 +126,7 @@ namespace AirCombat
             if (!health.IsAlive)
             {
                 defeated = true;
+                if (launch) launch.Fail();
                 jdam.CeaseFire(Time.time); jdam.CancelProjectiles();
                 trigger.enabled = false;
                 feedback.SpawnWreck(health, flight.CurrentSpeed);
@@ -131,6 +136,11 @@ namespace AirCombat
             }
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+            if (launch)
+            {
+                launch.TickFlightClock(dt);
+                if (!launch.PatrolActive) return;
+            }
             foreach (var boat in boats)
             {
                 if (boat == null || !boat.IsAlive) continue;
@@ -146,6 +156,11 @@ namespace AirCombat
         private void LateUpdate()
         {
             if (!ready || defeated || !health.IsAlive || Time.deltaTime <= 0f || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            if (launch)
+            {
+                launch.TickLaunch(Time.deltaTime);
+                if (!launch.FlightActive) return;
+            }
             rockets.RemoveAll(r => r == null);
             foreach (var boat in boats) if (boat != null) boat.TickFire(health, Time.time, cooldown);
         }
