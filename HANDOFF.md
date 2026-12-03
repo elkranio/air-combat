@@ -1,10 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-03 | SHIP01. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-03 | SHIP02. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
 
-**SHIP01:** user confirms PERF01 normal in flight. M04 visual boat review: run Air Combat > Missions > M04 - Install SHIP01 visual. Bakes a 10-part, 18 x 7.4 low-poly fictional patrol boat from SHIP01_Model.json, saves reusable prefab and places one instance on the actual water mesh near unchanged Lynx spawn. Visual only; no movement, combat, hitbox or sinking. Review size, waterline, silhouette and two distinct decorative pod groups with the existing camera. Commit generated mesh/material/prefab assets and scene if accepted. Unity verification pending.
+**SHIP02:** user reviewed SHIP01 in Game view and rejected the ambiguous front bumps and rear boxes. Run Air Combat > Missions > M04 - Apply SHIP02 armament visual to revise the existing SHIP01 prefab in place. Two copies of the actual Mantis Launcher visual subtree replace the front pods; two exposed fictional defensive display rockets on outward racks replace the rear pods. Hull, wheelhouse, platforms, waterline and scene placement stay unchanged. No combat or movement in this atom. SHIP01 JSON remains the original hull/baseline source; the SHIP02 editor command is the reproducible visual revision. Old pod meshes retained for rollback until approval. Review at gameplay camera, commit modified prefab and two new mesh assets with metas if accepted. Unity compilation and visual review pending.
 
 **PERF01:** user reports a repeatable M01 takeoff handover hitch and a possible landing/end hitch. Static terrain union now serialized by the existing map baker (v3); no global runtime build. Nonmatching heights or changed rock membership use the existing culled per-rock fallback. M01–M03 lifecycle CPU markers added. Open each M01–M04 scene and Play once with Auto Bake Map on, save scene references and commit refreshed map assets. Re-test M01 takeoff (including R and held W), Tab and early landing. Actual hitch timing/cause remains unconfirmed until Unity profiling. User reports PLAYERKIT01 working across scenes.
 
