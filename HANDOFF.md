@@ -1,8 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-03 | JACKAL09 + AC01-RANGE01. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-03 | M04-BASTION01. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
+
+**M04-BASTION01:** user accepts JACKAL09 + AC01-RANGE01 (three boats and three Jackals cleared in ~75 s; cannon feels better; no difficulty increase to first fight). Air Combat > Missions > M04 - Install BASTION01 airfield defense. Four existing Bastion prefab instances with the sandbox loadout around Dominion runway, installer checks positions against actual dry terrain and existing airfield bounds; all four cover runway center. 6 HP / two accepted JDAM hits at existing damage 3. Shared salvo, lock, reload and projectile tuning unchanged. M04 binds live hitboxes, radar, warning HUD and JDAM; dead sites lose coverage and leave foundation, airborne missiles survive site death, R restores sites and clears shots. No hard no-fly zone or mandatory objective; aim for risky single-site attack and lethal sustained airfield exposure. Unity installation/compile/flight test pending; if necessary tune Bastion separately after playtest. Next SHIP07 four boats around bridge (two before/two after); consider second three-Jackal scramble only after testing. No relocation yet.
 
 **AC01-RANGE01:** shared AC01_Burst preset maxRange 170 -> 204 (+20%). All other weapon data and AC02 untouched; no scene or prefab regeneration. Test together with JACKAL09, then regress M01–M03.
 

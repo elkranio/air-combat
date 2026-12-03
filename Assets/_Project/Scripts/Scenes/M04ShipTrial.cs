@@ -35,6 +35,7 @@ namespace AirCombat
         private JdamLauncher jdam;
         private M04AirfieldLaunch launch;
         private M04Scramble scramble;
+        private M04BastionDefense defense;
         private Material rocketHull, rocketFx;
         private GameObject boatRoot;
         private bool bound, ready, defeated;
@@ -85,6 +86,9 @@ namespace AirCombat
             scramble = GetComponent<M04Scramble>();
             if (scramble && !scramble.Bind(health, radar, feedback, launch ? launch.CruiseAltitude : 78f))
             { Debug.LogError("SCRAMBLE01: missing encounter binding.", this); return; }
+            defense = GetComponent<M04BastionDefense>();
+            if (defense && !defense.Bind(health, radar, camera, feedback))
+            { Debug.LogError("BASTION01: missing encounter binding.", this); return; }
             bound = true;
         }
 
@@ -94,6 +98,7 @@ namespace AirCombat
         {
             if (!bound) return;
             ready = false; defeated = false;
+            if (defense) defense.Stop();
             jdam.ResetTrial();
             ClearRockets(); ClearBoats(); ClearPlayerRounds();
             if (scramble) scramble.Clear();
@@ -122,6 +127,8 @@ namespace AirCombat
             }
             if (scramble && !scramble.Restart())
             { Debug.LogError("SCRAMBLE01: Jackal initialization failed.", this); jdam.ResetTrial(); ClearBoats(); return; }
+            if (defense && !defense.Restart(jdam))
+            { Debug.LogError("BASTION01: site initialization failed.", this); jdam.ResetTrial(); ClearBoats(); if (scramble) scramble.Clear(); return; }
             Physics.SyncTransforms(); ready = true;
         }
 
@@ -140,6 +147,7 @@ namespace AirCombat
                 flight.enabled = false; boost.Tick(false, 0f);
                 ClearPlayerRounds(); ClearRockets();
                 if (scramble) scramble.Clear();
+                if (defense) defense.Stop();
                 return;
             }
             float dt = Time.deltaTime;
@@ -159,6 +167,7 @@ namespace AirCombat
             // The JDAM hit test reads the moving BoxColliders this frame.
             Physics.SyncTransforms();
             jdam.TickProjectiles(dt);
+            if (defense) defense.Tick();
             if (scramble && (!launch || launch.FlightActive)) scramble.Tick(dt);
         }
 
@@ -170,6 +179,7 @@ namespace AirCombat
                 launch.TickLaunch(Time.deltaTime);
                 if (!launch.FlightActive) return;
             }
+            if (defense) defense.Arm();
             rockets.RemoveAll(r => r == null);
             foreach (var boat in boats) if (boat != null) boat.TickFire(health, Time.time, cooldown);
         }
@@ -214,6 +224,7 @@ namespace AirCombat
             if (jdam) { jdam.CeaseFire(Time.time); jdam.CancelProjectiles(); }
             ClearRockets(); ClearBoats();
             if (scramble) scramble.Clear();
+            if (defense) defense.Stop();
         }
         private void OnDestroy()
         {

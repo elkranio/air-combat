@@ -262,6 +262,15 @@ namespace AirCombat
                 float r = scramble.ZoneRadius*mapScale;
                 DrawClippedRing(new Rect(p.x-r,p.y-r,2*r,2*r),w,h,Gold);
             }
+            var defense = GetComponent<M04BastionDefense>();
+            if (defense != null) foreach (var site in defense.Sites)
+            {
+                if (!site || !site.IsRadarVisible) continue;
+                Vector2 uv = map.WorldToUV(site.RadarPosition);
+                Vector2 p = new Vector2(uv.x*w,(1-uv.y)*h);
+                float r = site.RadarThreatRadius*mapScale;
+                DrawClippedRing(new Rect(p.x-r,p.y-r,2*r,2*r),w,h,Red);
+            }
             drawParent=panel;
         }
         // Crop in original map coordinates before rotating the layer. Unlike
@@ -407,6 +416,13 @@ namespace AirCombat
                     Text(new Rect(p.x+12,p.y-10,132,20),"ENEMY AIRFIELD",12,Red,true);
                 }
             }
+            var defense = GetComponent<M04BastionDefense>();
+            if (defense != null) foreach (var site in defense.Sites)
+            {
+                if (!site || !site.IsRadarVisible || !Inside(map.WorldToUV(site.RadarPosition))) continue;
+                Vector2 p = Point(rect,map.WorldToUV(site.RadarPosition));
+                Solid(new Rect(p.x-4,p.y-4,8,8),Red);
+            }
             if (GetComponent<Mission03Flight>() != null || scramble != null) DrawAirContacts(rect);
             Vector2 uv=map.WorldToUV(player.position);
             Vector2 pos=Point(rect,new Vector2(Mathf.Clamp(uv.x,.025f,.975f),Mathf.Clamp(uv.y,.025f,.975f)));
@@ -528,7 +544,13 @@ namespace AirCombat
                     Legend(left,top+296,Gold,"Patrol / scramble zone");
                     Legend(left,top+331,Red,"Enemy airfield / aircraft");
                 }
-                Text(new Rect(left,top+378,width,25),"Map pauses flight and timing.",14,Muted);
+                var defense = GetComponent<M04BastionDefense>();
+                if (defense != null)
+                {
+                    Legend(left,top+366,Red,"Bastion / live SAM coverage");
+                    Text(new Rect(left,top+401,width,25),defense.Status,14,Red,true);
+                }
+                Text(new Rect(left,top+445,width,25),"Map pauses flight and timing.",14,Muted);
                 return;
             }
             if (GetComponent<Mission03Flight>() != null)
