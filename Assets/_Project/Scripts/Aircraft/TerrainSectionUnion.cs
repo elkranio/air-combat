@@ -11,7 +11,6 @@ namespace AirCombat
     // During altitude changes the HUD uses its culled per-rock path instead.
     public static class TerrainSectionUnion
     {
-        private const float StableSeconds = .25f;
         private const float HeightTolerance = .001f;
         private const double EventEpsilon = .000001;
         private const double EdgeEpsilon = .001;
@@ -20,37 +19,38 @@ namespace AirCombat
         internal static readonly List<Vector2> Fill = new List<Vector2>();
         private static Scene cachedScene;
         private static int version = -1;
-        private static float height = float.NaN, since;
-        private static bool attempted, ready;
+        private static float height = float.NaN;
+        private static bool ready;
+
+        // Register once at scene Start, after all authored obstacles have enabled.
+        // Never reconstruct a global union in gameplay, even on a cache miss.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetCache()
+        {
+            ready = false; version = -1; height = float.NaN; cachedScene = default;
+            Edges.Clear(); Fill.Clear();
+        }
+
+        internal static void RegisterBaked(Scene scene, MissionMapData map)
+        {
+            ResetCache();
+            if (map == null || !map.TryGetTerrainSection(out var edges, out var fill)) return;
+            int count = 0;
+            foreach (var rock in RadarTerrainObstacle.Active)
+                if (rock != null && rock.gameObject.scene == scene) count++;
+            if (count != map.ObstacleCount) return;
+            Edges.AddRange(edges); Fill.AddRange(fill);
+            cachedScene = scene; version = RadarTerrainObstacle.Revision;
+            height = map.SectionAltitude; ready = true;
+        }
 
         // Called by warning: never triggers a rebuild or uses stale geometry.
         internal static bool IsCached(Scene scene, float altitude) => ready &&
             cachedScene == scene && version == RadarTerrainObstacle.Revision &&
             Mathf.Abs(height - altitude) < HeightTolerance;
 
-        // Called by the radar; only build once after altitude and membership settle.
-        internal static bool TryGet(Scene scene, float altitude)
-        {
-            if (IsCached(scene, altitude)) return true;
-            float now = Time.unscaledTime;
-            if (cachedScene != scene || version != RadarTerrainObstacle.Revision ||
-                float.IsNaN(height) || Mathf.Abs(height - altitude) >= HeightTolerance || now < since)
-            {
-                cachedScene = scene; version = RadarTerrainObstacle.Revision;
-                height = altitude; since = now; ready = attempted = false;
-                Edges.Clear(); Fill.Clear();
-            }
-            if (attempted || now - since < StableSeconds) return false;
-            attempted = true;
-            using (BuildMarker.Auto())
-                ready = Build(scene, height, RadarTerrainObstacle.Active, Edges, Fill);
-            if (!ready)
-            {
-                Edges.Clear(); Fill.Clear();
-                Debug.LogWarning("Terrain section union: inconsistent input; using per-rock radar sections.");
-            }
-            return ready;
-        }
+        // Cache misses use the radar's existing spatially culled per-rock path.
+        internal static bool TryGet(Scene scene, float altitude) => IsCached(scene, altitude);
 
 #if UNITY_EDITOR
         // Explicit, synchronous edit-mode snapshot. Same geometry algorithm as
@@ -72,7 +72,8 @@ namespace AirCombat
             obstacleCount = rocks.Count;
             var edgeBuffer = new List<Vector2>();
             var fillBuffer = new List<Vector2>();
-            if (!Build(scene, altitude, rocks, edgeBuffer, fillBuffer)) return false;
+            using (BuildMarker.Auto())
+                if (!Build(scene, altitude, rocks, edgeBuffer, fillBuffer)) return false;
             edges = edgeBuffer.ToArray(); fill = fillBuffer.ToArray();
             return true;
         }

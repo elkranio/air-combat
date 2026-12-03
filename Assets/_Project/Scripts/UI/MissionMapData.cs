@@ -18,6 +18,22 @@ namespace AirCombat
         [SerializeField] private Vector2 airfieldForward;
         [SerializeField, HideInInspector] private string sourceFingerprint;
 
+        // Version distinguishes a valid empty section from a legacy texture-only bake.
+        [SerializeField, HideInInspector] private int terrainSectionVersion;
+        [SerializeField, HideInInspector] private Vector2[] terrainEdges;
+        [SerializeField, HideInInspector] private Vector2[] terrainFill;
+
+        public bool HasBakedTerrainSection => terrainSectionVersion == 1 &&
+            terrainEdges != null && terrainEdges.Length % 2 == 0 &&
+            terrainFill != null && terrainFill.Length % 3 == 0 &&
+            terrainFill.Length / 3 == sectionTriangleCount;
+
+        internal bool TryGetTerrainSection(out Vector2[] edges, out Vector2[] fill)
+        {
+            edges = terrainEdges; fill = terrainFill;
+            return HasBakedTerrainSection;
+        }
+
         public string SourceSceneGuid => sourceSceneGuid;
         public string SourceFingerprint => sourceFingerprint;
         public Rect WorldBounds => worldBounds;
@@ -38,10 +54,17 @@ namespace AirCombat
 #if UNITY_EDITOR
         public void SetSourceFingerprint(string fingerprint) => sourceFingerprint = fingerprint;
 
+        public void SetTerrainSectionForAuthoring(Vector2[] edges, Vector2[] fill)
+        {
+            terrainEdges = edges; terrainFill = fill;
+            terrainSectionVersion = 1;
+        }
+
         public void SetBake(string sceneGuid, Rect bounds, float altitude, Texture2D image,
             int obstacles, int triangles, bool airfield, Vector2 position, Vector2 forward)
         {
             sourceFingerprint = null; // Manual bakes invalidate any cached authoring signature.
+            terrainSectionVersion = 0; terrainEdges = terrainFill = null;
             sourceSceneGuid = sceneGuid; worldBounds = bounds; sectionAltitude = altitude;
             geography = image; obstacleCount = obstacles; sectionTriangleCount = triangles;
             hasAirfield = airfield; airfieldPosition = position; airfieldForward = forward;

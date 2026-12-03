@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -454,13 +455,19 @@ namespace AirCombat
                 handover = takeoff.Tick(Time.deltaTime, flight.CruiseSpeed, 2.2f, 2.5f, 78f, 18f);
             else if (phase == Phase.Landing && landing.TickLanding(aircraft, visual, Time.deltaTime))
             {
+                using var sample = ResultsMarker.Auto();
                 phase = Phase.Landed;
                 results = statistics?.FinishLanding(results, playerHealth);
             }
         }
 
+        private static readonly ProfilerMarker HandoverMarker = new ProfilerMarker("AirCombat.M02.Handover");
+        private static readonly ProfilerMarker LandingMarker = new ProfilerMarker("AirCombat.M02.LandingCapture");
+        private static readonly ProfilerMarker ResultsMarker = new ProfilerMarker("AirCombat.M02.Results");
+
         private void EnterFlight()
         {
+            using var sample = HandoverMarker.Auto();
             flames?.SetManeuverFlames(false);
             visual.localRotation = visualRest;
             flight.PrepareCruiseHandover();
@@ -509,6 +516,7 @@ namespace AirCombat
             if (!Application.isFocused || !flight.enabled || !playerHealth.IsAlive)
             { landing.Clear(); return; }
             if (!landing.TickApproach(aircraft, visual, flight.CurrentSpeed, LandingAvailable, Time.deltaTime)) return;
+            using var sample = LandingMarker.Auto();
             landingTestOnly = !PrimaryComplete;
             CaptureResults();
             phase = Phase.Landing;

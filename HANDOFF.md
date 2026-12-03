@@ -1,8 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-03 | PLAYERKIT01. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-03 | PERF01. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
+
+**PERF01:** user reports a repeatable M01 takeoff handover hitch and a possible landing/end hitch. Static terrain union now serialized by the existing map baker (v3); no global runtime build. Nonmatching heights or changed rock membership use the existing culled per-rock fallback. M01–M03 lifecycle CPU markers added. Open each M01–M04 scene and Play once with Auto Bake Map on, save scene references and commit refreshed map assets. Re-test M01 takeoff (including R and held W), Tab and early landing. Actual hitch timing/cause remains unconfirmed until Unity profiling. User reports PLAYERKIT01 working across scenes.
 
 **PLAYERKIT01:** engine mixer now belongs to both player prefabs; M01–M03 no longer carry scene-local mixers. M04 and CombatSandbox inherit sound. Kestrel gains the same editor-only cheats as Lynx; existing scene flags preserved. Shared FlightSession owns player hitbox initialization and the default primary-only loadout where no encounter binds it. Shared Settings audit checks both kits and active scene. Unity regression pending (all four missions + CombatSandbox: engine phases, W/S, pause, defeat/retry, cheats and primary/secondary slots). No gameplay tuning changes.
 

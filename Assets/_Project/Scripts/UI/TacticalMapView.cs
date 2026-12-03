@@ -63,6 +63,8 @@ namespace AirCombat
             map = data; player = aircraft; plannedSam = sites; recon = targets; optionalTarget = extra; missionTitle = title;
         }
 #endif
+        private void Start() => TerrainSectionUnion.RegisterBaked(gameObject.scene, map);
+
         private string buildStage = "not started";
         private void Update()
         {

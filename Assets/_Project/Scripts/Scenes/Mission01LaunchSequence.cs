@@ -1,3 +1,4 @@
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -41,6 +42,10 @@ namespace AirCombat
         [SerializeField, Min(.15f)] private float landingCaptureSeconds = 1f;
         [SerializeField, Min(10f)] private float landingTouchdownOffset = 65f;
         [SerializeField, Min(5f)] private float landingAutoTouchdownSpeed = 65f;
+
+        private static readonly ProfilerMarker HandoverMarker = new ProfilerMarker("AirCombat.M01.Handover");
+        private static readonly ProfilerMarker LandingMarker = new ProfilerMarker("AirCombat.M01.LandingCapture");
+        private static readonly ProfilerMarker ResultsMarker = new ProfilerMarker("AirCombat.M01.Results");
 
         private ScriptedTakeoff takeoff;
         private ScriptedLanding landing;
@@ -284,6 +289,7 @@ namespace AirCombat
 
         private void FinishStatistics()
         {
+            using var sample = ResultsMarker.Auto();
             if (statistics == null) return;
             statistics.Stop();
             if (missionHud != null) missionHud.gameObject.SetActive(false);
@@ -343,6 +349,7 @@ namespace AirCombat
             if (!Application.isFocused || (playerHealth != null && !playerHealth.IsAlive))
             { landing.Clear(); return; }
             if (!landing.TickApproach(aircraft, visual, flight.CurrentSpeed, available, Time.deltaTime)) return;
+            using var sample = LandingMarker.Auto();
             landingTestOnly = !primaryComplete;
             State = Phase.Landing;
             boundary.Clear();
@@ -415,6 +422,7 @@ namespace AirCombat
 
         private void EnterFlight()
         {
+            using var sample = HandoverMarker.Auto();
             handoverPending = false;
             visual.localRotation = visualRest;
             flames.SetManeuverFlames(false);

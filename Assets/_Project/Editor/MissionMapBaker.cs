@@ -188,6 +188,7 @@ namespace AirCombat
             Vector3 f = airfield != null ? airfield.forward : Vector3.forward;
             target.SetBake(AssetDatabase.AssetPathToGUID(scene.path), world, altitude, texture, count, fill.Length / 3,
                 airfield != null, new Vector2(a.x, a.z), new Vector2(f.x, f.z).normalized);
+            target.SetTerrainSectionForAuthoring(edges, fill);
             EditorUtility.SetDirty(texture); EditorUtility.SetDirty(target); AssetDatabase.SaveAssets();
             data = target;
             Debug.Log($"Mission map baked: {count} marked solids, {fill.Length / 3} triangles, {width}x{height}. {path}");

@@ -101,7 +101,7 @@ namespace AirCombat
             // Dirty scenes are baked from their current transforms, but do not
             // receive a clean disk fingerprint until the next saved Play.
             string fingerprint = scene.isDirty ? "" : Fingerprint(scene.path);
-            if (force || string.IsNullOrEmpty(fingerprint) || map == null || map.Geography == null ||
+            if (force || string.IsNullOrEmpty(fingerprint) || map == null || map.Geography == null || !map.HasBakedTerrainSection ||
                 map.SourceSceneGuid != guid || map.SourceFingerprint != fingerprint)
             {
                 map = MissionMapBaker.BakeForRouteTrial(scene, ground, runway, altitude);
@@ -118,7 +118,7 @@ namespace AirCombat
 
         private static string Fingerprint(string scenePath)
         {
-            var input = new StringBuilder("mission-map-v2\n");
+            var input = new StringBuilder("mission-map-v3\n");
             input.Append(Hash128.Compute(File.ReadAllText(scenePath))).Append('\n');
             // Generated map assets must not invalidate their own cache.
             foreach (string path in AssetDatabase.GetDependencies(scenePath, true).OrderBy(p => p, StringComparer.Ordinal))

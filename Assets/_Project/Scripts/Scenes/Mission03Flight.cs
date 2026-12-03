@@ -1,3 +1,4 @@
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -307,6 +308,7 @@ namespace AirCombat
             }
             else if (phase == Phase.Landing && landing.TickLanding(aircraft, visual, Time.deltaTime))
             {
+                using var sample = ResultsMarker.Auto();
                 phase = Phase.Landed;
                 results = statistics?.FinishLanding(results, health);
             }
@@ -352,8 +354,13 @@ namespace AirCombat
             overlord = null;
         }
 
+        private static readonly ProfilerMarker HandoverMarker = new ProfilerMarker("AirCombat.M03.Handover");
+        private static readonly ProfilerMarker LandingMarker = new ProfilerMarker("AirCombat.M03.LandingCapture");
+        private static readonly ProfilerMarker ResultsMarker = new ProfilerMarker("AirCombat.M03.Results");
+
         private void EnterFlight()
         {
+            using var sample = HandoverMarker.Auto();
             handover = false; visual.localRotation = visualRest;
             flames.SetManeuverFlames(false); flight.PrepareCruiseHandover();
             phase = Phase.Flight;
@@ -388,6 +395,7 @@ namespace AirCombat
             // already exercise the same assisted landing path as M01.
             if (landing.TickApproach(aircraft, visual, flight.CurrentSpeed, EarlyLanding, Time.deltaTime))
             {
+                using var sample = LandingMarker.Auto();
                 CaptureResults();
                 phase = Phase.Landing; boundary.Clear(); StopCombat();
             }
