@@ -7,3 +7,9 @@ Fictional arcade aircraft inspired by the broad straight-wing silhouette of a he
 Run **Air Combat > Sandbox > Jackal - Build Visual Sandbox** once in Edit Mode. It creates a new visual-only `JackalVisualSandbox` scene and `Jackal.prefab`, with independent Jackal meshes/materials, existing Lynx, Viper and IN01 prefab references, and the same lighting and 50-degree comparison camera as the Viper study. Left to right: Lynx, Jackal, Viper, IN01. **Jackal - Toggle Comparison Scale** switches orthographic size 30/80. No changes to existing assets/scenes, gameplay or build settings. Do not regenerate once the assets exist.
 
 Inspect silhouette, nacelle spacing, nose and paint against the existing fighters at both scales before implementing an isolated game trial. VIPER06 rocket visuals provisionally accepted; final VFX polish parked. No Unity compile or playtest in the patch environment.
+
+## JACKAL02 — silhouette polish (pending local review)
+
+User accepted the basic V1 silhouette but wanted more character. Keep the wing meshes, length and span; broaden the blunt armored prow and its cosmetic dark nose insert, separate and raise the nacelles, give them slanted recessed dark intakes and darker paint, enlarge the twin fins and widen the horizontal tail slightly to support them. 32 parts, 1324 triangles; length 15.01, span 16.10. No gameplay changes.
+
+With the existing Jackal assets installed, run **Air Combat > Sandbox > Jackal - Apply V2 Polish** in Edit Mode. It updates existing mesh/material assets in place and changes only the two nacelle material references on the existing prefab. No scene rebuild or Blender required. The generator and JSON are synchronized. Review the saved comparison scene at close and gameplay scale; Unity compile and visual verification pending.

@@ -81,7 +81,7 @@ namespace AirCombat
                 Object.DestroyImmediate(model); model = null;
                 // Compare at identical world scale and heading, on the shared green palette.
                 Place(lynx, scene, "Lynx / reference", new Vector3(-31.5f, 78f, 0f));
-                var jackal = Place(prefab, scene, "Jackal / V1", new Vector3(-10.5f, 78f, 0f));
+                var jackal = Place(prefab, scene, "Jackal / visual", new Vector3(-10.5f, 78f, 0f));
                 Place(viper, scene, "Viper / reference", new Vector3(10.5f, 78f, 0f));
                 Place(in01, scene, "IN01 / reference", new Vector3(31.5f, 78f, 0f));
                 var daylight = (GameObject)PrefabUtility.InstantiatePrefab(light, scene);
@@ -103,7 +103,7 @@ namespace AirCombat
                 AssetDatabase.SaveAssets();
                 if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Could not save Jackal sandbox.");
                 Selection.activeGameObject = jackal; SceneView.lastActiveSceneView?.FrameSelected();
-                Debug.Log("Jackal V1: Lynx, Jackal, Viper, IN01 (left to right). Game view size 30 for close comparison; use 80 for gameplay scale. No AI or weapons.", jackal);
+                Debug.Log("Jackal: Lynx, Jackal, Viper, IN01 (left to right). Game view size 30 for close comparison; use 80 for gameplay scale. No AI or weapons.", jackal);
             }
             catch (Exception ex)
             {
@@ -118,6 +118,115 @@ namespace AirCombat
                     if (artCreated) AssetDatabase.DeleteAsset(Art);
                 }
                 Debug.LogException(ex);
+            }
+        }
+
+        [MenuItem("Air Combat/Sandbox/Jackal - Apply V2 Polish")]
+        private static void ApplyPolish()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            GameObject contents = null;
+            Mesh[] originals = null, backups = null, generated = null;
+            Material[] materials = null;
+            Color[] oldColors = null;
+            bool editing = false;
+            try
+            {
+                var prefab = Load<GameObject>(Prefab);
+                var data = JsonUtility.FromJson<Data>(Load<TextAsset>(Geometry).text);
+                var visual = prefab.transform.Find("Visual");
+                if (data == null || data.parts == null || data.palette == null || !visual ||
+                    visual.childCount != data.parts.Length ||
+                    data.parts.Select(p => p.name).Distinct().Count() != data.parts.Length ||
+                    data.palette.Select(p => p.name).Distinct().Count() != data.palette.Length ||
+                    data.palette.Any(p => p.rgb == null || p.rgb.Length != 3 || p.rgb.Any(c => c < 0 || c > 255)))
+                    throw new InvalidOperationException("Jackal: unexpected prefab or geometry; unchanged.");
+                var mats = data.palette.ToDictionary(p => p.name, p => Load<Material>(Art + "/Jackal_" + p.name + ".mat"));
+                materials = data.palette.Select(p => mats[p.name]).ToArray();
+                if (materials.Any(m => !m.HasProperty("_BaseColor")))
+                    throw new InvalidOperationException("Jackal: missing color property.");
+                oldColors = materials.Select(m => m.GetColor("_BaseColor")).ToArray();
+                originals = new Mesh[data.parts.Length]; backups = new Mesh[data.parts.Length];
+                generated = new Mesh[data.parts.Length];
+                // Validate the complete existing model before writing any assets.
+                for (int i = 0; i < data.parts.Length; i++)
+                {
+                    var part = data.parts[i];
+                    var child = visual.Find(part.name);
+                    string meshName = "Jackal_" + part.name.Replace(' ', '_');
+                    var original = Load<Mesh>(Art + "/" + meshName + ".asset");
+                    bool housing = part.name == "L engine housing" || part.name == "R engine housing";
+                    var current = child ? child.GetComponent<MeshRenderer>()?.sharedMaterial : null;
+                    if (!child || child.GetComponent<MeshFilter>()?.sharedMesh != original ||
+                        !mats.TryGetValue(part.material, out var material) ||
+                        (current != material && !(housing && current == mats["Hull"])) ||
+                        part.vertices == null || part.triangles == null || part.triangles.Length == 0 ||
+                        part.triangles.Length % 3 != 0 || part.triangles.Any(j => j < 0 || j >= part.vertices.Length))
+                        throw new InvalidOperationException("Jackal: unexpected part " + part.name);
+                    originals[i] = original;
+                    backups[i] = Object.Instantiate(original); backups[i].name = original.name;
+                    var vertices = part.triangles.Select(j => part.vertices[j]).ToArray();
+                    var mesh = new Mesh { name = meshName, vertices = vertices };
+                    generated[i] = mesh;
+                    mesh.triangles = Enumerable.Range(0, vertices.Length).ToArray();
+                    mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                }
+                // Only the two nacelle renderers need different material references.
+                contents = PrefabUtility.LoadPrefabContents(Prefab);
+                var loadedVisual = contents.transform.Find("Visual");
+                bool prefabChanged = false;
+                foreach (var name in new[] { "L engine housing", "R engine housing" })
+                {
+                    var renderer = loadedVisual.Find(name).GetComponent<MeshRenderer>();
+                    if (renderer.sharedMaterial == mats["Wing"]) continue;
+                    renderer.sharedMaterial = mats["Wing"];
+                    prefabChanged = true;
+                }
+                editing = true;
+                for (int i = 0; i < originals.Length; i++)
+                {
+                    EditorUtility.CopySerialized(generated[i], originals[i]);
+                    EditorUtility.SetDirty(originals[i]);
+                }
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    var rgb = data.palette[i].rgb;
+                    materials[i].SetColor("_BaseColor", new Color32((byte)rgb[0], (byte)rgb[1], (byte)rgb[2], 255));
+                    EditorUtility.SetDirty(materials[i]);
+                }
+                AssetDatabase.SaveAssets();
+                if (prefabChanged)
+                {
+                    PrefabUtility.SaveAsPrefabAsset(contents, Prefab, out bool saved);
+                    if (!saved) throw new IOException("Jackal: prefab update failed.");
+                }
+                editing = false;
+                SceneView.RepaintAll();
+                Debug.Log("Jackal V2 applied in place. Existing mesh/material assets and comparison scene preserved.");
+            }
+            catch (Exception ex)
+            {
+                if (editing)
+                {
+                    for (int i = 0; i < originals.Length; i++)
+                    {
+                        EditorUtility.CopySerialized(backups[i], originals[i]);
+                        EditorUtility.SetDirty(originals[i]);
+                    }
+                    for (int i = 0; i < materials.Length; i++)
+                    {
+                        materials[i].SetColor("_BaseColor", oldColors[i]);
+                        EditorUtility.SetDirty(materials[i]);
+                    }
+                    AssetDatabase.SaveAssets();
+                }
+                Debug.LogException(ex);
+            }
+            finally
+            {
+                if (contents) PrefabUtility.UnloadPrefabContents(contents);
+                if (generated != null) foreach (var mesh in generated) if (mesh) Object.DestroyImmediate(mesh);
+                if (backups != null) foreach (var mesh in backups) if (mesh) Object.DestroyImmediate(mesh);
             }
         }
 

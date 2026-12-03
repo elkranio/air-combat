@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Jackal V1: fictional stylized arcade aircraft, visual only. Unity +Y up, +Z nose."""
+"""Jackal V2: fictional stylized arcade aircraft, visual only. Unity +Y up, +Z nose."""
 from pathlib import Path
 from math import cos, sin, pi
 from collections import Counter
@@ -8,7 +8,7 @@ import json
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'Assets/_Project/Editor/JackalGeometry.json'
 PALETTE = {'Hull': (126, 133, 140), 'Wing': (99, 110, 122),
-           'Dark': (36, 43, 50), 'Steel': (155, 163, 170),
+           'Dark': (27, 34, 42), 'Steel': (115, 125, 135),
            'Glass': (34, 69, 81), 'Mark': (177, 64, 51)}
 PARTS = []
 
@@ -52,15 +52,15 @@ def wing(name,mat,s,stations):
     rings(name,mat,sections)
 
 def fin(name,mat,s,profile):
-    rings(name,mat,[[(s*(2.45+.13*y)+side*w,y,z) for y,z,w in profile] for side in (-1,1)])
+    rings(name,mat,[[(s*(2.60+.24*y)+side*w,y,z) for y,z,w in profile] for side in (-1,1)])
 
 # Long armored body; a deliberately blunt prow instead of a fighter's needle nose.
 loft('Central hull','Hull',[(-6.9,0,.03,.43,.28),(-5.3,0,.08,.72,.43),(-2.2,0,.12,1.05,.62),
-    (1.3,0,.10,1.13,.70),(3.5,0,.08,.95,.62),(5.5,0,.04,.68,.49),(6.75,0,-.02,.52,.33),(7.15,0,-.08,.38,.26)],CHAMFER)
-loft('Prow face','Dark',[(7.13,0,-.08,.38,.26),(7.52,0,-.08,.28,.21)],CHAMFER)
+    (1.3,0,.10,1.13,.70),(3.5,0,.08,1.02,.64),(5.5,0,.04,.86,.54),(6.55,0,-.02,.72,.41),(6.91,0,-.08,.60,.34)],CHAMFER)
+loft('Prow face','Dark',[(6.89,0,-.08,.60,.34),(7.24,0,-.08,.55,.31),(7.52,0,-.08,.40,.26)],CHAMFER)
 # Cosmetic dark nose insert; no functional weapon geometry or internal detail.
-loft('Nose insert','Steel',[(7.50,0,-.08,.23,.17),(7.78,0,-.08,.22,.16)],CHAMFER)
-loft('Nose cap','Dark',[(7.77,0,-.08,.18,.13),(7.89,0,-.08,.18,.13)],CHAMFER)
+loft('Nose insert','Steel',[(7.50,0,-.08,.34,.23),(7.78,0,-.08,.32,.21)],CHAMFER)
+loft('Nose cap','Dark',[(7.77,0,-.08,.27,.17),(7.89,0,-.08,.27,.17)],CHAMFER)
 loft('Canopy','Glass',[(2.03,0,.68,.23,.09),(2.65,0,.81,.52,.31),(3.6,0,.80,.52,.39),(4.5,0,.59,.35,.21),(4.97,0,.46,.12,.06)])
 # Raised spine aft of the cabin.
 loft('Dorsal spine','Hull',[(-4.4,0,.54,.25,.12),(-2.6,0,.70,.46,.20),(.4,0,.76,.53,.26),(1.85,0,.76,.34,.15),(2.24,0,.69,.19,.075)],CHAMFER)
@@ -72,16 +72,23 @@ for s,side in [(-1,'L'),(1,'R')]:
     wing(n('wing stripe'),'Mark',s,[(7.20,.85,-2.23,-.01,.12,.09),(7.76,.66,-2.05,.01,.095,.07)])
     wing(n('wing tip'),'Wing',s,[(7.76,.66,-2.05,.01,.095,.07),(8.05,.30,-1.76,.025,.055,.045)])
     # Independent high-mounted engine nacelles, with a visible gap to the fuselage.
-    wing(n('nacelle support'),'Hull',s,[(.75,-1.05,-4.85,.30,.44,.30),(2.5,-1.65,-4.35,.46,.22,.26)])
-    loft(n('engine housing'),'Hull',[(-5.85,s*2.85,.74,.72,.68),(-4.85,s*2.85,.80,.98,.90),(-2.65,s*2.85,.80,1.04,.93),(-.95,s*2.85,.77,.94,.84),(-.42,s*2.85,.77,.76,.70)])
-    loft(n('intake rim'),'Steel',[(-.44,s*2.85,.77,.76,.70),(-.18,s*2.85,.77,.74,.68)])
-    loft(n('intake face'),'Dark',[(-.18,s*2.85,.77,.57,.53),(-.15,s*2.85,.77,.57,.53)])
-    loft(n('exhaust collar'),'Dark',[(-6.48,s*2.85,.74,.57,.53),(-6.13,s*2.85,.74,.70,.65),(-5.83,s*2.85,.74,.72,.68)])
-    loft(n('exhaust insert'),'Steel',[(-6.53,s*2.85,.74,.44,.40),(-6.46,s*2.85,.74,.46,.42)])
-    loft(n('exhaust core'),'Dark',[(-6.58,s*2.85,.74,.33,.31),(-6.51,s*2.85,.74,.34,.32)])
+    wing(n('nacelle support'),'Hull',s,[(.75,-1.05,-4.85,.30,.44,.30),(2.92,-1.65,-4.35,.79,.28,.32)])
+    # Higher, wider-set graphite nacelles. A slanted open lip exposes the
+    # dark inset from the overhead/rear arcade camera, not just a front view.
+    x=s*3.22
+    loft(n('engine housing'),'Wing',[(-5.85,x,1.05,.72,.68),(-4.85,x,1.12,.98,.90),(-2.65,x,1.12,1.04,.93),(-1.18,x,1.08,.94,.84),(-.92,x,1.08,.80,.74)])
+    def intake_sections(stations):
+        return [[(x+w*u,1.08+h*q,z-shear*q) for u,q in ROUND] for z,w,h,shear in stations]
+    # Closed cup: outside base -> slanted lip -> inner lip -> recessed back.
+    rings(n('intake rim'),'Steel',intake_sections([(-.94,.80,.74,0),(.30,.81,.75,1.05),
+        (.30,.62,.55,.80),(-.37,.57,.49,.34)]))
+    rings(n('intake face'),'Dark',intake_sections([(-.40,.565,.485,.34),(-.34,.565,.485,.34)]))
+    loft(n('exhaust collar'),'Dark',[(-6.48,x,1.05,.57,.53),(-6.13,x,1.05,.70,.65),(-5.83,x,1.05,.72,.68)])
+    loft(n('exhaust insert'),'Steel',[(-6.53,x,1.05,.44,.40),(-6.46,x,1.05,.46,.42)])
+    loft(n('exhaust core'),'Dark',[(-6.58,x,1.05,.33,.31),(-6.51,x,1.05,.34,.32)])
     # Broad H-tail with two short vertical surfaces, visually distinct from Viper.
-    wing(n('tailplane'),'Wing',s,[(.30,-5.30,-7.12,.08,.18,.13),(1.8,-5.52,-7.08,.10,.13,.09),(2.90,-5.88,-6.91,.12,.08,.06)])
-    fin(n('tail fin'),'Hull',s,[(.14,-5.78,.11),(1.65,-6.09,.075),(1.73,-6.66,.055),(.15,-7.03,.095)])
+    wing(n('tailplane'),'Wing',s,[(.30,-5.30,-7.12,.08,.18,.13),(1.8,-5.52,-7.08,.10,.13,.09),(3.32,-5.80,-6.91,.12,.08,.06)])
+    fin(n('tail fin'),'Hull',s,[(.14,-5.48,.15),(2.30,-5.92,.11),(2.48,-6.67,.075),(.15,-7.06,.13)])
 
 def main():
     OUT.parent.mkdir(parents=True,exist_ok=True)
