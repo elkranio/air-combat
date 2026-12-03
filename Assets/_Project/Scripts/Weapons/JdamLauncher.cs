@@ -27,10 +27,6 @@ namespace AirCombat
         private bool heldLast = true, aiming, outOfRange, equipped;
         private int shots, hits;
         private GUIStyle label;
-        private Texture2D warningIcon;
-        private const float PreviewInterval = 1f / 15f;
-        private float nextPreviewAt, warningSince;
-        private bool predictedMiss;
 
         public string HudName => "JDAM LAUNCHER";
         public string AmmoName => "GUIDED BOMB";
@@ -40,7 +36,7 @@ namespace AirCombat
         public float Readiness01(float now) => settings == null ? 0f : Mathf.Clamp01(1f - ReloadRemaining(now) / Mathf.Max(.1f, settings.cooldown));
         private bool Locked => selected != null && Alive(selected.target) && progress >= 1f;
         internal string Status => settings == null ? "JDAM UNAVAILABLE" :
-            $"JDAM06 | {(AmmoRemaining == 0 ? $"RELOAD {ReloadRemaining(Time.time):F1}s" : outOfRange ? "OUT OF RANGE" : Locked ? "LOCKED" : selected != null ? $"LOCK {progress:P0}" : "READY")} | SHOTS {shots} / HITS {hits} | TARGETS {AliveCount}/{candidates.Count}";
+            $"JDAM07 | {(AmmoRemaining == 0 ? $"RELOAD {ReloadRemaining(Time.time):F1}s" : outOfRange ? "OUT OF RANGE" : Locked ? "LOCKED" : selected != null ? $"LOCK {progress:P0}" : "READY")} | SHOTS {shots} / HITS {hits} | TARGETS {AliveCount}/{candidates.Count}";
         private int AliveCount { get { int n = 0; foreach (var c in candidates) if (Alive(c.target)) n++; return n; } }
 
         internal bool Bind(JetAssembly owner, Camera camera, TargetingCursor pointer,
@@ -56,7 +52,6 @@ namespace AirCombat
             bodyMaterial.SetColor("_BaseColor", new Color(.88f, .90f, .81f));
             bodyMaterial.SetFloat("_Smoothness", .12f);
             trailMaterial = new Material(effect) { name = "JDAM01 trail (runtime)" };
-            warningIcon = MakeWarningIcon();
             return true;
         }
 
@@ -151,7 +146,6 @@ namespace AirCombat
                 aiming = false; lostTime += Time.deltaTime;
                 if (lostTime >= (Locked ? settings.lockedGraceSeconds : settings.partialGraceSeconds)) ResetLock();
             }
-            UpdateLaunchPreview(now);
             // As with AAM, require a fresh RMB press; offscreen grace preserves lock but cannot release offscreen.
             if (held && !heldLast && Locked && InRange(selected) && TryBounds(selected, out _)) Fire(now);
             heldLast = held;
@@ -163,17 +157,6 @@ namespace AirCombat
             direction = Vector3.ProjectOnPlane(root.forward, Vector3.up).normalized;
             start = root.position + direction * 3f + Vector3.down * 1.2f;
             return direction.sqrMagnitude >= .001f;
-        }
-
-        private void UpdateLaunchPreview(float now)
-        {
-            if (!Locked) { predictedMiss = false; nextPreviewAt = 0f; return; }
-            if (now < nextPreviewAt) return;
-            nextPreviewAt = now + PreviewInterval;
-            bool miss = !TryReleasePose(out Vector3 start, out Vector3 direction) ||
-                !JdamProjectile.PredictTargetContact(start, direction, flight.CurrentSpeed, selected.box, settings);
-            if (miss && !predictedMiss) warningSince = now;
-            predictedMiss = miss;
         }
 
         private void Fire(float now)
@@ -205,7 +188,6 @@ namespace AirCombat
         private void ResetLock()
         {
             selected = null; progress = lostTime = 0f; aiming = outOfRange = false;
-            predictedMiss = false; nextPreviewAt = warningSince = 0f;
         }
         public void CeaseFire(float now) { equipped = false; heldLast = true; ResetLock(); releasedUntil = 0f; }
         internal void CancelProjectiles()
@@ -224,7 +206,6 @@ namespace AirCombat
             CancelProjectiles();
             if (bodyMaterial) Destroy(bodyMaterial);
             if (trailMaterial) Destroy(trailMaterial);
-            if (warningIcon) Destroy(warningIcon);
         }
 
         private void OnGUI()
@@ -251,40 +232,11 @@ namespace AirCombat
                 Paint(new Rect(box.x,box.yMax+4f*s,box.width,3f*s),new Color(.06f,.08f,.09f,.9f));
                 Paint(new Rect(box.x,box.yMax+4f*s,box.width*progress,3f*s),tint);
                 DrawLabel(new Rect(box.center.x-80f*s,box.yMin-22f*s,160f*s,20f*s),Locked ? "LOCKED / RMB" : aiming ? "LOCKING" : "HOLD",tint);
-                if (Locked && predictedMiss && warningIcon && Mathf.Repeat(Time.time - warningSince, .5f) < .35f)
-                {
-                    float size = 27f*s;
-                    GUI.color = Color.white;
-                    GUI.DrawTexture(new Rect(box.center.x-size*.5f, box.center.y-size*.5f, size, size), warningIcon);
-                }
             }
             string status = Time.time < releasedUntil ? "JDAM AWAY" : AmmoRemaining == 0 ? null : outOfRange ? "OUT OF RANGE" : null;
             if (status != null) DrawLabel(new Rect(pixels.width*.5f-140f*s,pixels.height-76f*s,280f*s,22f*s),status,tint);
             GUI.EndGroup(); GUI.color = old; GUI.depth = depth;
         }
-        // One small runtime icon, independent of fonts, scaled with the existing HUD.
-        private static Texture2D MakeWarningIcon()
-        {
-            const int size = 64;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
-                { name = "JDAM bad approach warning", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-            var pixels = new Color32[size*size];
-            var dark = new Color32(38, 12, 12, 255);
-            var red = new Color32(242, 48, 39, 255);
-            var white = new Color32(255, 247, 232, 255);
-            for (int y=0; y<size; y++) for (int x=0; x<size; x++)
-            {
-                float dx = Mathf.Abs(x+.5f-size*.5f), yy = y+.5f;
-                float halfWidth = (60f-yy)*.54f;
-                if (yy < 4f || yy > 60f || dx > halfWidth) continue;
-                bool outline = yy < 8f || dx > halfWidth-4f;
-                bool mark = dx < 3.3f && ((yy >= 24f && yy <= 43f) || (yy >= 13f && yy <= 19f));
-                pixels[y*size+x] = outline ? dark : mark ? white : red;
-            }
-            texture.SetPixels32(pixels); texture.Apply(false, true);
-            return texture;
-        }
-
         private void DrawLabel(Rect r, string text, Color color)
         {
             GUI.color = Color.white; label.normal.textColor = new Color(.04f,.05f,.06f,.95f);

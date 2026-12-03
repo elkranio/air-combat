@@ -12,8 +12,9 @@ A/D steer, W boosts with reduced turn authority, S slows with increased turn aut
 | --- | --- | --- |
 | M01 | AC01 | None |
 | M02 | AC01 | NURS |
-| Sandbox Dogfight / Interception / Interceptor | AC01 | AAM |
-| Sandbox Ground Attack / Convoy | AC01 | NURS |
+| Sandbox Dogfight / Interception / Interceptor / Bastion / MothAttack / Viper / Jackal | AC01 | AAM |
+| Sandbox Ground Attack / Convoy / BuildingDestruction | AC01 | NURS |
+| Sandbox Jdam | AC01 | JDAM |
 | Sandbox Warden | AC01 | None |
 | M03 | AC01 | AAM |
 
@@ -29,6 +30,12 @@ AC01 nose-forward physical burst rounds, independent of cursor. AC02 continuous/
 | 3 | Warden | ED01 patrols, independently aimed twin cannons alternating shots; no evasive AI |
 | 4 | Convoy | Straight six mobile Pickets and optional two Wardens, NURS |
 | 5 | Interceptor | Current IN02 single fast interceptor, two staggered AAM, vulnerable breakaway and escape |
+| 6 | Bastion | SAM combat trial |
+| 7 | BuildingDestruction | NURS against static destruction props |
+| 8 | MothAttack | Sparrow/Moth interception trial |
+| 9 | Viper | Arcade flyby fighter |
+| 10 | Jackal | One to three arcade gun-pass fighters |
+| 11 | Jdam | Passive ground targets, free lock and contact-based arcade weapon |
 
 Do not reorder enum IDs. [IN02 tuning and test](Docs/IN_02_INTERCEPTOR_PASS.md). Hostile AAM warnings/audio precede actual launch; kills cancel pending hostile shots but not already launched AAMs. Mobile Picket SAMs likewise survive launcher death, including their pitch-over phase (PICKET-SAM01). Reset cancels owned live projectiles and cleans radar/FX.
 
@@ -42,7 +49,7 @@ M03: two Sparrow waves (9 + 12), two Wardens with wave two, optional Overlord an
 
 One aircraft, one sortie, no extra lives/checkpoints planned; optional tasks may compete with primary objectives. Terrain has explicit aircraft collision and projectile blocking, warning cues; operation boundary fails sortie. M01–M03 share the amber/red boundary banner with distance and the existing warning audio; the mission owns the failure response. Aircraft collision/evasion penalties removed from campaign.
 
-Future weapon/input prototypes and authored mission order: [next gameplay passes](Docs/NEXT_GAMEPLAY.md). JDAM, controller support and airborne retry are planned, not current behavior.
+Future weapon/input prototypes and authored mission order: [next gameplay passes](Docs/NEXT_GAMEPLAY.md). JDAM is implemented in sandbox only; controller support and airborne retry remain planned. Its rejected bad-approach warning is removed; see [JDAM](Docs/JDAM01.md).
 
 ## Feedback
 

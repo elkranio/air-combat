@@ -2,7 +2,7 @@
 
 Unity 6000.6.10f1 / URP / Input System. Stylized top-down arcade jet combat: responsive flight, readable threats, tactical sorties and authored missions. Gameplay before simulation realism.
 
-**Start here: [HANDOFF.md](HANDOFF.md).** M01–M03 base gameplay accepted for now. M03 has two waves and a player-triggered optional interceptor response; normal victory/RTB is unfinished. Next: JDAM Sandbox experiment, fictional M04 bridge operation, then gamepad testing. See [next gameplay passes](Docs/NEXT_GAMEPLAY.md).
+**Start here: [HANDOFF.md](HANDOFF.md).** M01–M03 base gameplay accepted for now. M03 has two waves and a player-triggered optional interceptor response; normal victory/RTB is unfinished. Next: M04 floating-unit and bridge placeholders, full mission balance, then gamepad testing. JDAM sandbox accepted provisionally. See [next gameplay passes](Docs/NEXT_GAMEPLAY.md).
 
 ## Open and play
 
@@ -14,6 +14,7 @@ Open the existing project in Unity Hub. Never regenerate authored scenes. M01 an
 | `Mission01_FirstSortie.unity` | Lynx, three Watchers, optional Overlord, six Pickets, RTB/assisted landing. Turn off mission debug shortcuts for normal play. |
 | `Mission02_ConvoyInterdiction.unity` | Lynx, six mobile Pickets, two Wardens, C1/C2 optional cargo evacuation. Saved Base Assault Trial is OFF. |
 | `Mission03_SparrowInterception.unity` | Lynx, two Sparrow waves, two Wardens and optional Overlord-triggered interceptor pair; test landing only. |
+| `Mission04_BridgeOperation.unity` | Existing WATER09 river and terrain; mission composition not yet implemented. |
 | `OperationsSandbox.unity` | Paired aircraft departure/recovery and airfield operations trial. |
 
 ArtLab is a separate visual study at `Assets/_Project/ArtLab/ArtLab_HighEndLowPoly.unity`; see its [README](Assets/_Project/ArtLab/README.md). It is not a campaign scene.
@@ -22,15 +23,19 @@ ArtLab is a separate visual study at `Assets/_Project/ArtLab/ArtLab_HighEndLowPo
 | --- | --- |
 | A/D | Steer |
 | W / S | Afterburner / tight turn (shared fuel); W starts scripted takeoff in campaign |
-| LMB / RMB | AC01 / equipped secondary (AAM or NURS; none in M01) |
+| LMB / RMB | AC01 / equipped secondary (AAM or NURS; JDAM in sandbox; none in M01) |
 | Tab / Esc | Tactical map open / close where installed |
 | R / H | Retry / diagnostic legend |
 | 7 / 8 / 9 | Sandbox altitude comparison (78 / 110 / 150) |
 
+## Editor menu
+
+Open saved campaign scenes directly. CombatSandbox modes are selected before Play in Inspector; the three quick actions are Air Combat > Sandbox > Jackal, Viper, JDAM. Jackal count is an Inspector setting. Keep map bake, patrol-route creation, shared settings audit and both asset audits. Retired one-shot authoring commands are not needed to play saved scenes.
+
 ## Active documentation
 
 - [Handoff](HANDOFF.md) — read first for each new development chat.
-- [M01](Docs/MISSION_01.md) · [M02](Docs/MISSION_02.md) · [M03](Docs/MISSION_03.md) · [Next gameplay passes](Docs/NEXT_GAMEPLAY.md).
+- [M01](Docs/MISSION_01.md) · [M02](Docs/MISSION_02.md) · [M03](Docs/MISSION_03.md) · [Next gameplay passes](Docs/NEXT_GAMEPLAY.md). [M04 water](Docs/MISSION_04_WATER.md) · [JDAM](Docs/JDAM01.md) · [Jackal](Docs/JACKAL_COMBAT.md) · [Viper](Docs/VIPER_COMBAT.md).
 - [IN02 interceptor trial](Docs/IN_02_INTERCEPTOR_PASS.md) — historical prototype and tuning reference; [Operations Sandbox](Docs/OPS01_OPERATIONS_SANDBOX.md).
 - [Combat](GAMEPLAY_COMBAT.md) · [Architecture](GAMEPLAY_ARCHITECTURE.md).
 - [Art pipeline](ART_PIPELINE.md) · [Model authoring](ART_AUTHORING.md) · [Lighting](LIGHTING_L1.md) · [Third-party assets](THIRD_PARTY_ASSETS.md).

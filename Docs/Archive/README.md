@@ -2,6 +2,9 @@
 
 Active docs describe the current baseline, not every intermediate installer. Retired notes remain in Git; do not rerun their setup steps on current scenes.
 
+- [Pre-CLEAN-JDAM07 snapshot](https://github.com/elkranio/air-combat/tree/a3932952b109dda76a982c118ef42784eef27b63): Jackal/Viper V1+ visual logs, water study, old ArtLab/mission authoring and JDAM05 baseline. Local JDAM06 warning patch is also superseded; it is not current behavior.
+
+
 - [Pre-DOC02 snapshot, 2026-11-27](https://github.com/elkranio/air-combat/tree/dbbb8a1b7a56d3836f7d17a5ec57ab45ca8d62ad/Docs): complete M02 convoy/depot/Carryall/cargo/terrain/audio atom notes and IN01/IN02 initial authoring, exact historical values and validation. Root docs also preserved at [same commit](https://github.com/elkranio/air-combat/tree/dbbb8a1b7a56d3836f7d17a5ec57ab45ca8d62ad).
 - [Pre-DOC01 CLEAN-04 snapshot](https://github.com/elkranio/air-combat/tree/8134ba9afa1297c75f0ed30101661be9a9759e14/Docs): previous M01, terrain, art, cleanup/refactor milestones and atom logs.
 - [Pre-CLEANUP-03 archive](https://github.com/elkranio/air-combat/tree/8bfbbb7698879b4809812894a5c7ebaba6c623fd/Docs/Archive): earlier history.

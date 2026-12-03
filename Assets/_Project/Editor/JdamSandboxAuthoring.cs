@@ -10,7 +10,7 @@ namespace AirCombat
     {
         private const string Root = "Assets/_Project/";
         private const string ScenePath = Root+"Scenes/CombatSandbox.unity";
-        [MenuItem("Air Combat/Sandbox/JDAM - Install JDAM01 Trial")]
+        [MenuItem("Air Combat/Sandbox/JDAM")]
         private static void Install()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;

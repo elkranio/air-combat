@@ -12,7 +12,6 @@ namespace AirCombat
     {
         internal const float RunwayHeading = 45f;
 
-        [MenuItem("Air Combat/Missions/M03 - Rotate Friendly Airfield")]
         private static void RotateFriendlyAirfield()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

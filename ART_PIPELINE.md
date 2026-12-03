@@ -5,11 +5,11 @@
 - `Assets/_Project/Art/`: imported meshes, materials, textures and live audio. Historical folder names may still be live (e.g. Environment/ArcadeDesertE1).
 - `Assets/_Project/Prefabs/`: scene-neutral reusable prefabs. Scene bindings stay on instances.
 - `Assets/_Project/Generated/`: live generated data such as mission map assets. `Assets/ThirdParty/`: imports and license sidecars; [provenance](THIRD_PARTY_ASSETS.md).
-- Three authored scenes under `Assets/_Project/Scenes/`; do not regenerate.
+- Authored campaign and sandbox scenes under `Assets/_Project/Scenes/`; do not regenerate.
 
 Build one asset at a time; verify silhouette, scale, lighting, camera readability, sockets, normals and .meta stability. Reuse base/airfield, CL06 cliffs, ENV01–04 libraries. M02 V07B geography/paths accepted; use MissionMapBaker after actual terrain edits. Keep planning SVG/JSON as source/reference; do not rerun superseded installers.
 
-Current art: IN01 V2 shape, selected graphite C not yet applied to main prefab/source; temporary livery comparison in Sandbox. See [IN02](Docs/IN_02_INTERCEPTOR_PASS.md) for paths and next pass. Carryall V8/V9A+ accepted, polish deferred. No unrelated geometry overhaul now.
+Current art: Jackal V5 and Viper V2 accepted; WATER09 in M04. IN01 graphite comparison and Carryall polish remain parked. Preserve authored prefabs and their GUIDs. Next art work uses simple floating-unit/bridge placeholders before mission polish.
 
 ## Read-only asset audit
 

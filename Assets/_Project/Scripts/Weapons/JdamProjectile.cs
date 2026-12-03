@@ -56,8 +56,7 @@ namespace AirCombat
             return shot;
         }
 
-        // A value-only copy of the existing arcade motion. Both live rounds and
-        // the advisory preview consume the same steps; neither changes the tuning.
+        // Value-only arcade motion; the projectile owns presentation and contact.
         private struct ArcadeFlight
         {
             private Vector3 start, heading, end;
@@ -127,33 +126,6 @@ namespace AirCombat
                 }
                 return false;
             }
-        }
-
-        // Advisory static-target preview only. No world/terrain queries, spawned
-        // objects, effects or damage. The box raycast ignores every other collider.
-        internal static bool PredictTargetContact(Vector3 start, Vector3 forward,
-            float releaseSpeed, BoxCollider target, JdamSettings settings)
-        {
-            if (!target || !target.enabled || !target.gameObject.activeInHierarchy) return false;
-            Bounds bounds = target.bounds;
-            var preview = new ArcadeFlight(start, forward, releaseSpeed, bounds.center, settings);
-            float remaining = Mathf.Max(.1f, settings.dropSeconds) + Mathf.Max(.1f, settings.glideSeconds)
-                + ArcadeFlight.MaxStep;
-            Vector3 from = start;
-            while (preview.TryNext(ref remaining, from, out Vector3 next, out _))
-            {
-                Vector3 delta = next - from;
-                float distance = delta.magnitude;
-                if (distance > .00001f)
-                {
-                    var ray = new Ray(from, delta / distance);
-                    if (bounds.IntersectRay(ray, out float entry) && entry <= distance &&
-                        target.Raycast(ray, out _, distance)) return true;
-                }
-                if (preview.Expired) break;
-                from = next;
-            }
-            return false;
         }
 
         // Small presentation steps keep the movement and contact tests stable

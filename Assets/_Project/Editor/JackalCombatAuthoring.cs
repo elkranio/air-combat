@@ -8,13 +8,8 @@ namespace AirCombat
 {
     internal static class JackalCombatAuthoring
     {
-        [MenuItem("Air Combat/Sandbox/Jackal - Install JACKAL06 (1 aircraft)")]
-        private static void One() => Install(1);
-        [MenuItem("Air Combat/Sandbox/Jackal - Install JACKAL06 (2 aircraft)")]
-        private static void Two() => Install(2);
-        [MenuItem("Air Combat/Sandbox/Jackal - Install JACKAL06 (3 aircraft)")]
-        private static void Three() => Install(3);
-        private static void Install(int count)
+        [MenuItem("Air Combat/Sandbox/Jackal")]
+        private static void Install()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             const string path = "Assets/_Project/Scenes/CombatSandbox.unity";
@@ -28,6 +23,7 @@ namespace AirCombat
             var mode = so.FindProperty("mode"); var asset = so.FindProperty("jackalPrefab"); var number = so.FindProperty("jackalCount");
             if (mode == null || asset == null || number == null) { Debug.LogError("JACKAL06: missing sandbox fields."); return; }
             mode.intValue = (int)CombatSandboxEncounter.SandboxMode.Jackal;
+            int count = Mathf.Clamp(number.intValue, 1, 3);
             asset.objectReferenceValue = prefab; number.intValue = count;
             so.ApplyModifiedProperties(); EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) { Debug.LogError("JACKAL06: save failed."); return; }

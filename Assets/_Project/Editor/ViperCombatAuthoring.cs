@@ -17,7 +17,7 @@ namespace AirCombat
         const string Art = Root + "Art/Aircraft/Dominion/Viper";
         const string RocketArt = Art + "/Projectile";
 
-        [MenuItem("Air Combat/Sandbox/Viper - Install VIPER04 Combat Trial")]
+        [MenuItem("Air Combat/Sandbox/Viper")]
         static void Install()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

@@ -1,28 +1,20 @@
 # Next gameplay passes — design queue
 
-2026-12-02 | M01–M03 base gameplay accepted. The items below are plans/experiments, not implemented features. Start with JDAM01; do not implement the whole queue at once.
+2026-12-03 | M01–M03 base gameplay accepted. JDAM, Viper and Jackal sandbox baseline good enough; next active work is M04. Future ideas are not implemented commitments.
 
-## JDAM01 — fictional arcade guided ground weapon
+## JDAM — sandbox baseline
 
-Question: can a guided ground weapon create a different piloting rhythm rather than simply replace NURS?
-
-- Isolated CombatSandbox test with existing game targets, AC01 + JDAM, placeholder projectile and existing feedback. Reuse shared weapon slots, designation/lock concepts and ground damage receivers where appropriate. No actual weapon simulation is required.
-- JDAM03: acquire and release against a visible ground target independently of S or maneuver fuel. After release, no continued player input required. Existing secondary-fire input. Release angle is the gameplay trade-off; no new hard forward-cone restriction. No altitude controls or extra aiming minigame.
-- Current sandbox lock 0.75 s, reload 5 s, high single-target damage (one successful attack against a standard Picket). Exact numbers and steering feel are provisional. NURS remain useful for area attacks and rapid follow-up; possible 4 s instead of 6 s reload is a later balance experiment, not part of this first pass. Do not change current NURS tuning yet.
-- User playtest favors the release-angle trade-off over mandatory maneuver mode. Do not stack additional restrictions if the existing trade-off works. If it becomes a trivial repetitive attack, adjust or discard the prototype.
-- M04 would use AC01 + JDAM as a fixed authored loadout if the test succeeds. No player weapon selection or requirement to balance each mission around every weapon. AC01 handles air targets. Record one effective attack per release dealing accepted damage if integrated into the sortie recorder.
+Free cursor acquisition, release-angle consequences, dedicated fictional arcade round. JDAM05 balance retained; rejected JDAM06 warning removed in CLEAN-JDAM07. AC01 + JDAM is the intended M04 trial loadout, not yet integrated. See [JDAM](JDAM01.md). Do not retune existing AAM/NURS during M04 assembly.
 
 ## M04 — fictional railway bridge operation
 
-Provisional next mission, intended as a visually memorable change of pace after M01–M03. Fictional Dominion railway crossing over water, stylized arch, moving military train, game-specific air/ground opposition. A major scripted bridge/train destruction set piece; use readable animation and controlled presentation effects instead of a generic structural simulation. Train platforms can show silhouettes/models of future midgame enemy units without implementing their combat behavior yet. This is an original game environment, not a reconstruction of a real target.
+Start with floating boat/ship placeholders on the existing WATER09 river, then a readable bridge and moving train. Use simple game actors, placeholder visuals and existing effects. Assemble the full authored mission and test objective flow, pressure, flight paths and timing before investing in sinking, water impacts, bridge/train destruction or other polish. A memorable scripted destruction set piece remains the payoff. Exact objective sequence, optional task, map layout and mix of threats are open. This is a fictional environment, not a reconstruction of a real site.
 
-Core focus: combine ground attacks, evasive flight and limited aerial opposition, with the bridge set piece as the payoff. Prior discussion included allied scripted action and naval/air threats; exact objective flow, map, timings, target count, optional task, fighter mix and final weapon remain open. Establish gameplay in a small test before a full environment/art pass.
+Jackal (gun passes) and Viper (flyby salvos) are provisionally accepted as individually modest threats; use mixed encounters and groups rather than increase individual difficulty now. [Jackal](JACKAL_COMBAT.md), [Viper](VIPER_COMBAT.md). No permanent AI wingmen. New floating-unit models/combat and campaign loadout integration are not implemented by this cleanup.
 
-## New fighter archetypes (not implemented)
+## Optional base training — future
 
-- Jackal: gun fighter, short readable bursts, tries to get an attack angle/tail, recovery windows for player counterattack. No endless chase or Tiger-level punishment for introductory encounters.
-- Viper: faster flyby fighter, readable four-projectile unguided arcade salvo, wide turn/reposition before another attack. Player dodges the pattern. Exact HP, speed and cadence are open.
-- Test distinct behavior, not just numerical variants. Avoid synchronized attacks from a group. M04 may introduce one or both; M05 could be a dedicated air-combat mission. M06 airshow is a possible subsequent mission. Numbering is provisional except current M01–M03.
+From the base, launch a weapon-specific virtual practice sortie, a simple sandbox with passive targets and optionally staged threats. A virtual grid rises from below and resolves into ordinary-looking low-poly terrain/targets. Let players learn timing, ranges and good approaches by shooting freely, without campaign stakes or compulsory tutorial interruptions. Reuse normal flight, weapon modules and existing target assets; no separate weapon physics. Training selection, grid transition, presets and rewards remain future decisions. Not part of M04 implementation.
 
 ## GAMEPAD01 — after M04
 
