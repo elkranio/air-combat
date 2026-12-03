@@ -121,17 +121,18 @@ namespace AirCombat
             }
         }
 
-        [MenuItem("Air Combat/Sandbox/Jackal - Apply V3 Tail Fix")]
-        private static void ApplyTailFix()
+        [MenuItem("Air Combat/Sandbox/Jackal - Apply V4 Tail Polish")]
+        private static void ApplyTailPolish()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-            var names = new[] { "L tailplane", "L tail fin", "R tailplane", "R tail fin" };
+            var names = new[] { "Central hull", "L tailplane", "L tail fin", "R tailplane", "R tail fin" };
             var originals = new Mesh[names.Length];
             var backups = new Mesh[names.Length];
             var generated = new Mesh[names.Length];
             bool editing = false;
             try
             {
+                AssetDatabase.ImportAsset(Geometry, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
                 var prefab = Load<GameObject>(Prefab);
                 var visual = prefab.transform.Find("Visual");
                 var data = JsonUtility.FromJson<Data>(Load<TextAsset>(Geometry).text);
@@ -158,13 +159,18 @@ namespace AirCombat
                 editing = true;
                 for (int i = 0; i < names.Length; i++)
                 {
-                    EditorUtility.CopySerialized(generated[i], originals[i]);
+                    var target = originals[i];
+                    target.Clear();
+                    target.vertices = generated[i].vertices;
+                    target.triangles = generated[i].triangles;
+                    target.RecalculateNormals();
+                    target.RecalculateBounds();
                     EditorUtility.SetDirty(originals[i]);
                 }
                 AssetDatabase.SaveAssets();
                 editing = false;
                 SceneView.RepaintAll();
-                Debug.Log("Jackal V3: four tail meshes updated in place; other meshes, materials, prefab and scene untouched.");
+                Debug.Log("Jackal V4: four tail meshes and aft hull updated in place; other meshes, materials, prefab and scene untouched.");
             }
             catch (Exception ex)
             {
