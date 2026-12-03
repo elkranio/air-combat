@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &224679817052747402
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8379919445136367493}
+  m_Layer: 0
+  m_Name: SHIP03 visual proportions
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8379919445136367493
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 224679817052747402}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7811995149013459099}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &277158149647914937
 GameObject:
   m_ObjectHideFlags: 0
@@ -117,8 +148,8 @@ Transform:
   m_GameObject: {fileID: 517665882185061440}
   serializedVersion: 2
   m_LocalRotation: {x: -0.08641011, y: -0.13002951, z: -0.011376107, w: 0.98767215}
-  m_LocalPosition: {x: -2.38, y: 3.95, z: -5.08}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -2.7, y: 4.05, z: -5.08}
+  m_LocalScale: {x: 1.25, y: 1.25, z: 1.25}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7811995149013459099}
@@ -616,7 +647,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 1.42, y: 2.7, z: -5.1}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.32, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7811995149013459099}
@@ -804,6 +835,7 @@ Transform:
   - {fileID: 4122863322194137095}
   - {fileID: 8521686187695922958}
   - {fileID: 3853640467258647794}
+  - {fileID: 8379919445136367493}
   m_Father: {fileID: 984818950002230583}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3032237112217057210
@@ -833,8 +865,8 @@ Transform:
   m_GameObject: {fileID: 3032237112217057210}
   serializedVersion: 2
   m_LocalRotation: {x: -0.08641011, y: 0.13002951, z: 0.011376107, w: 0.98767215}
-  m_LocalPosition: {x: 2.38, y: 3.95, z: -5.08}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 2.7, y: 4.05, z: -5.08}
+  m_LocalScale: {x: 1.25, y: 1.25, z: 1.25}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7811995149013459099}
@@ -1361,7 +1393,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
   m_LocalPosition: {x: -1.42, y: 2.7, z: -5.1}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.32, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7811995149013459099}
@@ -1481,8 +1513,8 @@ Transform:
   m_GameObject: {fileID: 6251771506796528212}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0, y: -1.1037779, z: 0.7435318}
-  m_LocalScale: {x: 0.41889116, y: 0.41889116, z: 0.41889116}
+  m_LocalPosition: {x: -0, y: -1.4901001, z: 0.7435318}
+  m_LocalScale: {x: 0.41889116, y: 0.56550306, z: 0.41889116}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7371027552812256231}
@@ -1675,8 +1707,8 @@ Transform:
   m_GameObject: {fileID: 7542953171410285111}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0, y: -1.1037779, z: 0.7435318}
-  m_LocalScale: {x: 0.41889116, y: 0.41889116, z: 0.41889116}
+  m_LocalPosition: {x: -0, y: -1.4901001, z: 0.7435318}
+  m_LocalScale: {x: 0.41889116, y: 0.56550306, z: 0.41889116}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3338840633345753168}
@@ -2089,10 +2121,10 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8d5995693fd1a4b42abba2d35af6dd35, type: 2}
-  - {fileID: 2100000, guid: 945a3fc3d7dc6984dba17c5f30df2c94, type: 2}
-  - {fileID: 2100000, guid: c4e4c346b39961c479869de8989d2232, type: 2}
+  - {fileID: 2100000, guid: b4dd4b103135ed34b9830bb3b78a9b67, type: 2}
+  - {fileID: 2100000, guid: ba8b044e799679246807689318e09208, type: 2}
   - {fileID: 2100000, guid: 5fba9f25d112a7e4aa39af4957e74a86, type: 2}
-  - {fileID: 2100000, guid: cc7bdd71f35effd4097374344efd871f, type: 2}
+  - {fileID: 2100000, guid: 1b5c93a595b985a4983f4a46234a094c, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
