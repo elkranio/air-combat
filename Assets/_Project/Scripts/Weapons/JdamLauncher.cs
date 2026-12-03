@@ -16,6 +16,8 @@ namespace AirCombat
         private readonly List<JdamProjectile> live = new List<JdamProjectile>();
         private JdamSettings settings;
         private JetAssembly aircraft;
+        private FlightController flight;
+        private Terrain terrain;
         private Afterburner boost;
         private Camera view;
         private TargetingCursor cursor;
@@ -36,7 +38,7 @@ namespace AirCombat
         private bool Locked => selected != null && Alive(selected.target) && progress >= 1f;
         private bool Maneuver => settings != null && (!settings.requireManeuver || (boost && boost.IsManeuvering));
         internal string Status => settings == null ? "JDAM UNAVAILABLE" :
-            $"JDAM01 | {(AmmoRemaining == 0 ? $"RELOAD {ReloadRemaining(Time.time):F1}s" : !Maneuver ? "S TO LOCK" : outOfRange ? "OUT OF RANGE" : Locked ? "LOCKED" : selected != null ? $"LOCK {progress:P0}" : "READY")} | SHOTS {shots} / HITS {hits} | TARGETS {AliveCount}/{candidates.Count}";
+            $"JDAM02 | {(AmmoRemaining == 0 ? $"RELOAD {ReloadRemaining(Time.time):F1}s" : !Maneuver ? "S TO LOCK" : outOfRange ? "OUT OF RANGE" : Locked ? "LOCKED" : selected != null ? $"LOCK {progress:P0}" : "READY")} | SHOTS {shots} / HITS {hits} | TARGETS {AliveCount}/{candidates.Count}";
         private int AliveCount { get { int n = 0; foreach (var c in candidates) if (Alive(c.target)) n++; return n; } }
 
         internal bool Bind(JetAssembly owner, Afterburner resource, Camera camera, TargetingCursor pointer,
@@ -44,15 +46,18 @@ namespace AirCombat
         {
             aircraft = owner; boost = resource; view = camera; cursor = pointer; feedback = hitFeedback;
             settings = tuning ?? new JdamSettings();
+            flight = owner ? owner.GetComponent<FlightController>() : null;
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             var effect = Shader.Find("AirCombat/SandboxEffect");
-            if (!aircraft || !boost || !view || !cursor || !lit || !effect || !lit.isSupported || !effect.isSupported) return false;
+            if (!aircraft || !flight || !boost || !view || !cursor || !lit || !effect || !lit.isSupported || !effect.isSupported) return false;
             bodyMaterial = new Material(lit) { name = "JDAM01 body (runtime)" };
             bodyMaterial.SetColor("_BaseColor", new Color(.88f, .90f, .81f));
             bodyMaterial.SetFloat("_Smoothness", .12f);
             trailMaterial = new Material(effect) { name = "JDAM01 trail (runtime)" };
             return true;
         }
+
+        internal void SetTrialTerrain(Terrain value) { terrain = value; }
 
         internal static bool Alive(DamageableTarget target)
         {
@@ -154,9 +159,9 @@ namespace AirCombat
             Vector3 direction = Vector3.ProjectOnPlane(root.forward, Vector3.up).normalized;
             if (direction.sqrMagnitude < .001f) return;
             Bounds b = selected.box.bounds;
-            Vector3 point = new Vector3(b.center.x, b.max.y - .1f, b.center.z);
+            Vector3 point = b.center;
             Vector3 start = root.position + direction * 3f + Vector3.down * 1.2f;
-            live.Add(JdamProjectile.Create(transform, start, direction, selected.target, point, settings,
+            live.Add(JdamProjectile.Create(transform, start, direction, flight.CurrentSpeed, point, terrain, settings,
                 bodyMaterial, trailMaterial, feedback));
             shots++; readyAt = now + Mathf.Max(.1f, settings.cooldown);
             releasedUntil = now + .45f; ResetLock();

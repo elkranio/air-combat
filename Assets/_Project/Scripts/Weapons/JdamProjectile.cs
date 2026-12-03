@@ -2,33 +2,38 @@ using UnityEngine;
 
 namespace AirCombat
 {
-    // Independent fictional arcade effect: a pre-authored three-stage spline.
-    // Static sandbox targets only; no physical guidance, seeker or flight simulation.
+    // Fictional arcade animation: eased release, then a short bounded planar
+    // glide. Static game targets only; not a physical weapon simulation.
     internal sealed class JdamProjectile : MonoBehaviour
     {
-        private Vector3 start, mid, apex, end, forward, along;
-        private float duration, elapsed, kick;
+        private Vector3 start, heading, end;
+        private float dropSeconds, dropElapsed, speed, glideSpeed, glideAge, glideSeconds;
+        private float dropHeight, turnRemaining, turnRate;
         private int damage;
-        private DamageableTarget target;
+        private bool wasAhead, passed;
+        private Terrain terrain;
         private CombatHitFeedback feedback;
+        private TrailRenderer trail;
+        private LineRenderer exhaust;
         internal bool AcceptedHit { get; private set; }
 
         internal static JdamProjectile Create(Transform owner, Vector3 start, Vector3 forward,
-            DamageableTarget target, Vector3 point, JdamSettings settings,
+            float releaseSpeed, Vector3 point, Terrain terrain, JdamSettings settings,
             Material bodyMaterial, Material trailMaterial, CombatHitFeedback feedback)
         {
-            var root = new GameObject("JDAM01 / arcade projectile");
+            var root = new GameObject("JDAM02 / arcade projectile");
             root.transform.SetParent(owner, false);
             root.transform.SetPositionAndRotation(start, Quaternion.LookRotation(forward, Vector3.up));
             var shot = root.AddComponent<JdamProjectile>();
-            shot.start = start; shot.forward = forward; shot.target = target; shot.end = point;
-            shot.feedback = feedback; shot.damage = Mathf.Max(1, settings.damage);
-            shot.duration = Mathf.Max(.3f, settings.flightSeconds);
-            Vector3 flat = Vector3.ProjectOnPlane(point - start, Vector3.up);
-            shot.along = flat.sqrMagnitude > .001f ? flat.normalized : forward;
-            shot.kick = Mathf.Min(12f, flat.magnitude * .20f);
-            shot.mid = start + flat * .55f + Vector3.down * 10f;
-            shot.apex = start + flat * .92f + Vector3.up * Mathf.Max(0f, settings.popUpHeight);
+            shot.start = start; shot.heading = forward; shot.end = point;
+            shot.terrain = terrain; shot.feedback = feedback; shot.damage = Mathf.Max(1, settings.damage);
+            shot.dropSeconds = Mathf.Max(.1f, settings.dropSeconds);
+            shot.dropHeight = Mathf.Min(start.y, point.y);
+            shot.speed = Mathf.Max(0f, releaseSpeed);
+            shot.glideSpeed = Mathf.Max(1f, settings.glideSpeed);
+            shot.glideSeconds = Mathf.Max(.1f, settings.glideSeconds);
+            shot.turnRemaining = Mathf.Max(0f, settings.turnBudget);
+            shot.turnRate = Mathf.Max(0f, settings.turnRate);
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Temporary body";
             body.transform.SetParent(root.transform, false);
@@ -44,53 +49,117 @@ namespace AirCombat
             trail.startColor = new Color(.86f, .91f, .94f, .85f);
             trail.endColor = new Color(.68f, .73f, .77f, 0f);
             trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            trail.receiveShadows = false;
+            trail.receiveShadows = false; trail.emitting = false;
+            shot.trail = trail;
+            var jet = new GameObject("Arcade ignition flash", typeof(LineRenderer));
+            jet.transform.SetParent(root.transform, false);
+            var exhaust = jet.GetComponent<LineRenderer>();
+            exhaust.sharedMaterial = trailMaterial; exhaust.useWorldSpace = false;
+            exhaust.positionCount = 2; exhaust.SetPosition(0, Vector3.back * 1.7f);
+            exhaust.SetPosition(1, Vector3.back * 4f);
+            exhaust.startWidth = .75f; exhaust.endWidth = .12f;
+            exhaust.startColor = new Color(1f, .88f, .48f, 1f);
+            exhaust.endColor = new Color(1f, .35f, .08f, .8f);
+            exhaust.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            exhaust.receiveShadows = false; exhaust.enabled = false;
+            shot.exhaust = exhaust;
             return shot;
         }
 
-        private static Vector3 Curve(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float t)
-        {
-            float u = 1f - t;
-            return u*u*u*a + 3f*u*u*t*b + 3f*u*t*t*c + t*t*t*d;
-        }
-
-        private Vector3 Evaluate(float t)
-        {
-            if (t <= .52f)
-                return Curve(start, start + forward * kick + Vector3.down * 4f,
-                    mid - along * kick, mid, t / .52f);
-            if (t <= .78f)
-                return Curve(mid, mid + along * kick,
-                    apex - along * kick * .55f, apex, (t - .52f) / .26f);
-            return Curve(apex, apex + along * kick * .25f,
-                end + Vector3.up * Mathf.Max(8f, (apex.y - end.y) * .32f), end, (t - .78f) / .22f);
-        }
-
-        // Launcher owns lifetime, pause and reset. The projectile cannot retarget.
+        // Small presentation steps keep the movement and contact tests stable
+        // across frame rates. No target snapping, teleporting or late retargeting.
         internal bool Step(float dt)
         {
-            elapsed = Mathf.Min(duration, elapsed + Mathf.Max(0f, dt));
-            Vector3 from = transform.position;
-            Vector3 next = Evaluate(Mathf.Clamp01(elapsed / duration));
-            Vector3 tangent = next - from;
-            if (tangent.sqrMagnitude > .000001f)
+            float remaining = Mathf.Max(0f, dt);
+            while (remaining > .00001f)
             {
-                // Avoid a degenerate up vector during the steep visual dive.
-                Vector3 heading = tangent.normalized;
-                Vector3 up = Mathf.Abs(Vector3.Dot(heading, Vector3.up)) > .98f ? Vector3.forward : Vector3.up;
-                transform.rotation = Quaternion.LookRotation(heading, up);
+                float step = Mathf.Min(remaining, 1f / 90f);
+                if (dropElapsed < dropSeconds) step = Mathf.Min(step, dropSeconds - dropElapsed);
+                else step = Mathf.Min(step, glideSeconds - glideAge);
+                if (step <= .00001f)
+                {
+                    if (dropElapsed < dropSeconds) { dropElapsed = dropSeconds; continue; }
+                    return Finish(transform.position, null);
+                }
+                remaining -= step;
+                Vector3 from = transform.position;
+                Vector3 next;
+                if (dropElapsed < dropSeconds)
+                {
+                    dropElapsed = Mathf.Min(dropSeconds, dropElapsed + step);
+                    float t = Mathf.Clamp01(dropElapsed / dropSeconds);
+                    // Ease into and out of the fall, keeping release motion.
+                    next = from + heading * (speed * step);
+                    next.y = Mathf.Lerp(start.y, dropHeight, t*t*(3f-2f*t));
+                }
+                else
+                {
+                    if (!trail.emitting) { trail.Clear(); trail.emitting = true; exhaust.enabled = true; }
+                    glideAge += step;
+                    Vector3 flat = Vector3.ProjectOnPlane(end - from, Vector3.up);
+                    // Pure game steering, limited to a small authored yaw allowance.
+                    // A shot released backwards will continue away and expire.
+                    bool ahead = Vector3.Dot(heading, flat) > 0f;
+                    if (wasAhead && !ahead) passed = true;
+                    wasAhead |= ahead;
+                    if (!passed && flat.sqrMagnitude > .0001f)
+                    {
+                        float angle = Vector3.SignedAngle(heading, flat, Vector3.up);
+                        float limit = Mathf.Min(turnRemaining, turnRate * step);
+                        float turn = Mathf.Clamp(angle, -limit, limit);
+                        heading = Quaternion.Euler(0f, turn, 0f) * heading;
+                        turnRemaining = Mathf.Max(0f, turnRemaining - Mathf.Abs(turn));
+                    }
+                    float previousSpeed = speed;
+                    speed = Mathf.MoveTowards(speed, glideSpeed, Mathf.Abs(glideSpeed - speed) * 4f * step);
+                    next = from + heading * ((previousSpeed + speed) * .5f * step);
+                }
+                Vector3 tangent = next - from;
+                if (tangent.sqrMagnitude > .000001f)
+                {
+                    Vector3 direction = tangent.normalized;
+                    Vector3 up = Mathf.Abs(Vector3.Dot(direction, Vector3.up)) > .98f ? Vector3.forward : Vector3.up;
+                    transform.rotation = Quaternion.LookRotation(direction, up);
+                }
+                if (FirstContact(from, next, out Vector3 point, out DamageableTarget hit))
+                    return Finish(point, hit);
+                transform.position = next;
+                if (glideAge >= glideSeconds) return Finish(next, null);
             }
-            if (RadarTerrainObstacle.TryProjectileHit(gameObject.scene, from, next, out _, out Vector3 rock))
+            return true;
+        }
+
+        private bool FirstContact(Vector3 from, Vector3 to, out Vector3 point, out DamageableTarget hit)
+        {
+            point = to; hit = null;
+            float best = float.PositiveInfinity;
+            bool found = false;
+            Vector3 delta = to - from;
+            float distance = delta.magnitude;
+            if (distance <= .00001f) return false;
+            if (RadarTerrainObstacle.TryProjectileHit(gameObject.scene, from, to, out float fraction, out Vector3 rock))
+            { best = fraction * distance; point = rock; found = true; }
+            // Existing ground hitboxes are authoritative; do not deliver damage
+            // to the designated receiver just because its animation ended.
+            foreach (var contact in Physics.RaycastAll(from, delta / distance, distance, ~0, QueryTriggerInteraction.Ignore))
             {
-                transform.position = rock;
-                feedback?.EmitInterceptionBurst(rock, transform.forward);
-                return false;
+                if (!contact.collider || contact.collider.gameObject.scene != gameObject.scene || contact.distance >= best) continue;
+                var receiver = contact.collider.GetComponentInParent<DamageableTarget>();
+                bool ground = receiver && receiver.Domain == CombatTargetDomain.Ground;
+                if (!ground && !(contact.collider is TerrainCollider)) continue;
+                best = contact.distance; point = contact.point; hit = ground ? receiver : null; found = true;
             }
-            transform.position = next;
-            if (elapsed < duration) return true;
-            // Exactly one receiver, even when several sandbox targets overlap.
-            if (JdamLauncher.Alive(target)) AcceptedHit = target.ApplyDamage(end, damage);
-            if (!AcceptedHit) feedback?.EmitInterceptionBurst(end, transform.forward);
+            // Height check also covers a segment that begins inside terrain.
+            if (!found && terrain && to.y <= terrain.SampleHeight(to) + terrain.transform.position.y)
+            { point = to; found = true; }
+            return found;
+        }
+
+        private bool Finish(Vector3 point, DamageableTarget hit)
+        {
+            transform.position = point;
+            if (hit && hit.isActiveAndEnabled) AcceptedHit = hit.ApplyDamage(point, damage);
+            if (!AcceptedHit) feedback?.EmitInterceptionBurst(point, transform.forward);
             return false;
         }
     }

@@ -3308,15 +3308,18 @@ MonoBehaviour:
   jdamWarehousePrefab: {fileID: 7834014347320129378, guid: 55e41fc66b5874b4cb75a136c7f0a646, type: 3}
   jdamBuildingPrefab: {fileID: 888155573244969949, guid: cfecb9d9615aeea47891151c640744cd, type: 3}
   jdamSettings:
-    requireManeuver: 1
+    requireManeuver: 0
     acquireSeconds: 0.75
     partialGraceSeconds: 0.5
     lockedGraceSeconds: 1
     range: 150
     cooldown: 5
     damage: 3
-    flightSeconds: 1.45
-    popUpHeight: 18
+    dropSeconds: 0.65
+    glideSpeed: 110
+    glideSeconds: 2.4
+    turnBudget: 65
+    turnRate: 100
   bastionPrefab: {fileID: 5147233585455714197, guid: 7ceb77f4568832c49a7d69a26e36f0f2, type: 3}
   bastionLoadout: {fileID: 11400000, guid: a80e020c000040008000000000000003, type: 2}
   bastionSixSiteTest: 1

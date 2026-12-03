@@ -21,6 +21,7 @@ namespace AirCombat
         {
             Clear();
             if (!terrain || !picket || !warehouse || !building || !launcher) return false;
+            launcher.SetTrialTerrain(terrain);
             root = new GameObject("JDAM01 / passive targets"); root.transform.SetParent(owner,false);
             for (int i=0;i<6;i++)
             {
