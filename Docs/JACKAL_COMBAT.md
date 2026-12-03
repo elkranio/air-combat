@@ -9,3 +9,7 @@ Check warning before first shot, readability, burst length, evasion, pursuit, re
 ## JACKAL07 — tracer readability
 
 User playtest: JACKAL06 behavior provisionally accepted against three aircraft. Tracers are too thin on the sand background. Increase Jackal-only tracer width from 0.23 to 0.40 and segment length from 6 to 8, with a warm bright core inside the existing red line. The core is a child renderer and shares the round cleanup; muzzle flash keeps its original material. Existing scene count stays three. No changes to projectile lifetime, hit tests, speed, damage, firing cadence, spread, AI or other weapons. Visual acceptance pending local Play Mode.
+
+## JACKAL08 — hot core
+
+JACKAL07 user review: tracer size is improved but the orange core still appears pale. Raise only the dedicated unlit core color to HDR RGB (2.4, 1.8, 1.05), keeping the red outer rim, muzzle flash, geometry and projectile behavior unchanged. No global bloom or renderer changes. Visual review pending in Unity.

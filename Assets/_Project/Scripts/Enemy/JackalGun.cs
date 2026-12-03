@@ -36,7 +36,8 @@ namespace AirCombat
             material = new Material(shader) { name = "Jackal arcade tracer (runtime)" };
             material.SetColor("_BaseColor", new Color(1f, .22f, .12f, 1f));
             coreMaterial = new Material(shader) { name = "Jackal tracer core (runtime)" };
-            coreMaterial.SetColor("_BaseColor", new Color(1f, .78f, .43f, 1f));
+            // HDR hot core: near-white at the center, with the original red outer rim.
+            coreMaterial.SetColor("_BaseColor", new Color(2.4f, 1.8f, 1.05f, 1f));
             random = new System.Random(611); Fired = Hits = 0;
             return true;
         }
