@@ -254,6 +254,14 @@ namespace AirCombat
                 float r = radius*mapScale;
                 DrawClippedRing(new Rect(p.x-r,p.y-r,r*2,r*2),w,h,Cyan);
             }
+            var scramble = GetComponent<M04Scramble>();
+            if (scramble != null && scramble.ZoneRadius > 0f)
+            {
+                Vector2 uv = map.WorldToUV(scramble.ZoneCenter);
+                Vector2 p = new Vector2(uv.x*w,(1-uv.y)*h);
+                float r = scramble.ZoneRadius*mapScale;
+                DrawClippedRing(new Rect(p.x-r,p.y-r,2*r,2*r),w,h,Gold);
+            }
             drawParent=panel;
         }
         // Crop in original map coordinates before rotating the layer. Unlike
@@ -384,7 +392,22 @@ namespace AirCombat
                 var target = optionalTarget.GetComponent<IObjectiveTarget>();
                 if (target == null || ObjectiveStatusText.IsActive(target.ObjectiveState)) Diamond(Point(rect,optionalTarget),7,Gold);
             }
-            if (GetComponent<Mission03Flight>() != null) DrawAirContacts(rect);
+            var scramble = GetComponent<M04Scramble>();
+            if (scramble != null)
+            {
+                Vector2 zone = Point(rect,map.WorldToUV(scramble.ZoneCenter));
+                Text(new Rect(zone.x-66,zone.y-10,132,20),"PATROL AREA",12,Gold,true,TextAnchor.MiddleCenter);
+                if (scramble.MapRunway != null && Inside(map.WorldToUV(scramble.MapRunway.position)))
+                {
+                    Vector2 p = Point(rect,scramble.MapRunway);
+                    Vector3 axis = scramble.MapRunway.forward;
+                    Vector2 f = Display(new Vector2(axis.x,axis.z)).normalized;
+                    Vector2 d = new Vector2(f.x,-f.y);
+                    Stroke(p-d*12f,p+d*12f,4f,Red);
+                    Text(new Rect(p.x+12,p.y-10,132,20),"ENEMY AIRFIELD",12,Red,true);
+                }
+            }
+            if (GetComponent<Mission03Flight>() != null || scramble != null) DrawAirContacts(rect);
             Vector2 uv=map.WorldToUV(player.position);
             Vector2 pos=Point(rect,new Vector2(Mathf.Clamp(uv.x,.025f,.975f),Mathf.Clamp(uv.y,.025f,.975f)));
             Vector3 heading=player.forward;
@@ -500,7 +523,12 @@ namespace AirCombat
                 Legend(left,top+191,new Color32(112,132,98,255),"Land");
                 Legend(left,top+226,new Color32(75,120,139,255),"Water");
                 Legend(left,top+261,Gold,"Rail bridge");
-                Text(new Rect(left,top+308,width,25),"Map pauses flight and timing.",14,Muted);
+                if (GetComponent<M04Scramble>() != null)
+                {
+                    Legend(left,top+296,Gold,"Patrol / scramble zone");
+                    Legend(left,top+331,Red,"Enemy airfield / aircraft");
+                }
+                Text(new Rect(left,top+378,width,25),"Map pauses flight and timing.",14,Muted);
                 return;
             }
             if (GetComponent<Mission03Flight>() != null)

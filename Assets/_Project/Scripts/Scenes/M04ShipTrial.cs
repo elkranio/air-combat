@@ -34,6 +34,7 @@ namespace AirCombat
         private TargetingCursor cursor;
         private JdamLauncher jdam;
         private M04AirfieldLaunch launch;
+        private M04Scramble scramble;
         private Material rocketHull, rocketFx;
         private GameObject boatRoot;
         private bool bound, ready, defeated;
@@ -54,7 +55,7 @@ namespace AirCombat
             var team = player.GetComponent<AircraftTeam>();
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             var fx = Shader.Find("AirCombat/SandboxEffect");
-            if (!boatPrefab || !groundMesh || routes == null || routes.Length != 4 || !flight || !boost || !trigger || !team || !lit || !fx)
+            if (!boatPrefab || !groundMesh || routes == null || (routes.Length != 4 && routes.Length != 3) || !flight || !boost || !trigger || !team || !lit || !fx)
             { Debug.LogError("SHIP05: incomplete M04 trial binding.", this); return; }
             team.SetSide(AircraftSide.Player);
             var nurs = player.GetComponentInChildren<ArcadeNursLauncher>(true);
@@ -81,6 +82,9 @@ namespace AirCombat
             launch = GetComponent<M04AirfieldLaunch>();
             if (launch && !launch.Bind(flight, trigger, cursor, camera))
             { Debug.LogError("AIRFIELD01: launch binding failed.", this); return; }
+            scramble = GetComponent<M04Scramble>();
+            if (scramble && !scramble.Bind(health, radar, feedback, launch ? launch.CruiseAltitude : 78f))
+            { Debug.LogError("SCRAMBLE01: missing encounter binding.", this); return; }
             bound = true;
         }
 
@@ -92,6 +96,7 @@ namespace AirCombat
             ready = false; defeated = false;
             jdam.ResetTrial();
             ClearRockets(); ClearBoats(); ClearPlayerRounds();
+            if (scramble) scramble.Clear();
             feedback.ResetEffects();
             trigger.enabled = false;
             foreach (var gun in player.GetComponentsInChildren<AutocannonWeapon>()) gun.ResetContinuous(Time.time);
@@ -115,6 +120,8 @@ namespace AirCombat
                 }
                 boats.Add(unit);
             }
+            if (scramble && !scramble.Restart())
+            { Debug.LogError("SCRAMBLE01: Jackal initialization failed.", this); jdam.ResetTrial(); ClearBoats(); return; }
             Physics.SyncTransforms(); ready = true;
         }
 
@@ -132,6 +139,7 @@ namespace AirCombat
                 feedback.SpawnWreck(health, flight.CurrentSpeed);
                 flight.enabled = false; boost.Tick(false, 0f);
                 ClearPlayerRounds(); ClearRockets();
+                if (scramble) scramble.Clear();
                 return;
             }
             float dt = Time.deltaTime;
@@ -151,6 +159,7 @@ namespace AirCombat
             // The JDAM hit test reads the moving BoxColliders this frame.
             Physics.SyncTransforms();
             jdam.TickProjectiles(dt);
+            if (scramble && (!launch || launch.FlightActive)) scramble.Tick(dt);
         }
 
         private void LateUpdate()
@@ -204,6 +213,7 @@ namespace AirCombat
             ready = false;
             if (jdam) { jdam.CeaseFire(Time.time); jdam.CancelProjectiles(); }
             ClearRockets(); ClearBoats();
+            if (scramble) scramble.Clear();
         }
         private void OnDestroy()
         {

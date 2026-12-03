@@ -7,7 +7,7 @@ namespace AirCombat
     // The sandbox owns lifetime; each Jackal flies its own simple arcade pass.
     internal sealed class JackalCombat
     {
-        private enum Phase { Approach, Prepare, Strafe, Breakaway, Reposition, Destroyed }
+        private enum Phase { Approach, Prepare, Strafe, Breakaway, Reposition, Destroyed, Parked, Takeoff }
         private sealed class Unit
         {
             public GameObject actor;
@@ -20,6 +20,8 @@ namespace AirCombat
             public float age, speed, yaw, exitYaw, cooldown, shotClock, flashLeft;
             public int side, passes;
             public bool turnCommitted;
+            public ScriptedTakeoff takeoff;
+            public float launchDelay;
         }
         private readonly Transform owner;
         private readonly GameObject prefab;
@@ -34,14 +36,22 @@ namespace AirCombat
         private Material warningMaterial;
         private float startSpacing;
         private int count;
+        private readonly Rect? operationBounds;
+        private bool scrambleStarted;
+        private double scrambleElapsed;
+        private float launchAltitude;
+        internal int AirborneCount { get { int n = 0; foreach (var u in units) if (u.takeoff == null) n++; return n; } }
+        internal int AliveCount => units.Count;
+        internal void Scramble() { if (!scrambleStarted) { scrambleStarted = true; scrambleElapsed = 0d; } }
 
         internal JackalCombat(Transform owner, GameObject prefab, PlayerHitPoints player,
             AircraftRadar radar, ArcadeMissileLauncher missiles, CombatHitFeedback feedback,
-            JackalCombatSettings settings, float boundary)
+            JackalCombatSettings settings, float boundary, Rect? operationBounds = null)
         {
             this.owner = owner; this.prefab = prefab; this.player = player; this.radar = radar;
             this.missiles = missiles; this.feedback = feedback; this.boundary = boundary;
             this.settings = settings ?? new JackalCombatSettings(); gun = new JackalGun(owner, this.settings);
+            this.operationBounds = operationBounds;
         }
         internal string Status
         {
@@ -52,10 +62,11 @@ namespace AirCombat
                 return units.Count == 0 ? result + " | ALL DOWN — R" : result;
             }
         }
-        internal bool Restart(int requestedCount)
+        internal bool Restart(int requestedCount, Transform runway = null, float cruiseAltitude = 78f)
         {
             Clear(); count = Mathf.Clamp(requestedCount, 1, 3); startSpacing = 0f;
-            if (!prefab || !player || !missiles || !gun.Initialize() || boundary < 400f) { Clear(); return false; }
+            launchAltitude = cruiseAltitude;
+            if (!prefab || !player || (!runway && !missiles) || !gun.Initialize() || boundary < 400f) { Clear(); return false; }
             warningMaterial = new Material(gun.Material) { name = "Jackal maneuver warning (runtime)" };
             warningMaterial.SetColor("_BaseColor", new Color(.52f, .9f, 1f, 1f));
             for (int i = 0; i < count; i++)
@@ -64,6 +75,12 @@ namespace AirCombat
                 float z = 300f + 115f * i;
                 Vector3 pos = new Vector3(x, player.transform.position.y, z);
                 float heading = Heading(player.transform.position - pos, 180f);
+                if (runway)
+                {
+                    // Front-to-back launch queue; no teleport or taxi AI in this trial.
+                    pos = runway.TransformPoint(new Vector3(0f, .84f, -25f - 30f * i));
+                    heading = runway.eulerAngles.y;
+                }
                 var actor = Object.Instantiate(prefab, pos, Quaternion.Euler(0f, heading, 0f), owner);
                 actor.name = ((char)('A' + i)).ToString();
                 var u = new Unit { actor = actor, phase = Phase.Approach, yaw = heading,
@@ -79,8 +96,18 @@ namespace AirCombat
                 u.health = actor.AddComponent<PlayerHitPoints>(); u.health.InstallHitbox(); u.health.ConfigureAircraftHealth(settings.hp);
                 var box = actor.GetComponent<BoxCollider>(); box.center = new Vector3(0f,.4f,0f); box.size = new Vector3(15f,3.3f,14.4f);
                 actor.AddComponent<AircraftTeam>().SetSide(AircraftSide.Hostile);
-                u.contact = actor.AddComponent<RadarAirContact>(); radar.Register(u.contact);
-                missiles.Register(u.health); feedback.Track(u.health, false, visual);
+                u.contact = actor.AddComponent<RadarAirContact>();
+                if (runway)
+                {
+                    u.phase = Phase.Parked; u.speed = 0f; u.launchDelay = 2.5f * i;
+                    u.takeoff = new ScriptedTakeoff(actor.transform, visual, pos, actor.transform.rotation, visual.localRotation);
+                }
+                else
+                {
+                    radar.Register(u.contact);
+                    missiles?.Register(u.health);
+                }
+                feedback.Track(u.health, false, visual);
                 u.jets = new LineRenderer[2];
                 for (int j = 0; j < 2; j++)
                 {
@@ -105,6 +132,8 @@ namespace AirCombat
         {
             if (dt <= 0f || MissionPause.IsTacticalMapPausedFor(owner.gameObject.scene)) return;
             startSpacing = Mathf.Max(0f, startSpacing - dt);
+            double previous = scrambleElapsed;
+            if (scrambleStarted) scrambleElapsed += dt;
             for (int i = units.Count - 1; i >= 0; i--)
             {
                 var u = units[i];
@@ -113,7 +142,22 @@ namespace AirCombat
                     if (u.actor && u.health) feedback.SpawnWreck(u.health, u.speed);
                     Remove(i); continue;
                 }
-                if (player.IsAlive) Step(u, dt);
+                if (!player.IsAlive) continue;
+                if (u.takeoff != null)
+                {
+                    if (!scrambleStarted || scrambleElapsed <= u.launchDelay) continue;
+                    float launchDt = (float)(System.Math.Max(0d, scrambleElapsed - u.launchDelay) -
+                        System.Math.Max(0d, previous - u.launchDelay));
+                    u.phase = Phase.Takeoff;
+                    if (u.takeoff.Tick(launchDt, settings.approachSpeed, 2.2f, 2.5f, launchAltitude, 18f))
+                    {
+                        u.takeoff = null; u.phase = Phase.Approach; u.age = 0f;
+                        u.speed = settings.approachSpeed;
+                        radar.Register(u.contact); missiles?.Register(u.health);
+                    }
+                    continue; // Normal AI begins next frame, without double movement.
+                }
+                Step(u, dt);
             }
             Physics.SyncTransforms(); gun.Tick(dt, player);
         }
@@ -125,6 +169,12 @@ namespace AirCombat
             float angle = Mathf.Abs(Mathf.DeltaAngle(u.yaw,heading));
             u.age += dt; u.cooldown = Mathf.Max(0f,u.cooldown-dt); u.flashLeft = Mathf.Max(0f,u.flashLeft-dt);
             bool edge = Mathf.Abs(pos.x) > boundary - 110f || Mathf.Abs(pos.z) > boundary - 110f;
+            if (operationBounds.HasValue)
+            {
+                Rect bounds = operationBounds.Value;
+                edge = pos.x < bounds.xMin + 110f || pos.x > bounds.xMax - 110f ||
+                       pos.z < bounds.yMin + 110f || pos.z > bounds.yMax - 110f;
+            }
             if (edge && (u.phase == Phase.Approach || u.phase == Phase.Prepare || u.phase == Phase.Strafe)) BeginExit(u);
             switch (u.phase)
             {
@@ -212,6 +262,7 @@ namespace AirCombat
         {
             for (int i = units.Count - 1; i >= 0; i--) Remove(i);
             gun.Clear(); if (warningMaterial) Object.Destroy(warningMaterial); warningMaterial = null;
+            scrambleStarted = false; scrambleElapsed = 0d;
         }
     }
 }

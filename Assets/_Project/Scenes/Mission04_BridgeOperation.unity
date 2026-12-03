@@ -437,6 +437,102 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 105833990, guid: 834d7689a10c43f0b9837327ed03c4a1, type: 3}
   m_PrefabInstance: {fileID: 697225994}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &711322879
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 711322880}
+  m_Layer: 0
+  m_Name: M04 / enemy runway center
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &711322880
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 711322879}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.25881907, z: 0, w: 0.9659259}
+  m_LocalPosition: {x: 108.25314, y: 0.052, z: -62.500027}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 998206989}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &998206988
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 105833989, guid: 834d7689a10c43f0b9837327ed03c4a1, type: 3}
+      propertyPath: m_Name
+      value: M04 / Dominion airfield
+      objectReference: {fileID: 0}
+    - target: {fileID: 105833990, guid: 834d7689a10c43f0b9837327ed03c4a1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 757.23016
+      objectReference: {fileID: 0}
+    - target: {fileID: 105833990, guid: 834d7689a10c43f0b9837327ed03c4a1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 105833990, guid: 834d7689a10c43f0b9837327ed03c4a1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 935.7607
+      objectReference: {fileID: 0}
+    - target: {fileID: 105833990, guid: 834d7689a10c43f0b9837327ed03c4a1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.008071327
+      objectReference: {fileID: 0}
+    - target: {fileID: 105833990, guid: 834d7689a10c43f0b9837327ed03c4a1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 105833990, guid: 834d7689a10c43f0b9837327ed03c4a1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.99996746
+      objectReference: {fileID: 0}
+    - target: {fileID: 105833990, guid: 834d7689a10c43f0b9837327ed03c4a1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 105833990, guid: 834d7689a10c43f0b9837327ed03c4a1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 105833990, guid: 834d7689a10c43f0b9837327ed03c4a1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 105833990, guid: 834d7689a10c43f0b9837327ed03c4a1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 105833990, guid: 834d7689a10c43f0b9837327ed03c4a1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 711322880}
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 834d7689a10c43f0b9837327ed03c4a1, type: 3}
+--- !u!4 &998206989 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 105833990, guid: 834d7689a10c43f0b9837327ed03c4a1, type: 3}
+  m_PrefabInstance: {fileID: 998206988}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1220221669
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -780,6 +876,7 @@ GameObject:
   - component: {fileID: 1950539650}
   - component: {fileID: 1950539651}
   - component: {fileID: 1950539652}
+  - component: {fileID: 1950539653}
   m_Layer: 0
   m_Name: M04 / water flight trial
   m_TagString: Untagged
@@ -854,26 +951,21 @@ MonoBehaviour:
   boatPrefab: {fileID: 1719818038524537973, guid: d121f3db6f8b09f4bb462013252ee8c4, type: 3}
   groundMesh: {fileID: 2131601772}
   routes:
-  - center: {x: -110, y: -16, z: -80}
-    heading: 80
+  - center: {x: -240, y: -16, z: -90}
+    heading: 90
     halfStraight: 65
     radius: 23
     startFraction: 0
-  - center: {x: -570, y: -16, z: -105}
-    heading: 90
-    halfStraight: 90
-    radius: 23
-    startFraction: 0.25
-  - center: {x: 380, y: -16, z: 210}
+  - center: {x: 210, y: -16, z: 88}
     heading: 48
-    halfStraight: 90
+    halfStraight: 70
     radius: 23
-    startFraction: 0.5
-  - center: {x: 440, y: -16, z: -380}
+    startFraction: 0.33
+  - center: {x: 260, y: -16, z: -242}
     heading: 125
-    halfStraight: 90
+    halfStraight: 70
     radius: 23
-    startFraction: 0.75
+    startFraction: 0.66
   patrolSpeed: 8
   boatHp: 3
   detectionRange: 210
@@ -914,6 +1006,50 @@ MonoBehaviour:
   runway: {fileID: 1651632099}
   bridge: {fileID: 651052203}
   cruiseAltitude: 78
+--- !u!114 &1950539653
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1950539647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0eb1d7b3f96840f3926bd10699fd0bd1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.M04Scramble
+  jackalPrefab: {fileID: 5602115550116902220, guid: 1bbab3c5a3813d34e92e85e9cbd47672, type: 3}
+  runway: {fileID: 711322880}
+  zoneCenter: {x: 0, y: 0, z: -85}
+  zoneRadius: 430
+  settings:
+    hp: 8
+    approachSpeed: 95
+    attackSpeed: 55
+    exitSpeed: 105
+    acceleration: 55
+    braking: 85
+    approachTurn: 45
+    strafeTurn: 20
+    repositionTurn: 35
+    attackRange: 265
+    minimumRange: 35
+    reapproachRange: 220
+    acquireAngle: 25
+    abortAngle: 45
+    warningSeconds: 0.7
+    burstSeconds: 1.5
+    attackCooldown: 6
+    exitSeconds: 1.5
+    firstAttackStagger: 1.4
+    groupStartSpacing: 0.9
+    roundsPerSecond: 16
+    roundSpeed: 250
+    roundLife: 1.3
+    roundDamage: 1
+    spread: 2
+    tracerLength: 8
+    tracerWidth: 0.4
 --- !u!1 &2131601770
 GameObject:
   m_ObjectHideFlags: 0
@@ -1041,3 +1177,4 @@ SceneRoots:
   - {fileID: 1943020377}
   - {fileID: 208898357}
   - {fileID: 697225994}
+  - {fileID: 998206988}
