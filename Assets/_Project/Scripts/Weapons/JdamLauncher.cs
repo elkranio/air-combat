@@ -18,7 +18,6 @@ namespace AirCombat
         private JetAssembly aircraft;
         private FlightController flight;
         private Terrain terrain;
-        private Afterburner boost;
         private Camera view;
         private TargetingCursor cursor;
         private CombatHitFeedback feedback;
@@ -36,20 +35,19 @@ namespace AirCombat
         public float ReloadRemaining(float now) => Mathf.Max(0f, readyAt - now);
         public float Readiness01(float now) => settings == null ? 0f : Mathf.Clamp01(1f - ReloadRemaining(now) / Mathf.Max(.1f, settings.cooldown));
         private bool Locked => selected != null && Alive(selected.target) && progress >= 1f;
-        private bool Maneuver => settings != null && (!settings.requireManeuver || (boost && boost.IsManeuvering));
         internal string Status => settings == null ? "JDAM UNAVAILABLE" :
-            $"JDAM02 | {(AmmoRemaining == 0 ? $"RELOAD {ReloadRemaining(Time.time):F1}s" : !Maneuver ? "S TO LOCK" : outOfRange ? "OUT OF RANGE" : Locked ? "LOCKED" : selected != null ? $"LOCK {progress:P0}" : "READY")} | SHOTS {shots} / HITS {hits} | TARGETS {AliveCount}/{candidates.Count}";
+            $"JDAM03 | {(AmmoRemaining == 0 ? $"RELOAD {ReloadRemaining(Time.time):F1}s" : outOfRange ? "OUT OF RANGE" : Locked ? "LOCKED" : selected != null ? $"LOCK {progress:P0}" : "READY")} | SHOTS {shots} / HITS {hits} | TARGETS {AliveCount}/{candidates.Count}";
         private int AliveCount { get { int n = 0; foreach (var c in candidates) if (Alive(c.target)) n++; return n; } }
 
-        internal bool Bind(JetAssembly owner, Afterburner resource, Camera camera, TargetingCursor pointer,
+        internal bool Bind(JetAssembly owner, Camera camera, TargetingCursor pointer,
             CombatHitFeedback hitFeedback, JdamSettings tuning)
         {
-            aircraft = owner; boost = resource; view = camera; cursor = pointer; feedback = hitFeedback;
+            aircraft = owner; view = camera; cursor = pointer; feedback = hitFeedback;
             settings = tuning ?? new JdamSettings();
             flight = owner ? owner.GetComponent<FlightController>() : null;
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             var effect = Shader.Find("AirCombat/SandboxEffect");
-            if (!aircraft || !flight || !boost || !view || !cursor || !lit || !effect || !lit.isSupported || !effect.isSupported) return false;
+            if (!aircraft || !flight || !view || !cursor || !lit || !effect || !lit.isSupported || !effect.isSupported) return false;
             bodyMaterial = new Material(lit) { name = "JDAM01 body (runtime)" };
             bodyMaterial.SetColor("_BaseColor", new Color(.88f, .90f, .81f));
             bodyMaterial.SetFloat("_Smoothness", .12f);
@@ -134,7 +132,7 @@ namespace AirCombat
         {
             equipped = true;
             if (settings == null || !Application.isFocused) { ResetLock(); heldLast = true; return; }
-            if (!Maneuver || now < readyAt) { ResetLock(); heldLast = held; return; }
+            if (now < readyAt) { ResetLock(); heldLast = held; return; }
             if (!InRange(selected)) ResetLock(); // grace cannot extend the weapon range
             Candidate hover = Pick();
             if (hover != null)
@@ -228,7 +226,7 @@ namespace AirCombat
                 Paint(new Rect(box.x,box.yMax+4f*s,box.width*progress,3f*s),tint);
                 DrawLabel(new Rect(box.center.x-80f*s,box.yMin-22f*s,160f*s,20f*s),Locked ? "LOCKED / RMB" : aiming ? "LOCKING" : "HOLD",tint);
             }
-            string status = Time.time < releasedUntil ? "JDAM AWAY" : AmmoRemaining == 0 ? null : !Maneuver ? "HOLD S TO DESIGNATE" : outOfRange ? "OUT OF RANGE" : null;
+            string status = Time.time < releasedUntil ? "JDAM AWAY" : AmmoRemaining == 0 ? null : outOfRange ? "OUT OF RANGE" : null;
             if (status != null) DrawLabel(new Rect(pixels.width*.5f-140f*s,pixels.height-76f*s,280f*s,22f*s),status,tint);
             GUI.EndGroup(); GUI.color = old; GUI.depth = depth;
         }

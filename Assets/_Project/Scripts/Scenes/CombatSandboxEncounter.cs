@@ -294,7 +294,7 @@ namespace AirCombat
                 targetingCursor = view.gameObject.AddComponent<TargetingCursor>();
                 targetingCursor.Bind(view);
                 jdamLauncher = gameObject.AddComponent<JdamLauncher>();
-                if (!jdamLauncher.Bind(player, playerBoost, view, targetingCursor, hitFeedback, jdamSettings))
+                if (!jdamLauncher.Bind(player, view, targetingCursor, hitFeedback, jdamSettings))
                 { Debug.LogError("JDAM01: launcher binding failed.", this); return; }
                 playerTrigger.ConfigureDualSlots(jdamLauncher);
                 jdamTrial = new JdamSandboxTrial(transform, convoyTerrain, jdamPicketPrefab,

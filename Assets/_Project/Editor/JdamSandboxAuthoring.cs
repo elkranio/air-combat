@@ -35,7 +35,7 @@ namespace AirCombat
             so.ApplyModifiedProperties(); EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) { Debug.LogError("JDAM01: scene save failed."); return; }
             Selection.activeGameObject = encounters[0].gameObject;
-            Debug.Log("JDAM01 installed: AC01 + JDAM, six passive targets. S + hover, RMB release, R reset. Existing sandbox player preserved.");
+            Debug.Log("JDAM01 installed: AC01 + JDAM, six passive targets. Hover to lock, RMB release, R reset. Existing sandbox player preserved.");
         }
     }
 }

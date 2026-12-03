@@ -7,9 +7,9 @@
 Question: can a guided ground weapon create a different piloting rhythm rather than simply replace NURS?
 
 - Isolated CombatSandbox test with existing game targets, AC01 + JDAM, placeholder projectile and existing feedback. Reuse shared weapon slots, designation/lock concepts and ground damage receivers where appropriate. No actual weapon simulation is required.
-- Hold existing S maneuver mode to acquire and release against a visible ground target. Release S before firing = lose the lock; after release of the projectile, no continued player input required. Existing secondary-fire input. Test a forgiving forward release sector and a larger on-screen acquisition reach than NURS. No altitude controls or extra aiming minigame.
-- Tentative lock 0.7–1 s, reload about 7 s, high single-target damage (one successful attack against a standard Picket). Exact numbers and steering feel are provisional. NURS remain useful for area attacks and rapid follow-up; possible 4 s instead of 6 s reload is a later balance experiment, not part of this first pass. Do not change current NURS tuning yet.
-- Test whether spending maneuver fuel and slowing down makes the attack timing interesting. Do not stack additional restrictions if the existing trade-off works. If it becomes a trivial repetitive attack, adjust or discard the prototype.
+- JDAM03: acquire and release against a visible ground target independently of S or maneuver fuel. After release, no continued player input required. Existing secondary-fire input. Release angle is the gameplay trade-off; no new hard forward-cone restriction. No altitude controls or extra aiming minigame.
+- Current sandbox lock 0.75 s, reload 5 s, high single-target damage (one successful attack against a standard Picket). Exact numbers and steering feel are provisional. NURS remain useful for area attacks and rapid follow-up; possible 4 s instead of 6 s reload is a later balance experiment, not part of this first pass. Do not change current NURS tuning yet.
+- User playtest favors the release-angle trade-off over mandatory maneuver mode. Do not stack additional restrictions if the existing trade-off works. If it becomes a trivial repetitive attack, adjust or discard the prototype.
 - M04 would use AC01 + JDAM as a fixed authored loadout if the test succeeds. No player weapon selection or requirement to balance each mission around every weapon. AC01 handles air targets. Record one effective attack per release dealing accepted damage if integrated into the sortie recorder.
 
 ## M04 — fictional railway bridge operation
