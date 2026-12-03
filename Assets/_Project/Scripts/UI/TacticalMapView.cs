@@ -474,6 +474,20 @@ namespace AirCombat
         private void DrawMissionData(Rect rect)
         {
             if (routeTrial != null) { DrawRouteData(rect); return; }
+            if (gameObject.scene.name == "Mission04_BridgeOperation")
+            {
+                Solid(rect,new Color(.075f,.115f,.13f));
+                float left=rect.x+20, top=rect.y+15, width=rect.width-40;
+                Text(new Rect(left,top,width,30),"M04 / TERRAIN REVIEW",20,Ink,true);
+                Text(new Rect(left,top+48,width,25),"LAYOUT02 / RIVER JUNCTION",16,Cyan,true);
+                Text(new Rect(left,top+82,width,25),"Free flight — no objectives yet.",14,Muted);
+                Solid(new Rect(left,top+130,width,1),new Color(.23f,.34f,.35f));
+                Legend(left,top+156,Cyan,"Player");
+                Legend(left,top+191,new Color32(112,132,98,255),"Land");
+                Legend(left,top+226,new Color32(75,120,139,255),"Water");
+                Text(new Rect(left,top+288,width,25),"Map pauses flight and timing.",14,Muted);
+                return;
+            }
             if (GetComponent<Mission03Flight>() != null)
             {
                 Solid(rect,new Color(.075f,.115f,.13f));

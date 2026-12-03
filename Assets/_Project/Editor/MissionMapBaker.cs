@@ -16,6 +16,7 @@ namespace AirCombat
         private static readonly Color32 Grid = new Color32(142, 129, 108, 255);
         private static readonly Color32 Meadow = new Color32(112, 132, 98, 255);
         private static readonly Color32 MeadowGrid = new Color32(100, 120, 89, 255);
+        private static readonly Color32 River = new Color32(75, 120, 139, 255);
         private static readonly Color32 Stone = new Color32(78, 72, 61, 255);
         private static readonly Color32 Contour = new Color32(193, 178, 147, 255);
         [SerializeField] private Renderer ground;
@@ -143,6 +144,17 @@ namespace AirCombat
                 g.GetComponentsInChildren<Mission02RouteTrial>(true)).SingleOrDefault();
             if (routeTrial != null) world = routeTrial.OperationBounds;
             if (mission03 != null) world = mission03.OperationBounds;
+            bool m04 = MissionAutoMap.IsM04(scene);
+            MeshFilter water = null;
+            if (m04)
+            {
+                // LAYOUT02 playable footprint excludes the decorative 250-unit surround.
+                world = new Rect(-2000f, -1400f, 4000f, 2800f);
+                var environment = scene.GetRootGameObjects().SingleOrDefault(g => g.name == "M04 Environment");
+                water = environment != null ? environment.transform.Find("M04 Water04")?.GetComponent<MeshFilter>() : null;
+                if (water == null || water.sharedMesh == null || !water.sharedMesh.isReadable)
+                    throw new InvalidOperationException("M04 map bake: missing readable water mesh.");
+            }
             if (world.width <= .01f || world.height <= .01f) throw new InvalidOperationException("Map has no X/Z extent.");
             if (!TerrainSectionUnion.TryBakeForAuthoring(scene, altitude, out var edges, out var fill, out int count))
                 throw new InvalidOperationException("Terrain union failed. Check readable closed rock meshes; previous bake retained.");
@@ -150,7 +162,7 @@ namespace AirCombat
                 Debug.LogWarning("Map bake: no marked solids cross the requested altitude.");
             int width = Mathf.Max(1, Mathf.RoundToInt(Resolution * world.width / Mathf.Max(world.width, world.height)));
             int height = Mathf.Max(1, Mathf.RoundToInt(Resolution * world.height / Mathf.Max(world.width, world.height)));
-            var pixels = Raster(world, width, height, edges, fill, mission03 != null);
+            var pixels = Raster(world, width, height, edges, fill, mission03 != null || m04, water);
             EnsureFolder(OutputFolder);
             string path = AssetPath(scene);
             var existing = AssetDatabase.LoadMainAssetAtPath(path);
@@ -192,7 +204,7 @@ namespace AirCombat
 
         // Texture coordinates have bottom-left origin. Pixel-center coverage;
         // scanline fill of the shared union triangles, clipped to map extent.
-        private static Color32[] Raster(Rect world, int w, int h, Vector2[] edges, Vector2[] fill, bool green)
+        private static Color32[] Raster(Rect world, int w, int h, Vector2[] edges, Vector2[] fill, bool green, MeshFilter water)
         {
             var pixels = new Color32[w * h];
             for (int y = 0; y < h; y++)
@@ -205,6 +217,19 @@ namespace AirCombat
                     pixels[y * w + x] = green ? (line ? MeadowGrid : Meadow) : (line ? Grid : Sand);
                 }
             Vector2 Pixel(Vector2 v) => Vector2.Scale(MissionMapData.ToUV(world, v), new Vector2(w, h));
+            if (water != null)
+            {
+                var vertices = water.sharedMesh.vertices;
+                var triangles = water.sharedMesh.triangles;
+                var projected = new Vector2[vertices.Length];
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    Vector3 p = water.transform.TransformPoint(vertices[i]);
+                    projected[i] = Pixel(new Vector2(p.x, p.z));
+                }
+                for (int i = 0; i < triangles.Length; i += 3)
+                    FillTriangle(pixels, w, h, projected[triangles[i]], projected[triangles[i+1]], projected[triangles[i+2]], River);
+            }
             for (int i = 0; i < fill.Length; i += 3)
                 FillTriangle(pixels, w, h, Pixel(fill[i]), Pixel(fill[i + 1]), Pixel(fill[i + 2]));
             for (int i = 0; i < edges.Length; i += 2)
@@ -212,7 +237,7 @@ namespace AirCombat
             return pixels;
         }
 
-        private static void FillTriangle(Color32[] pixels, int w, int h, Vector2 a, Vector2 b, Vector2 c)
+        private static void FillTriangle(Color32[] pixels, int w, int h, Vector2 a, Vector2 b, Vector2 c, Color32? tint = null)
         {
             if (Mathf.Abs(Cross(b - a, c - a)) < 1e-7f) return;
             int y0 = Mathf.Max(0, Mathf.CeilToInt(Mathf.Min(a.y, Mathf.Min(b.y, c.y)) - .5f));
@@ -224,7 +249,7 @@ namespace AirCombat
                 if (lo > hi) continue;
                 int x0 = Mathf.Max(0, Mathf.CeilToInt(lo - .5f));
                 int x1 = Mathf.Min(w - 1, Mathf.FloorToInt(hi - .5f));
-                for (int x = x0; x <= x1; x++) pixels[y * w + x] = Stone;
+                for (int x = x0; x <= x1; x++) pixels[y * w + x] = tint ?? Stone;
                 void Span(Vector2 p, Vector2 q)
                 {
                     if (p.y > q.y) { var t = p; p = q; q = t; }

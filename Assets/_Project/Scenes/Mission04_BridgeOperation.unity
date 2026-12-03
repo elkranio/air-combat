@@ -486,6 +486,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18963f9f886843e0a94c3cf73b7be846, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AirCombat.JetAssembly
+--- !u!4 &1257360857 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8444738831885795403, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
+  m_PrefabInstance: {fileID: 1257360855}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1681820975
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -553,6 +558,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1950539649}
   - component: {fileID: 1950539648}
+  - component: {fileID: 1950539650}
   m_Layer: 0
   m_Name: M04 / water flight trial
   m_TagString: Untagged
@@ -593,6 +599,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1950539650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1950539647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adac87d0a39d4f2a804571afa67058f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.TacticalMapView
+  map: {fileID: 11400000, guid: 987bff7df0acc5d40a4618d4ccbd8459, type: 2}
+  autoBakeMap: 1
+  player: {fileID: 1257360857}
+  missionTitle: BRIDGE OPERATION
+  plannedSam: []
+  recon: []
+  optionalTarget: {fileID: 0}
 --- !u!1 &2131601770
 GameObject:
   m_ObjectHideFlags: 0

@@ -55,6 +55,13 @@ namespace AirCombat
         {
             ground = null; runway = null; altitude = 78f;
             var roots = scene.GetRootGameObjects();
+            if (IsM04(scene))
+            {
+                var environment = roots.SingleOrDefault(r => r.name == "M04 Environment");
+                ground = environment != null ? environment.transform.Find("M04 - LAYOUT02 riverbed")?.GetComponent<Renderer>() : null;
+                // Airfield is not built yet. Do not mark the temporary airborne spawn as a runway.
+                return true;
+            }
             var m03 = roots.SelectMany(r => r.GetComponentsInChildren<Mission03Flight>(true)).SingleOrDefault();
             if (m03 != null)
             {
@@ -80,9 +87,11 @@ namespace AirCombat
             return true;
         }
 
+        internal static bool IsM04(Scene scene) => scene.name == "Mission04_BridgeOperation";
+
         private static void Refresh(TacticalMapView view, Renderer ground, Transform runway, float altitude, bool force)
         {
-            if (ground == null || runway == null)
+            if (ground == null || (runway == null && !IsM04(view.gameObject.scene)))
                 throw new InvalidOperationException("Map refresh: missing ground or friendly runway in " + view.gameObject.scene.name);
             var scene = view.gameObject.scene;
             string guid = AssetDatabase.AssetPathToGUID(scene.path);
