@@ -16,6 +16,7 @@ namespace AirCombat
         private readonly Transform[] collars = new Transform[4];
         private readonly Vector3[] localMuzzles = new Vector3[4];
         private Transform aircraft;
+        private ViperRocketSmoke smoke;
         private int loadedCount;
         private static readonly int[] FireOrder = { 1, 2, 0, 3 };
         internal int LiveCount => live.Count;
@@ -67,7 +68,8 @@ namespace AirCombat
             Vector3 start = aircraft.TransformPoint(localMuzzles[i]);
             start.y = aircraft.position.y;
             var shot = Object.Instantiate(prefab, start, Quaternion.LookRotation(forward, Vector3.up), owner);
-            shot.Launch(forward, settings);
+            if (smoke == null) smoke = new ViperRocketSmoke(owner);
+            shot.Launch(forward, settings, smoke);
             live.Add(shot);
             loadedCount--;
             bodies[i].gameObject.SetActive(false); collars[i].gameObject.SetActive(false);
@@ -93,6 +95,8 @@ namespace AirCombat
             foreach (var rocket in live)
                 if (rocket) { rocket.gameObject.SetActive(false); Object.Destroy(rocket.gameObject); }
             live.Clear();
+            smoke?.Dispose();
+            smoke = null;
         }
     }
 }
