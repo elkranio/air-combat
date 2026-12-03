@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Viper V1 fictional arcade visual. Unity +Y up, +Z nose. No gameplay."""
+"""Viper V2 fictional arcade visual. Unity +Y up, +Z nose. No gameplay."""
 from pathlib import Path
 from math import cos, sin, pi
 from collections import Counter
@@ -7,10 +7,10 @@ import json
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'Assets/_Project/Editor/ViperGeometry.json'
-PALETTE = {'Hull': (111, 119, 111), 'Wing': (82, 94, 91),
-           'Dark': (41, 47, 49), 'Steel': (140, 148, 143),
-           'Glass': (38, 101, 121), 'Mark': (177, 64, 51),
-           'Rocket': (155, 162, 151)}
+PALETTE = {'Hull': (88, 98, 110), 'Wing': (63, 75, 88),
+           'Dark': (34, 41, 49), 'Steel': (122, 135, 146),
+           'Glass': (25, 62, 76), 'Mark': (177, 64, 51),
+           'Rocket': (164, 174, 180)}
 PARTS = []
 
 def sub(a,b): return tuple(x-y for x,y in zip(a,b))
@@ -74,19 +74,21 @@ for s,side in [(-1,'L'),(1,'R')]:
     wing(n('wing panel'),'Wing',s,[(2.8,1.90,-4.78,.30,-.24),(4.15,.85,-4.30,.18,-.14),(5.88,1.38,-2.75,.095,-.08)])
     wing(n('wing tip stripe'),'Mark',s,[(5.88,1.38,-2.75,.095,-.08),(6.36,1.20,-2.43,.065,-.055)])
     wing(n('wing tip'),'Wing',s,[(6.36,1.20,-2.43,.065,-.055),(6.70,.96,-2.06,.04,-.035)])
-    loft(n('engine housing'),'Hull',[(-5.52,s*1.72,-.06,.76,.53),(-4.30,s*1.85,.02,.94,.65),(-2.10,s*1.89,.01,.95,.66),(.18,s*1.84,-.03,.82,.51),(1.95,s*1.69,-.10,.68,.39)],CHAMFER)
-    loft(n('intake rim'),'Steel',[(1.95,s*1.69,-.10,.68,.39),(2.20,s*1.66,-.10,.60,.34)],CHAMFER)
-    loft(n('intake face'),'Dark',[(2.20,s*1.66,-.10,.49,.24),(2.23,s*1.66,-.10,.49,.24)],CHAMFER)
-    loft(n('exhaust collar'),'Dark',[(-6.34,s*1.72,-.06,.62,.43),(-6.02,s*1.72,-.06,.73,.51),(-5.52,s*1.72,-.06,.76,.53)],CHAMFER)
-    loft(n('exhaust insert'),'Steel',[(-6.39,s*1.72,-.06,.45,.31),(-6.34,s*1.72,-.06,.50,.35)],CHAMFER)
-    loft(n('exhaust core'),'Dark',[(-6.43,s*1.72,-.06,.35,.23),(-6.39,s*1.72,-.06,.35,.23)],CHAMFER)
+    loft(n('engine housing'),'Hull',[(-5.52,s*1.72,-.09,.66,.45),(-4.30,s*1.80,-.08,.78,.50),(-2.10,s*1.80,-.10,.80,.48),(.18,s*1.73,-.12,.68,.38),(1.95,s*1.61,-.14,.47,.25)],CHAMFER)
+    loft(n('intake rim'),'Steel',[(1.95,s*1.61,-.14,.47,.25),(2.20,s*1.58,-.14,.44,.23)],CHAMFER)
+    loft(n('intake face'),'Dark',[(2.20,s*1.58,-.14,.35,.16),(2.23,s*1.58,-.14,.35,.16)],CHAMFER)
+    loft(n('exhaust collar'),'Dark',[(-6.34,s*1.72,-.09,.54,.39),(-6.02,s*1.72,-.09,.64,.44),(-5.52,s*1.72,-.09,.66,.45)],CHAMFER)
+    loft(n('exhaust insert'),'Steel',[(-6.39,s*1.72,-.09,.40,.28),(-6.34,s*1.72,-.09,.46,.32)],CHAMFER)
+    loft(n('exhaust core'),'Dark',[(-6.43,s*1.72,-.09,.31,.21),(-6.39,s*1.72,-.09,.31,.21)],CHAMFER)
     wing(n('aft stabilizer'),'Wing',s,[(1.9,-3.65,-5.95,.16,-.13),(3.22,-4.70,-5.55,.05,-.045)])
     fin(n('canted fin'),'Hull',s,[(.26,-3.10,.10),(1.57,-4.25,.065),(1.65,-4.92,.055),(.27,-5.69,.09)])
     # Two distinct cosmetic props per side. Separate named meshes for later arcade VFX.
     for i,(x,front) in enumerate([(3.40,2.50),(5.15,2.05)],1):
         prefix=n('rocket '+str(i))
-        loft(prefix,'Rocket',[(front-2.85,s*x,-.39,.15,.15),(front-.38,s*x,-.39,.15,.15),(front,s*x,-.39,.025,.025)])
-        loft(prefix+' collar','Dark',[(front-2.60,s*x,-.39,.159,.159),(front-2.42,s*x,-.39,.159,.159)])
+        # Cosmetic visibility pass: move the displayed prop ahead, keeping its mount fixed.
+        nose=front+.75
+        loft(prefix,'Rocket',[(nose-2.85,s*x,-.39,.17,.17),(nose-.38,s*x,-.39,.17,.17),(nose,s*x,-.39,.025,.025)])
+        loft(prefix+' collar','Dark',[(nose-2.60,s*x,-.39,.179,.179),(nose-2.42,s*x,-.39,.179,.179)])
         wing(prefix+' mount','Dark',s,[(x-.13,front-1.10,front-2.10,-.04,-.31),(x+.13,front-1.10,front-2.10,-.04,-.31)])
 
 

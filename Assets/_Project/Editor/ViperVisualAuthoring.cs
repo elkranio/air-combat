@@ -80,7 +80,7 @@ namespace AirCombat
                 Object.DestroyImmediate(model); model = null;
                 // Compare at identical world scale and heading, on the shared green palette.
                 Place(lynx, scene, "Lynx / reference", new Vector3(-21f, 78f, 0f));
-                var viper = Place(prefab, scene, "Viper / V1", new Vector3(0f, 78f, 0f));
+                var viper = Place(prefab, scene, "Viper / visual", new Vector3(0f, 78f, 0f));
                 Place(in01, scene, "IN01 / reference", new Vector3(21f, 78f, 0f));
                 var daylight = (GameObject)PrefabUtility.InstantiatePrefab(light, scene);
                 daylight.name = "Shared combat daylight";
@@ -101,7 +101,7 @@ namespace AirCombat
                 AssetDatabase.SaveAssets();
                 if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Could not save Viper sandbox.");
                 Selection.activeGameObject = viper; SceneView.lastActiveSceneView?.FrameSelected();
-                Debug.Log("Viper V1: Lynx left, Viper center, IN01 right. Game view size 23 for close comparison; use 80 for gameplay scale. No AI or weapons.", viper);
+                Debug.Log("Viper: Lynx left, Viper center, IN01 right. Game view size 23 for close comparison; use 80 for gameplay scale. No AI or weapons.", viper);
             }
             catch (Exception ex)
             {
@@ -116,6 +116,98 @@ namespace AirCombat
                     if (artCreated) AssetDatabase.DeleteAsset(Art);
                 }
                 Debug.LogException(ex);
+            }
+        }
+
+        [MenuItem("Air Combat/Sandbox/Viper - Apply V2 Polish")]
+        private static void ApplyPolish()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            Mesh[] generated = null;
+            Mesh[] backups = null;
+            Mesh[] originals = null;
+            Material[] materials = null;
+            Color[] oldColors = null;
+            bool editing = false;
+            try
+            {
+                var prefab = Load<GameObject>(Prefab);
+                var visual = prefab.transform.Find("Visual");
+                var data = JsonUtility.FromJson<Data>(Load<TextAsset>(Geometry).text);
+                if (data == null || data.parts == null || data.palette == null || !visual ||
+                    visual.childCount != data.parts.Length ||
+                    data.parts.Select(p => p.name).Distinct().Count() != data.parts.Length ||
+                    data.palette.Select(p => p.name).Distinct().Count() != data.palette.Length ||
+                    data.palette.Any(p => p.rgb == null || p.rgb.Length != 3 || p.rgb.Any(c => c < 0 || c > 255)))
+                    throw new InvalidOperationException("Viper: unexpected prefab or geometry; unchanged.");
+                var mats = data.palette.ToDictionary(p => p.name,
+                    p => Load<Material>(Art + "/Viper_" + p.name + ".mat"));
+                materials = data.palette.Select(p => mats[p.name]).ToArray();
+                if (materials.Any(m => !m.HasProperty("_BaseColor")))
+                    throw new InvalidOperationException("Viper: missing color property.");
+                oldColors = materials.Select(m => m.GetColor("_BaseColor")).ToArray();
+                generated = new Mesh[data.parts.Length];
+                backups = new Mesh[data.parts.Length];
+                originals = new Mesh[data.parts.Length];
+                // Preflight all references before touching any persistent asset.
+                for (int i = 0; i < data.parts.Length; i++)
+                {
+                    var part = data.parts[i];
+                    var child = visual.Find(part.name);
+                    string meshName = "Viper_" + part.name.Replace(' ', '_');
+                    var original = Load<Mesh>(Art + "/" + meshName + ".asset");
+                    if (!child || child.GetComponent<MeshFilter>()?.sharedMesh != original ||
+                        !mats.TryGetValue(part.material, out var material) ||
+                        child.GetComponent<MeshRenderer>()?.sharedMaterial != material ||
+                        part.vertices == null || part.triangles == null || part.triangles.Length == 0 ||
+                        part.triangles.Length % 3 != 0 || part.triangles.Any(j => j < 0 || j >= part.vertices.Length))
+                        throw new InvalidOperationException("Viper: unexpected part " + part.name);
+                    originals[i] = original;
+                    backups[i] = Object.Instantiate(original); backups[i].name = original.name;
+                    var vertices = part.triangles.Select(j => part.vertices[j]).ToArray();
+                    var mesh = new Mesh { name = meshName, vertices = vertices };
+                    generated[i] = mesh;
+                    mesh.triangles = Enumerable.Range(0, vertices.Length).ToArray();
+                    mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                }
+                editing = true;
+                for (int i = 0; i < originals.Length; i++)
+                {
+                    EditorUtility.CopySerialized(generated[i], originals[i]);
+                    EditorUtility.SetDirty(originals[i]);
+                }
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    var rgb = data.palette[i].rgb;
+                    materials[i].SetColor("_BaseColor", new Color32((byte)rgb[0], (byte)rgb[1], (byte)rgb[2], 255));
+                    EditorUtility.SetDirty(materials[i]);
+                }
+                AssetDatabase.SaveAssets();
+                SceneView.RepaintAll();
+                Debug.Log("Viper V2 polish applied in place. Mesh/material GUIDs and comparison scene preserved.");
+            }
+            catch (Exception ex)
+            {
+                if (editing)
+                {
+                    for (int i = 0; i < originals.Length; i++)
+                    {
+                        EditorUtility.CopySerialized(backups[i], originals[i]);
+                        EditorUtility.SetDirty(originals[i]);
+                    }
+                    for (int i = 0; i < materials.Length; i++)
+                    {
+                        materials[i].SetColor("_BaseColor", oldColors[i]);
+                        EditorUtility.SetDirty(materials[i]);
+                    }
+                    AssetDatabase.SaveAssets();
+                }
+                Debug.LogException(ex);
+            }
+            finally
+            {
+                if (generated != null) foreach (var mesh in generated) if (mesh) Object.DestroyImmediate(mesh);
+                if (backups != null) foreach (var mesh in backups) if (mesh) Object.DestroyImmediate(mesh);
             }
         }
 
