@@ -10,14 +10,16 @@ namespace AirCombat
     {
         private sealed class Round
         {
-            public LineRenderer line;
+            public LineRenderer line, core;
             public Vector3 point, direction;
             public float remaining, distance;
         }
         private readonly Transform owner;
         private readonly JackalCombatSettings settings;
         private readonly List<Round> rounds = new List<Round>();
-        private Material material;
+        private Material material, coreMaterial;
+        // Raise the narrower visual layer slightly to prevent coplanar depth fighting.
+        private static readonly Vector3 CoreLift = Vector3.up * .045f;
         private System.Random random = new System.Random(611);
         internal int Fired { get; private set; }
         internal int Hits { get; private set; }
@@ -33,6 +35,8 @@ namespace AirCombat
             if (!shader || !shader.isSupported) return false;
             material = new Material(shader) { name = "Jackal arcade tracer (runtime)" };
             material.SetColor("_BaseColor", new Color(1f, .22f, .12f, 1f));
+            coreMaterial = new Material(shader) { name = "Jackal tracer core (runtime)" };
+            coreMaterial.SetColor("_BaseColor", new Color(1f, .78f, .43f, 1f));
             random = new System.Random(611); Fired = Hits = 0;
             return true;
         }
@@ -51,7 +55,16 @@ namespace AirCombat
             line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             line.receiveShadows = false;
             line.SetPosition(0, muzzle); line.SetPosition(1, muzzle);
-            rounds.Add(new Round { line = line, point = muzzle, direction = direction.normalized,
+            var coreObject = new GameObject("Jackal / tracer core", typeof(LineRenderer));
+            coreObject.transform.SetParent(go.transform, false);
+            var core = coreObject.GetComponent<LineRenderer>();
+            core.sharedMaterial = coreMaterial; core.useWorldSpace = true; core.positionCount = 2;
+            core.startWidth = core.endWidth = line.startWidth * .52f;
+            core.alignment = LineAlignment.View;
+            core.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            core.receiveShadows = false;
+            core.SetPosition(0, muzzle + CoreLift); core.SetPosition(1, muzzle + CoreLift);
+            rounds.Add(new Round { line = line, core = core, point = muzzle, direction = direction.normalized,
                 remaining = Mathf.Max(.1f, settings.roundLife) });
             Fired++;
         }
@@ -83,8 +96,11 @@ namespace AirCombat
                 }
                 r.point = end; r.distance += distance; r.remaining -= step;
                 if (r.remaining <= 0f) { Remove(i); continue; }
-                r.line.SetPosition(0, end - r.direction * Mathf.Min(r.distance, settings.tracerLength));
+                Vector3 tail = end - r.direction * Mathf.Min(r.distance, settings.tracerLength);
+                r.line.SetPosition(0, tail);
                 r.line.SetPosition(1, end);
+                r.core.SetPosition(0, tail + CoreLift);
+                r.core.SetPosition(1, end + CoreLift);
             }
         }
 
@@ -98,7 +114,8 @@ namespace AirCombat
         {
             for (int i = rounds.Count - 1; i >= 0; i--) Remove(i);
             if (material) Object.Destroy(material);
-            material = null;
+            if (coreMaterial) Object.Destroy(coreMaterial);
+            material = coreMaterial = null;
         }
     }
 }

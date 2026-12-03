@@ -35,7 +35,7 @@ namespace AirCombat
         [Min(.1f)] public float roundLife = 1.3f;
         [Min(1)] public int roundDamage = 1;
         [Range(0f,10f)] public float spread = 2f;
-        [Min(.1f)] public float tracerLength = 6f;
-        [Min(.05f)] public float tracerWidth = .23f;
+        [Min(.1f)] public float tracerLength = 8f;
+        [Min(.05f)] public float tracerWidth = .40f;
     }
 }
