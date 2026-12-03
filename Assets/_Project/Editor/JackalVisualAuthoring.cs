@@ -121,7 +121,7 @@ namespace AirCombat
             }
         }
 
-        [MenuItem("Air Combat/Sandbox/Jackal - Apply V4 Tail Polish")]
+        [MenuItem("Air Combat/Sandbox/Jackal - Apply V5 Central Tail")]
         private static void ApplyTailPolish()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -170,7 +170,7 @@ namespace AirCombat
                 AssetDatabase.SaveAssets();
                 editing = false;
                 SceneView.RepaintAll();
-                Debug.Log("Jackal V4: four tail meshes and aft hull updated in place; other meshes, materials, prefab and scene untouched.");
+                Debug.Log("Jackal V5: compact central tail and aft hull updated in place; other meshes, materials, prefab and scene untouched.");
             }
             catch (Exception ex)
             {

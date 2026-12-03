@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Jackal V4: fictional stylized arcade aircraft, visual only. Unity +Y up, +Z nose."""
+"""Jackal V5: fictional stylized arcade aircraft, visual only. Unity +Y up, +Z nose."""
 from pathlib import Path
 from math import cos, sin, pi
 from collections import Counter
@@ -52,10 +52,10 @@ def wing(name,mat,s,stations):
     rings(name,mat,sections)
 
 def fin(name,mat,s,profile):
-    rings(name,mat,[[(s*(4.77+.10*(y+.34))+side*w,y,z) for y,z,w in profile] for side in (-1,1)])
+    rings(name,mat,[[(s*(.65+.22*(y+.04))+side*w,y,z) for y,z,w in profile] for side in (-1,1)])
 
 # Long armored body; a deliberately blunt prow instead of a fighter's needle nose.
-loft('Central hull','Hull',[(-6.9,0,-.07,.61,.36),(-5.3,0,.03,.86,.51),(-2.2,0,.12,1.05,.62),
+loft('Central hull','Hull',[(-7.48,0,-.05,.30,.23),(-6.80,0,-.04,.60,.36),(-5.3,0,.03,.86,.51),(-2.2,0,.12,1.05,.62),
     (1.3,0,.10,1.13,.70),(3.5,0,.08,1.02,.64),(5.5,0,.04,.86,.54),(6.55,0,-.02,.72,.41),(6.91,0,-.08,.60,.34)],CHAMFER)
 loft('Prow face','Dark',[(6.89,0,-.08,.60,.34),(7.24,0,-.08,.55,.31),(7.52,0,-.08,.40,.26)],CHAMFER)
 # Cosmetic dark nose insert; no functional weapon geometry or internal detail.
@@ -86,14 +86,13 @@ for s,side in [(-1,'L'),(1,'R')]:
     loft(n('exhaust collar'),'Dark',[(-6.48,x,1.05,.57,.53),(-6.13,x,1.05,.70,.65),(-5.83,x,1.05,.72,.68)])
     loft(n('exhaust insert'),'Steel',[(-6.53,x,1.05,.44,.40),(-6.46,x,1.05,.46,.42)])
     loft(n('exhaust core'),'Dark',[(-6.58,x,1.05,.33,.31),(-6.51,x,1.05,.34,.32)])
-    # Fuller low H-tail, joined to a broader aft hull. The center dips
-    # below the exhaust projection; the outer leading edge sweeps forward.
-    wing(n('tailplane'),'Wing',s,[(.30,-4.70,-7.12,-.14,.24,.18),
-        (1.40,-5.00,-7.11,-.38,.20,.15),(2.15,-5.53,-7.10,-.77,.16,.12),
-        (4.25,-5.53,-7.06,-.77,.15,.11),(4.60,-5.00,-7.04,-.52,.17,.12),
-        (5.18,-4.91,-7.01,-.46,.13,.09)])
-    fin(n('tail fin'),'Hull',s,[(-.50,-4.98,.18),(1.80,-5.44,.12),
-        (2.08,-6.50,.10),(-.50,-7.00,.16)])
+    # Compact central tail: no crossbar behind either engine. The short
+    # swept shoulders join the aft hull and carry the roots of the twin fins.
+    wing(n('tailplane'),'Wing',s,[(.24,-4.55,-7.42,-.07,.26,.18),
+        (.95,-5.00,-7.35,-.07,.22,.15),(1.60,-5.72,-7.10,-.04,.14,.10),
+        (2.05,-6.18,-6.88,-.02,.065,.045)])
+    fin(n('tail fin'),'Hull',s,[(-.04,-4.95,.15),(1.50,-5.82,.095),
+        (1.66,-6.46,.08),(-.04,-7.17,.13)])
 
 def main():
     OUT.parent.mkdir(parents=True,exist_ok=True)
