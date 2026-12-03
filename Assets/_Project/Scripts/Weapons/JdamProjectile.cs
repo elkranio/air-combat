@@ -6,11 +6,8 @@ namespace AirCombat
     // glide. Static game targets only; not a physical weapon simulation.
     internal sealed class JdamProjectile : MonoBehaviour
     {
-        private Vector3 start, heading, end;
-        private float dropSeconds, dropElapsed, speed, glideSpeed, glideAge, glideSeconds;
-        private float dropHeight, turnRemaining, turnRate;
+        private ArcadeFlight flight;
         private int damage;
-        private bool wasAhead, passed;
         private Terrain terrain;
         private CombatHitFeedback feedback;
         private TrailRenderer trail;
@@ -25,15 +22,8 @@ namespace AirCombat
             root.transform.SetParent(owner, false);
             root.transform.SetPositionAndRotation(start, Quaternion.LookRotation(forward, Vector3.up));
             var shot = root.AddComponent<JdamProjectile>();
-            shot.start = start; shot.heading = forward; shot.end = point;
+            shot.flight = new ArcadeFlight(start, forward, releaseSpeed, point, settings);
             shot.terrain = terrain; shot.feedback = feedback; shot.damage = Mathf.Max(1, settings.damage);
-            shot.dropSeconds = Mathf.Max(.1f, settings.dropSeconds);
-            shot.dropHeight = Mathf.Min(start.y, point.y);
-            shot.speed = Mathf.Max(0f, releaseSpeed);
-            shot.glideSpeed = Mathf.Max(1f, settings.glideSpeed);
-            shot.glideSeconds = Mathf.Max(.1f, settings.glideSeconds);
-            shot.turnRemaining = Mathf.Max(0f, settings.turnBudget);
-            shot.turnRate = Mathf.Max(0f, settings.turnRate);
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Temporary body";
             body.transform.SetParent(root.transform, false);
@@ -66,54 +56,115 @@ namespace AirCombat
             return shot;
         }
 
+        // A value-only copy of the existing arcade motion. Both live rounds and
+        // the advisory preview consume the same steps; neither changes the tuning.
+        private struct ArcadeFlight
+        {
+            private Vector3 start, heading, end;
+            private float dropSeconds, dropElapsed, speed, glideSpeed, glideAge, glideSeconds;
+            private float dropHeight, turnRemaining, turnRate;
+            private bool wasAhead, passed;
+            internal const float MaxStep = 1f / 90f;
+            internal bool Expired => glideAge >= glideSeconds;
+
+            internal ArcadeFlight(Vector3 start, Vector3 forward, float releaseSpeed,
+                Vector3 point, JdamSettings settings)
+            {
+                this = default;
+                this.start = start; heading = forward; end = point;
+                dropSeconds = Mathf.Max(.1f, settings.dropSeconds);
+                dropHeight = Mathf.Min(start.y, point.y);
+                speed = Mathf.Max(0f, releaseSpeed);
+                glideSpeed = Mathf.Max(1f, settings.glideSpeed);
+                glideSeconds = Mathf.Max(.1f, settings.glideSeconds);
+                turnRemaining = Mathf.Max(0f, settings.turnBudget);
+                turnRate = Mathf.Max(0f, settings.turnRate);
+            }
+
+            internal bool TryNext(ref float remaining, Vector3 from, out Vector3 next, out bool powered)
+            {
+                next = from; powered = false;
+                while (remaining > .00001f)
+                {
+                    float step = Mathf.Min(remaining, MaxStep);
+                    if (dropElapsed < dropSeconds) step = Mathf.Min(step, dropSeconds - dropElapsed);
+                    else step = Mathf.Min(step, glideSeconds - glideAge);
+                    if (step <= .00001f)
+                    {
+                        if (dropElapsed < dropSeconds) { dropElapsed = dropSeconds; continue; }
+                        glideAge = glideSeconds;
+                        return false;
+                    }
+                    remaining -= step;
+                    if (dropElapsed < dropSeconds)
+                    {
+                        dropElapsed = Mathf.Min(dropSeconds, dropElapsed + step);
+                        float t = Mathf.Clamp01(dropElapsed / dropSeconds);
+                        next = from + heading * (speed * step);
+                        next.y = Mathf.Lerp(start.y, dropHeight, t*t*(3f-2f*t));
+                    }
+                    else
+                    {
+                        powered = true;
+                        glideAge += step;
+                        Vector3 flat = Vector3.ProjectOnPlane(end - from, Vector3.up);
+                        bool ahead = Vector3.Dot(heading, flat) > 0f;
+                        if (wasAhead && !ahead) passed = true;
+                        wasAhead |= ahead;
+                        if (!passed && flat.sqrMagnitude > .0001f)
+                        {
+                            float angle = Vector3.SignedAngle(heading, flat, Vector3.up);
+                            float limit = Mathf.Min(turnRemaining, turnRate * step);
+                            float turn = Mathf.Clamp(angle, -limit, limit);
+                            heading = Quaternion.Euler(0f, turn, 0f) * heading;
+                            turnRemaining = Mathf.Max(0f, turnRemaining - Mathf.Abs(turn));
+                        }
+                        float previousSpeed = speed;
+                        speed = Mathf.MoveTowards(speed, glideSpeed, Mathf.Abs(glideSpeed - speed) * 4f * step);
+                        next = from + heading * ((previousSpeed + speed) * .5f * step);
+                    }
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        // Advisory static-target preview only. No world/terrain queries, spawned
+        // objects, effects or damage. The box raycast ignores every other collider.
+        internal static bool PredictTargetContact(Vector3 start, Vector3 forward,
+            float releaseSpeed, BoxCollider target, JdamSettings settings)
+        {
+            if (!target || !target.enabled || !target.gameObject.activeInHierarchy) return false;
+            Bounds bounds = target.bounds;
+            var preview = new ArcadeFlight(start, forward, releaseSpeed, bounds.center, settings);
+            float remaining = Mathf.Max(.1f, settings.dropSeconds) + Mathf.Max(.1f, settings.glideSeconds)
+                + ArcadeFlight.MaxStep;
+            Vector3 from = start;
+            while (preview.TryNext(ref remaining, from, out Vector3 next, out _))
+            {
+                Vector3 delta = next - from;
+                float distance = delta.magnitude;
+                if (distance > .00001f)
+                {
+                    var ray = new Ray(from, delta / distance);
+                    if (bounds.IntersectRay(ray, out float entry) && entry <= distance &&
+                        target.Raycast(ray, out _, distance)) return true;
+                }
+                if (preview.Expired) break;
+                from = next;
+            }
+            return false;
+        }
+
         // Small presentation steps keep the movement and contact tests stable
         // across frame rates. No target snapping, teleporting or late retargeting.
         internal bool Step(float dt)
         {
             float remaining = Mathf.Max(0f, dt);
-            while (remaining > .00001f)
+            Vector3 from = transform.position;
+            while (flight.TryNext(ref remaining, from, out Vector3 next, out bool powered))
             {
-                float step = Mathf.Min(remaining, 1f / 90f);
-                if (dropElapsed < dropSeconds) step = Mathf.Min(step, dropSeconds - dropElapsed);
-                else step = Mathf.Min(step, glideSeconds - glideAge);
-                if (step <= .00001f)
-                {
-                    if (dropElapsed < dropSeconds) { dropElapsed = dropSeconds; continue; }
-                    return Finish(transform.position, null);
-                }
-                remaining -= step;
-                Vector3 from = transform.position;
-                Vector3 next;
-                if (dropElapsed < dropSeconds)
-                {
-                    dropElapsed = Mathf.Min(dropSeconds, dropElapsed + step);
-                    float t = Mathf.Clamp01(dropElapsed / dropSeconds);
-                    // Ease into and out of the fall, keeping release motion.
-                    next = from + heading * (speed * step);
-                    next.y = Mathf.Lerp(start.y, dropHeight, t*t*(3f-2f*t));
-                }
-                else
-                {
-                    if (!trail.emitting) { trail.Clear(); trail.emitting = true; exhaust.enabled = true; }
-                    glideAge += step;
-                    Vector3 flat = Vector3.ProjectOnPlane(end - from, Vector3.up);
-                    // Pure game steering, limited to a small authored yaw allowance.
-                    // A shot released backwards will continue away and expire.
-                    bool ahead = Vector3.Dot(heading, flat) > 0f;
-                    if (wasAhead && !ahead) passed = true;
-                    wasAhead |= ahead;
-                    if (!passed && flat.sqrMagnitude > .0001f)
-                    {
-                        float angle = Vector3.SignedAngle(heading, flat, Vector3.up);
-                        float limit = Mathf.Min(turnRemaining, turnRate * step);
-                        float turn = Mathf.Clamp(angle, -limit, limit);
-                        heading = Quaternion.Euler(0f, turn, 0f) * heading;
-                        turnRemaining = Mathf.Max(0f, turnRemaining - Mathf.Abs(turn));
-                    }
-                    float previousSpeed = speed;
-                    speed = Mathf.MoveTowards(speed, glideSpeed, Mathf.Abs(glideSpeed - speed) * 4f * step);
-                    next = from + heading * ((previousSpeed + speed) * .5f * step);
-                }
+                if (powered && !trail.emitting) { trail.Clear(); trail.emitting = true; exhaust.enabled = true; }
                 Vector3 tangent = next - from;
                 if (tangent.sqrMagnitude > .000001f)
                 {
@@ -124,9 +175,10 @@ namespace AirCombat
                 if (FirstContact(from, next, out Vector3 point, out DamageableTarget hit))
                     return Finish(point, hit);
                 transform.position = next;
-                if (glideAge >= glideSeconds) return Finish(next, null);
+                if (flight.Expired) return Finish(next, null);
+                from = transform.position;
             }
-            return true;
+            return flight.Expired ? Finish(transform.position, null) : true;
         }
 
         private bool FirstContact(Vector3 from, Vector3 to, out Vector3 point, out DamageableTarget hit)
