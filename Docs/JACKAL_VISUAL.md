@@ -1,0 +1,9 @@
+# JACKAL01 — Dominion visual study
+
+Fictional arcade aircraft inspired by the broad straight-wing silhouette of a heavy attack aircraft, rather than a second delta fighter. The model is visual only, with no flight AI, damage, firing or physics. Length 15.01 units, span 16.10 units; 32 mesh parts, 1228 triangles. Long blunt armored nose with cosmetic dark insert, high separated twin engine nacelles, narrow nearly straight wings, paired tail fins, cold grey paint with red Dominion tip stripes. All dimensions and colors provisional until the game-view review.
+
+`Tools/Blender/build_jackal.py` is the reproducible source. Plain Python writes `Assets/_Project/Editor/JackalGeometry.json`; Blender background mode additionally writes `Resources/Blender/Jackal.blend`. JSON is included so Blender need not run for Unity review. The generator checks closed oriented topology and triangle area for each solid.
+
+Run **Air Combat > Sandbox > Jackal - Build Visual Sandbox** once in Edit Mode. It creates a new visual-only `JackalVisualSandbox` scene and `Jackal.prefab`, with independent Jackal meshes/materials, existing Lynx, Viper and IN01 prefab references, and the same lighting and 50-degree comparison camera as the Viper study. Left to right: Lynx, Jackal, Viper, IN01. **Jackal - Toggle Comparison Scale** switches orthographic size 30/80. No changes to existing assets/scenes, gameplay or build settings. Do not regenerate once the assets exist.
+
+Inspect silhouette, nacelle spacing, nose and paint against the existing fighters at both scales before implementing an isolated game trial. VIPER06 rocket visuals provisionally accepted; final VFX polish parked. No Unity compile or playtest in the patch environment.

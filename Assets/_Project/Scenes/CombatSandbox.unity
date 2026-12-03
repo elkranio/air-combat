@@ -3248,18 +3248,31 @@ MonoBehaviour:
     approachTurn: 48
     attackTurn: 55
     repositionTurn: 40
-    attackRange: 190
+    pairAttackRange: 235
     minimumRange: 48
+    followupMinimumRange: 28
+    shotGap: 0.5
+    shotWindow: 0.55
     acquireAngle: 30
     releaseAngle: 12
     warningSeconds: 0.55
+    attackCooldown: 6
     leadSeconds: 0.22
     exitSeconds: 1.2
     rearmRange: 180
+    emptyRearmSeconds: 1.5
+    counterRange: 230
+    rearCone: 65
+    counterEscapeSeconds: 0.65
+    counterSpeed: 38
+    counterTurnRate: 210
+    counterBrake: 180
+    counterMinTurnSeconds: 0.35
+    counterMaxTurnSeconds: 1.8
+    counterSettleSeconds: 0.3
     rocketSpeed: 175
     rocketLife: 2.7
     rocketDamage: 2
-    fanHalfAngle: 5
     trailLength: 12
   bastionPrefab: {fileID: 5147233585455714197, guid: 7ceb77f4568832c49a7d69a26e36f0f2, type: 3}
   bastionLoadout: {fileID: 11400000, guid: a80e020c000040008000000000000003, type: 2}
