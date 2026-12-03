@@ -17,7 +17,7 @@ namespace AirCombat
         const string Art = Root + "Art/Aircraft/Dominion/Viper";
         const string RocketArt = Art + "/Projectile";
 
-        [MenuItem("Air Combat/Sandbox/Viper - Install VIPER03 Combat Trial")]
+        [MenuItem("Air Combat/Sandbox/Viper - Install VIPER04 Combat Trial")]
         static void Install()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -28,38 +28,38 @@ namespace AirCombat
             var viper = AssetDatabase.LoadAssetAtPath<GameObject>(ViperPath);
             var shader = Shader.Find("Universal Render Pipeline/Unlit");
             if (encounters.Length != 1 || !viper || !shader || !shader.isSupported || !AssetDatabase.IsValidFolder(Art))
-            { Debug.LogError("VIPER03: missing model, shader, art folder or unique sandbox encounter; unchanged."); return; }
+            { Debug.LogError("VIPER04: missing model, shader, art folder or unique sandbox encounter; unchanged."); return; }
             var visual = viper.transform.Find("Visual");
             if (!visual || new[] {"L rocket 1", "L rocket 2", "R rocket 1", "R rocket 2"}.Any(n =>
                 !visual.Find(n) || !visual.Find(n + " collar") || visual.Find(n).GetComponent<MeshFilter>() == null || visual.Find(n).GetComponent<MeshFilter>().sharedMesh == null))
-            { Debug.LogError("VIPER03: expected Viper visual stores not found; unchanged."); return; }
+            { Debug.LogError("VIPER04: expected Viper visual stores not found; unchanged."); return; }
             var so = new SerializedObject(encounters[0]);
             var mode = so.FindProperty("mode"); var aircraft = so.FindProperty("viperPrefab");
             var rocketField = so.FindProperty("viperRocketPrefab");
             if (mode == null || aircraft == null || rocketField == null)
-            { Debug.LogError("VIPER03: sandbox integration fields missing; unchanged."); return; }
+            { Debug.LogError("VIPER04: sandbox integration fields missing; unchanged."); return; }
             try
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(RocketPath);
                 if (!prefab) prefab = CreateRocket(visual, shader);
                 var projectile = prefab.GetComponent<ViperRocketProjectile>();
-                if (!projectile || !prefab.GetComponentInChildren<LineRenderer>()) throw new InvalidOperationException("VIPER03: existing projectile prefab is invalid.");
-                Undo.RecordObject(encounters[0], "Configure VIPER03");
+                if (!projectile || !prefab.GetComponentInChildren<LineRenderer>()) throw new InvalidOperationException("VIPER04: existing projectile prefab is invalid.");
+                Undo.RecordObject(encounters[0], "Configure VIPER04");
                 mode.intValue = (int)CombatSandboxEncounter.SandboxMode.Viper;
                 aircraft.objectReferenceValue = viper; rocketField.objectReferenceValue = projectile;
                 so.ApplyModifiedProperties();
                 EditorSceneManager.MarkSceneDirty(scene);
                 AssetDatabase.SaveAssets();
-                if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("VIPER03 scene save failed.");
+                if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("VIPER04 scene save failed.");
                 Selection.activeGameObject = encounters[0].gameObject;
-                Debug.Log("VIPER03 installed. Play: existing Kestrel vs Viper. R resets. Existing mode IDs and assets preserved.");
+                Debug.Log("VIPER04 installed. Play: existing Kestrel vs Viper. R resets. Existing mode IDs and assets preserved.");
             }
             catch (Exception ex) { Debug.LogException(ex); }
         }
 
         private static GameObject CreateRocket(Transform visual, Shader shader)
         {
-            if (AssetDatabase.IsValidFolder(RocketArt)) throw new InvalidOperationException("VIPER03: projectile folder already exists without prefab; refusing overwrite.");
+            if (AssetDatabase.IsValidFolder(RocketArt)) throw new InvalidOperationException("VIPER04: projectile folder already exists without prefab; refusing overwrite.");
             AssetDatabase.CreateFolder(Art, "Projectile");
             GameObject root = null;
             try
@@ -88,7 +88,7 @@ namespace AirCombat
                 line.receiveShadows = false; line.alignment = LineAlignment.View;
                 line.SetPosition(0, Vector3.zero); line.SetPosition(1, Vector3.zero);
                 var prefab = PrefabUtility.SaveAsPrefabAsset(root, RocketPath);
-                if (!prefab) throw new InvalidOperationException("VIPER03 projectile prefab save failed.");
+                if (!prefab) throw new InvalidOperationException("VIPER04 projectile prefab save failed.");
                 return prefab;
             }
             catch

@@ -16,9 +16,10 @@ namespace AirCombat
         private readonly Transform[] collars = new Transform[4];
         private readonly Vector3[] localMuzzles = new Vector3[4];
         private Transform aircraft;
-        private bool loaded;
+        private int loadedCount;
+        private static readonly int[] FireOrder = { 1, 2, 0, 3 };
         internal int LiveCount => live.Count;
-        internal bool Loaded => loaded;
+        internal int LoadedCount => loadedCount;
 
         internal ViperRocketLauncher(Transform owner, ViperRocketProjectile prefab,
             ViperCombatSettings settings, PlayerHitPoints player)
@@ -53,27 +54,23 @@ namespace AirCombat
         internal void Reload()
         {
             if (!aircraft) return;
-            loaded = true;
+            loadedCount = 4;
             for (int i = 0; i < 4; i++)
             { bodies[i].gameObject.SetActive(true); collars[i].gameObject.SetActive(true); }
         }
 
-        internal bool Fire()
+        internal bool FireOne()
         {
-            if (!loaded || !aircraft || !prefab) return false;
-            loaded = false;
-            for (int i = 0; i < 4; i++)
-            {
-                float angle = Mathf.Lerp(-settings.fanHalfAngle, settings.fanHalfAngle, i / 3f);
-                Vector3 forward = Quaternion.AngleAxis(angle, Vector3.up) * aircraft.forward;
-                Vector3 start = aircraft.TransformPoint(localMuzzles[i]);
-                // The prototype fights on one arcade altitude plane.
-                start.y = aircraft.position.y;
-                var shot = Object.Instantiate(prefab, start, Quaternion.LookRotation(forward, Vector3.up), owner);
-                shot.Launch(forward, settings);
-                live.Add(shot);
-                bodies[i].gameObject.SetActive(false); collars[i].gameObject.SetActive(false);
-            }
+            if (loadedCount <= 0 || !aircraft || !prefab) return false;
+            int i = FireOrder[4 - loadedCount];
+            Vector3 forward = aircraft.forward;
+            Vector3 start = aircraft.TransformPoint(localMuzzles[i]);
+            start.y = aircraft.position.y;
+            var shot = Object.Instantiate(prefab, start, Quaternion.LookRotation(forward, Vector3.up), owner);
+            shot.Launch(forward, settings);
+            live.Add(shot);
+            loadedCount--;
+            bodies[i].gameObject.SetActive(false); collars[i].gameObject.SetActive(false);
             return true;
         }
 
@@ -89,7 +86,7 @@ namespace AirCombat
             }
         }
 
-        internal void Detach() { aircraft = null; loaded = false; }
+        internal void Detach() { aircraft = null; loadedCount = 0; }
         internal void Clear()
         {
             Detach();

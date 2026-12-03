@@ -6,7 +6,7 @@ namespace AirCombat
     // Arcade flyby controller. Only yaw and speed change; no teleport during combat.
     internal sealed class ViperCombat
     {
-        private enum Phase { Approach, Attack, Breakaway, Reposition, Destroyed }
+        private enum Phase { Approach, Attack, Breakaway, Reposition, Counterturn, Counterattack, Destroyed }
         private readonly Transform owner;
         private readonly GameObject prefab;
         private readonly PlayerHitPoints player;
@@ -22,7 +22,11 @@ namespace AirCombat
         private RadarAirContact contact;
         private Phase phase;
         private float speed, yaw, age, exitYaw;
-        private int passes, salvos, turnSide;
+        private int passes, salvos, turnSide, shotsInPass, totalShots, counters;
+        private float nextShotAge, escapeAge, counterCooldownLeft, emptyAge;
+        private int counterTurnSide;
+        private bool counterTurnCommitted;
+        private ViperManeuverFx maneuverFx;
         private bool missed;
 
         internal ViperCombat(Transform owner, GameObject prefab, ViperRocketProjectile rocketPrefab,
@@ -36,9 +40,10 @@ namespace AirCombat
             rockets = new ViperRocketLauncher(owner, rocketPrefab, this.settings, player);
         }
 
-        internal string Status => $"VIPER | {phase}{(phase == Phase.Attack ? " / INCOMING SALVO" : missed ? " / ABORT" : "")} | " +
-            $"HP {(health ? health.Hp : 0)} | {speed:F0} u/s | STORES {(rockets.Loaded ? 4 : 0)} | " +
-            $"PASSES {passes} / SALVOS {salvos} | LIVE {rockets.LiveCount}";
+        internal string Status => $"VIPER | {phase}{(phase == Phase.Counterturn ? " / THRUST" : IsAttack ? " / INCOMING" : missed ? " / ABORT" : "")} | " +
+            $"HP {(health ? health.Hp : 0)} | {speed:F0} u/s | STORES {rockets.LoadedCount} | " +
+            $"PASSES {passes} / SALVOS {salvos} / SHOTS {totalShots} / COUNTERS {counters} | LIVE {rockets.LiveCount}";
+        private bool IsAttack => phase == Phase.Attack || phase == Phase.Counterattack;
 
         internal bool Restart()
         {
@@ -46,10 +51,10 @@ namespace AirCombat
             if (!prefab || !player || !playerMissiles || boundary < 400f) return false;
             Vector3 pos = new Vector3(0f, player.transform.position.y, 300f);
             actor = Object.Instantiate(prefab, pos, Quaternion.Euler(0, 180f, 0), owner);
-            actor.name = "VIPER03 / Viper";
+            actor.name = "VIPER04 / Viper";
             var visual = actor.transform.Find("Visual");
             if (!visual || !rockets.Bind(actor.transform, visual))
-            { Debug.LogError("VIPER03: missing Viper rocket props.", owner); Clear(); return false; }
+            { Debug.LogError("VIPER04: missing Viper rocket props.", owner); Clear(); return false; }
             health = actor.AddComponent<PlayerHitPoints>();
             health.InstallHitbox(); health.ConfigureAircraftHealth(settings.hp);
             var box = actor.GetComponent<BoxCollider>();
@@ -57,8 +62,11 @@ namespace AirCombat
             actor.AddComponent<AircraftTeam>().SetSide(AircraftSide.Hostile);
             contact = actor.AddComponent<RadarAirContact>();
             radar.Register(contact); playerMissiles.Register(health); feedback.Track(health, false, visual);
+            maneuverFx = new ViperManeuverFx(actor.transform);
             speed = settings.approachSpeed; yaw = 180f; phase = Phase.Approach;
-            age = 0f; passes = salvos = 0; turnSide = 1; missed = false;
+            age = 0f; passes = salvos = shotsInPass = totalShots = counters = 0;
+            escapeAge = counterCooldownLeft = emptyAge = nextShotAge = 0f;
+            counterTurnSide = turnSide = 1; counterTurnCommitted = false; missed = false;
             Physics.SyncTransforms(); return true;
         }
 
@@ -82,44 +90,97 @@ namespace AirCombat
             float range = delta.magnitude;
             Vector3 lead = player.transform.forward * playerFlight.CurrentSpeed * settings.leadSeconds;
             lead.y = 0f;
-            // Fixed, modest arcade lead, not an exact intercept solver.
             float aimYaw = Heading(delta + lead, yaw);
             float directYaw = Heading(delta, yaw);
+            float rearAngle = Mathf.Abs(Mathf.DeltaAngle(yaw, directYaw));
             age += dt;
-            float desiredSpeed = settings.approachSpeed;
-            float desiredYaw = aimYaw, rate = settings.approachTurn;
+            counterCooldownLeft = Mathf.Max(0f, counterCooldownLeft - dt);
+            bool escaping = phase == Phase.Breakaway || phase == Phase.Reposition;
+            if (escaping) escapeAge += dt;
+            if (rockets.LoadedCount == 0)
+            {
+                emptyAge += dt;
+                if (escaping && escapeAge >= settings.counterEscapeSeconds && emptyAge >= settings.emptyRearmSeconds)
+                { rockets.Reload(); emptyAge = 0f; }
+            }
+            else emptyAge = 0f;
+
             bool edge = Mathf.Abs(position.x) > boundary - 110f || Mathf.Abs(position.z) > boundary - 110f;
-            if (edge && (phase == Phase.Approach || phase == Phase.Attack)) BeginExit(true);
+            if (edge && (phase == Phase.Approach || IsAttack || phase == Phase.Counterturn)) BeginExit(true);
+
+            // A tail chase no longer keeps the Viper in the escape phase forever.
+            // No teleport or immunity: the special turn is a visible, bounded flight maneuver.
+            if (!edge && (phase == Phase.Breakaway || phase == Phase.Reposition) &&
+                escapeAge >= settings.counterEscapeSeconds && counterCooldownLeft <= 0f &&
+                rockets.LoadedCount > 0 && range <= settings.counterRange &&
+                range > 8f && rearAngle >= 180f - settings.rearCone)
+            {
+                phase = Phase.Counterturn; age = 0f; missed = false; counters++;
+                shotsInPass = 0;
+                counterTurnSide = Mathf.DeltaAngle(yaw, aimYaw) >= 0f ? 1 : -1;
+                counterTurnCommitted = true;
+                counterCooldownLeft = settings.counterCooldown;
+            }
+
             if (phase == Phase.Approach)
             {
-                if (range <= settings.minimumRange) BeginExit(true);
-                else if (range <= settings.attackRange && Mathf.Abs(Mathf.DeltaAngle(yaw, directYaw)) <= settings.acquireAngle)
-                { phase = Phase.Attack; age = 0f; missed = false; }
+                if (range <= settings.minimumRange || rockets.LoadedCount == 0) BeginExit(true);
+                else if (range <= settings.pairAttackRange && rearAngle <= settings.acquireAngle)
+                    BeginAttack(false);
             }
-            if (phase == Phase.Attack)
+            if (phase == Phase.Counterturn)
             {
-                desiredSpeed = settings.attackSpeed; rate = settings.attackTurn;
-                if (range <= settings.minimumRange || age > settings.warningSeconds + .55f)
+                float angle = Mathf.Abs(Mathf.DeltaAngle(yaw, aimYaw));
+                if (angle <= 85f) counterTurnCommitted = false;
+                if (age >= settings.counterMinTurnSeconds && angle <= settings.releaseAngle)
+                    BeginAttack(true);
+                else if (age >= settings.counterMaxTurnSeconds) BeginExit(true);
+            }
+
+            if (IsAttack)
+            {
+                float minRange = phase == Phase.Counterattack || shotsInPass > 0
+                    ? settings.followupMinimumRange : settings.minimumRange;
+                if (range <= minRange || age > nextShotAge + settings.shotWindow ||
+                    range > (phase == Phase.Counterattack ? settings.counterRange : settings.pairAttackRange) + 35f)
                     BeginExit(true);
-                else if (age >= settings.warningSeconds && Mathf.Abs(Mathf.DeltaAngle(yaw, aimYaw)) <= settings.releaseAngle)
+                else if (age >= nextShotAge && Mathf.Abs(Mathf.DeltaAngle(yaw, aimYaw)) <= settings.releaseAngle)
                 {
-                    if (rockets.Fire()) salvos++;
-                    BeginExit(false);
+                    if (rockets.FireOne())
+                    {
+                        if (shotsInPass == 0) salvos++;
+                        shotsInPass++; totalShots++;
+                        if (shotsInPass >= 2 || rockets.LoadedCount == 0) BeginExit(false);
+                        else nextShotAge = age + settings.shotGap;
+                    }
+                    else BeginExit(true);
                 }
             }
-            if (phase == Phase.Breakaway)
+            if (phase == Phase.Breakaway && (age >= settings.exitSeconds || edge))
+            { phase = Phase.Reposition; age = 0f; }
+            if (!edge && phase == Phase.Reposition && range >= settings.rearmRange &&
+                rearAngle < settings.acquireAngle && rockets.LoadedCount > 0)
+            { phase = Phase.Approach; age = 0f; missed = false; }
+
+            float desiredSpeed = settings.approachSpeed;
+            float desiredYaw = aimYaw, rate = settings.approachTurn;
+            switch (phase)
             {
-                desiredSpeed = settings.exitSpeed; desiredYaw = exitYaw; rate = settings.repositionTurn;
-                if (age >= settings.exitSeconds || edge) { phase = Phase.Reposition; age = 0f; }
-            }
-            if (phase == Phase.Reposition)
-            {
-                desiredSpeed = settings.exitSpeed; rate = settings.repositionTurn;
-                // Keep moving out until there is room for a broad return pass.
-                desiredYaw = range < settings.rearmRange ? Heading(-delta, yaw) : directYaw;
-                if (!edge && range >= settings.rearmRange &&
-                    Mathf.Abs(Mathf.DeltaAngle(yaw, directYaw)) < settings.acquireAngle)
-                { rockets.Reload(); phase = Phase.Approach; age = 0f; missed = false; }
+                case Phase.Attack:
+                    desiredSpeed = settings.attackSpeed; rate = settings.attackTurn; break;
+                case Phase.Counterturn:
+                    desiredSpeed = settings.counterSpeed; rate = settings.counterTurnRate;
+                    // Commit the initial turn direction to avoid oscillation near 180 degrees.
+                    if (counterTurnCommitted) desiredYaw = yaw + counterTurnSide * 90f;
+                    break;
+                case Phase.Counterattack:
+                    desiredSpeed = settings.counterSpeed; rate = settings.attackTurn; break;
+                case Phase.Breakaway:
+                    desiredSpeed = settings.exitSpeed; desiredYaw = exitYaw; rate = settings.repositionTurn; break;
+                case Phase.Reposition:
+                    desiredSpeed = settings.exitSpeed; rate = settings.repositionTurn;
+                    desiredYaw = range < settings.rearmRange || rockets.LoadedCount == 0 ? Heading(-delta, yaw) : directYaw;
+                    break;
             }
             if (edge)
             {
@@ -127,14 +188,22 @@ namespace AirCombat
                 desiredSpeed = settings.attackSpeed; rate = Mathf.Max(rate, 75f);
             }
             yaw = Mathf.MoveTowardsAngle(yaw, desiredYaw, rate * dt);
-            speed = Mathf.MoveTowards(speed, desiredSpeed, (speed > desiredSpeed ? settings.braking : settings.acceleration) * dt);
+            float braking = phase == Phase.Counterturn || phase == Phase.Counterattack ? settings.counterBrake : settings.braking;
+            speed = Mathf.MoveTowards(speed, desiredSpeed, (speed > desiredSpeed ? braking : settings.acceleration) * dt);
             Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
             actor.transform.SetPositionAndRotation(position + rotation * Vector3.forward * (speed * dt), rotation);
+            maneuverFx?.SetActive(phase == Phase.Counterturn || (phase == Phase.Counterattack && shotsInPass == 0));
         }
 
+        private void BeginAttack(bool counter)
+        {
+            phase = counter ? Phase.Counterattack : Phase.Attack;
+            age = 0f; shotsInPass = 0; missed = false;
+            nextShotAge = counter ? settings.counterSettleSeconds : settings.warningSeconds;
+        }
         private void BeginExit(bool abort)
         {
-            phase = Phase.Breakaway; age = 0f; missed = abort; passes++;
+            phase = Phase.Breakaway; age = escapeAge = 0f; missed = abort; passes++;
             exitYaw = yaw + turnSide * 30f; turnSide = -turnSide;
         }
         private static float Heading(Vector3 v, float fallback) => v.sqrMagnitude > .001f ? Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg : fallback;
@@ -145,6 +214,7 @@ namespace AirCombat
         }
         private void RemoveActor()
         {
+            maneuverFx?.Dispose(); maneuverFx = null;
             rockets.Detach();
             if (health) { playerMissiles?.Unregister(health); feedback?.Untrack(health); }
             if (contact) radar?.Unregister(contact);
@@ -153,4 +223,54 @@ namespace AirCombat
         }
         internal void Clear() { RemoveActor(); rockets.Clear(); }
     }
+
+    // Temporary, isolated arcade telegraph; no change to the accepted model or shared FX.
+    internal sealed class ViperManeuverFx
+    {
+        private readonly GameObject root;
+        private readonly Material material;
+        private readonly LineRenderer[] jets = new LineRenderer[2];
+        internal ViperManeuverFx(Transform aircraft)
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (!shader) return;
+            material = new Material(shader) { name = "Viper counterturn jets (runtime)" };
+            material.SetColor("_BaseColor", new Color(.52f, .9f, 1f, 1f));
+            root = new GameObject("Viper maneuver telegraph");
+            root.transform.SetParent(aircraft, false);
+            for (int i = 0; i < jets.Length; i++)
+            {
+                float side = i == 0 ? -1f : 1f;
+                var go = new GameObject("Viper maneuver jet", typeof(LineRenderer));
+                go.transform.SetParent(root.transform, false);
+                var line = go.GetComponent<LineRenderer>(); jets[i] = line;
+                line.sharedMaterial = material; line.useWorldSpace = false;
+                line.positionCount = 2; line.startWidth = .85f; line.endWidth = .10f;
+                line.alignment = LineAlignment.View;
+                line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                line.receiveShadows = false;
+                line.SetPosition(0, new Vector3(side * 2.25f, .2f, -3.4f));
+                line.SetPosition(1, new Vector3(side * 7.6f, .2f, -5.0f));
+            }
+            root.SetActive(false);
+        }
+        internal void SetActive(bool active)
+        {
+            if (!root) return;
+            if (root.activeSelf != active) root.SetActive(active);
+            if (!active) return;
+            for (int i = 0; i < jets.Length; i++)
+            {
+                float side = i == 0 ? -1f : 1f;
+                float flicker = .45f * Mathf.Sin(Time.time * 31f + i * 2f);
+                jets[i].SetPosition(1, new Vector3(side * (7.6f + flicker), .2f, -5.0f));
+            }
+        }
+        internal void Dispose()
+        {
+            if (root) { root.SetActive(false); Object.Destroy(root); }
+            if (material) Object.Destroy(material);
+        }
+    }
+
 }

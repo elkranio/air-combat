@@ -8,7 +8,7 @@
 
 ## Resume here
 
-**Current atom: VIPER03.** Viper V2 appearance accepted; the isolated flyby combat prototype is ready for local installation, compile and Play Mode review. See [Viper combat](Docs/VIPER_COMBAT.md). Tune only after testing; no campaign integration. JDAM01 remains queued.
+**Current atom: VIPER04.** Viper V2 appearance accepted. VIPER03 user test found the four-rocket fan difficult to dodge and tail pursuit prevented repeat attacks. VIPER04 proposes sequential single shots in pairs and a telegraphed rapid counterturn while pursued; compile and playtest pending. See [Viper combat](Docs/VIPER_COMBAT.md). No campaign integration. JDAM01 remains queued.
 
 1. **Next atom: JDAM01.** Prototype the fictional arcade guided ground weapon in CombatSandbox. AC01 + JDAM, existing S maneuver mode for acquisition/release, no new input or art pass. Test whether the speed trade-off creates interesting decisions. Read [next gameplay passes](Docs/NEXT_GAMEPLAY.md) before touching code.
 2. **M04 / bridge operation.** Next campaign scenario: a fictional railway bridge, moving military train, water, enemy air/ground opposition and a memorable scripted destruction set piece. Validate the weapon first; use mission-authored loadouts rather than player weapon selection. Jackal remains a concept; Viper has a visual baseline and sandbox prototype awaiting combat acceptance. Details and open decisions in [next gameplay passes](Docs/NEXT_GAMEPLAY.md).
