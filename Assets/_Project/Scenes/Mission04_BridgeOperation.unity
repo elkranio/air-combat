@@ -1203,6 +1203,26 @@ MonoBehaviour:
     halfStraight: 70
     radius: 23
     startFraction: 0.66
+  - center: {x: 990, y: -16, z: 655}
+    heading: 57
+    halfStraight: 65
+    radius: 23
+    startFraction: 0.12
+  - center: {x: 1190, y: -16, z: 785}
+    heading: 57
+    halfStraight: 65
+    radius: 23
+    startFraction: 0.58
+  - center: {x: 1585, y: -16, z: 1036}
+    heading: 57
+    halfStraight: 65
+    radius: 23
+    startFraction: 0.29
+  - center: {x: 1810, y: -16, z: 1182}
+    heading: 57
+    halfStraight: 65
+    radius: 23
+    startFraction: 0.81
   patrolSpeed: 8
   boatHp: 3
   detectionRange: 210
@@ -1288,6 +1308,9 @@ MonoBehaviour:
     spread: 2
     tracerLength: 8
     tracerWidth: 0.4
+  bridgeWaveEnabled: 1
+  bridgeZoneCenter: {x: 1402.1, y: 0, z: 920.3}
+  bridgeZoneRadius: 520
 --- !u!114 &1950539654
 MonoBehaviour:
   m_ObjectHideFlags: 0

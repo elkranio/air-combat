@@ -42,7 +42,7 @@ namespace AirCombat
         private int shots, hits, destroyed;
         private float patrolTravel;
 
-        public string DebugStatus => $"SHIP06 | MOVE {patrolTravel:F0} | BOATS {boats.Count - destroyed}/{boats.Count} | AA {shots}/{hits} | {jdam?.Status}";
+        public string DebugStatus => $"SHIP07 | MOVE {patrolTravel:F0} | BOATS {boats.Count - destroyed}/{boats.Count} | AA {shots}/{hits} | {jdam?.Status}";
 
         public void Configure(GameObject prefab, Collider ground, ShipPatrolRoute[] patrols)
         { boatPrefab = prefab; groundMesh = ground; routes = patrols; }
@@ -56,7 +56,7 @@ namespace AirCombat
             var team = player.GetComponent<AircraftTeam>();
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             var fx = Shader.Find("AirCombat/SandboxEffect");
-            if (!boatPrefab || !groundMesh || routes == null || (routes.Length != 4 && routes.Length != 3) || !flight || !boost || !trigger || !team || !lit || !fx)
+            if (!boatPrefab || !groundMesh || routes == null || (routes.Length != 4 && routes.Length != 3 && routes.Length != 7) || !flight || !boost || !trigger || !team || !lit || !fx)
             { Debug.LogError("SHIP05: incomplete M04 trial binding.", this); return; }
             team.SetSide(AircraftSide.Player);
             var nurs = player.GetComponentInChildren<ArcadeNursLauncher>(true);

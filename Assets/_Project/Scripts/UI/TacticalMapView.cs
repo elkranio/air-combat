@@ -261,6 +261,13 @@ namespace AirCombat
                 Vector2 p = new Vector2(uv.x*w,(1-uv.y)*h);
                 float r = scramble.ZoneRadius*mapScale;
                 DrawClippedRing(new Rect(p.x-r,p.y-r,2*r,2*r),w,h,Gold);
+                if (scramble.BridgeWaveEnabled)
+                {
+                    Vector2 uv2 = map.WorldToUV(scramble.BridgeZoneCenter);
+                    Vector2 p2 = new Vector2(uv2.x*w,(1-uv2.y)*h);
+                    float r2 = scramble.BridgeZoneRadius*mapScale;
+                    DrawClippedRing(new Rect(p2.x-r2,p2.y-r2,2*r2,2*r2),w,h,Gold);
+                }
             }
             var defense = GetComponent<M04BastionDefense>();
             if (defense != null) foreach (var site in defense.Sites)
@@ -406,6 +413,11 @@ namespace AirCombat
             {
                 Vector2 zone = Point(rect,map.WorldToUV(scramble.ZoneCenter));
                 Text(new Rect(zone.x-66,zone.y-10,132,20),"PATROL AREA",12,Gold,true,TextAnchor.MiddleCenter);
+                if (scramble.BridgeWaveEnabled)
+                {
+                    Vector2 bridgeZone = Point(rect,map.WorldToUV(scramble.BridgeZoneCenter));
+                    Text(new Rect(bridgeZone.x-76,bridgeZone.y+15,152,20),"BRIDGE PATROL",12,Gold,true,TextAnchor.MiddleCenter);
+                }
                 if (scramble.MapRunway != null && Inside(map.WorldToUV(scramble.MapRunway.position)))
                 {
                     Vector2 p = Point(rect,scramble.MapRunway);
