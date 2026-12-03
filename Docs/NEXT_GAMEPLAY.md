@@ -4,13 +4,13 @@
 
 ## JDAM — sandbox baseline
 
-Free cursor acquisition, release-angle consequences, dedicated fictional arcade round. JDAM05 balance retained; rejected JDAM06 warning removed in CLEAN-JDAM07. AC01 + JDAM is the intended M04 trial loadout, not yet integrated. See [JDAM](JDAM01.md). Do not retune existing AAM/NURS during M04 assembly.
+Free cursor acquisition, release-angle consequences, dedicated fictional arcade round. JDAM05 balance retained; rejected JDAM06 warning removed in CLEAN-JDAM07. AC01 + JDAM is the current M04 trial loadout. See [JDAM](JDAM01.md). Do not retune existing AAM/NURS during M04 assembly.
 
 ## M04 — fictional railway bridge operation
 
-Start with floating boat/ship placeholders on the existing WATER09 river, then a readable bridge and moving train. Use simple game actors, placeholder visuals and existing effects. Assemble the full authored mission and test objective flow, pressure, flight paths and timing before investing in sinking, water impacts, bridge/train destruction or other polish. A memorable scripted destruction set piece remains the payoff. Exact objective sequence, optional task, map layout and mix of threats are open. This is a fictional environment, not a reconstruction of a real site.
+See [M04 — current mission and agreed design](MISSION_04.md). Accepted combat blockout: seven patrol boats, six Jackals in two scrambles, four Bastions, both airfields, bridge, map and AC01 + JDAM. User cleared both mixed encounters in ~160 s; do not retune now. The primary timed operation is to clear the boats so a scheduled allied scripted missile can reach the bridge; successful impact drives the synchronized train/bridge destruction set piece. Only the ships' separate defensive interaction threatens this objective actor. Train and bridge are not player JDAM targets. Aircraft and Bastion kills are not mandatory. Timing and optional objective still TBD.
 
-Jackal (gun passes) and Viper (flyby salvos) are provisionally accepted as individually modest threats; use mixed encounters and groups rather than increase individual difficulty now. [Jackal](JACKAL_COMBAT.md), [Viper](VIPER_COMBAT.md). No permanent AI wingmen. New floating-unit models/combat and campaign loadout integration are not implemented by this cleanup.
+Next: TRAIN01 (track and moving consist), CM02 (allied objective actor), SHIP08 (separate defensive gameplay), M04-OBJECTIVES01 (clock/outcomes), BRIDGE02 (destruction blockout), full sortie balance, optional task/RTB. Then controller prototype and later visual polish. No permanent AI wingmen.
 
 ## Optional base training — future
 

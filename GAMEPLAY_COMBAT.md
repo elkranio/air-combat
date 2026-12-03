@@ -17,8 +17,9 @@ A/D steer, W boosts with reduced turn authority, S slows with increased turn aut
 | Sandbox Jdam | AC01 | JDAM |
 | Sandbox Warden | AC01 | None |
 | M03 | AC01 | AAM |
+| M04 combat trial | AC01 | JDAM |
 
-AC01 nose-forward physical burst rounds, independent of cursor. AC02 continuous/heat remains optional, not equipped by default. AAM cursor designation, short lock/grace, guided projectile; two-shot magazine regenerates only after both spent. Finite steering/turn budget. NURS ground salvos, predicted footprint uses launch state; boost increases spread, tight turn improves precision, turning adds spread; each round samples pose. Ground targets/destruction active in M02. Legacy bombs, Gauss and cabrage retired.
+AC01 nose-forward physical burst rounds, independent of cursor; current shared max range 204. AC02 continuous/heat remains optional, not equipped by default. AAM cursor designation, short lock/grace, guided projectile; two-shot magazine regenerates only after both spent. Finite steering/turn budget. NURS ground salvos, predicted footprint uses launch state; boost increases spread, tight turn improves precision, turning adds spread; each round samples pose. Ground targets/destruction active in M02. Legacy bombs, Gauss and cabrage retired.
 
 ## Sandbox modes (select before Play)
 
@@ -47,9 +48,11 @@ M02: six Pickets march, branch into fixed slots, park/unfold/arm; two Wardens es
 
 M03: two Sparrow waves (9 + 12), two Wardens with wave two, optional Overlord and one interceptor pair triggered only by accepted damage to Overlord. Both waves cruise at 49.5 units/s; base gameplay accepted. Normal objectives/RTB and enemy airfield remain unfinished. See [M03](Docs/MISSION_03.md).
 
+M04: accepted mixed combat blockout (seven ships, six Jackals, four Bastion). Planned timed primary: clear ships so allied scripted missile reaches bridge; no required fighter/Bastion kills, no JDAM targeting of bridge/train. Not implemented yet. See [M04](Docs/MISSION_04.md).
+
 One aircraft, one sortie, no extra lives/checkpoints planned; optional tasks may compete with primary objectives. Terrain has explicit aircraft collision and projectile blocking, warning cues; operation boundary fails sortie. M01–M03 share the amber/red boundary banner with distance and the existing warning audio; the mission owns the failure response. Aircraft collision/evasion penalties removed from campaign.
 
-Future weapon/input prototypes and authored mission order: [next gameplay passes](Docs/NEXT_GAMEPLAY.md). JDAM is implemented in sandbox only; controller support and airborne retry remain planned. Its rejected bad-approach warning is removed; see [JDAM](Docs/JDAM01.md).
+Future weapon/input prototypes and authored mission order: [next gameplay passes](Docs/NEXT_GAMEPLAY.md). JDAM is implemented in sandbox and M04 combat trial; controller support and airborne retry remain planned. Its rejected bad-approach warning is removed; see [JDAM](Docs/JDAM01.md).
 
 ## Feedback
 
