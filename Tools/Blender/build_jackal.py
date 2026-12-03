@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Jackal V2: fictional stylized arcade aircraft, visual only. Unity +Y up, +Z nose."""
+"""Jackal V3: fictional stylized arcade aircraft, visual only. Unity +Y up, +Z nose."""
 from pathlib import Path
 from math import cos, sin, pi
 from collections import Counter
@@ -52,7 +52,7 @@ def wing(name,mat,s,stations):
     rings(name,mat,sections)
 
 def fin(name,mat,s,profile):
-    rings(name,mat,[[(s*(2.60+.24*y)+side*w,y,z) for y,z,w in profile] for side in (-1,1)])
+    rings(name,mat,[[(s*(4.87+.18*(y+.34))+side*w,y,z) for y,z,w in profile] for side in (-1,1)])
 
 # Long armored body; a deliberately blunt prow instead of a fighter's needle nose.
 loft('Central hull','Hull',[(-6.9,0,.03,.43,.28),(-5.3,0,.08,.72,.43),(-2.2,0,.12,1.05,.62),
@@ -86,9 +86,13 @@ for s,side in [(-1,'L'),(1,'R')]:
     loft(n('exhaust collar'),'Dark',[(-6.48,x,1.05,.57,.53),(-6.13,x,1.05,.70,.65),(-5.83,x,1.05,.72,.68)])
     loft(n('exhaust insert'),'Steel',[(-6.53,x,1.05,.44,.40),(-6.46,x,1.05,.46,.42)])
     loft(n('exhaust core'),'Dark',[(-6.58,x,1.05,.33,.31),(-6.51,x,1.05,.34,.32)])
-    # Broad H-tail with two short vertical surfaces, visually distinct from Viper.
-    wing(n('tailplane'),'Wing',s,[(.30,-5.30,-7.12,.08,.18,.13),(1.8,-5.52,-7.08,.10,.13,.09),(3.32,-5.80,-6.91,.12,.08,.06)])
-    fin(n('tail fin'),'Hull',s,[(.14,-5.48,.15),(2.30,-5.92,.11),(2.48,-6.67,.075),(.15,-7.06,.13)])
+    # Low H-tail: the tips and fins sit outside the nacelles. Recess the
+    # middle of the stabilizer below and behind the projected exhaust disks.
+    wing(n('tailplane'),'Wing',s,[(.30,-5.35,-7.12,-.10,.18,.13),
+        (1.6,-5.70,-7.10,-.32,.13,.09),(2.40,-6.18,-7.10,-.40,.11,.08),
+        (4.20,-6.18,-7.06,-.40,.10,.08),(5.35,-5.75,-7.01,-.34,.09,.065)])
+    fin(n('tail fin'),'Hull',s,[(-.36,-5.89,.15),(2.14,-6.08,.11),
+        (2.48,-6.67,.075),(-.36,-7.00,.13)])
 
 def main():
     OUT.parent.mkdir(parents=True,exist_ok=True)

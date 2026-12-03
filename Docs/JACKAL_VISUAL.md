@@ -13,3 +13,9 @@ Inspect silhouette, nacelle spacing, nose and paint against the existing fighter
 User accepted the basic V1 silhouette but wanted more character. Keep the wing meshes, length and span; broaden the blunt armored prow and its cosmetic dark nose insert, separate and raise the nacelles, give them slanted recessed dark intakes and darker paint, enlarge the twin fins and widen the horizontal tail slightly to support them. 32 parts, 1324 triangles; length 15.01, span 16.10. No gameplay changes.
 
 With the existing Jackal assets installed, run **Air Combat > Sandbox > Jackal - Apply V2 Polish** in Edit Mode. It updates existing mesh/material assets in place and changes only the two nacelle material references on the existing prefab. No scene rebuild or Blender required. The generator and JSON are synchronized. Review the saved comparison scene at close and gameplay scale; Unity compile and visual verification pending.
+
+## JACKAL03 — H-tail correction (pending local review)
+
+User review: V2 is more expressive, but tail fins appear to cross the exhausts. Keep all 28 non-tail parts and the complete palette byte-identical in the generated geometry. Widen the H-tail to 10.7 units, place outward-canted fins outside the nacelles, and lower/recess the middle stabilizer to leave the exhausts unobstructed. 32 parts, 1364 triangles; overall span and length unchanged (16.10 / 15.01). Analytical orthographic projection at the comparison camera's 50-degree pitch and matching heading shows zero overlap of either tail mesh with the same-side exhaust meshes. Other headings and actual Unity rendering require visual review.
+
+For an installed V2 model run **Air Combat > Sandbox > Jackal - Apply V3 Tail Fix** in Edit Mode. Only the four existing tail mesh assets are updated; GUIDs, prefab, materials, other meshes and scene stay unchanged. Fresh builds use V3 geometry directly. No AI or weapon changes. Unity compilation and play-mode appearance not verified here.
