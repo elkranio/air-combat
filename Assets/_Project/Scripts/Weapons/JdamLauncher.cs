@@ -167,7 +167,7 @@ namespace AirCombat
             if (!TryReleasePose(out Vector3 start, out Vector3 direction)) return;
             Vector3 point = selected.box.bounds.center;
             live.Add(JdamProjectile.Create(transform, start, direction, flight.CurrentSpeed, point, terrain, settings,
-                bodyMaterial, trailMaterial, feedback, trialGroundMesh));
+                bodyMaterial, trailMaterial, feedback, trialGroundMesh, selected.target, selected.box));
             shots++; readyAt = now + Mathf.Max(.1f, settings.cooldown);
             releasedUntil = now + .45f; ResetLock();
         }

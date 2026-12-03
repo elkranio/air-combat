@@ -13,7 +13,7 @@ namespace AirCombat
         [SerializeField] private Collider groundMesh;
         [SerializeField] private ShipPatrolRoute[] routes;
         [Header("Boat patrol / damage")]
-        [SerializeField, Min(0f)] private float patrolSpeed = 4f;
+        [SerializeField, Min(0f)] private float patrolSpeed = 8f;
         [SerializeField, Min(1)] private int boatHp = 3;
         [Header("SHIP-only arcade attack tuning")]
         [SerializeField, Min(1f)] private float detectionRange = 210f;
@@ -37,8 +37,9 @@ namespace AirCombat
         private GameObject boatRoot;
         private bool bound, ready, defeated;
         private int shots, hits, destroyed;
+        private float patrolTravel;
 
-        public string DebugStatus => $"SHIP05 | BOATS {boats.Count - destroyed}/{boats.Count} | AA {shots}/{hits} | {jdam?.Status}";
+        public string DebugStatus => $"SHIP06 | MOVE {patrolTravel:F0} | BOATS {boats.Count - destroyed}/{boats.Count} | AA {shots}/{hits} | {jdam?.Status}";
 
         public void Configure(GameObject prefab, Collider ground, ShipPatrolRoute[] patrols)
         { boatPrefab = prefab; groundMesh = ground; routes = patrols; }
@@ -95,6 +96,7 @@ namespace AirCombat
             boost.enabled = false; boost.enabled = true;
             trigger.enabled = true;
             shots = hits = destroyed = 0;
+            patrolTravel = 0f;
             boatRoot = new GameObject("SHIP05 / patrol units");
             boatRoot.transform.SetParent(transform, false);
             for (int i = 0; i < routes.Length; i++)
@@ -129,7 +131,13 @@ namespace AirCombat
             }
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
-            foreach (var boat in boats) if (boat != null) boat.TickMove(dt, patrolSpeed);
+            foreach (var boat in boats)
+            {
+                if (boat == null || !boat.IsAlive) continue;
+                Vector3 before = boat.transform.position;
+                boat.TickMove(dt, patrolSpeed);
+                patrolTravel += Vector3.Distance(before, boat.transform.position);
+            }
             // The JDAM hit test reads the moving BoxColliders this frame.
             Physics.SyncTransforms();
             jdam.TickProjectiles(dt);

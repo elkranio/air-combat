@@ -3,13 +3,15 @@ using UnityEngine;
 namespace AirCombat
 {
     // Fictional arcade animation: eased release, then a short bounded planar
-    // glide. Static game targets only; not a physical weapon simulation.
+    // glide toward the locked game actor; not a physical weapon simulation.
     internal sealed class JdamProjectile : MonoBehaviour
     {
         private ArcadeFlight flight;
         private int damage;
         private Terrain terrain;
         private Collider trialGroundMesh;
+        private DamageableTarget lockedTarget;
+        private BoxCollider lockedBox;
         private CombatHitFeedback feedback;
         private TrailRenderer trail;
         private LineRenderer exhaust;
@@ -17,7 +19,8 @@ namespace AirCombat
 
         internal static JdamProjectile Create(Transform owner, Vector3 start, Vector3 forward,
             float releaseSpeed, Vector3 point, Terrain terrain, JdamSettings settings,
-            Material bodyMaterial, Material trailMaterial, CombatHitFeedback feedback, Collider trialGroundMesh = null)
+            Material bodyMaterial, Material trailMaterial, CombatHitFeedback feedback, Collider trialGroundMesh = null,
+            DamageableTarget lockedTarget = null, BoxCollider lockedBox = null)
         {
             var root = new GameObject("JDAM02 / arcade projectile");
             root.transform.SetParent(owner, false);
@@ -25,6 +28,7 @@ namespace AirCombat
             var shot = root.AddComponent<JdamProjectile>();
             shot.flight = new ArcadeFlight(start, forward, releaseSpeed, point, settings);
             shot.terrain = terrain; shot.trialGroundMesh = trialGroundMesh;
+            shot.lockedTarget = lockedTarget; shot.lockedBox = lockedBox;
             shot.feedback = feedback; shot.damage = Mathf.Max(1, settings.damage);
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Temporary body";
@@ -82,6 +86,9 @@ namespace AirCombat
                 turnRate = Mathf.Max(0f, settings.turnRate);
             }
 
+            // The original drop and finite glide budget remain unchanged.
+            internal void UpdateAim(Vector3 point) { end = point; }
+
             internal bool TryNext(ref float remaining, Vector3 from, out Vector3 next, out bool powered)
             {
                 next = from; powered = false;
@@ -131,9 +138,16 @@ namespace AirCombat
         }
 
         // Small presentation steps keep the movement and contact tests stable
-        // across frame rates. No target snapping, teleporting or late retargeting.
+        // across frame rates. Follow the same actor; never switch to a new one.
         internal bool Step(float dt)
         {
+            if (lockedBox && lockedBox.enabled && JdamLauncher.Alive(lockedTarget))
+                flight.UpdateAim(lockedBox.bounds.center);
+            else
+            {
+                // Lost/destroyed target: retain last aim, do not reacquire.
+                lockedTarget = null; lockedBox = null;
+            }
             float remaining = Mathf.Max(0f, dt);
             Vector3 from = transform.position;
             while (flight.TryNext(ref remaining, from, out Vector3 next, out bool powered))

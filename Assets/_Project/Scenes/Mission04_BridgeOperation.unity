@@ -715,7 +715,7 @@ MonoBehaviour:
     halfStraight: 90
     radius: 23
     startFraction: 0.75
-  patrolSpeed: 4
+  patrolSpeed: 8
   boatHp: 3
   detectionRange: 210
   cooldown: 2.5
