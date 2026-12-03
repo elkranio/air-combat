@@ -3218,7 +3218,7 @@ MonoBehaviour:
   spawnRadius: 550
   pairSpacing: 45
   tigerAam: {fileID: 11400000, guid: a80e020b000040008000000000000005, type: 2}
-  mode: 6
+  mode: 9
   interceptorPrefab: {fileID: 585073388258483318, guid: 0ca69e2e1dc70e44ea012bf38b3d7521, type: 3}
   interceptorWingmanEnabled: 1
   interceptorWingmanDelay: 1.5
@@ -3236,6 +3236,31 @@ MonoBehaviour:
     minimumBreakawaySeconds: 2.2
     hp: 5
   interceptorAam: {fileID: 11400000, guid: a80e020b000040008000000000000006, type: 2}
+  viperPrefab: {fileID: 1676308810680824541, guid: 72aadf6171fe43245929cdfb95efd119, type: 3}
+  viperRocketPrefab: {fileID: 865553352507841870, guid: 100f9658bdef69c498de71fc76c3d266, type: 3}
+  viperSettings:
+    hp: 5
+    approachSpeed: 112
+    attackSpeed: 65
+    exitSpeed: 120
+    acceleration: 65
+    braking: 100
+    approachTurn: 48
+    attackTurn: 55
+    repositionTurn: 40
+    attackRange: 190
+    minimumRange: 48
+    acquireAngle: 30
+    releaseAngle: 12
+    warningSeconds: 0.55
+    leadSeconds: 0.22
+    exitSeconds: 1.2
+    rearmRange: 180
+    rocketSpeed: 175
+    rocketLife: 2.7
+    rocketDamage: 2
+    fanHalfAngle: 5
+    trailLength: 12
   bastionPrefab: {fileID: 5147233585455714197, guid: 7ceb77f4568832c49a7d69a26e36f0f2, type: 3}
   bastionLoadout: {fileID: 11400000, guid: a80e020c000040008000000000000003, type: 2}
   bastionSixSiteTest: 1

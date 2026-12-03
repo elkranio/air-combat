@@ -8,8 +8,10 @@
 
 ## Resume here
 
+**Current atom: VIPER03.** Viper V2 appearance accepted; the isolated flyby combat prototype is ready for local installation, compile and Play Mode review. See [Viper combat](Docs/VIPER_COMBAT.md). Tune only after testing; no campaign integration. JDAM01 remains queued.
+
 1. **Next atom: JDAM01.** Prototype the fictional arcade guided ground weapon in CombatSandbox. AC01 + JDAM, existing S maneuver mode for acquisition/release, no new input or art pass. Test whether the speed trade-off creates interesting decisions. Read [next gameplay passes](Docs/NEXT_GAMEPLAY.md) before touching code.
-2. **M04 / bridge operation.** Next campaign scenario: a fictional railway bridge, moving military train, water, enemy air/ground opposition and a memorable scripted destruction set piece. Validate the weapon first; use mission-authored loadouts rather than player weapon selection. Jackal/Viper are new fighter concepts, not implemented units. Details and open decisions in [next gameplay passes](Docs/NEXT_GAMEPLAY.md).
+2. **M04 / bridge operation.** Next campaign scenario: a fictional railway bridge, moving military train, water, enemy air/ground opposition and a memorable scripted destruction set piece. Validate the weapon first; use mission-authored loadouts rather than player weapon selection. Jackal remains a concept; Viper has a visual baseline and sandbox prototype awaiting combat acceptance. Details and open decisions in [next gameplay passes](Docs/NEXT_GAMEPLAY.md).
 3. **GAMEPAD01 after M04.** Test analog pilot control and secondary designation; replay all four missions on controller. If it feels better, make gamepad the primary design/input reference while keeping keyboard/mouse fully supported. Separate QoL atom: R restarts a fresh sortie already airborne after the initial takeoff; not implemented.
 4. M01–M03 base gameplay accepted. Park M03 composition/timing; return for objectives/normal RTB, airfield operations, terrain, feedback and final polish. ArtLab is parked as a reusable visual study ([README](Assets/_Project/ArtLab/README.md)). No campaign editor, multiplayer or additional player aircraft now.
 
