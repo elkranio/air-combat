@@ -3218,7 +3218,7 @@ MonoBehaviour:
   spawnRadius: 550
   pairSpacing: 45
   tigerAam: {fileID: 11400000, guid: a80e020b000040008000000000000005, type: 2}
-  mode: 9
+  mode: 10
   interceptorPrefab: {fileID: 585073388258483318, guid: 0ca69e2e1dc70e44ea012bf38b3d7521, type: 3}
   interceptorWingmanEnabled: 1
   interceptorWingmanDelay: 1.5
@@ -3274,6 +3274,36 @@ MonoBehaviour:
     rocketLife: 2.7
     rocketDamage: 2
     trailLength: 12
+  jackalPrefab: {fileID: 5602115550116902220, guid: 1bbab3c5a3813d34e92e85e9cbd47672, type: 3}
+  jackalCount: 3
+  jackalSettings:
+    hp: 8
+    approachSpeed: 95
+    attackSpeed: 55
+    exitSpeed: 105
+    acceleration: 55
+    braking: 85
+    approachTurn: 45
+    strafeTurn: 20
+    repositionTurn: 35
+    attackRange: 265
+    minimumRange: 35
+    reapproachRange: 220
+    acquireAngle: 25
+    abortAngle: 45
+    warningSeconds: 0.7
+    burstSeconds: 1.5
+    attackCooldown: 6
+    exitSeconds: 1.5
+    firstAttackStagger: 1.4
+    groupStartSpacing: 0.9
+    roundsPerSecond: 16
+    roundSpeed: 250
+    roundLife: 1.3
+    roundDamage: 1
+    spread: 2
+    tracerLength: 6
+    tracerWidth: 0.23
   bastionPrefab: {fileID: 5147233585455714197, guid: 7ceb77f4568832c49a7d69a26e36f0f2, type: 3}
   bastionLoadout: {fileID: 11400000, guid: a80e020c000040008000000000000003, type: 2}
   bastionSixSiteTest: 1

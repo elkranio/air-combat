@@ -17,7 +17,7 @@ namespace AirCombat
         [SerializeField] private EnemyAamLoadout tigerAam;
         private EnemyMissileStressTest missileStress;
         // Explicit serialized values: do not reorder or reuse these IDs.
-        public enum SandboxMode { Dogfight = 0, GroundAttack = 1, Interception = 2, Warden = 3, Convoy = 4, Interceptor = 5, Bastion = 6, BuildingDestruction = 7, MothAttack = 8, Viper = 9 }
+        public enum SandboxMode { Dogfight = 0, GroundAttack = 1, Interception = 2, Warden = 3, Convoy = 4, Interceptor = 5, Bastion = 6, BuildingDestruction = 7, MothAttack = 8, Viper = 9, Jackal = 10 }
         [Header("Combat sandbox / select before Play")]
         [SerializeField] private SandboxMode mode = SandboxMode.GroundAttack;
         [Header("IN02 / Interceptor pass")]
@@ -35,6 +35,12 @@ namespace AirCombat
         [SerializeField] private ViperCombatSettings viperSettings = new ViperCombatSettings();
         private bool viperMode;
         private ViperCombat viper;
+        [Header("JACKAL06 / Gun pass")]
+        [SerializeField] private GameObject jackalPrefab;
+        [SerializeField, Range(1, 3)] private int jackalCount = 1;
+        [SerializeField] private JackalCombatSettings jackalSettings = new JackalCombatSettings();
+        private bool jackalMode;
+        private JackalCombat jackal;
         [Header("SAM02 / Bastion sandbox")]
         [SerializeField] private GameObject bastionPrefab;
         [SerializeField] private BastionSamLoadout bastionLoadout;
@@ -121,6 +127,7 @@ namespace AirCombat
         {
             get
             {
+                if (jackalMode) return jackal != null ? jackal.Status : "JACKAL UNAVAILABLE";
                 if (viperMode) return viper != null ? viper.Status : "VIPER UNAVAILABLE";
                 if (interceptorMode) return interceptor != null ? interceptor.Status : "IN02 UNAVAILABLE";
                 if (bastionMode) return BastionStatus();
@@ -169,7 +176,7 @@ namespace AirCombat
         public void Bind(JetAssembly aircraft, Camera camera, AircraftRadar sensor,
             PlayerHitPoints health, float halfExtent)
         {
-            if (mode != SandboxMode.Dogfight && mode != SandboxMode.GroundAttack && mode != SandboxMode.Interception && mode != SandboxMode.Warden && mode != SandboxMode.Convoy && mode != SandboxMode.Interceptor && mode != SandboxMode.Bastion && mode != SandboxMode.BuildingDestruction && mode != SandboxMode.MothAttack && mode != SandboxMode.Viper)
+            if (mode != SandboxMode.Dogfight && mode != SandboxMode.GroundAttack && mode != SandboxMode.Interception && mode != SandboxMode.Warden && mode != SandboxMode.Convoy && mode != SandboxMode.Interceptor && mode != SandboxMode.Bastion && mode != SandboxMode.BuildingDestruction && mode != SandboxMode.MothAttack && mode != SandboxMode.Viper && mode != SandboxMode.Jackal)
             {
                 Debug.LogError("Combat sandbox: invalid mode.", this);
                 return;
@@ -181,6 +188,7 @@ namespace AirCombat
             convoyMode = mode == SandboxMode.Convoy;
             interceptorMode = mode == SandboxMode.Interceptor;
             viperMode = mode == SandboxMode.Viper;
+            jackalMode = mode == SandboxMode.Jackal;
             bastionMode = mode == SandboxMode.Bastion;
             destructionMode = mode == SandboxMode.BuildingDestruction;
             player = aircraft;
@@ -193,6 +201,7 @@ namespace AirCombat
                 (mothAttackMode && mothVisualPrefab == null) ||
                 (interceptorMode && (interceptorPrefab == null || interceptorAam == null || !interceptorAam.IsConfigured)) ||
                 (viperMode && (viperPrefab == null || viperRocketPrefab == null)) ||
+                (jackalMode && jackalPrefab == null) ||
                 (bastionMode && (bastionPrefab == null || bastionLoadout == null || !bastionLoadout.IsConfigured || convoyTerrain == null)) ||
                 ((destructionMode || mothAttackMode) && (destructionBuildingPrefab == null || convoyTerrain == null)) ||
                 player == null || radar == null || playerHealth == null)
@@ -303,7 +312,7 @@ namespace AirCombat
                     radar, missileLauncher, missileStress, hitFeedback, interceptorPass, boundary,
                     interceptorWingmanEnabled, interceptorWingmanDelay, interceptorWingmanLateralOffset);
             }
-            if (viperMode)
+            if (viperMode || jackalMode)
             {
                 foreach (var root in gameObject.scene.GetRootGameObjects())
                 {
@@ -313,8 +322,9 @@ namespace AirCombat
                     foreach (var warden in root.GetComponentsInChildren<WardenCombat>(true)) warden.gameObject.SetActive(false);
                     foreach (var sam in root.GetComponentsInChildren<SurfaceToAirLauncher>(true)) sam.gameObject.SetActive(false);
                 }
-                viper = new ViperCombat(transform, viperPrefab, viperRocketPrefab, playerHealth, playerFlight,
+                if (viperMode) viper = new ViperCombat(transform, viperPrefab, viperRocketPrefab, playerHealth, playerFlight,
                     radar, missileLauncher, hitFeedback, viperSettings, boundary);
+                else jackal = new JackalCombat(transform, jackalPrefab, playerHealth, radar, missileLauncher, hitFeedback, jackalSettings, boundary);
             }
             if (bastionMode && !BindBastionTrial()) return;
             if (destructionMode && !BindDestructionTrial()) return;
@@ -500,6 +510,7 @@ namespace AirCombat
             if (nursLauncher != null) nursLauncher.ResetMagazine();
             interceptor?.Clear();
             viper?.Clear();
+            jackal?.Clear();
             if (missileStress != null) missileStress.ResetTest();
             if (missileLauncher != null) missileLauncher.ResetMagazine();
             if (hitFeedback != null) hitFeedback.ResetEffects();
@@ -539,6 +550,15 @@ namespace AirCombat
                     site.SetArmed(true);
                 }
                 encounterReady = bastions.Count > 0;
+                view.GetComponent<ArcadeCameraFollow>()?.SnapToAircraft();
+                return;
+            }
+            if (jackalMode)
+            {
+                player.transform.SetPositionAndRotation(new Vector3(0f, player.transform.position.y, -300f), Quaternion.identity);
+                playerFlight.PrepareCruiseHandover();
+                playerBoost.enabled = false; playerBoost.enabled = true;
+                encounterReady = jackal != null && jackal.Restart(jackalCount);
                 view.GetComponent<ArcadeCameraFollow>()?.SnapToAircraft();
                 return;
             }
@@ -697,6 +717,7 @@ namespace AirCombat
                 StopBastion();
                 interceptor?.Clear();
                 viper?.Clear();
+                jackal?.Clear();
                 if (missileStress != null) missileStress.StopTest();
                 if (nursLauncher != null) nursLauncher.CeaseFire(Time.time);
                 if (missileLauncher != null) missileLauncher.CancelMissiles();
@@ -718,6 +739,11 @@ namespace AirCombat
                 return;
             }
 
+            if (jackalMode)
+            {
+                jackal.Tick(Time.deltaTime);
+                return;
+            }
             if (viperMode)
             {
                 viper.Tick(Time.deltaTime);
@@ -818,6 +844,11 @@ namespace AirCombat
                 float width = Mathf.Min(620f, Screen.width - 24f);
                 GUI.Box(new Rect((Screen.width - width) * .5f, 12f, width, 30f), DebugStatus);
             }
+            if (jackalMode && !defeated && Event.current.type == EventType.Repaint && jackal != null)
+            {
+                float width = Mathf.Min(920f, Screen.width - 24f);
+                GUI.Box(new Rect((Screen.width - width) * .5f, 12f, width, 30f), jackal.Status);
+            }
             if (viperMode && !defeated && Event.current.type == EventType.Repaint && viper != null)
             {
                 float width = Mathf.Min(700f, Screen.width - 24f);
@@ -867,6 +898,7 @@ namespace AirCombat
             interception?.SetAltitude(y);
             interceptor?.SetAltitude(y);
             viper?.SetAltitude(y);
+            jackal?.SetAltitude(y);
             if (convoyMode)
             {
                 escortAltitude = y;
@@ -1013,6 +1045,7 @@ namespace AirCombat
             ReleaseBastions();
             interceptor?.Clear();
             viper?.Clear();
+            jackal?.Clear();
             convoy?.Dispose();
             interception?.Clear();
             if (mothDemoSite != null) Destroy(mothDemoSite.gameObject);
