@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace AirCombat
 {
-    // Fictional arcade animation: eased release, then a short bounded planar
-    // glide toward the locked game actor; not a physical weapon simulation.
+    // Fictional arcade animation: short release, bounded horizontal glide and
+    // terminal dive toward the locked game actor; not a physical weapon simulation.
     internal sealed class JdamProjectile : MonoBehaviour
     {
         private ArcadeFlight flight;
@@ -67,8 +67,13 @@ namespace AirCombat
         {
             private Vector3 start, heading, end;
             private float dropSeconds, dropElapsed, speed, glideSpeed, glideAge, glideSeconds;
-            private float dropHeight, turnRemaining, turnRate;
+            private float dropHeight, turnRemaining, turnRate, diveProgress;
             private bool wasAhead, passed;
+            // JDAM08: game-art distances in Unity units. Not terrain following.
+            private const float ReleaseDropUnits = 8f;
+            private const float DiveStartDistance = 48f;
+            private const float DiveContactDistance = 5f;
+            private const float VisualDescentLimit = 480f;
             internal const float MaxStep = 1f / 90f;
             internal bool Expired => glideAge >= glideSeconds;
 
@@ -78,7 +83,8 @@ namespace AirCombat
                 this = default;
                 this.start = start; heading = forward; end = point;
                 dropSeconds = Mathf.Max(.1f, settings.dropSeconds);
-                dropHeight = Mathf.Min(start.y, point.y);
+                // Release height is independent of the target's elevation.
+                dropHeight = start.y - ReleaseDropUnits;
                 speed = Mathf.Max(0f, releaseSpeed);
                 glideSpeed = Mathf.Max(1f, settings.glideSpeed);
                 glideSeconds = Mathf.Max(.1f, settings.glideSeconds);
@@ -86,7 +92,7 @@ namespace AirCombat
                 turnRate = Mathf.Max(0f, settings.turnRate);
             }
 
-            // The original drop and finite glide budget remain unchanged.
+            // Track the same actor; the horizontal glide budget remains unchanged.
             internal void UpdateAim(Vector3 point) { end = point; }
 
             internal bool TryNext(ref float remaining, Vector3 from, out Vector3 next, out bool powered)
@@ -130,6 +136,28 @@ namespace AirCombat
                         float previousSpeed = speed;
                         speed = Mathf.MoveTowards(speed, glideSpeed, Mathf.Abs(glideSpeed - speed) * 4f * step);
                         next = from + heading * ((previousSpeed + speed) * .5f * step);
+
+                        // Stay at release height until the final approach. The
+                        // descent is a one-way visual envelope, not a second
+                        // steering system, and never climbs after a moving target.
+                        if (!passed && Vector3.Dot(heading, flat) > 0f)
+                        {
+                            float distance = Vector3.ProjectOnPlane(end - next, Vector3.up).magnitude;
+                            float progress = Mathf.Clamp01((DiveStartDistance - distance) /
+                                (DiveStartDistance - DiveContactDistance));
+                            diveProgress = Mathf.Max(diveProgress, progress);
+                        }
+                        else if (passed && diveProgress > 0f)
+                        {
+                            // Once committed, finish the descent even on a miss.
+                            diveProgress = 1f;
+                        }
+                        float desiredHeight = Mathf.Lerp(dropHeight, Mathf.Min(dropHeight, end.y),
+                            diveProgress * diveProgress);
+                        // Bound the per-step visual descent, including very late
+                        // release; actual contact still decides every hit.
+                        next.y = Mathf.MoveTowards(from.y, Mathf.Min(from.y, desiredHeight),
+                            VisualDescentLimit * step);
                     }
                     return true;
                 }
