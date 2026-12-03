@@ -23,7 +23,7 @@ namespace AirCombat
         private Phase phase;
         private float speed, yaw, age, exitYaw;
         private int passes, salvos, turnSide, shotsInPass, totalShots, counters;
-        private float nextShotAge, escapeAge, counterCooldownLeft, emptyAge;
+        private float nextShotAge, escapeAge, attackCooldownLeft, emptyAge, telegraphAge;
         private int counterTurnSide;
         private bool counterTurnCommitted;
         private ViperManeuverFx maneuverFx;
@@ -40,10 +40,12 @@ namespace AirCombat
             rockets = new ViperRocketLauncher(owner, rocketPrefab, this.settings, player);
         }
 
-        internal string Status => $"VIPER | {phase}{(phase == Phase.Counterturn ? " / THRUST" : IsAttack ? " / INCOMING" : missed ? " / ABORT" : "")} | " +
-            $"HP {(health ? health.Hp : 0)} | {speed:F0} u/s | STORES {rockets.LoadedCount} | " +
+        internal string Status => $"VIPER | {phase}{(TelegraphActive ? " / THRUST" : missed ? " / ABORT" : "")} | " +
+            $"HP {(health ? health.Hp : 0)} | {speed:F0} u/s | STORES {rockets.LoadedCount} | CD {attackCooldownLeft:F1}s | " +
             $"PASSES {passes} / SALVOS {salvos} / SHOTS {totalShots} / COUNTERS {counters} | LIVE {rockets.LiveCount}";
         private bool IsAttack => phase == Phase.Attack || phase == Phase.Counterattack;
+        private bool TelegraphActive => phase == Phase.Counterturn || IsAttack;
+        private float MinimumTelegraph => Mathf.Max(.5f, settings.warningSeconds);
 
         internal bool Restart()
         {
@@ -65,7 +67,7 @@ namespace AirCombat
             maneuverFx = new ViperManeuverFx(actor.transform);
             speed = settings.approachSpeed; yaw = 180f; phase = Phase.Approach;
             age = 0f; passes = salvos = shotsInPass = totalShots = counters = 0;
-            escapeAge = counterCooldownLeft = emptyAge = nextShotAge = 0f;
+            escapeAge = attackCooldownLeft = emptyAge = nextShotAge = telegraphAge = 0f;
             counterTurnSide = turnSide = 1; counterTurnCommitted = false; missed = false;
             Physics.SyncTransforms(); return true;
         }
@@ -94,7 +96,10 @@ namespace AirCombat
             float directYaw = Heading(delta, yaw);
             float rearAngle = Mathf.Abs(Mathf.DeltaAngle(yaw, directYaw));
             age += dt;
-            counterCooldownLeft = Mathf.Max(0f, counterCooldownLeft - dt);
+            attackCooldownLeft = Mathf.Max(0f, attackCooldownLeft - dt);
+            // Count only frames since the maneuver lights were enabled. The
+            // counterturn and its following attack share one continuous warning.
+            telegraphAge = TelegraphActive ? telegraphAge + dt : 0f;
             bool escaping = phase == Phase.Breakaway || phase == Phase.Reposition;
             if (escaping) escapeAge += dt;
             if (rockets.LoadedCount == 0)
@@ -111,7 +116,7 @@ namespace AirCombat
             // A tail chase no longer keeps the Viper in the escape phase forever.
             // No teleport or immunity: the special turn is a visible, bounded flight maneuver.
             if (!edge && (phase == Phase.Breakaway || phase == Phase.Reposition) &&
-                escapeAge >= settings.counterEscapeSeconds && counterCooldownLeft <= 0f &&
+                escapeAge >= settings.counterEscapeSeconds && attackCooldownLeft <= 0f &&
                 rockets.LoadedCount > 0 && range <= settings.counterRange &&
                 range > 8f && rearAngle >= 180f - settings.rearCone)
             {
@@ -119,13 +124,12 @@ namespace AirCombat
                 shotsInPass = 0;
                 counterTurnSide = Mathf.DeltaAngle(yaw, aimYaw) >= 0f ? 1 : -1;
                 counterTurnCommitted = true;
-                counterCooldownLeft = settings.counterCooldown;
             }
 
             if (phase == Phase.Approach)
             {
                 if (range <= settings.minimumRange || rockets.LoadedCount == 0) BeginExit(true);
-                else if (range <= settings.pairAttackRange && rearAngle <= settings.acquireAngle)
+                else if (attackCooldownLeft <= 0f && range <= settings.pairAttackRange && rearAngle <= settings.acquireAngle)
                     BeginAttack(false);
             }
             if (phase == Phase.Counterturn)
@@ -144,7 +148,8 @@ namespace AirCombat
                 if (range <= minRange || age > nextShotAge + settings.shotWindow ||
                     range > (phase == Phase.Counterattack ? settings.counterRange : settings.pairAttackRange) + 35f)
                     BeginExit(true);
-                else if (age >= nextShotAge && Mathf.Abs(Mathf.DeltaAngle(yaw, aimYaw)) <= settings.releaseAngle)
+                else if (age >= nextShotAge && (shotsInPass > 0 || telegraphAge >= MinimumTelegraph) &&
+                    Mathf.Abs(Mathf.DeltaAngle(yaw, aimYaw)) <= settings.releaseAngle)
                 {
                     if (rockets.FireOne())
                     {
@@ -158,7 +163,7 @@ namespace AirCombat
             }
             if (phase == Phase.Breakaway && (age >= settings.exitSeconds || edge))
             { phase = Phase.Reposition; age = 0f; }
-            if (!edge && phase == Phase.Reposition && range >= settings.rearmRange &&
+            if (!edge && phase == Phase.Reposition && attackCooldownLeft <= 0f && range >= settings.rearmRange &&
                 rearAngle < settings.acquireAngle && rockets.LoadedCount > 0)
             { phase = Phase.Approach; age = 0f; missed = false; }
 
@@ -192,17 +197,22 @@ namespace AirCombat
             speed = Mathf.MoveTowards(speed, desiredSpeed, (speed > desiredSpeed ? braking : settings.acceleration) * dt);
             Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
             actor.transform.SetPositionAndRotation(position + rotation * Vector3.forward * (speed * dt), rotation);
-            maneuverFx?.SetActive(phase == Phase.Counterturn || (phase == Phase.Counterattack && shotsInPass == 0));
+            maneuverFx?.SetActive(TelegraphActive);
         }
 
         private void BeginAttack(bool counter)
         {
             phase = counter ? Phase.Counterattack : Phase.Attack;
             age = 0f; shotsInPass = 0; missed = false;
-            nextShotAge = counter ? settings.counterSettleSeconds : settings.warningSeconds;
+            nextShotAge = counter ? settings.counterSettleSeconds : MinimumTelegraph;
         }
         private void BeginExit(bool abort)
         {
+            // A shared recovery window starts at the end of either attack,
+            // including an aborted committed attack. An approach that never
+            // committed does not restart an existing cooldown.
+            if (TelegraphActive) attackCooldownLeft = Mathf.Max(0f, settings.attackCooldown);
+            telegraphAge = 0f;
             phase = Phase.Breakaway; age = escapeAge = 0f; missed = abort; passes++;
             exitYaw = yaw + turnSide * 30f; turnSide = -turnSide;
         }

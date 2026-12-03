@@ -25,7 +25,8 @@ namespace AirCombat
         [Min(.1f)] public float shotWindow = .55f;
         [Range(0f, 90f)] public float acquireAngle = 30f;
         [Range(0f, 90f)] public float releaseAngle = 12f;
-        [Min(.05f)] public float warningSeconds = .55f;
+        [Min(.5f)] public float warningSeconds = .55f;
+        [Min(0f)] public float attackCooldown = 6f;
         [Range(0f, 1f)] public float leadSeconds = .22f;
         [Min(.1f)] public float exitSeconds = 1.2f;
         [Min(1f)] public float rearmRange = 180f;
@@ -34,7 +35,6 @@ namespace AirCombat
         [Min(1f)] public float counterRange = 230f;
         [Range(0f, 90f)] public float rearCone = 65f;
         [Min(.1f)] public float counterEscapeSeconds = .65f;
-        [Min(.1f)] public float counterCooldown = 3f;
         [Min(1f)] public float counterSpeed = 38f;
         [Min(1f)] public float counterTurnRate = 210f;
         [Min(1f)] public float counterBrake = 180f;
