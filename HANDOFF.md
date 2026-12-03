@@ -1,8 +1,12 @@
 # Air Combat — current handoff
 
-2026-12-03 | M04-SCRAMBLE01. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-03 | JACKAL09 + AC01-RANGE01. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
+
+**AC01-RANGE01:** shared AC01_Burst preset maxRange 170 -> 204 (+20%). All other weapon data and AC02 untouched; no scene or prefab regeneration. Test together with JACKAL09, then regress M01–M03.
+
+**JACKAL09:** SCRAMBLE01 mixed fight provisionally accepted by user (90–95 s for three boats + three Jackals); fix prolonged chase, map escape and friendly airfield lure. Jackal now has a 3.5 s reposition/retreat limit, then turns back at attack speed while preserving the original cooldown and attack telegraph. Early inward recovery and a last-resort travel cap respect actual map bounds; M04 only adds a 500-unit avoidance circle centered on the friendly runway, with no attack while player is inside. No new counterturn, no damage/HP changes. Test chasing, map corners, lure toward friendly field, Tab/R, and Jackal sandbox. Next four live Bastions (6 HP = two JDAM hits, honest area denial; tune only after test), then four ships near bridge (two before/two after). No second scramble or relocation yet.
 
 **M04-SCRAMBLE01:** first mixed combat trial after accepted bridge and airfield/map review. Air Combat > Missions > M04 - Install SCRAMBLE01 mixed encounter. Three independent ship stadium patrols near the junction, verified offline against LAYOUT02 and validated against actual water at installation. Gold patrol zone (X0 Z-85, radius 430) triggers one temporary radio message and three existing Jackal gun-pass fighters (no Vipers, no AAM for player). Reuse M03 airfield prefab as temporary Dominion airfield; three aircraft wait in a front-to-back runway queue, roll at 0/2.5/5 s with shared ScriptedTakeoff, then transition to existing Jackal behavior at Y78. No taxi, RTB, anime portraits or objectives yet. Actual takeoff spacing, runway seating, timing and mixed difficulty pending Unity playtest. Tab pauses everything; enemy runway and patrol zone marked, active Jackal radar contacts appear on map; R clears and restores all units. Preserve player AC01 + JDAM and all prior tuning. Shared Jackal sandbox has same default Restart path. Commit scene and refreshed map after acceptance.
 

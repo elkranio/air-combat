@@ -11,6 +11,7 @@ namespace AirCombat
         [SerializeField] private Transform runway;
         [SerializeField] private Vector3 zoneCenter = new Vector3(0f, 0f, -85f);
         [SerializeField, Min(1f)] private float zoneRadius = 430f;
+        [SerializeField, Min(0f)] private float friendlyAvoidRadius = 500f;
         [SerializeField] private JackalCombatSettings settings = new JackalCombatSettings();
         private JackalCombat fighters;
         private PlayerHitPoints player;
@@ -31,8 +32,10 @@ namespace AirCombat
             if (!health || !radar || !feedback || !jackalPrefab || !runway) return false;
             player = health; altitude = cruiseAltitude;
             // No AAM in M04; physical AC01 contact remains unchanged.
+            var launch = GetComponent<M04AirfieldLaunch>();
+            if (!launch || !launch.MapRunway) return false;
             fighters = new JackalCombat(transform, jackalPrefab, health, radar, null, feedback, settings,
-                2000f, new Rect(-2000f,-1400f,4000f,2800f));
+                2000f, new Rect(-2000f,-1400f,4000f,2800f), launch.MapRunway.position, friendlyAvoidRadius);
             return true;
         }
         internal bool Restart()

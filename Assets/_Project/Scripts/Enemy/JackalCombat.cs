@@ -19,7 +19,7 @@ namespace AirCombat
             public Phase phase;
             public float age, speed, yaw, exitYaw, cooldown, shotClock, flashLeft;
             public int side, passes;
-            public bool turnCommitted;
+            public bool turnCommitted, recovering;
             public ScriptedTakeoff takeoff;
             public float launchDelay;
         }
@@ -36,7 +36,13 @@ namespace AirCombat
         private Material warningMaterial;
         private float startSpacing;
         private int count;
-        private readonly Rect? operationBounds;
+        private readonly Rect flightBounds;
+        private readonly Vector3? protectedCenter;
+        private readonly float protectedRadius;
+        private const float MaxRetreatSeconds = 3.5f;
+        private const float BoundaryReserve = 220f;
+        private const float RecoveryHysteresis = 70f;
+        private const float ProtectedReserve = 180f;
         private bool scrambleStarted;
         private double scrambleElapsed;
         private float launchAltitude;
@@ -46,12 +52,15 @@ namespace AirCombat
 
         internal JackalCombat(Transform owner, GameObject prefab, PlayerHitPoints player,
             AircraftRadar radar, ArcadeMissileLauncher missiles, CombatHitFeedback feedback,
-            JackalCombatSettings settings, float boundary, Rect? operationBounds = null)
+            JackalCombatSettings settings, float boundary, Rect? operationBounds = null,
+            Vector3? protectedCenter = null, float protectedRadius = 0f)
         {
             this.owner = owner; this.prefab = prefab; this.player = player; this.radar = radar;
             this.missiles = missiles; this.feedback = feedback; this.boundary = boundary;
             this.settings = settings ?? new JackalCombatSettings(); gun = new JackalGun(owner, this.settings);
-            this.operationBounds = operationBounds;
+            flightBounds = operationBounds ?? new Rect(-boundary, -boundary, boundary * 2f, boundary * 2f);
+            this.protectedCenter = protectedCenter;
+            this.protectedRadius = Mathf.Max(0f, protectedRadius);
         }
         internal string Status
         {
@@ -168,19 +177,22 @@ namespace AirCombat
             float range = delta.magnitude, heading = Heading(delta,u.yaw);
             float angle = Mathf.Abs(Mathf.DeltaAngle(u.yaw,heading));
             u.age += dt; u.cooldown = Mathf.Max(0f,u.cooldown-dt); u.flashLeft = Mathf.Max(0f,u.flashLeft-dt);
-            bool edge = Mathf.Abs(pos.x) > boundary - 110f || Mathf.Abs(pos.z) > boundary - 110f;
-            if (operationBounds.HasValue)
+            if (TryRecoveryHeading(u, pos, out float safeYaw))
             {
-                Rect bounds = operationBounds.Value;
-                edge = pos.x < bounds.xMin + 110f || pos.x > bounds.xMax - 110f ||
-                       pos.z < bounds.yMin + 110f || pos.z > bounds.yMax - 110f;
+                if (u.phase == Phase.Prepare || u.phase == Phase.Strafe)
+                    u.cooldown = Mathf.Max(u.cooldown, settings.attackCooldown);
+                u.phase = Phase.Reposition; u.age = 0f; u.turnCommitted = false;
+                Move(u, dt, settings.attackSpeed, safeYaw, Mathf.Max(settings.repositionTurn, 70f));
+                foreach (var jet in u.jets) jet.enabled = false;
+                u.flash.enabled = false;
+                return;
             }
-            if (edge && (u.phase == Phase.Approach || u.phase == Phase.Prepare || u.phase == Phase.Strafe)) BeginExit(u);
+            bool retreatExpired = u.phase == Phase.Reposition && u.age >= MaxRetreatSeconds;
             switch (u.phase)
             {
                 case Phase.Approach:
                     if (range <= settings.minimumRange) BeginExit(u);
-                    else if (!edge && range <= settings.attackRange && angle <= settings.acquireAngle && u.cooldown <= 0f && startSpacing <= 0f)
+                    else if (range <= settings.attackRange && angle <= settings.acquireAngle && u.cooldown <= 0f && startSpacing <= 0f)
                     {
                         u.phase = Phase.Prepare; u.age = 0f;
                         startSpacing = Mathf.Max(0f, settings.groupStartSpacing);
@@ -195,10 +207,11 @@ namespace AirCombat
                     if (u.age >= settings.burstSeconds || range <= settings.minimumRange || angle > settings.abortAngle || range > settings.attackRange + 70f) BeginExit(u);
                     break;
                 case Phase.Breakaway:
-                    if (u.age >= settings.exitSeconds || edge) { u.phase = Phase.Reposition; u.age = 0f; u.turnCommitted = false; }
+                    if (u.age >= settings.exitSeconds) { u.phase = Phase.Reposition; u.age = 0f; u.turnCommitted = false; }
                     break;
                 case Phase.Reposition:
-                    if (!edge && range >= settings.reapproachRange && u.cooldown <= 0f && angle <= settings.acquireAngle)
+                    if (range > settings.minimumRange && (range >= settings.reapproachRange || retreatExpired) &&
+                        u.cooldown <= 0f && angle <= settings.acquireAngle)
                     { u.phase = Phase.Approach; u.age = 0f; u.turnCommitted = false; }
                     break;
             }
@@ -210,21 +223,20 @@ namespace AirCombat
                 case Phase.Breakaway: targetSpeed = settings.exitSpeed; targetYaw = u.exitYaw; turn = settings.repositionTurn; break;
                 case Phase.Reposition:
                     targetSpeed = settings.exitSpeed; turn = settings.repositionTurn;
-                    if (range < settings.reapproachRange || u.cooldown > 0f)
+                    if (!retreatExpired && (range < settings.reapproachRange || u.cooldown > 0f))
                     { targetYaw = Heading(-delta,u.yaw); u.turnCommitted = false; }
                     else
                     {
+                        // Do not demand separation forever from a persistent pursuer.
+                        // Cooldown still gates the next warning/attack; no Viper counterattack.
+                        if (retreatExpired) targetSpeed = settings.attackSpeed;
                         if (angle > 150f) u.turnCommitted = true;
                         if (angle < 75f) u.turnCommitted = false;
                         if (u.turnCommitted) targetYaw = u.yaw + u.side * 90f;
                     }
                     break;
             }
-            if (edge) { targetYaw = Heading(-pos,u.yaw); targetSpeed = settings.attackSpeed; turn = Mathf.Max(turn,70f); }
-            u.yaw = Mathf.MoveTowardsAngle(u.yaw,targetYaw,turn*dt);
-            u.speed = Mathf.MoveTowards(u.speed,targetSpeed,(u.speed > targetSpeed ? settings.braking : settings.acceleration)*dt);
-            var rotation = Quaternion.Euler(0f,u.yaw,0f);
-            t.SetPositionAndRotation(pos + rotation * Vector3.forward * (u.speed*dt),rotation);
+            Move(u, dt, targetSpeed, targetYaw, turn);
             if (u.phase == Phase.Strafe)
             {
                 u.shotClock -= dt;
@@ -240,6 +252,68 @@ namespace AirCombat
             foreach (var jet in u.jets) jet.enabled = warn;
             u.flash.enabled = u.flashLeft > 0f && u.phase == Phase.Strafe;
         }
+        private bool TryRecoveryHeading(Unit u, Vector3 pos, out float yaw)
+        {
+            // Hysteresis prevents oscillation at the safety boundary. Return to
+            // the interior instead of chasing the player along an edge.
+            float margin = BoundaryReserve + (u.recovering ? RecoveryHysteresis : 0f);
+            margin = Mathf.Min(margin, Mathf.Min(flightBounds.width, flightBounds.height) * .35f);
+            bool edge = pos.x < flightBounds.xMin + margin || pos.x > flightBounds.xMax - margin ||
+                pos.z < flightBounds.yMin + margin || pos.z > flightBounds.yMax - margin;
+            bool nearProtected = false, playerProtected = false;
+            if (protectedCenter.HasValue && protectedRadius > 0f)
+            {
+                float reserve = protectedRadius + ProtectedReserve + (u.recovering ? RecoveryHysteresis : 0f);
+                nearProtected = FlatDistanceSquared(pos, protectedCenter.Value) < reserve * reserve;
+                playerProtected = FlatDistanceSquared(player.transform.position, protectedCenter.Value) <
+                    protectedRadius * protectedRadius;
+            }
+            u.recovering = edge || nearProtected;
+            Vector3 center = new Vector3(flightBounds.center.x, pos.y, flightBounds.center.y);
+            Vector3 inward = center - pos;
+            if (playerProtected && !u.recovering && inward.sqrMagnitude < 320f * 320f)
+            {
+                // Hold in the interior while the player hides at the friendly field.
+                Vector3 radial = -inward;
+                if (radial.sqrMagnitude < 1f) radial = Vector3.forward;
+                Vector3 tangent = Quaternion.Euler(0f, 90f * u.side, 0f) * radial.normalized;
+                inward = tangent + radial.normalized * Mathf.Clamp((220f - radial.magnitude) / 100f, -1.5f, 1.5f);
+            }
+            yaw = Heading(inward, u.yaw);
+            return u.recovering || playerProtected;
+        }
+
+        private static float FlatDistanceSquared(Vector3 a, Vector3 b)
+        { Vector3 d = a - b; d.y = 0f; return d.sqrMagnitude; }
+
+        private void Move(Unit u, float dt, float targetSpeed, float targetYaw, float turn)
+        {
+            var t = u.actor.transform;
+            Vector3 pos = t.position;
+            u.yaw = Mathf.MoveTowardsAngle(u.yaw, targetYaw, turn * dt);
+            u.speed = Mathf.MoveTowards(u.speed, targetSpeed,
+                (u.speed > targetSpeed ? settings.braking : settings.acceleration) * dt);
+            var rotation = Quaternion.Euler(0f, u.yaw, 0f);
+            Vector3 dir = rotation * Vector3.forward;
+            float distance = u.speed * dt;
+            // Last-resort swept travel cap, normally inactive because the AI
+            // turns well in advance. Even a long frame cannot cross the limits.
+            if (dir.x > .0001f) distance = Mathf.Min(distance, (flightBounds.xMax - .1f - pos.x) / dir.x);
+            if (dir.x < -.0001f) distance = Mathf.Min(distance, (flightBounds.xMin + .1f - pos.x) / dir.x);
+            if (dir.z > .0001f) distance = Mathf.Min(distance, (flightBounds.yMax - .1f - pos.z) / dir.z);
+            if (dir.z < -.0001f) distance = Mathf.Min(distance, (flightBounds.yMin + .1f - pos.z) / dir.z);
+            if (protectedCenter.HasValue && protectedRadius > 0f)
+            {
+                Vector3 offset = pos - protectedCenter.Value; offset.y = 0f;
+                float outside = offset.sqrMagnitude - protectedRadius * protectedRadius;
+                float along = Vector3.Dot(offset, dir);
+                float discriminant = along * along - outside;
+                if (outside >= 0f && along < 0f && discriminant >= 0f)
+                    distance = Mathf.Min(distance, -along - Mathf.Sqrt(discriminant) - .1f);
+            }
+            t.SetPositionAndRotation(pos + dir * Mathf.Max(0f, distance), rotation);
+        }
+
         private void BeginExit(Unit u)
         {
             if (u.phase == Phase.Prepare || u.phase == Phase.Strafe) u.cooldown = Mathf.Max(0f,settings.attackCooldown);
