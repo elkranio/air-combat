@@ -10,7 +10,7 @@ namespace AirCombat
         [Min(.01f)] public float acquireSeconds = .75f;
         [Min(0f)] public float partialGraceSeconds = .5f;
         [Min(0f)] public float lockedGraceSeconds = 1f;
-        [Min(1f)] public float range = 150f;
+        [Min(1f)] public float range = 195f;
         [Min(.1f)] public float cooldown = 5f;
         [Min(1)] public int damage = 3;
         [Header("Arcade release / glide")]

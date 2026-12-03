@@ -3312,7 +3312,7 @@ MonoBehaviour:
     acquireSeconds: 0.75
     partialGraceSeconds: 0.5
     lockedGraceSeconds: 1
-    range: 150
+    range: 195
     cooldown: 5
     damage: 3
     dropSeconds: 0.65
