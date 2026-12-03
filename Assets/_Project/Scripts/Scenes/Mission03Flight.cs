@@ -140,7 +140,6 @@ namespace AirCombat
             visualRest = visual.localRotation;
             flight.enabled = false; trigger.enabled = false;
             team.SetSide(AircraftSide.Player);
-            health.InstallHitbox();
             boundary = new MissionBoundaryGuard(transform, operationBounds, 250f, 100f);
             safety = new MissionFlightSafety(boundary);
             takeoff = new ScriptedTakeoff(aircraft, visual, spawn, spawnRotation, visualRest);

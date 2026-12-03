@@ -2282,27 +2282,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 611595460606994884, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: noClip
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 611595460606994884, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: skipTakeoff
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 611595460606994884, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: tripleSpeed
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 611595460606994884, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: invulnerable
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 611595460606994884, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: allowEarlyLanding
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 611595460606994884, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: infiniteAfterburner
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8444738831885795403, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2378,7 +2378,6 @@ GameObject:
   - component: {fileID: 1325795057}
   - component: {fileID: 1325795060}
   - component: {fileID: 1325795061}
-  - component: {fileID: 1900000072}
   m_Layer: 0
   m_Name: M02 / route trial session
   m_TagString: Untagged
@@ -3271,20 +3270,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b987af0b257fd624caed0a18411a4d3e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AirCombat.CarryallRotorVisual
---- !u!114 &1900000072
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1325795056}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1701222d36014cd980e9f8532e57a55a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.Mission01EngineAudio
-  flight: {fileID: 0}
-  profile: {fileID: 11400000, guid: 7d5e7f0afc79418a9dbce90b3b0dcf41, type: 2}
 --- !u!1001 &2010572953
 PrefabInstance:
   m_ObjectHideFlags: 0

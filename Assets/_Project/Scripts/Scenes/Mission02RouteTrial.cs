@@ -219,7 +219,6 @@ namespace AirCombat
             trigger.ConfigureDualSlots(nurs);
             var team = player.GetComponent<AircraftTeam>();
             if (team != null) team.SetSide(AircraftSide.Player);
-            playerHealth.InstallHitbox();
             hitFeedback = gameObject.AddComponent<CombatHitFeedback>();
             hitFeedback.Bind(view);
             hitFeedback.Track(playerHealth, true);

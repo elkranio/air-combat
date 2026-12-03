@@ -10,7 +10,7 @@ namespace AirCombat
         FlightController EngineAudioFlight { get; }
     }
 
-    // Shared player-only cockpit mix. Legacy class/script name preserves M01 scene serialization.
+    // Player-prefab cockpit mix. Legacy class/script name preserves the script GUID.
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(140)]
     public sealed class Mission01EngineAudio : MonoBehaviour
@@ -29,9 +29,8 @@ namespace AirCombat
 
         private void Awake()
         {
-            context = GetComponent<IPlayerEngineAudioContext>();
-            if (flight == null && context != null) flight = context.EngineAudioFlight;
-            if (context == null || flight == null || profile == null || profile.cruiseLoop == null || profile.boostLoop == null)
+            flight = GetComponent<FlightController>();
+            if (flight == null || profile == null || profile.cruiseLoop == null || profile.boostLoop == null)
             {
                 Debug.LogWarning("Engine audio: missing player or shared engine profile.", this);
                 enabled = false;
@@ -42,6 +41,16 @@ namespace AirCombat
             engine = CreateSource("Cruise engine", profile.cruiseLoop);
             thrust = CreateSource("Afterburner engine", profile.boostLoop);
             pitch = profile.cruisePitch;
+        }
+
+        private void Start()
+        {
+            // Mission owners finish binding in Awake. Resolve once, by actual aircraft,
+            // not by scene name or by the presence of a manually placed audio component.
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+                foreach (var candidate in root.GetComponentsInChildren<IPlayerEngineAudioContext>(true))
+                    if (candidate.EngineAudioFlight == flight)
+                    { context = candidate; return; }
         }
 
         private AudioSource CreateSource(string objectName, AudioClip clip)
@@ -61,8 +70,10 @@ namespace AirCombat
 
         private void LateUpdate()
         {
-            if (engine == null || thrust == null || context == null) return;
-            var phase = context.EngineAudioPhase;
+            if (engine == null || thrust == null || flight == null) return;
+            // Free flight and CombatSandbox have no scripted takeoff/landing owner.
+            var phase = context is MonoBehaviour owner && owner != null ? context.EngineAudioPhase :
+                flight.isActiveAndEnabled ? PlayerEnginePhase.Flight : PlayerEnginePhase.Silent;
             if (phase == PlayerEnginePhase.Silent) { StopLoops(); return; }
             // Tactical map already owns AudioListener.pause and timeScale.
             // Do not restart the playback heads while Unity reports them paused.

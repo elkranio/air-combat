@@ -16,6 +16,8 @@ GameObject:
   - component: {fileID: 8001124010100000002}
   - component: {fileID: 8001124010100000003}
   - component: {fileID: 8001124010100000004}
+  - component: {fileID: 8001124010100000090}
+  - component: {fileID: 8001124010100000091}
   m_Layer: 0
   m_Name: PlayerKestrel_Combat
   m_TagString: Untagged
@@ -23,6 +25,38 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &8001124010100000090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2842573960577416802}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1701222d36014cd980e9f8532e57a55a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.Mission01EngineAudio
+  flight: {fileID: 1524526755045885736}
+  profile: {fileID: 11400000, guid: 7d5e7f0afc79418a9dbce90b3b0dcf41, type: 2}
+--- !u!114 &8001124010100000091
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2842573960577416802}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e50874514d4d02b07346ea81abf29a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.MissionCheats
+  skipTakeoff: 0
+  tripleSpeed: 0
+  noClip: 0
+  invulnerable: 0
+  infiniteAfterburner: 0
+  allowEarlyLanding: 0
 --- !u!4 &4252336086881465608
 Transform:
   m_ObjectHideFlags: 0

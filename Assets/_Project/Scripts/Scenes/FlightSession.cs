@@ -67,10 +67,13 @@ namespace AirCombat
             cameraRig.BindPlayer(player.transform, boost, false);
 
             encounter = GetComponent<IFlightSessionEncounter>();
+            var radar = player.GetComponent<AircraftRadar>();
+            var health = player.GetComponent<PlayerHitPoints>();
+            // One common player setup, including free-flight scenes.
+            if (health != null) health.InstallHitbox();
+            if (encounter == null) player.GetComponent<PlayerWeaponTrigger>()?.ConfigureDualSlots(null);
             if (combatHud != null || encounter != null)
             {
-                var radar = player.GetComponent<AircraftRadar>();
-                var health = player.GetComponent<PlayerHitPoints>();
                 if (radar == null || health == null)
                 {
                     Debug.LogError("E1: combat player prefab needs authored radar and health.", player);
@@ -80,7 +83,6 @@ namespace AirCombat
                 // Parked art trials are not hostile contacts during a live encounter.
                 if (encounter == null && airContacts != null)
                     foreach (var contact in airContacts) radar.Register(contact);
-                health.ResetHealth();
                 if (encounter != null)
                     encounter.Bind(player, cameraRig.ViewCamera, radar, health, resetHalfExtent);
                 if (combatHud != null)

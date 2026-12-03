@@ -1,8 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-03 | M04-MAP01. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-03 | PLAYERKIT01. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
+
+**PLAYERKIT01:** engine mixer now belongs to both player prefabs; M01–M03 no longer carry scene-local mixers. M04 and CombatSandbox inherit sound. Kestrel gains the same editor-only cheats as Lynx; existing scene flags preserved. Shared FlightSession owns player hitbox initialization and the default primary-only loadout where no encounter binds it. Shared Settings audit checks both kits and active scene. Unity regression pending (all four missions + CombatSandbox: engine phases, W/S, pause, defeat/retry, cheats and primary/secondary slots). No gameplay tuning changes.
 
 **Combat baseline: CLEAN-JDAM07.** JDAM sandbox gameplay provisionally accepted: JDAM05 balance, free cursor lock without S. JDAM06 warning worked in user flight but distracted from the battlefield; removed its icon and preview computation. Keep the existing arcade flight model and actual contact behavior. Jackal V5/JACKAL08 and Viper V2/VIPER06 are good enough; individual enemies intentionally modest, to be combined in groups and mixed encounters. No campaign JDAM integration yet. Editor menu cleaned: open existing scenes; CombatSandbox mode Inspector or Air Combat > Sandbox > Jackal / Viper / JDAM. See [combat rules](GAMEPLAY_COMBAT.md) and [JDAM](Docs/JDAM01.md). User confirmed cleanup pushed.
 

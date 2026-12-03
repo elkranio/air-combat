@@ -234,7 +234,6 @@ namespace AirCombat
             team.SetSide(AircraftSide.Player);
             groundLauncher.gameObject.SetActive(false);
             airLauncher.gameObject.SetActive(false);
-            playerHealth.InstallHitbox();
             if (groundMode)
             {
                 foreach (var gun in FindObjectsByType<MantisGun>(FindObjectsInactive.Include))

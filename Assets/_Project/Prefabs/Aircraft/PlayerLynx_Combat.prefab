@@ -48,6 +48,7 @@ GameObject:
   - component: {fileID: 1826298213645586773}
   - component: {fileID: 5909889966356477815}
   - component: {fileID: 611595460606994884}
+  - component: {fileID: 611595460606994885}
   m_Layer: 0
   m_Name: PlayerLynx_Combat
   m_TagString: Untagged
@@ -55,6 +56,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &611595460606994885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 611595460606994883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1701222d36014cd980e9f8532e57a55a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.Mission01EngineAudio
+  flight: {fileID: 6414408027231277647}
+  profile: {fileID: 11400000, guid: 7d5e7f0afc79418a9dbce90b3b0dcf41, type: 2}
 --- !u!4 &8444738831885795403
 Transform:
   m_ObjectHideFlags: 0

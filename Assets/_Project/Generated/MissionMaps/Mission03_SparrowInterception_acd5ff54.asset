@@ -26,7 +26,7 @@ MonoBehaviour:
   hasAirfield: 1
   airfieldPosition: {x: -1050, y: -850}
   airfieldForward: {x: 0.70710695, y: 0.70710665}
-  sourceFingerprint: 495fb299ef39c92ccfc474fdc585835a
+  sourceFingerprint: 9fe60e8aace62509a16af38d17822d2b
 --- !u!28 &6219842023757082984
 Texture2D:
   m_ObjectHideFlags: 0
