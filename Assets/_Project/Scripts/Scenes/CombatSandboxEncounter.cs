@@ -17,7 +17,7 @@ namespace AirCombat
         [SerializeField] private EnemyAamLoadout tigerAam;
         private EnemyMissileStressTest missileStress;
         // Explicit serialized values: do not reorder or reuse these IDs.
-        public enum SandboxMode { Dogfight = 0, GroundAttack = 1, Interception = 2, Warden = 3, Convoy = 4, Interceptor = 5, Bastion = 6, BuildingDestruction = 7, MothAttack = 8, Viper = 9, Jackal = 10 }
+        public enum SandboxMode { Dogfight = 0, GroundAttack = 1, Interception = 2, Warden = 3, Convoy = 4, Interceptor = 5, Bastion = 6, BuildingDestruction = 7, MothAttack = 8, Viper = 9, Jackal = 10, Jdam = 11 }
         [Header("Combat sandbox / select before Play")]
         [SerializeField] private SandboxMode mode = SandboxMode.GroundAttack;
         [Header("IN02 / Interceptor pass")]
@@ -41,6 +41,12 @@ namespace AirCombat
         [SerializeField] private JackalCombatSettings jackalSettings = new JackalCombatSettings();
         private bool jackalMode;
         private JackalCombat jackal;
+        [Header("JDAM01 / Passive ground trial")]
+        [SerializeField] private GameObject jdamPicketPrefab, jdamWarehousePrefab, jdamBuildingPrefab;
+        [SerializeField] private JdamSettings jdamSettings = new JdamSettings();
+        private bool jdamMode;
+        private JdamLauncher jdamLauncher;
+        private JdamSandboxTrial jdamTrial;
         [Header("SAM02 / Bastion sandbox")]
         [SerializeField] private GameObject bastionPrefab;
         [SerializeField] private BastionSamLoadout bastionLoadout;
@@ -127,6 +133,7 @@ namespace AirCombat
         {
             get
             {
+                if (jdamMode) return jdamLauncher != null ? jdamLauncher.Status : "JDAM UNAVAILABLE";
                 if (jackalMode) return jackal != null ? jackal.Status : "JACKAL UNAVAILABLE";
                 if (viperMode) return viper != null ? viper.Status : "VIPER UNAVAILABLE";
                 if (interceptorMode) return interceptor != null ? interceptor.Status : "IN02 UNAVAILABLE";
@@ -176,7 +183,7 @@ namespace AirCombat
         public void Bind(JetAssembly aircraft, Camera camera, AircraftRadar sensor,
             PlayerHitPoints health, float halfExtent)
         {
-            if (mode != SandboxMode.Dogfight && mode != SandboxMode.GroundAttack && mode != SandboxMode.Interception && mode != SandboxMode.Warden && mode != SandboxMode.Convoy && mode != SandboxMode.Interceptor && mode != SandboxMode.Bastion && mode != SandboxMode.BuildingDestruction && mode != SandboxMode.MothAttack && mode != SandboxMode.Viper && mode != SandboxMode.Jackal)
+            if (mode != SandboxMode.Dogfight && mode != SandboxMode.GroundAttack && mode != SandboxMode.Interception && mode != SandboxMode.Warden && mode != SandboxMode.Convoy && mode != SandboxMode.Interceptor && mode != SandboxMode.Bastion && mode != SandboxMode.BuildingDestruction && mode != SandboxMode.MothAttack && mode != SandboxMode.Viper && mode != SandboxMode.Jackal && mode != SandboxMode.Jdam)
             {
                 Debug.LogError("Combat sandbox: invalid mode.", this);
                 return;
@@ -189,6 +196,7 @@ namespace AirCombat
             interceptorMode = mode == SandboxMode.Interceptor;
             viperMode = mode == SandboxMode.Viper;
             jackalMode = mode == SandboxMode.Jackal;
+            jdamMode = mode == SandboxMode.Jdam;
             bastionMode = mode == SandboxMode.Bastion;
             destructionMode = mode == SandboxMode.BuildingDestruction;
             player = aircraft;
@@ -202,6 +210,7 @@ namespace AirCombat
                 (interceptorMode && (interceptorPrefab == null || interceptorAam == null || !interceptorAam.IsConfigured)) ||
                 (viperMode && (viperPrefab == null || viperRocketPrefab == null)) ||
                 (jackalMode && jackalPrefab == null) ||
+                (jdamMode && (!jdamPicketPrefab || !jdamWarehousePrefab || !jdamBuildingPrefab || !convoyTerrain)) ||
                 (bastionMode && (bastionPrefab == null || bastionLoadout == null || !bastionLoadout.IsConfigured || convoyTerrain == null)) ||
                 ((destructionMode || mothAttackMode) && (destructionBuildingPrefab == null || convoyTerrain == null)) ||
                 player == null || radar == null || playerHealth == null)
@@ -217,7 +226,7 @@ namespace AirCombat
             var airLauncher = player.GetComponentInChildren<ArcadeMissileLauncher>(true);
             if (team == null || playerFlight == null || playerTrigger == null || playerBoost == null ||
                 groundLauncher == null || airLauncher == null || view == null ||
-                (!groundMode && !convoyMode && !wardenMode && !destructionMode && !airLauncher.HasProjectile))
+                (!groundMode && !convoyMode && !wardenMode && !destructionMode && !jdamMode && !airLauncher.HasProjectile))
             {
                 Debug.LogError("AIR encounter: incomplete PlayerKestrel_Combat prefab.", player);
                 return;
@@ -280,6 +289,17 @@ namespace AirCombat
                 if (wardens.Count == 0)
                     Debug.LogError("Warden sandbox: place an ED01_Warden prefab in the scene.", this);
             }
+            else if (jdamMode)
+            {
+                targetingCursor = view.gameObject.AddComponent<TargetingCursor>();
+                targetingCursor.Bind(view);
+                jdamLauncher = gameObject.AddComponent<JdamLauncher>();
+                if (!jdamLauncher.Bind(player, playerBoost, view, targetingCursor, hitFeedback, jdamSettings))
+                { Debug.LogError("JDAM01: launcher binding failed.", this); return; }
+                playerTrigger.ConfigureDualSlots(jdamLauncher);
+                jdamTrial = new JdamSandboxTrial(transform, convoyTerrain, jdamPicketPrefab,
+                    jdamWarehousePrefab, jdamBuildingPrefab, jdamLauncher);
+            }
             else if (!groundMode && !destructionMode)
             {
                 targetingCursor = view.gameObject.AddComponent<TargetingCursor>();
@@ -312,7 +332,7 @@ namespace AirCombat
                     radar, missileLauncher, missileStress, hitFeedback, interceptorPass, boundary,
                     interceptorWingmanEnabled, interceptorWingmanDelay, interceptorWingmanLateralOffset);
             }
-            if (viperMode || jackalMode)
+            if (viperMode || jackalMode || jdamMode)
             {
                 foreach (var root in gameObject.scene.GetRootGameObjects())
                 {
@@ -324,7 +344,7 @@ namespace AirCombat
                 }
                 if (viperMode) viper = new ViperCombat(transform, viperPrefab, viperRocketPrefab, playerHealth, playerFlight,
                     radar, missileLauncher, hitFeedback, viperSettings, boundary);
-                else jackal = new JackalCombat(transform, jackalPrefab, playerHealth, radar, missileLauncher, hitFeedback, jackalSettings, boundary);
+                else if (jackalMode) jackal = new JackalCombat(transform, jackalPrefab, playerHealth, radar, missileLauncher, hitFeedback, jackalSettings, boundary);
             }
             if (bastionMode && !BindBastionTrial()) return;
             if (destructionMode && !BindDestructionTrial()) return;
@@ -553,6 +573,17 @@ namespace AirCombat
                 view.GetComponent<ArcadeCameraFollow>()?.SnapToAircraft();
                 return;
             }
+            if (jdamMode)
+            {
+                var start = JdamSandboxTrial.Origin + Vector3.back * 140f;
+                start.y = player.transform.position.y;
+                player.transform.SetPositionAndRotation(start, Quaternion.identity);
+                playerFlight.PrepareCruiseHandover();
+                playerBoost.enabled = false; playerBoost.enabled = true;
+                encounterReady = jdamTrial != null && jdamTrial.Restart();
+                view.GetComponent<ArcadeCameraFollow>()?.SnapToAircraft();
+                return;
+            }
             if (jackalMode)
             {
                 player.transform.SetPositionAndRotation(new Vector3(0f, player.transform.position.y, -300f), Quaternion.identity);
@@ -718,6 +749,8 @@ namespace AirCombat
                 interceptor?.Clear();
                 viper?.Clear();
                 jackal?.Clear();
+                jdamLauncher?.CeaseFire(Time.time);
+                jdamLauncher?.CancelProjectiles();
                 if (missileStress != null) missileStress.StopTest();
                 if (nursLauncher != null) nursLauncher.CeaseFire(Time.time);
                 if (missileLauncher != null) missileLauncher.CancelMissiles();
@@ -739,6 +772,11 @@ namespace AirCombat
                 return;
             }
 
+            if (jdamMode)
+            {
+                jdamLauncher.TickProjectiles(Time.deltaTime);
+                return;
+            }
             if (jackalMode)
             {
                 jackal.Tick(Time.deltaTime);
@@ -843,6 +881,11 @@ namespace AirCombat
             {
                 float width = Mathf.Min(620f, Screen.width - 24f);
                 GUI.Box(new Rect((Screen.width - width) * .5f, 12f, width, 30f), DebugStatus);
+            }
+            if (jdamMode && !defeated && Event.current.type == EventType.Repaint && jdamLauncher != null)
+            {
+                float width = Mathf.Min(700f, Screen.width - 24f);
+                GUI.Box(new Rect((Screen.width - width) * .5f, 12f, width, 30f), jdamLauncher.Status);
             }
             if (jackalMode && !defeated && Event.current.type == EventType.Repaint && jackal != null)
             {
@@ -1046,6 +1089,8 @@ namespace AirCombat
             interceptor?.Clear();
             viper?.Clear();
             jackal?.Clear();
+            jdamTrial?.Clear();
+            if (jdamLauncher != null && playerTrigger != null) playerTrigger.ConfigureDualSlots(null);
             convoy?.Dispose();
             interception?.Clear();
             if (mothDemoSite != null) Destroy(mothDemoSite.gameObject);

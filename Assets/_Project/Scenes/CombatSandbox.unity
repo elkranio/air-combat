@@ -3218,7 +3218,7 @@ MonoBehaviour:
   spawnRadius: 550
   pairSpacing: 45
   tigerAam: {fileID: 11400000, guid: a80e020b000040008000000000000005, type: 2}
-  mode: 10
+  mode: 11
   interceptorPrefab: {fileID: 585073388258483318, guid: 0ca69e2e1dc70e44ea012bf38b3d7521, type: 3}
   interceptorWingmanEnabled: 1
   interceptorWingmanDelay: 1.5
@@ -3304,6 +3304,19 @@ MonoBehaviour:
     spread: 2
     tracerLength: 8
     tracerWidth: 0.4
+  jdamPicketPrefab: {fileID: 8201000000000000000, guid: 43c92e56080254d797a874a625f33861, type: 3}
+  jdamWarehousePrefab: {fileID: 7834014347320129378, guid: 55e41fc66b5874b4cb75a136c7f0a646, type: 3}
+  jdamBuildingPrefab: {fileID: 888155573244969949, guid: cfecb9d9615aeea47891151c640744cd, type: 3}
+  jdamSettings:
+    requireManeuver: 1
+    acquireSeconds: 0.75
+    partialGraceSeconds: 0.5
+    lockedGraceSeconds: 1
+    range: 150
+    cooldown: 5
+    damage: 3
+    flightSeconds: 1.45
+    popUpHeight: 18
   bastionPrefab: {fileID: 5147233585455714197, guid: 7ceb77f4568832c49a7d69a26e36f0f2, type: 3}
   bastionLoadout: {fileID: 11400000, guid: a80e020c000040008000000000000003, type: 2}
   bastionSixSiteTest: 1
