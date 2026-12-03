@@ -7,7 +7,7 @@ namespace AirCombat
     [Serializable]
     internal sealed class JdamSettings
     {
-        [Min(.01f)] public float acquireSeconds = .75f;
+        [Min(.01f)] public float acquireSeconds = .5f;
         [Min(0f)] public float partialGraceSeconds = .5f;
         [Min(0f)] public float lockedGraceSeconds = 1f;
         [Min(1f)] public float range = 195f;
@@ -18,6 +18,6 @@ namespace AirCombat
         [Min(1f)] public float glideSpeed = 110f;
         [Min(.1f)] public float glideSeconds = 2.4f;
         [Range(0f, 90f)] public float turnBudget = 65f;
-        [Min(0f)] public float turnRate = 100f;
+        [Min(0f)] public float turnRate = 120f;
     }
 }
