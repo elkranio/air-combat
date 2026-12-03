@@ -9,6 +9,7 @@ namespace AirCombat
         private ArcadeFlight flight;
         private int damage;
         private Terrain terrain;
+        private Collider trialGroundMesh;
         private CombatHitFeedback feedback;
         private TrailRenderer trail;
         private LineRenderer exhaust;
@@ -16,14 +17,15 @@ namespace AirCombat
 
         internal static JdamProjectile Create(Transform owner, Vector3 start, Vector3 forward,
             float releaseSpeed, Vector3 point, Terrain terrain, JdamSettings settings,
-            Material bodyMaterial, Material trailMaterial, CombatHitFeedback feedback)
+            Material bodyMaterial, Material trailMaterial, CombatHitFeedback feedback, Collider trialGroundMesh = null)
         {
             var root = new GameObject("JDAM02 / arcade projectile");
             root.transform.SetParent(owner, false);
             root.transform.SetPositionAndRotation(start, Quaternion.LookRotation(forward, Vector3.up));
             var shot = root.AddComponent<JdamProjectile>();
             shot.flight = new ArcadeFlight(start, forward, releaseSpeed, point, settings);
-            shot.terrain = terrain; shot.feedback = feedback; shot.damage = Mathf.Max(1, settings.damage);
+            shot.terrain = terrain; shot.trialGroundMesh = trialGroundMesh;
+            shot.feedback = feedback; shot.damage = Mathf.Max(1, settings.damage);
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Temporary body";
             body.transform.SetParent(root.transform, false);
@@ -170,7 +172,7 @@ namespace AirCombat
                 if (!contact.collider || contact.collider.gameObject.scene != gameObject.scene || contact.distance >= best) continue;
                 var receiver = contact.collider.GetComponentInParent<DamageableTarget>();
                 bool ground = receiver && receiver.Domain == CombatTargetDomain.Ground;
-                if (!ground && !(contact.collider is TerrainCollider)) continue;
+                if (!ground && !(contact.collider is TerrainCollider) && contact.collider != trialGroundMesh) continue;
                 best = contact.distance; point = contact.point; hit = ground ? receiver : null; found = true;
             }
             // Height check also covers a segment that begins inside terrain.

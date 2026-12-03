@@ -18,6 +18,7 @@ namespace AirCombat
         private JetAssembly aircraft;
         private FlightController flight;
         private Terrain terrain;
+        private Collider trialGroundMesh;
         private Camera view;
         private TargetingCursor cursor;
         private CombatHitFeedback feedback;
@@ -56,10 +57,12 @@ namespace AirCombat
         }
 
         internal void SetTrialTerrain(Terrain value) { terrain = value; }
+        internal void SetTrialGroundMesh(Collider value) { trialGroundMesh = value; }
 
         internal static bool Alive(DamageableTarget target)
         {
             if (!target || !target.isActiveAndEnabled || target.Domain != CombatTargetDomain.Ground) return false;
+            if (target is ShipPatrolUnit ship) return ship.IsAlive;
             if (target is PicketHealth picket) return picket.IsAlive;
             if (target is DepotBuildingTarget depot) return !depot.IsDestroyed;
             if (target is BuildingDestructionTrial building) return !building.IsDestroyed;
@@ -164,7 +167,7 @@ namespace AirCombat
             if (!TryReleasePose(out Vector3 start, out Vector3 direction)) return;
             Vector3 point = selected.box.bounds.center;
             live.Add(JdamProjectile.Create(transform, start, direction, flight.CurrentSpeed, point, terrain, settings,
-                bodyMaterial, trailMaterial, feedback));
+                bodyMaterial, trailMaterial, feedback, trialGroundMesh));
             shots++; readyAt = now + Mathf.Max(.1f, settings.cooldown);
             releasedUntil = now + .45f; ResetLock();
         }

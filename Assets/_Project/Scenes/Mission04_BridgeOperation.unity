@@ -600,6 +600,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SHIP01 / visual review
       objectReference: {fileID: 0}
+    - target: {fileID: 1719818038524537973, guid: d121f3db6f8b09f4bb462013252ee8c4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -616,6 +620,7 @@ GameObject:
   - component: {fileID: 1950539649}
   - component: {fileID: 1950539648}
   - component: {fileID: 1950539650}
+  - component: {fileID: 1950539651}
   m_Layer: 0
   m_Name: M04 / water flight trial
   m_TagString: Untagged
@@ -675,6 +680,66 @@ MonoBehaviour:
   plannedSam: []
   recon: []
   optionalTarget: {fileID: 0}
+--- !u!114 &1950539651
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1950539647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abb65c1742004837a2c4cfd68bee2c83, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.M04ShipTrial
+  boatPrefab: {fileID: 1719818038524537973, guid: d121f3db6f8b09f4bb462013252ee8c4, type: 3}
+  groundMesh: {fileID: 2131601772}
+  routes:
+  - center: {x: -110, y: -16, z: -80}
+    heading: 80
+    halfStraight: 65
+    radius: 23
+    startFraction: 0
+  - center: {x: -570, y: -16, z: -105}
+    heading: 90
+    halfStraight: 90
+    radius: 23
+    startFraction: 0.25
+  - center: {x: 380, y: -16, z: 210}
+    heading: 48
+    halfStraight: 90
+    radius: 23
+    startFraction: 0.5
+  - center: {x: 440, y: -16, z: -380}
+    heading: 125
+    halfStraight: 90
+    radius: 23
+    startFraction: 0.75
+  patrolSpeed: 4
+  boatHp: 3
+  detectionRange: 210
+  cooldown: 2.5
+  rocketSettings:
+    ejectionSeconds: 0.48
+    alignSeconds: 0.32
+    ignitionSeconds: 0.22
+    cruiseSpeed: 240
+    range: 310
+    correctionRate: 25
+    correctionBudget: 20
+    damage: 3
+  jdamSettings:
+    acquireSeconds: 0.5
+    partialGraceSeconds: 0.5
+    lockedGraceSeconds: 1
+    range: 195
+    cooldown: 5
+    damage: 3
+    dropSeconds: 0.65
+    glideSpeed: 110
+    glideSeconds: 2.4
+    turnBudget: 65
+    turnRate: 120
 --- !u!1 &2131601770
 GameObject:
   m_ObjectHideFlags: 0
