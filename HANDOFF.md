@@ -1,10 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-04 | TANK01 livery comparison. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-04 | TANK01 graphite/amber livery accepted. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
 
-**TANK01-LIVERY01 — visual comparison:** user accepts V3 twin silhouette and requests three distinctive prototype paint schemes. In saved M04, run Air Combat > Missions > M04 - Preview TANK01 three liveries (enters Play Mode if needed); compare three temporary copies along the original forward axis: A rear black/red, B center ivory/vermilion, C forward graphite/amber. No mesh, prefab, material asset or saved scene edits; original restored on Clear or exit Play. All ten existing material slots reused via temporary copies. Palette selection and final source/asset updates deferred until user chooses. Unity visual test pending.
+**TANK01-LIVERY02 — accepted C graphite/amber:** user selected the forward black/gray-yellow prototype after comparing all three liveries in the actual game view. Copy the exact ten-slot C palette to the existing shared material assets, Unity authoring palette and Blender source. Preserve V3 geometry, GUIDs, prefab, review location and mission state; remove the now-obsolete temporary comparison editor script and meta. No installer or scene edit; stop Play before applying. Next visual atom is the small crew prop and boarding vignette, not a station or combat change.
 
 **TANK01 V3 — twin silhouette:** user requests a more distinctive experimental prop with twin decorative rods and coherent red markings. Keep V2 size, track geometry, separate turret group and ten material/mesh identities. Replace scattered accents with matching side belt segments, longitudinal shoulder stripes and a single roof stripe; use muted red. Apply via Air Combat > Missions > M04 - Apply TANK01 V3. Pure visual mesh pass; no combat or scene changes. Unity visual review pending.
 

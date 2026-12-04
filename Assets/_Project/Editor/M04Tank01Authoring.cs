@@ -19,7 +19,7 @@ namespace AirCombat
         private const string ModelPath = Root + "Editor/TANK01_Model.json";
         private const string ReviewName = "TANK01 / visual review";
         private static readonly string[] Names = { "Hull_Olive", "Hull_Skirt", "Hull_Tracks", "Hull_Wheels", "Hull_Marks", "Hull_Detail", "Turret_Olive", "Turret_Light", "Turret_Detail", "Turret_Marks" };
-        private static readonly Color32[] Palette = { new Color32(113,121,111,255), new Color32(64,75,76,255), new Color32(35,40,43,255), new Color32(119,129,122,255), new Color32(189,55,49,255), new Color32(46,57,60,255), new Color32(100,113,111,255), new Color32(151,159,145,255), new Color32(46,57,60,255), new Color32(189,55,49,255) };
+        private static readonly Color32[] Palette = { new Color32(84,97,107,255), new Color32(47,55,65,255), new Color32(30,34,40,255), new Color32(104,113,120,255), new Color32(238,180,51,255), new Color32(39,46,53,255), new Color32(65,78,91,255), new Color32(115,130,142,255), new Color32(33,41,50,255), new Color32(238,180,51,255) };
         [Serializable] private sealed class Model { public Part[] parts; }
         [Serializable] private sealed class Part { public string name; public float[] vertices; public int[] indices; }
 
@@ -84,7 +84,9 @@ namespace AirCombat
                         mesh.SetTriangles(part.indices, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
                         AssetDatabase.CreateAsset(mesh, Art + "/" + mesh.name + ".asset");
                         var material = new Material(shader) { name = "TANK01_" + part.name };
-                        material.SetColor("_BaseColor", Palette[i]); material.SetFloat("_Metallic", 0f); material.SetFloat("_Smoothness", .04f);
+                        material.SetColor("_BaseColor", Palette[i]);
+                        if (material.HasProperty("_Color")) material.SetColor("_Color", Palette[i]);
+                        material.SetFloat("_Metallic", 0f); material.SetFloat("_Smoothness", .04f);
                         AssetDatabase.CreateAsset(material, Art + "/" + material.name + ".mat");
                         var node = new GameObject(part.name, typeof(MeshFilter), typeof(MeshRenderer));
                         node.transform.SetParent(part.name.StartsWith("Turret_", StringComparison.Ordinal) ? turret.transform : visual.transform, false);
@@ -157,7 +159,9 @@ namespace AirCombat
                 {
                     var mesh = meshes[i]; mesh.Clear(); mesh.vertices = vertices[i]; mesh.SetTriangles(triangles[i], 0);
                     mesh.RecalculateNormals(); mesh.RecalculateBounds(); EditorUtility.SetDirty(mesh);
-                    materials[i].SetColor("_BaseColor", Palette[i]); EditorUtility.SetDirty(materials[i]);
+                    materials[i].SetColor("_BaseColor", Palette[i]);
+                    if (materials[i].HasProperty("_Color")) materials[i].SetColor("_Color", Palette[i]);
+                    EditorUtility.SetDirty(materials[i]);
                 }
                 AssetDatabase.SaveAssets(); SceneView.RepaintAll();
                 Debug.Log("TANK01 V3: existing ten meshes and materials updated in place; prefab and scene references preserved.", prefab);

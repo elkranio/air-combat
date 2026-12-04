@@ -5,7 +5,7 @@ from pathlib import Path
 import math, json
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'Assets/_Project/Editor/TANK01_Model.json'
-PALETTE={'Hull_Olive':(113,121,111),'Hull_Skirt':(64,75,76),'Hull_Tracks':(35,40,43),'Hull_Wheels':(119,129,122),'Hull_Marks':(189,55,49),'Hull_Detail':(46,57,60),'Turret_Olive':(100,113,111),'Turret_Light':(151,159,145),'Turret_Detail':(46,57,60),'Turret_Marks':(189,55,49)}
+PALETTE={'Hull_Olive':(84,97,107),'Hull_Skirt':(47,55,65),'Hull_Tracks':(30,34,40),'Hull_Wheels':(104,113,120),'Hull_Marks':(238,180,51),'Hull_Detail':(39,46,53),'Turret_Olive':(65,78,91),'Turret_Light':(115,130,142),'Turret_Detail':(33,41,50),'Turret_Marks':(238,180,51)}
 parts={n:{'name':n,'vertices':[],'indices':[]} for n in PALETTE}
 def sub(a,b):return tuple(x-y for x,y in zip(a,b))
 def cross(a,b):return (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
