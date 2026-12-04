@@ -1140,6 +1140,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d34d5807c9c2d344ca02a08f2c8629e2, type: 3}
+--- !u!4 &1608974861 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 483437874128342454, guid: d34d5807c9c2d344ca02a08f2c8629e2, type: 3}
+  m_PrefabInstance: {fileID: 1608974860}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1651632098
 GameObject:
   m_ObjectHideFlags: 0
@@ -1849,12 +1854,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AirCombat.M04CrewRunReview
   crew: {fileID: 112937602}
+  tank: {fileID: 1608974861}
   launch: {fileID: 1950539652}
   start: {x: -1557.257, y: 0, z: -1075.6581}
   end: {x: -1561.8646, y: 0, z: -1068.6945}
   runSpeed: 5.04
   strideLength: 2.5625
   seatedHold: 1.15
+  departureDistance: 18
+  departureSeconds: 4
+  departedHold: 0.8
 --- !u!1001 &2099622029
 PrefabInstance:
   m_ObjectHideFlags: 0

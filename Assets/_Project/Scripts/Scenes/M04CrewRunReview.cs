@@ -5,25 +5,32 @@ using UnityEngine.InputSystem;
 
 namespace AirCombat
 {
-    // Parked, editor-only visual review. Does not move the tank or register actors.
+    // Parked, editor-only visual review. Moves only the parked review tank; registers no combat actors.
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(910)]
     public sealed class M04CrewRunReview : MonoBehaviour
     {
         [SerializeField] private Transform crew;
+        [SerializeField] private Transform tank;
         [SerializeField] private M04AirfieldLaunch launch;
         [SerializeField] private Vector3 start, end;
         [SerializeField, Min(.1f)] private float runSpeed = 5.04f;
         [SerializeField, Min(.1f)] private float strideLength = 2.5625f;
         [SerializeField, Min(.1f)] private float seatedHold = 1.15f;
+        [SerializeField, Min(.1f)] private float departureDistance = 18f;
+        [SerializeField, Min(.1f)] private float departureSeconds = 4f;
+        [SerializeField, Min(.1f)] private float departedHold = .8f;
 
 #if UNITY_EDITOR
         private CrewRunPose pose;
-        private Vector3 parkedPosition;
-        private Quaternion parkedRotation, runRotation;
+        private Vector3 parkedPosition, tankParkedPosition, tankForward;
+        private Quaternion parkedRotation, runRotation, tankParkedRotation;
         private bool parkedVisible, looping, bound;
         private float clock, runSeconds, distance;
         private GUIStyle label;
+        private float DepartureStart => runSeconds + Mathf.Max(.1f, seatedHold);
+        private float DepartureEnd => DepartureStart + Mathf.Max(.1f, departureSeconds);
+        private float LoopSeconds => DepartureEnd + Mathf.Max(.1f, departedHold);
 
         public void ConfigureForAuthoring(Transform figure, M04AirfieldLaunch airfield, Vector3 startPoint, Vector3 endPoint)
         {
@@ -32,8 +39,12 @@ namespace AirCombat
 
         private void Start()
         {
-            if (!crew || !launch || !CrewRunPose.TryBind(crew, out pose))
-            { Debug.LogError("CREW02: missing accepted CREW01 rig or M04 launch.", this); enabled = false; return; }
+            if (!crew || !tank || !launch || !CrewRunPose.TryBind(crew, out pose))
+            { Debug.LogError("CREW03: missing accepted CREW01 rig, review tank or M04 launch.", this); enabled = false; return; }
+            tankParkedPosition = tank.position; tankParkedRotation = tank.rotation;
+            tankForward = Vector3.ProjectOnPlane(tank.forward, Vector3.up).normalized;
+            if (tankForward.sqrMagnitude < .5f)
+            { Debug.LogError("CREW03: invalid tank heading.", this); enabled = false; return; }
             Vector3 direction = end - start; direction.y = 0f;
             distance = direction.magnitude;
             if (distance < .5f) { Debug.LogError("CREW02: invalid visual run endpoints.", this); enabled = false; return; }
@@ -56,7 +67,7 @@ namespace AirCombat
             }
             if (!looping || Time.deltaTime <= 0f) return;
             // Fixed authored straight vignette, not a navigation or combat actor.
-            clock = Mathf.Repeat(clock + Time.deltaTime, runSeconds + Mathf.Max(.1f, seatedHold));
+            clock = Mathf.Repeat(clock + Time.deltaTime, LoopSeconds);
             Evaluate();
         }
 
@@ -71,9 +82,17 @@ namespace AirCombat
         {
             if (clock >= runSeconds)
             {
+                crew.SetPositionAndRotation(end, runRotation);
                 crew.gameObject.SetActive(false);
+                float tMove = Mathf.Clamp01((clock - DepartureStart) / Mathf.Max(.1f, departureSeconds));
+                // Ease into motion over the first quarter, then maintain speed.
+                // Integral of a linear acceleration ramp, normalized to end at 1.
+                const float ramp = .25f;
+                float progress = (tMove < ramp ? tMove * tMove / (2f * ramp) : tMove - ramp * .5f) / (1f - ramp * .5f);
+                tank.SetPositionAndRotation(tankParkedPosition + tankForward * (Mathf.Max(.1f, departureDistance) * progress), tankParkedRotation);
                 return;
             }
+            tank.SetPositionAndRotation(tankParkedPosition, tankParkedRotation);
             float t = Mathf.Clamp01(clock / runSeconds);
             // Keep the entire root on the authored ground line. Only the visual
             // skeleton gets vertical correction, so run endpoints remain fixed.
@@ -88,6 +107,7 @@ namespace AirCombat
         {
             if (!bound) return;
             looping = false; clock = 0f; pose.Restore();
+            if (tank) tank.SetPositionAndRotation(tankParkedPosition, tankParkedRotation);
             if (crew)
             {
                 crew.SetPositionAndRotation(parkedPosition, parkedRotation);
@@ -108,8 +128,9 @@ namespace AirCombat
             if (!bound || launch.PatrolActive || MissionPause.IsTacticalMapPausedFor(gameObject.scene) || Event.current.type != EventType.Repaint) return;
             if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 14, alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
             var rect = new Rect((Screen.width - 360f) * .5f, 104f, 360f, 27f);
-            string status = !looping ? "READY" : clock >= runSeconds ? "BOARDED" : "RUNNING";
-            GUI.Box(rect, GUIContent.none); GUI.Label(rect, "CREW02 | " + status + " | F3 loop / stop", label);
+            string status = !looping ? "READY" : clock < runSeconds ? "RUNNING" :
+                clock < DepartureStart ? "BOARDED / STARTING" : clock < DepartureEnd ? "DEPARTING" : "DEPARTED";
+            GUI.Box(rect, GUIContent.none); GUI.Label(rect, "CREW03 | " + status + " | F3 loop / stop", label);
         }
 #endif
     }
