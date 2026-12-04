@@ -52,25 +52,25 @@ def plate(mat, profile, y, thick, angle=0):
         j=(i+1)%len(top); mid=tuple((top[i][k]+top[j][k])/2 for k in range(3))
         poly(mat,[top[i],bot[i],bot[j],top[j]],sub(mid,center))
 
-# Long, faceted blue body with pale belly, orange identification collar and blunt nose.
-loft([(-5.3,0,.47,.46),(-4.75,0,.75,.72),(-3.65,0,.86,.81),
-      (1.95,0,.86,.81),(2.18,0,.86,.81),(2.46,0,.85,.80),
-      (3.45,0,.78,.73),(4.55,0,.49,.47),(5.15,0,.16,.17),(5.28,0,.07,.07)],
-     ['Slate','TridentBlue','TridentBlue','BlueLight','SignalOrange','TridentBlue','TridentBlue','TridentBlue','BlueLight'],lower=True,cap_front='BlueLight')
-# Bold graphic wings, not aerodynamic design. Large orange tips read at game zoom.
+# V2 decorative silhouette: a dominant long body, restrained appendages and
+# a separate contrasting top housing. Dimensions are arbitrary game art units.
+loft([(-5.80,0,.40,.40),(-5.35,0,.70,.70),(-4.65,0,.81,.80),
+      (2.65,0,.81,.80),(2.87,0,.81,.80),(3.10,0,.81,.80),
+      (4.38,0,.80,.79),(5.16,0,.66,.65),(5.58,0,.40,.40),(5.80,0,.12,.12)],
+     ['Slate','TridentBlue','TridentBlue','SignalOrange','TridentBlue','TridentBlue','TridentBlue','TridentBlue','BlueLight'],
+     lower=True,cap_front='BlueLight')
+# Small, plain wings: no fighter-like orange tips.
 for sign in (-1,1):
     def mir(p): return [(sign*x,z) for x,z in p]
-    plate('BlueLight',mir([(.55,1.08),(3.10,.82),(3.10,-.61),(.55,-1.34)]),.16,.22)
-    plate('SignalOrange',mir([(3.10,.82),(3.82,.74),(3.82,-.48),(3.10,-.61)]),.16,.22)
-# Chunky dorsal housing and closed dark end caps: silhouette only.
-plate('Slate',[( -.46,-3.95),(.46,-3.95),(.46,-1.02),(-.46,-1.02)],.76,.70)
-loft([(-4.92,1.40,.43,.42),(-4.66,1.40,.59,.56),(-3.95,1.40,.72,.68),
-      (-2.03,1.40,.72,.68),(-1.72,1.40,.68,.64),(-1.52,1.40,.55,.52)],
-     ['Charcoal','Slate','BlueLight','SignalOrange','Slate'],cap_front='Charcoal',cap_back='Charcoal')
-# Four chunky tail plates, with deliberately asymmetric-looking color blocks.
+    plate('BlueLight',mir([(.63,.65),(2.70,.57),(2.70,-.31),(.63,-.52)]),.05,.16)
+# Contrasting decorative dorsal pod with closed dark graphic end faces.
+plate('Slate',[(-.36,-4.65),(.36,-4.65),(.36,-2.14),(-.36,-2.14)],.78,.74)
+loft([(-5.17,1.52,.40,.40),(-4.92,1.52,.59,.56),(-4.62,1.52,.65,.63),
+      (-2.45,1.52,.65,.63),(-2.20,1.52,.57,.55),(-2.07,1.52,.43,.42)],
+     ['Charcoal','Slate','Pale','Pale','Slate'],cap_front='Charcoal',cap_back='Charcoal')
+# Compact dark-blue tail accents instead of another bright wing silhouette.
 for a in [math.pi/4,3*math.pi/4,5*math.pi/4,7*math.pi/4]:
-    plate('TridentBlue',[(.52,-2.95),(1.72,-3.61),(1.72,-4.76),(.52,-5.06)],0,.17,a)
-    plate('SignalOrange',[(1.72,-3.61),(2.08,-3.83),(2.08,-4.64),(1.72,-4.76)],0,.17,a)
+    plate('TridentBlue',[(.52,-4.18),(1.38,-4.57),(1.38,-5.27),(.52,-5.49)],0,.15,a)
 
 model={'parts':list(parts.values())}
 for p in model['parts']:

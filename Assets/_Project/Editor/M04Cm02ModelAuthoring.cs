@@ -110,6 +110,51 @@ namespace AirCombat
                 Debug.LogException(ex);
             }
         }
+        [MenuItem("Air Combat/Missions/M04 - Apply CM02 V2 silhouette")]
+        private static void RefreshVisual()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            var data = AssetDatabase.LoadAssetAtPath<TextAsset>(ModelPath);
+            if (!prefab || !data)
+            { Debug.LogError("CM02 V2: install the visual review first."); return; }
+            var meshes = new Mesh[Names.Length];
+            var vertices = new Vector3[Names.Length][];
+            var triangles = new int[Names.Length][];
+            try
+            {
+                var model = JsonUtility.FromJson<Model>(data.text);
+                if (model == null || model.parts == null || model.parts.Length != Names.Length)
+                    throw new InvalidOperationException("CM02 V2: invalid model.");
+                // Validate every existing asset and prefab reference before mutating any mesh.
+                for (int i = 0; i < Names.Length; i++)
+                {
+                    var part = model.parts[i]; ValidatePart(part, Names[i]);
+                    var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(Art + "/CM02_" + Names[i] + ".asset");
+                    var node = prefab.transform.Find("Visual/" + Names[i]);
+                    var filter = node ? node.GetComponent<MeshFilter>() : null;
+                    if (!mesh || !filter || filter.sharedMesh != mesh)
+                        throw new InvalidOperationException("CM02 V2: existing prefab/mesh mismatch: " + Names[i]);
+                    meshes[i] = mesh;
+                    vertices[i] = new Vector3[part.vertices.Length / 3];
+                    for (int v = 0; v < vertices[i].Length; v++)
+                        vertices[i][v] = new Vector3(part.vertices[3*v], part.vertices[3*v+1], part.vertices[3*v+2]);
+                    triangles[i] = part.indices;
+                }
+                Undo.RecordObjects(meshes, "CM02 V2 silhouette");
+                for (int i = 0; i < Names.Length; i++)
+                {
+                    var mesh = meshes[i];
+                    mesh.Clear(); mesh.vertices = vertices[i]; mesh.SetTriangles(triangles[i], 0);
+                    mesh.RecalculateNormals(); mesh.RecalculateBounds(); EditorUtility.SetDirty(mesh);
+                }
+                AssetDatabase.SaveAssets();
+                SceneView.RepaintAll();
+                Debug.Log("CM02 V2: existing six meshes updated in place; prefab and scene references preserved.", prefab);
+            }
+            catch (Exception ex) { Debug.LogException(ex); }
+        }
+
         private static void ValidatePart(Part p, string name)
         {
             if (p == null || p.name != name || p.vertices == null || p.vertices.Length == 0 || p.vertices.Length % 3 != 0 ||
