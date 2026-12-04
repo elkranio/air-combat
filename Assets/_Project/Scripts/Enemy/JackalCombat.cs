@@ -7,7 +7,7 @@ namespace AirCombat
     // The sandbox owns lifetime; each Jackal flies its own simple arcade pass.
     internal sealed class JackalCombat
     {
-        private enum Phase { Approach, Prepare, Strafe, Breakaway, Reposition, Destroyed, Parked, Takeoff }
+        private enum Phase { Approach, AttackDash, Prepare, Strafe, Breakaway, Reposition, Destroyed, Parked, Takeoff }
         private sealed class Unit
         {
             public GameObject actor;
@@ -179,7 +179,7 @@ namespace AirCombat
             u.age += dt; u.cooldown = Mathf.Max(0f,u.cooldown-dt); u.flashLeft = Mathf.Max(0f,u.flashLeft-dt);
             if (TryRecoveryHeading(u, pos, out float safeYaw))
             {
-                if (u.phase == Phase.Prepare || u.phase == Phase.Strafe)
+                if (u.phase == Phase.AttackDash || u.phase == Phase.Prepare || u.phase == Phase.Strafe)
                     u.cooldown = Mathf.Max(u.cooldown, settings.attackCooldown);
                 u.phase = Phase.Reposition; u.age = 0f; u.turnCommitted = false;
                 Move(u, dt, settings.attackSpeed, safeYaw, Mathf.Max(settings.repositionTurn, 70f));
@@ -192,19 +192,35 @@ namespace AirCombat
             {
                 case Phase.Approach:
                     if (range <= settings.minimumRange) BeginExit(u);
-                    else if (range <= settings.attackRange && angle <= settings.acquireAngle && u.cooldown <= 0f && startSpacing <= 0f)
+                    else if (range <= Mathf.Max(settings.attackRange, settings.dashAcquireRange) &&
+                        angle <= settings.acquireAngle && u.cooldown <= 0f && startSpacing <= 0f)
                     {
-                        u.phase = Phase.Prepare; u.age = 0f;
+                        u.phase = range <= settings.attackRange ? Phase.Prepare : Phase.AttackDash;
+                        u.age = 0f;
                         startSpacing = Mathf.Max(0f, settings.groupStartSpacing);
                     }
                     break;
+                case Phase.AttackDash:
+                    // A finite arcade closing skill, never a firing phase. A failed
+                    // dash consumes the normal recovery, just like a spoiled pass.
+                    if (range <= settings.minimumRange || angle > settings.abortAngle) BeginExit(u);
+                    else if (range <= settings.attackRange && angle <= settings.acquireAngle)
+                    { u.phase = Phase.Prepare; u.age = 0f; }
+                    else if (u.age >= Mathf.Max(.1f, settings.dashSeconds) ||
+                        range > Mathf.Max(settings.attackRange, settings.dashAcquireRange) + 35f) BeginExit(u);
+                    break;
                 case Phase.Prepare:
-                    if (range <= settings.minimumRange || angle > settings.abortAngle || range > settings.attackRange + 50f) BeginExit(u);
+                    if (range <= settings.minimumRange || angle > settings.abortAngle || range > settings.attackRange + 30f) BeginExit(u);
                     else if (u.age >= Mathf.Max(.1f, settings.warningSeconds))
-                    { u.phase = Phase.Strafe; u.age = 0f; u.shotClock = 0f; }
+                    {
+                        // A close, aligned pass must earn its shot after the full warning.
+                        if (range <= settings.attackRange && angle <= settings.acquireAngle)
+                        { u.phase = Phase.Strafe; u.age = 0f; u.shotClock = 0f; }
+                        else BeginExit(u);
+                    }
                     break;
                 case Phase.Strafe:
-                    if (u.age >= settings.burstSeconds || range <= settings.minimumRange || angle > settings.abortAngle || range > settings.attackRange + 70f) BeginExit(u);
+                    if (u.age >= settings.burstSeconds || range <= settings.minimumRange || angle > settings.abortAngle || range > settings.attackRange) BeginExit(u);
                     break;
                 case Phase.Breakaway:
                     if (u.age >= settings.exitSeconds) { u.phase = Phase.Reposition; u.age = 0f; u.turnCommitted = false; }
@@ -218,6 +234,7 @@ namespace AirCombat
             float targetSpeed = settings.approachSpeed, targetYaw = heading, turn = settings.approachTurn;
             switch (u.phase)
             {
+                case Phase.AttackDash: targetSpeed = Mathf.Max(settings.approachSpeed, settings.dashSpeed); break;
                 case Phase.Prepare: targetSpeed = settings.attackSpeed; break;
                 case Phase.Strafe: targetSpeed = settings.attackSpeed; turn = settings.strafeTurn; break;
                 case Phase.Breakaway: targetSpeed = settings.exitSpeed; targetYaw = u.exitYaw; turn = settings.repositionTurn; break;
@@ -239,6 +256,16 @@ namespace AirCombat
             Move(u, dt, targetSpeed, targetYaw, turn);
             if (u.phase == Phase.Strafe)
             {
+                // Recheck after movement so even a long frame cannot launch a
+                // fresh round beyond the close attack envelope.
+                Vector3 aim = player.transform.position - t.position; aim.y = 0f;
+                float shotRange = aim.magnitude;
+                if (shotRange <= settings.minimumRange || shotRange > settings.attackRange ||
+                    Mathf.Abs(Mathf.DeltaAngle(u.yaw, Heading(aim, u.yaw))) > settings.abortAngle)
+                    BeginExit(u);
+            }
+            if (u.phase == Phase.Strafe)
+            {
                 u.shotClock -= dt;
                 // No backlog of simultaneous shots after a long frame.
                 if (u.shotClock <= 0f)
@@ -248,8 +275,20 @@ namespace AirCombat
                     u.shotClock = Mathf.Max(0f,u.shotClock); u.flashLeft = .045f;
                 }
             }
-            bool warn = u.phase == Phase.Prepare || u.phase == Phase.Strafe;
-            foreach (var jet in u.jets) jet.enabled = warn;
+            bool dash = u.phase == Phase.AttackDash;
+            bool warn = dash || u.phase == Phase.Prepare || u.phase == Phase.Strafe;
+            for (int i = 0; i < u.jets.Length; i++)
+            {
+                var jet = u.jets[i];
+                jet.enabled = warn;
+                if (!warn) continue;
+                float side = i == 0 ? -1f : 1f;
+                // Long swept cyan jets announce the dash; the original short
+                // lateral jets remain the close preparation / burst tell.
+                jet.SetPosition(1, dash ? new Vector3(side * 7.5f, .65f, -9f) :
+                    new Vector3(side * 8.6f, .65f, -2.8f));
+                jet.startWidth = dash ? 1.15f : .85f;
+            }
             u.flash.enabled = u.flashLeft > 0f && u.phase == Phase.Strafe;
         }
         private bool TryRecoveryHeading(Unit u, Vector3 pos, out float yaw)
@@ -316,7 +355,7 @@ namespace AirCombat
 
         private void BeginExit(Unit u)
         {
-            if (u.phase == Phase.Prepare || u.phase == Phase.Strafe) u.cooldown = Mathf.Max(0f,settings.attackCooldown);
+            if (u.phase == Phase.AttackDash || u.phase == Phase.Prepare || u.phase == Phase.Strafe) u.cooldown = Mathf.Max(0f,settings.attackCooldown);
             u.phase = Phase.Breakaway; u.age = 0f; u.passes++; u.exitYaw = u.yaw + u.side*30f; u.side = -u.side;
         }
         private static float Heading(Vector3 v,float fallback) => v.x*v.x+v.z*v.z > .001f ? Mathf.Atan2(v.x,v.z)*Mathf.Rad2Deg : fallback;

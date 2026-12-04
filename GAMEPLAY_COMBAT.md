@@ -21,6 +21,10 @@ A/D steer, W boosts with reduced turn authority, S slows with increased turn aut
 
 AC01 nose-forward physical burst rounds, independent of cursor; current shared max range 204. AC02 continuous/heat remains optional, not equipped by default. AAM cursor designation, short lock/grace, guided projectile; two-shot magazine regenerates only after both spent. Finite steering/turn budget. NURS ground salvos, predicted footprint uses launch state; boost increases spread, tight turn improves precision, turning adds spread; each round samples pose. Ground targets/destruction active in M02. Legacy bombs, Gauss and cabrage retired.
 
+## Enemy archetypes and arcade skills
+
+Enemy behavior is not constrained to combinations of normal flight statistics. Distinct fictional arcade skills are encouraged when they create a recognizable problem and counterplay. A skill may use its own movement, turn, acceleration and timing rules; visual coherence is desirable, simulation fidelity is not a requirement. Telegraph the skill, give the player a response window, and bound its use by explicit state, duration, recovery or cooldown. No arbitrary invulnerability or invisible unavoidable damage. Prefer different roles over stat-only variants. Viper's counterturn is an accepted example; Jackal's JACKAL10 AttackDash is a provisional close-range approach skill, not a Viper-style counterturn. See [Jackal](Docs/JACKAL_COMBAT.md).
+
 ## Sandbox modes (select before Play)
 
 | ID | Mode | Purpose |

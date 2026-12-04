@@ -1290,7 +1290,10 @@ MonoBehaviour:
     approachTurn: 45
     strafeTurn: 20
     repositionTurn: 35
-    attackRange: 265
+    attackRange: 190
+    dashAcquireRange: 265
+    dashSpeed: 115
+    dashSeconds: 1.6
     minimumRange: 35
     reapproachRange: 220
     acquireAngle: 25

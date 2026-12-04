@@ -18,7 +18,10 @@ namespace AirCombat
         [Min(1f)] public float strafeTurn = 20f;
         [Min(1f)] public float repositionTurn = 35f;
         [Header("Attack")]
-        [Min(1f)] public float attackRange = 265f;
+        [Min(1f)] public float attackRange = 190f;
+        [Min(1f)] public float dashAcquireRange = 265f;
+        [Min(1f)] public float dashSpeed = 115f;
+        [Min(.1f)] public float dashSeconds = 1.6f;
         [Min(1f)] public float minimumRange = 35f;
         [Min(1f)] public float reapproachRange = 220f;
         [Range(0f,90f)] public float acquireAngle = 25f;
