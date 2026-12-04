@@ -435,6 +435,19 @@ namespace AirCombat
                 Vector2 p = Point(rect,map.WorldToUV(site.RadarPosition));
                 Solid(new Rect(p.x-4,p.y-4,8,8),Red);
             }
+            var station = GetComponent<M04StationEvacuation>();
+            if (station && station.StationRoot && Inside(map.WorldToUV(station.StationRoot.position)))
+            {
+                Vector2 p = Point(rect,map.WorldToUV(station.StationRoot.position));
+                Solid(new Rect(p.x-3,p.y-3,6,6),Gold);
+                Text(new Rect(p.x+8,p.y-20,110,20),"STATION",12,Gold,true);
+                for (int i = 0; i < station.TankCount; i++)
+                {
+                    if (!station.TryGetTankPosition(i,out var tankPosition) || !Inside(map.WorldToUV(tankPosition))) continue;
+                    Vector2 tankPoint = Point(rect,map.WorldToUV(tankPosition));
+                    Solid(new Rect(tankPoint.x-2,tankPoint.y-2,4,4),Gold);
+                }
+            }
             if (GetComponent<Mission03Flight>() != null || scramble != null) DrawAirContacts(rect);
             Vector2 uv=map.WorldToUV(player.position);
             Vector2 pos=Point(rect,new Vector2(Mathf.Clamp(uv.x,.025f,.975f),Mathf.Clamp(uv.y,.025f,.975f)));

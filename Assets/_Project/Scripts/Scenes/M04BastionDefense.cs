@@ -40,7 +40,7 @@ namespace AirCombat
         internal bool Bind(PlayerHitPoints player, AircraftRadar sensor, Camera view, CombatHitFeedback hitFeedback)
         {
             if (!player || !sensor || !view || !hitFeedback || !loadout || !loadout.IsConfigured ||
-                loadout.MaxHp != 6 || siteVisuals == null || siteVisuals.Length != 4) return false;
+                loadout.MaxHp != 6 || siteVisuals == null || (siteVisuals.Length != 4 && siteVisuals.Length != 6)) return false;
             // Validate every authored instance before adding runtime components.
             foreach (var visual in siteVisuals)
                 if (!visual || !visual.transform.Find("Visual/Yaw/Left") || !visual.transform.Find("Visual/Yaw/Right") ||

@@ -135,7 +135,6 @@ namespace AirCombat
 #endif
     }
 
-#if UNITY_EDITOR
     // Reusable cosmetic pose sampler for the accepted segmented CREW01 rig.
     // +Z is forward, Y up. Angles are artistic animation parameters only.
     internal sealed class CrewRunPose
@@ -214,5 +213,4 @@ namespace AirCombat
             for (int i = 0; i < joints.Length; i++) if (joints[i]) joints[i].localRotation = rest[i];
         }
     }
-#endif
 }
