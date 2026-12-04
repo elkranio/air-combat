@@ -26,7 +26,8 @@ namespace AirCombat
             root.transform.SetParent(owner, false);
             root.transform.SetPositionAndRotation(start, Quaternion.LookRotation(forward, Vector3.up));
             var shot = root.AddComponent<JdamProjectile>();
-            shot.flight = new ArcadeFlight(start, forward, releaseSpeed, point, settings);
+            shot.flight = new ArcadeFlight(start, forward, releaseSpeed, point, settings,
+                lockedBox != null && JdamLauncher.Alive(lockedTarget));
             shot.terrain = terrain; shot.trialGroundMesh = trialGroundMesh;
             shot.lockedTarget = lockedTarget; shot.lockedBox = lockedBox;
             shot.feedback = feedback; shot.damage = Mathf.Max(1, settings.damage);
@@ -69,16 +70,21 @@ namespace AirCombat
             private float dropSeconds, dropElapsed, speed, glideSpeed, glideAge, glideSeconds;
             private float dropHeight, turnRemaining, turnRate, diveProgress;
             private bool wasAhead, passed;
+            // JDAM09: an authored game-animation branch for a reasonable release.
+            // Bad releases retain the previous free-flight behavior.
+            private bool useApproachClip;
+            private Vector3 clipHandle;
+            private float clipAge, clipDuration, clipReleaseEnd, clipDiveStart;
             // JDAM08: game-art distances in Unity units. Not terrain following.
             private const float ReleaseDropUnits = 8f;
             private const float DiveStartDistance = 48f;
             private const float DiveContactDistance = 5f;
             private const float VisualDescentLimit = 480f;
             internal const float MaxStep = 1f / 90f;
-            internal bool Expired => glideAge >= glideSeconds;
+            internal bool Expired => useApproachClip ? clipAge >= clipDuration : glideAge >= glideSeconds;
 
             internal ArcadeFlight(Vector3 start, Vector3 forward, float releaseSpeed,
-                Vector3 point, JdamSettings settings)
+                Vector3 point, JdamSettings settings, bool hasLockedActor)
             {
                 this = default;
                 this.start = start; heading = forward; end = point;
@@ -90,14 +96,31 @@ namespace AirCombat
                 glideSeconds = Mathf.Max(.1f, settings.glideSeconds);
                 turnRemaining = Mathf.Max(0f, settings.turnBudget);
                 turnRate = Mathf.Max(0f, settings.turnRate);
+
+                // Arcade readability rule, evaluated once on release. No new lock
+                // gate, target selection, hit award or terrain avoidance.
+                Vector3 flat = Vector3.ProjectOnPlane(point - start, Vector3.up);
+                float distance = flat.magnitude;
+                useApproachClip = hasLockedActor && distance > .1f &&
+                    Vector3.Angle(forward, flat) <= Mathf.Min(45f, turnRemaining);
+                if (useApproachClip)
+                {
+                    float longClip = Mathf.InverseLerp(20f, 160f, distance);
+                    clipDuration = Mathf.Lerp(.65f, 2.2f, longClip);
+                    clipReleaseEnd = Mathf.Lerp(.16f, .30f, longClip);
+                    clipDiveStart = Mathf.Lerp(.16f, .68f, longClip);
+                    clipHandle = start + forward * (distance * .32f);
+                }
             }
 
-            // Track the same actor; the horizontal glide budget remains unchanged.
+            // Track only the same game actor. The release classification is immutable.
             internal void UpdateAim(Vector3 point) { end = point; }
 
             internal bool TryNext(ref float remaining, Vector3 from, out Vector3 next, out bool powered)
             {
                 next = from; powered = false;
+                if (useApproachClip)
+                    return TryApproachClip(ref remaining, from, out next, out powered);
                 while (remaining > .00001f)
                 {
                     float step = Mathf.Min(remaining, MaxStep);
@@ -163,6 +186,35 @@ namespace AirCombat
                 }
                 return false;
             }
+
+            private bool TryApproachClip(ref float remaining, Vector3 from, out Vector3 next, out bool powered)
+            {
+                next = from; powered = false;
+                if (remaining <= .00001f || Expired) return false;
+                float step = Mathf.Min(remaining, Mathf.Min(MaxStep, clipDuration - clipAge));
+                if (step <= 0f) return false;
+                remaining -= step;
+                clipAge = Mathf.Min(clipDuration, clipAge + step);
+                // Avoid a floating-point sliver leaving a completed clip alive.
+                if (clipDuration - clipAge < .000001f) clipAge = clipDuration;
+                float t = Mathf.Clamp01(clipAge / clipDuration);
+                powered = t >= clipReleaseEnd;
+
+                // A single continuous visual arc. For close releases its descent
+                // begins immediately after the shortened release beat. For long
+                // releases the raised glide remains visible. Moving actors only
+                // change the endpoint of the existing clip; no lead prediction.
+                next = Vector3.Lerp(Vector3.Lerp(start, clipHandle, t),
+                    Vector3.Lerp(clipHandle, end, t), t);
+                float release = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, clipReleaseEnd, t));
+                float dive = Mathf.InverseLerp(clipDiveStart, 1f, t);
+                float high = Mathf.Lerp(start.y, dropHeight, release);
+                float y = Mathf.Lerp(high, Mathf.Min(high, end.y), dive * dive);
+                next.y = Mathf.Min(from.y, y);
+                // No forced damage on completion. Step still sweeps every
+                // segment against the original game collision geometry.
+                return true;
+            }
         }
 
         // Small presentation steps keep the movement and contact tests stable
@@ -217,7 +269,16 @@ namespace AirCombat
                 if (!ground && !(contact.collider is TerrainCollider) && contact.collider != trialGroundMesh) continue;
                 best = contact.distance; point = contact.point; hit = ground ? receiver : null; found = true;
             }
-            // Height check also covers a segment that begins inside terrain.
+            // A segment beginning below the surface may not produce a ray hit.
+            // Check the actual authored M04 ground mesh as well as Unity Terrain.
+            if (!found && trialGroundMesh && to.y <= trialGroundMesh.bounds.max.y)
+            {
+                Bounds bounds = trialGroundMesh.bounds;
+                Vector3 origin = new Vector3(to.x, bounds.max.y + 1f, to.z);
+                if (trialGroundMesh.Raycast(new Ray(origin, Vector3.down), out RaycastHit surface,
+                    bounds.size.y + 2f) && to.y <= surface.point.y)
+                { point = surface.point; found = true; }
+            }
             if (!found && terrain && to.y <= terrain.SampleHeight(to) + terrain.transform.position.y)
             { point = to; found = true; }
             return found;
