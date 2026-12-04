@@ -186,6 +186,11 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 5147233585455714197, guid: 7ceb77f4568832c49a7d69a26e36f0f2, type: 3}
   m_PrefabInstance: {fileID: 1888567}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &112937602 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5482696742277136195, guid: 3c717dd87bddb84438d9876aa5aeacaa, type: 3}
+  m_PrefabInstance: {fileID: 1561757984}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &137477256
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1300,6 +1305,7 @@ GameObject:
   - component: {fileID: 1950539653}
   - component: {fileID: 1950539654}
   - component: {fileID: 1950539655}
+  - component: {fileID: 1950539656}
   m_Layer: 0
   m_Name: M04 / water flight trial
   m_TagString: Untagged
@@ -1830,6 +1836,25 @@ MonoBehaviour:
   storyZoneRadius: 900
   reviewResolveSeconds: 3.2
   showLaunchInset: 1
+--- !u!114 &1950539656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1950539647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cfb53efe09d42aca5228f3927ca6c32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.M04CrewRunReview
+  crew: {fileID: 112937602}
+  launch: {fileID: 1950539652}
+  start: {x: -1557.257, y: 0, z: -1075.6581}
+  end: {x: -1561.8646, y: 0, z: -1068.6945}
+  runSpeed: 4.2
+  strideLength: 2.05
+  seatedHold: 1.15
 --- !u!1001 &2099622029
 PrefabInstance:
   m_ObjectHideFlags: 0

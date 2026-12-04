@@ -1,8 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-04 | CREW01 visual review. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-04 | CREW02 run and boarding review. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
+
+**CREW02 — parked run/boarding review:** user accepts CREW01 scale and silhouette. Install via Air Combat > Missions > M04 - Install CREW02 run review; Play with Skip Takeoff off, F3 toggles repeated run from the side to the TANK01 skirt, hide figure on arrival, hold briefly, then repeat. Uses existing segmented joint pivots and procedural alternating arm/leg poses with boot-height correction. R or W cancels/restores original pose; Tab pauses. Tank remains static; no mission, combat, prefab or material changes. Unity visual test pending.
 
 **CREW01 — decorative crew figure:** user confirms TANK01 graphite/amber pushed; first model a small readable crew member, then separately test running and side boarding (disappear at tank) with a repeat button. This atom adds a static 2.48-unit figure with helmet, graphite workwear, amber accents and independent pelvis/chest/head, shoulders/elbows, hips/knees pivots. Run Air Combat > Missions > M04 - Install CREW01 visual review beside existing TANK01, no takeoff required. Blender generator and baked JSON; no animator, boarding, movement, collision, station or combat changes. Unity visual review pending.
 
