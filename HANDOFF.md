@@ -1,10 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-04 | CM02-MODEL V2 visual review. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-04 | CM02-MODEL V3 pink livery. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
 
-**CM02-MODEL V2 — current atom:** V1 scale alongside Lynx accepted, but user reports airplane-like silhouette. V2 is a decorative fictional mesh with more dominant elongated body, smaller plain wings and tail, contrasting pale dorsal pod, orange body marking only. Run Air Combat > Missions > M04 - Apply CM02 V2 silhouette after installing V1. Six existing mesh assets updated in place, retaining prefab/material GUIDs and review position; no scene edits. Updated source Tools/Blender/build_cm02.py and baked JSON. If installing fresh, the original visual-review installer uses V2 geometry. Unity compile and game-view review pending. No new gameplay logic; train deferred.
+**CM02-MODEL V3:** user accepted V2 silhouette and scale from the actual game camera; requested a pink finish as a Flamingo visual nod rather than faction aircraft colors. Color-only pass: matte dusty pink body, lighter pink wings/nose, pale body band, existing neutral gray dorsal housing and dark details. Three existing CM02 material assets updated in place; matching authoring and Blender source palettes. Keep existing material names/GUIDs, all meshes, prefab and review position. No menu action or scene edit needed. Visual confirmation pending; no new gameplay logic; train deferred.
 
 **JACKAL10 (accepted):** user reports readable closer gun attacks with Attack Dash. Keep tuning, bounds and friendly-field avoidance. Do not leash combat to encounter origin. Future polish candidate: gentle catch-up boost for distant lagging fighters only, fades before normal combat, not active on retreat; not implemented. New design rule: distinctive fictional enemy skills with readable tells, counterplay and finite use.
 

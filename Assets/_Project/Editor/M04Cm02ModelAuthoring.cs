@@ -20,8 +20,8 @@ namespace AirCombat
         private const string ReviewName = "CM02 / visual review";
         private static readonly string[] Names = { "TridentBlue", "BlueLight", "Slate", "Pale", "SignalOrange", "Charcoal" };
         private static readonly Color32[] Palette = {
-            new Color32(43,82,122,255), new Color32(71,116,153,255), new Color32(54,65,75,255),
-            new Color32(176,185,184,255), new Color32(239,124,40,255), new Color32(28,35,44,255)
+            new Color32(221,130,167,255), new Color32(235,158,188,255), new Color32(54,65,75,255),
+            new Color32(176,185,184,255), new Color32(237,220,224,255), new Color32(28,35,44,255)
         };
         [Serializable] private sealed class Model { public Part[] parts; }
         [Serializable] private sealed class Part { public string name; public float[] vertices; public int[] indices; }

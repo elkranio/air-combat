@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'Assets/_Project/Editor/CM02_Model.json'
 BLEND = ROOT / 'Resources/Blender/CM02_TridentCruise.blend'
 PALETTE = {
-    'TridentBlue': (43, 82, 122), 'BlueLight': (71, 116, 153),
+    'TridentBlue': (221, 130, 167), 'BlueLight': (235, 158, 188),
     'Slate': (54, 65, 75), 'Pale': (176, 185, 184),
-    'SignalOrange': (239, 124, 40), 'Charcoal': (28, 35, 44),
+    'SignalOrange': (237, 220, 224), 'Charcoal': (28, 35, 44),
 }
 parts = {k: {'name': k, 'vertices': [], 'indices': []} for k in PALETTE}
 
@@ -68,7 +68,7 @@ plate('Slate',[(-.36,-4.65),(.36,-4.65),(.36,-2.14),(-.36,-2.14)],.78,.74)
 loft([(-5.17,1.52,.40,.40),(-4.92,1.52,.59,.56),(-4.62,1.52,.65,.63),
       (-2.45,1.52,.65,.63),(-2.20,1.52,.57,.55),(-2.07,1.52,.43,.42)],
      ['Charcoal','Slate','Pale','Pale','Slate'],cap_front='Charcoal',cap_back='Charcoal')
-# Compact dark-blue tail accents instead of another bright wing silhouette.
+# Compact tail accents instead of another bright wing silhouette.
 for a in [math.pi/4,3*math.pi/4,5*math.pi/4,7*math.pi/4]:
     plate('TridentBlue',[(.52,-4.18),(1.38,-4.57),(1.38,-5.27),(.52,-5.49)],0,.15,a)
 
