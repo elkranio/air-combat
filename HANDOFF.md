@@ -1,8 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-04 | TANK01 graphite/amber livery accepted. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-04 | CREW01 visual review. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
+
+**CREW01 — decorative crew figure:** user confirms TANK01 graphite/amber pushed; first model a small readable crew member, then separately test running and side boarding (disappear at tank) with a repeat button. This atom adds a static 2.48-unit figure with helmet, graphite workwear, amber accents and independent pelvis/chest/head, shoulders/elbows, hips/knees pivots. Run Air Combat > Missions > M04 - Install CREW01 visual review beside existing TANK01, no takeoff required. Blender generator and baked JSON; no animator, boarding, movement, collision, station or combat changes. Unity visual review pending.
 
 **TANK01-LIVERY02 — accepted C graphite/amber:** user selected the forward black/gray-yellow prototype after comparing all three liveries in the actual game view. Copy the exact ten-slot C palette to the existing shared material assets, Unity authoring palette and Blender source. Preserve V3 geometry, GUIDs, prefab, review location and mission state; remove the now-obsolete temporary comparison editor script and meta. No installer or scene edit; stop Play before applying. Next visual atom is the small crew prop and boarding vignette, not a station or combat change.
 
