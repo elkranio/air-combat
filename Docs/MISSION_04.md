@@ -34,7 +34,7 @@ Each atom is small, locally reviewed and committed green. Preserve accepted asse
 
 | Atom | Deliverable / acceptance gate |
 | --- | --- |
-| CLEAN02 | Requested pre-handoff cleanup: audit references, remove only obsolete installers/reviews and unused assets; retain accepted prefabs, runtime, baked art, sources and scene. Not performed yet. |
+| CLEAN02 | Local fixed-list GUID/name reference audit applied; unreferenced retired installers and old water tests removed, referenced items retained. Accepted prefabs, active runtime, baked art, sources and scene preserved. Unity compile, F3/F8 and normal sortie smoke test pending. |
 | CREW02-CHECK | Done: user accepts final cadence. No further pass required. |
 | CREW03 / TANK02 | Parked one-tank cinematic test: figure runs, boards, tank starts and moves away on a short authored animation. One button repeat; R/W reset all. No station, combat or new crew rig. Accept from normal game camera before scaling to three. |
 | M04-STATION-LAYOUT01 | Use the confirmed sketch linked above. Translate it into actual scene placement, validate dry ground, corridor and runway clearance; no need to redraw the schematic. |

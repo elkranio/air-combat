@@ -8,9 +8,9 @@ Free cursor acquisition, release-angle consequences, dedicated fictional arcade 
 
 ## M04 — fictional railway bridge operation
 
-See [M04 — current mission and agreed design](MISSION_04.md). Accepted combat blockout: seven patrol boats, six Jackals in two scrambles, four Bastions, both airfields, bridge, map and AC01 + JDAM. User cleared both mixed encounters in ~160 s; do not retune now. The primary timed operation is to clear the boats so a scheduled allied scripted missile can reach the bridge; successful impact drives the synchronized train/bridge destruction set piece. Only the ships' separate defensive interaction threatens this objective actor. Train and bridge are not player JDAM targets. Aircraft and Bastion kills are not mandatory. Timing and optional objective still TBD.
+See [M04 — current mission and agreed design](MISSION_04.md). Seven patrol boats, six Jackals, four Bastions, AC01 + JDAM and both airfields accepted. The timed editor review uses a provisional 150 s countdown and 30 s nominal visual travel; the real primary lifecycle and train/bridge set piece remain pending. Keep the existing combat tuning. The agreed optional station layout is documented in [station sketch](M04_STATION_LAYOUT01.webp).
 
-Next: TRAIN01 (track and moving consist), CM02 (allied objective actor), SHIP08 (separate defensive gameplay), M04-OBJECTIVES01 (clock/outcomes), BRIDGE02 (destruction blockout), full sortie balance, optional task/RTB. Then controller prototype and later visual polish. No permanent AI wingmen.
+Next: CREW03/TANK02 parked vignette, station/rail layout, station slice and optional lifecycle; then primary lifecycle, bridge blockout, RTB/results, full sortie balance, train/set piece and polish. Follow the authoritative M04 atom table. GAMEPAD01 follows M04 gameplay. No permanent AI wingmen.
 
 ## Optional base training — future
 
