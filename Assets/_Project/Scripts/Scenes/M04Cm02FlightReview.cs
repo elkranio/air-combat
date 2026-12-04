@@ -38,7 +38,8 @@ namespace AirCombat
         private const float LaunchBeat = TurnSeconds + PrepSeconds;
         private const float VisualEnd = LaunchBeat + DepartureSeconds;
         private const float InsetSeconds = 3.0f;
-        private const float ArrivalVignetteSeconds = .85f;
+        // Fixed artistic height for the review clip, not terrain-following.
+        private const float ScenicArcHeight = 32f;
         private sealed class LaunchPose
         {
             public Transform swivel, display;
@@ -48,8 +49,9 @@ namespace AirCombat
         private readonly List<LaunchPose> launchPoses = new List<LaunchPose>();
         private LaunchPose launchPose;
         private GameObject departingProp;
-        private bool arrivalStaged;
-        private Vector3 arrivalVisualOffset;
+        private bool followDeparture, slowReview;
+        private float cueDuration, cueTimelineEnd;
+        private Vector3 clipEnd;
         private Vector3 departureOrigin, departureDirection, smokeOrigin;
         private Quaternion departureRotation;
         private GameObject[] smoke;
@@ -102,14 +104,18 @@ namespace AirCombat
             if (!running) return;
             if (keys.f9Key.wasPressedThisFrame)
             { if (cameraOwned) RestoreCamera(); else TakeCamera(); }
-            float dt = Time.deltaTime;
+            if (!airborneReview && keys.f4Key.wasPressedThisFrame) slowReview = !slowReview;
+            if (keys.f5Key.wasPressedThisFrame && cameraOwned) followDeparture = !followDeparture;
+            float dt = Time.deltaTime * (!airborneReview && slowReview ? .25f : 1f);
             if (dt <= 0f) return;
             if (!intercepted && !passed)
             {
-                elapsed = Mathf.Min(duration, elapsed + dt);
+                // Keep both decorative animations on the same review clock.
+                float step = cueActive ? Mathf.Min(dt, Mathf.Max(0f, cueDuration - cueAge)) : dt;
+                elapsed = Mathf.Min(duration, elapsed + step);
                 float fraction = elapsed / Mathf.Max(1f, duration);
                 Pose(fraction);
-                TickStoryCue(dt);
+                TickStoryCue(step);
                 if (!intercepted && !cueActive && elapsed >= duration) passed = true;
             }
             TickFlash(dt);
@@ -124,7 +130,12 @@ namespace AirCombat
             { ResetReview(); return; }
             bool paused = MissionPause.IsTacticalMapPausedFor(gameObject.scene);
             if (cameraOwned && view && model && !paused)
-                view.transform.SetPositionAndRotation(model.transform.position + cameraOffset, cameraRotation);
+            {
+                // Optional inspection camera. After the prop is removed, return to CM02.
+                Vector3 center = followDeparture && departingProp
+                    ? departingProp.transform.position : model.transform.position;
+                view.transform.SetPositionAndRotation(center + cameraOffset, cameraRotation);
+            }
             if (insetCamera)
             {
                 insetCamera.enabled = !paused && showLaunchInset && insetRemaining > 0f;
@@ -180,15 +191,24 @@ namespace AirCombat
                 usedCue[index] = true;
                 var boat = reviewBoats[index];
                 cueActive = true; cueAge = 0f; sourceLabel = boat.name;
+                // The end of the clip is another keyframe of the already-authored
+                // CM02 timeline, captured once. This is cinematic animation only.
+                cueDuration = Mathf.Max(3.2f, reviewResolveSeconds);
+                cueTimelineEnd = Mathf.Min(duration, elapsed + cueDuration);
+                clipEnd = SampleTimeline(cueTimelineEnd / Mathf.Max(1f, duration), out _);
                 BeginLaunchVisual(boat);
                 BeginInset(boat);
                 return;
             }
-            cueAge += dt;
-            float resolveAt = Mathf.Max(3.2f, reviewResolveSeconds);
+            cueAge = Mathf.Min(cueDuration, cueAge + dt);
+            if (cueAge >= cueDuration - .0001f)
+            {
+                cueAge = cueDuration;
+                elapsed = cueTimelineEnd;
+                Pose(elapsed / Mathf.Max(1f, duration));
+            }
             TickLaunchVisual();
-            TickArrivalVignette(resolveAt);
-            if (cueAge >= resolveAt)
+            if (cueAge >= cueDuration)
             {
                 cueActive = false;
                 StopLaunchEffects();
@@ -240,7 +260,7 @@ namespace AirCombat
                     departureDirection = departureRotation * Vector3.forward;
                     var filter = pose.display.GetComponent<MeshFilter>();
                     var renderer = pose.display.GetComponent<MeshRenderer>();
-                    // A mesh-only copy reused by both cinematic shots. No projectile component.
+                    // A single mesh-only actor for the entire cinematic clip.
                     departingProp = new GameObject("SHIP10 / decorative departure", typeof(MeshFilter), typeof(MeshRenderer));
                     departingProp.GetComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
                     departingProp.GetComponent<MeshRenderer>().sharedMaterials = renderer.sharedMaterials;
@@ -252,45 +272,40 @@ namespace AirCombat
             if ((pose.detached || (insetBoat && insetBoat.IsAlive)) && cueAge < VisualEnd)
                 TickSmoke();
             else HideSmoke();
-            if (departingProp && !arrivalStaged)
-            {
-                float t = Mathf.Clamp01((cueAge - LaunchBeat) / DepartureSeconds);
-                // Ease-in of a local animation, then leave the inset. Never steered toward CM02.
-                Vector3 travel = departureDirection * (52f * t * t) + Vector3.up * (8f * t);
-                departingProp.transform.SetPositionAndRotation(departureOrigin + travel, departureRotation);
-                if (t >= 1f) departingProp.SetActive(false);
-            }
+            if (departingProp) PoseDepartureClip();
         }
 
-        private void TickArrivalVignette(float resolveAt)
+        private void PoseDepartureClip()
         {
-            // Second cinematic shot: reuse the same art as a CM02-local visual FX.
-            // The off-screen transition is deliberately omitted. No world-space
-            // trajectory, target prediction, steering, collision or weapon model.
-            float startAt = Mathf.Max(VisualEnd, resolveAt - ArrivalVignetteSeconds);
-            if (!departingProp || cueAge < startAt) return;
             var prop = departingProp.transform;
-            if (!arrivalStaged)
+            // Preserve the accepted local launch shot exactly. The remainder is
+            // a single authored interpolation between two fixed scenic keyframes.
+            // No guidance, physics, collision queries or live target tracking.
+            Vector3 join = departureOrigin + departureDirection * 52f + Vector3.up * 8f;
+            if (cueAge <= VisualEnd)
             {
-                arrivalStaged = true;
-                // Stage the second shot on the same side as the actual first shot.
-                // Freeze the visual offset in world axes; CM02's yaw must not rotate it.
-                Vector3 side = departureOrigin - model.transform.position;
-                side.y = 0f;
-                if (side.sqrMagnitude < .001f)
-                {
-                    side = -departureDirection;
-                    side.y = 0f;
-                }
-                if (side.sqrMagnitude < .001f) side = Vector3.back;
-                arrivalVisualOffset = side.normalized * 68f;
-                prop.rotation = Quaternion.LookRotation(-arrivalVisualOffset, Vector3.up);
+                float t = Mathf.Clamp01((cueAge - LaunchBeat) / DepartureSeconds);
+                Vector3 travel = departureDirection * (52f * t * t) + Vector3.up * (8f * t);
+                prop.SetPositionAndRotation(departureOrigin + travel, departureRotation);
+                return;
             }
-            float t = Mathf.InverseLerp(startAt, resolveAt, cueAge);
-            // Screen-local cinematic cue with a fixed world-oriented offset.
-            // The unseen transition and story result remain abstract.
-            prop.position = model.transform.position + Vector3.Lerp(arrivalVisualOffset, Vector3.zero, t);
-            departingProp.SetActive(true);
+
+            float u = Mathf.InverseLerp(VisualEnd, cueDuration, cueAge);
+            // Raised scenic arc: intentionally artistic, with no terrain sampling.
+            Vector3 a = join;
+            Vector3 b = join + departureDirection * 24f + Vector3.up * 12f;
+            Vector3 c = Vector3.Lerp(join, clipEnd, .78f);
+            c.y = Mathf.Max(ScenicArcHeight, Mathf.Max(join.y, clipEnd.y) + 12f);
+            Vector3 d = clipEnd;
+            float v = 1f - u;
+            Vector3 position = v*v*v*a + 3f*v*v*u*b + 3f*v*u*u*c + u*u*u*d;
+            Vector3 tangent = v*v*(b-a) + 2f*v*u*(c-b) + u*u*(d-c);
+            Quaternion facing = tangent.sqrMagnitude > .001f
+                ? Quaternion.LookRotation(tangent, Vector3.up) : departureRotation;
+            // Blend the cosmetic orientation at the joint; no position cut.
+            Quaternion rotation = Quaternion.Slerp(departureRotation, facing,
+                Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(u * 5f)));
+            prop.SetPositionAndRotation(position, rotation);
         }
 
         private void TickSmoke()
@@ -334,7 +349,7 @@ namespace AirCombat
         private void StopLaunchEffects()
         {
             if (departingProp) { departingProp.SetActive(false); Destroy(departingProp); }
-            departingProp = null; arrivalStaged = false; arrivalVisualOffset = Vector3.zero; HideSmoke();
+            departingProp = null; HideSmoke();
         }
 
         private void RestoreLaunchVisuals()
@@ -413,6 +428,12 @@ namespace AirCombat
 
         private void Pose(float fraction)
         {
+            Vector3 position = SampleTimeline(fraction, out Quaternion rotation);
+            model.transform.SetPositionAndRotation(position, rotation);
+        }
+
+        private Vector3 SampleTimeline(float fraction, out Quaternion rotation)
+        {
             // Interpolate a baked, authored animation timeline. No scene queries,
             // obstacle avoidance, sensing or dynamic guidance at runtime.
             float d = Mathf.Clamp01(fraction) * distances[distances.Length-1];
@@ -424,8 +445,8 @@ namespace AirCombat
             Vector3 a = frames[Mathf.Max(0, prev-1)], b = frames[Mathf.Min(frames.Length-1, next+1)];
             Vector3 tangent = Vector3.Lerp(frames[next]-a, b-frames[prev], t);
             tangent.y = 0f;
-            Quaternion rotation = tangent.sqrMagnitude > .001f ? Quaternion.LookRotation(tangent) : model.transform.rotation;
-            model.transform.SetPositionAndRotation(Vector3.Lerp(frames[prev], frames[next], t), rotation);
+            rotation = tangent.sqrMagnitude > .001f ? Quaternion.LookRotation(tangent) : model.transform.rotation;
+            return Vector3.Lerp(frames[prev], frames[next], t);
         }
 
         private void TakeCamera()
@@ -452,6 +473,7 @@ namespace AirCombat
         {
             RestoreCamera(); running = false; elapsed = 0f;
             cueActive = intercepted = passed = false; flashAge = -1f; cueAge = 0f;
+            cueDuration = cueTimelineEnd = 0f; clipEnd = Vector3.zero; followDeparture = false;
             reviewBoats = null; usedCue = null; insetBoat = null; insetRemaining = 0f;
             if (insetCamera) insetCamera.enabled = false;
             RestoreLaunchVisuals();
@@ -484,15 +506,17 @@ namespace AirCombat
                 GUI.DrawTexture(new Rect(box.x + 4f, box.y + 24f, iw, ih), insetTexture, ScaleMode.StretchToFill);
             }
             if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
-            float w = Mathf.Min(630f, Screen.width-24f);
-            var r = new Rect((Screen.width-w)*.5f, 48f, w, 48f);
+            float w = Mathf.Min(760f, Screen.width-24f);
+            var r = new Rect((Screen.width-w)*.5f, 48f, w, 72f);
             string state = intercepted ? "INTERCEPTED (REVIEW)" : passed ? "PASSED (REVIEW)" :
                 cueActive ? (cueAge < TurnSeconds ? "TURN / " : cueAge < LaunchBeat ? "PREP / " :
-                    cueAge < VisualEnd ? "DEPARTURE / " : "STORY CUE / ") + sourceLabel : running ? $"{elapsed:F1} / {duration:F0}s" : "READY";
+                    cueAge < VisualEnd ? "DEPARTURE / " : "FLIGHT CLIP / ") + sourceLabel : running ? $"{elapsed:F1} / {duration:F0}s" : "READY";
             string test = testBoat < 0 ? "LIVE BOATS" : testBoat == 0 ? "NO BOATS (TEST)" : $"BOAT {testBoat} ONLY (TEST)";
             GUI.Box(r, GUIContent.none);
             GUI.Label(new Rect(r.x,r.y,r.width,24), $"CM02 | {state} | {test} | INV {(invulnerable ? "ON" : "OFF")}", label);
             GUI.Label(new Rect(r.x,r.y+24,r.width,24), "F6 inset / F7 source / F8 replay / F9 camera / F10 INV / R reset", label);
+            GUI.Label(new Rect(r.x,r.y+48,r.width,24),
+                $"F4 parked slow review {(!airborneReview && slowReview ? "ON" : "OFF")} / F5 prop camera {(followDeparture && cameraOwned ? "ON" : "OFF")}", label);
         }
 #endif
     }

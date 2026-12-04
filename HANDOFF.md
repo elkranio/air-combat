@@ -1,8 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-04 | SHIP10C arrival visual continuity. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-04 | SHIP10D continuous cinematic clip. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
+
+**SHIP10D — continuous cinematic clip:** user accepts SHIP10C final hit and requests the complete visual flight. Remove hidden arrival vignette; the same decorative mesh remains active from accepted local launch until the final flash. Join the local departure to a raised scenic interpolation, with a fixed end keyframe sampled once from the existing CM02 review timeline; both clips share the existing event clock. No live tracking, lead calculation, guidance, collision, terrain-following or weapon model. Fixed artistic arc, not a clearance guarantee. Existing story zone, resolution timing, PiP, smoke, front weapons and outcomes unchanged. F5 toggles the prop inspection camera when the review owns the camera; F4 toggles quarter-speed visual playback while parked only. F7 boat 1 for the first isolated check, F8 replay. Apply after SHIP10C; no installer. Unity compile and visual review pending.
 
 **SHIP10C — arrival-side correction:** user reports the arrival shot comes from the wrong direction after an otherwise accepted launch. SHIP10B used a fixed CM02-local left offset, regardless of launch location and rotating with CM02 yaw. Stage the second cinematic shot on the side of the stored departure origin; freeze its world-oriented visual offset for that vignette and clear it on reset. The hidden transition remains a cinematic cut, not continuous world-space travel. No change to cue timing, story results, PiP, boat settings or accepted launch. No installer; Unity visual review pending. Apply after SHIP10B.
 
