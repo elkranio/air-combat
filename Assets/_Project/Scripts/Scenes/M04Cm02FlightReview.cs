@@ -17,6 +17,9 @@ namespace AirCombat
         [SerializeField] private M04AirfieldLaunch launch;
         [SerializeField] private Vector3[] frames;
         [SerializeField, Min(1f)] private float duration = 32f;
+        [Header("Timed sortie playtest (Editor)")]
+        [SerializeField, Min(0f)] private float sortieLaunchDelay = 150f;
+        [SerializeField, Min(1f)] private float sortieVisualSeconds = 30f;
         [Header("Fictional review event / picture in picture")]
         [SerializeField, Min(1f)] private float storyZoneRadius = 900f;
         [SerializeField, Min(3.2f)] private float reviewResolveSeconds = 3.2f;
@@ -26,6 +29,9 @@ namespace AirCombat
         private ArcadeCameraFollow follow;
         private bool running, cameraOwned, followWasEnabled, airborneReview;
         private bool invulnerable, cueActive, intercepted, passed;
+        private bool timedReview;
+        private int seenSortie = -1;
+        private float VisualDuration => Mathf.Max(1f, timedReview ? sortieVisualSeconds : duration);
         private ShipPatrolUnit[] reviewBoats;
         private bool[] usedCue;
         private float cueAge;
@@ -88,35 +94,54 @@ namespace AirCombat
 
         private void Update()
         {
-            if (distances == null || !Application.isFocused) return;
-            var keys = Keyboard.current;
-            if (keys == null) return;
-            if (keys.rKey.wasPressedThisFrame ||
+            if (distances == null) return;
+            // Retry is owned by the airfield/encounter, including Skip Takeoff.
+            if (seenSortie != launch.SortieRevision)
+            {
+                if (running) ResetReview();
+                seenSortie = launch.SortieRevision;
+            }
+            var keys = Application.isFocused ? Keyboard.current : null;
+            if ((!timedReview && keys != null && keys.rKey.wasPressedThisFrame) ||
                 (running && airborneReview && !launch.FlightActive) ||
-                (!launch.FlightActive && (launch.PatrolActive || keys.wKey.wasPressedThisFrame)))
+                (!launch.FlightActive && (launch.PatrolActive || (keys != null && keys.wKey.wasPressedThisFrame))))
             { if (running) ResetReview(); return; }
             if (MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
-            if (keys.f10Key.wasPressedThisFrame) invulnerable = !invulnerable;
-            if (keys.f6Key.wasPressedThisFrame) showLaunchInset = !showLaunchInset;
-            if (keys.f7Key.wasPressedThisFrame && (!running || intercepted || passed))
-                testBoat = testBoat >= 7 ? -1 : testBoat + 1;
-            if (keys.f8Key.wasPressedThisFrame) BeginReview();
+            if (keys != null && keys.f6Key.wasPressedThisFrame) showLaunchInset = !showLaunchInset;
+            if (launch.FlightActive)
+            {
+                // Reuse the sortie clock rather than starting an independent countdown.
+                if (!running && launch.FlightElapsed >= Mathf.Max(0f, sortieLaunchDelay))
+                {
+                    BeginReview(true);
+                    return;
+                }
+            }
+            else if (keys != null)
+            {
+                if (keys.f10Key.wasPressedThisFrame) invulnerable = !invulnerable;
+                if (keys.f7Key.wasPressedThisFrame && (!running || intercepted || passed))
+                    testBoat = testBoat >= 7 ? -1 : testBoat + 1;
+                if (keys.f8Key.wasPressedThisFrame) BeginReview(false);
+            }
             if (!running) return;
-            if (keys.f9Key.wasPressedThisFrame)
-            { if (cameraOwned) RestoreCamera(); else TakeCamera(); }
-            if (!airborneReview && keys.f4Key.wasPressedThisFrame) slowReview = !slowReview;
-            if (keys.f5Key.wasPressedThisFrame && cameraOwned) followDeparture = !followDeparture;
+            if (!timedReview && keys != null)
+            {
+                if (keys.f9Key.wasPressedThisFrame)
+                { if (cameraOwned) RestoreCamera(); else TakeCamera(); }
+                if (!airborneReview && keys.f4Key.wasPressedThisFrame) slowReview = !slowReview;
+                if (keys.f5Key.wasPressedThisFrame && cameraOwned) followDeparture = !followDeparture;
+            }
             float dt = Time.deltaTime * (!airborneReview && slowReview ? .25f : 1f);
             if (dt <= 0f) return;
             if (!intercepted && !passed)
             {
                 // Keep both decorative animations on the same review clock.
                 float step = cueActive ? Mathf.Min(dt, Mathf.Max(0f, cueDuration - cueAge)) : dt;
-                elapsed = Mathf.Min(duration, elapsed + step);
-                float fraction = elapsed / Mathf.Max(1f, duration);
-                Pose(fraction);
+                elapsed = Mathf.Min(VisualDuration, elapsed + step);
+                Pose(elapsed / VisualDuration);
                 TickStoryCue(step);
-                if (!intercepted && !cueActive && elapsed >= duration) passed = true;
+                if (!intercepted && !cueActive && elapsed >= VisualDuration) passed = true;
             }
             TickFlash(dt);
             TickInset(dt);
@@ -148,9 +173,15 @@ namespace AirCombat
             }
         }
 
-        private void BeginReview()
+        private void BeginReview(bool scheduled)
         {
             if (running) ResetReview();
+            timedReview = scheduled;
+            if (timedReview)
+            {
+                // The actual sortie always uses normal game rules, not parked debug modes.
+                testBoat = -1; invulnerable = false;
+            }
             elapsed = 0f; running = true; airborneReview = launch.FlightActive;
             cueActive = intercepted = passed = false;
             sourceLabel = ""; cueAge = 0f;
@@ -185,7 +216,7 @@ namespace AirCombat
         {
             if (!cueActive)
             {
-                if (elapsed >= duration) return;
+                if (elapsed >= VisualDuration) return;
                 int index = SelectStorySource();
                 if (index < 0) return;
                 usedCue[index] = true;
@@ -194,8 +225,8 @@ namespace AirCombat
                 // The end of the clip is another keyframe of the already-authored
                 // CM02 timeline, captured once. This is cinematic animation only.
                 cueDuration = Mathf.Max(3.2f, reviewResolveSeconds);
-                cueTimelineEnd = Mathf.Min(duration, elapsed + cueDuration);
-                clipEnd = SampleTimeline(cueTimelineEnd / Mathf.Max(1f, duration), out _);
+                cueTimelineEnd = Mathf.Min(VisualDuration, elapsed + cueDuration);
+                clipEnd = SampleTimeline(cueTimelineEnd / VisualDuration, out _);
                 BeginLaunchVisual(boat);
                 BeginInset(boat);
                 return;
@@ -205,7 +236,7 @@ namespace AirCombat
             {
                 cueAge = cueDuration;
                 elapsed = cueTimelineEnd;
-                Pose(elapsed / Mathf.Max(1f, duration));
+                Pose(elapsed / VisualDuration);
             }
             TickLaunchVisual();
             if (cueAge >= cueDuration)
@@ -471,7 +502,7 @@ namespace AirCombat
 
         private void ResetReview()
         {
-            RestoreCamera(); running = false; elapsed = 0f;
+            RestoreCamera(); running = false; timedReview = false; elapsed = 0f;
             cueActive = intercepted = passed = false; flashAge = -1f; cueAge = 0f;
             cueDuration = cueTimelineEnd = 0f; clipEnd = Vector3.zero; followDeparture = false;
             reviewBoats = null; usedCue = null; insetBoat = null; insetRemaining = 0f;
@@ -506,11 +537,25 @@ namespace AirCombat
                 GUI.DrawTexture(new Rect(box.x + 4f, box.y + 24f, iw, ih), insetTexture, ScaleMode.StretchToFill);
             }
             if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
+            if (launch.FlightActive)
+            {
+                float width = Mathf.Min(500f, Screen.width - 24f);
+                var missionBox = new Rect((Screen.width-width)*.5f, 48f, width, 34f);
+                string missionStatus = !running
+                    ? $"CM02 LAUNCH IN {Mathf.Max(0f, sortieLaunchDelay - launch.FlightElapsed):F1}s"
+                    : intercepted ? "CM02 LOST / PRIMARY FAILED (TEST)"
+                    : passed ? "CM02 ARRIVED / PRIMARY COMPLETE (TEST)"
+                    : cueActive ? $"CM02 UNDER ATTACK / ARRIVAL IN {Mathf.Max(0f, VisualDuration - elapsed):F1}s"
+                    : $"CM02 EN ROUTE / ARRIVAL IN {Mathf.Max(0f, VisualDuration - elapsed):F1}s";
+                GUI.Box(missionBox, GUIContent.none);
+                GUI.Label(missionBox, missionStatus, label);
+                return;
+            }
             float w = Mathf.Min(760f, Screen.width-24f);
             var r = new Rect((Screen.width-w)*.5f, 48f, w, 72f);
             string state = intercepted ? "INTERCEPTED (REVIEW)" : passed ? "PASSED (REVIEW)" :
                 cueActive ? (cueAge < TurnSeconds ? "TURN / " : cueAge < LaunchBeat ? "PREP / " :
-                    cueAge < VisualEnd ? "DEPARTURE / " : "FLIGHT CLIP / ") + sourceLabel : running ? $"{elapsed:F1} / {duration:F0}s" : "READY";
+                    cueAge < VisualEnd ? "DEPARTURE / " : "FLIGHT CLIP / ") + sourceLabel : running ? $"{elapsed:F1} / {VisualDuration:F0}s" : "READY";
             string test = testBoat < 0 ? "LIVE BOATS" : testBoat == 0 ? "NO BOATS (TEST)" : $"BOAT {testBoat} ONLY (TEST)";
             GUI.Box(r, GUIContent.none);
             GUI.Label(new Rect(r.x,r.y,r.width,24), $"CM02 | {state} | {test} | INV {(invulnerable ? "ON" : "OFF")}", label);

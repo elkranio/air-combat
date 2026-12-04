@@ -29,6 +29,8 @@ namespace AirCombat
         public Transform MapRunway => runway;
         public Transform MapBridge => bridge;
         public float CruiseAltitude => cruiseAltitude;
+        internal float FlightElapsed => elapsed;
+        internal int SortieRevision { get; private set; }
         internal bool FlightActive => bound && phase == Phase.Flight;
         internal bool PatrolActive => bound && (phase == Phase.Takeoff || phase == Phase.Flight);
         FlightController IPlayerEngineAudioContext.EngineAudioFlight => flight;
@@ -62,6 +64,7 @@ namespace AirCombat
         internal void RestartLaunch()
         {
             if (!bound) return;
+            SortieRevision++;
             phase = Phase.Ready; elapsed = 0f; arrivedAt = -1f;
             flight.enabled = false; trigger.enabled = false; cursor.enabled = false;
             if (flames) flames.SetManeuverFlames(false);
