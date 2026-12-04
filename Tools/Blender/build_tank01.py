@@ -5,7 +5,7 @@ from pathlib import Path
 import math, json
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'Assets/_Project/Editor/TANK01_Model.json'
-PALETTE={'Hull_Olive':(91,101,91),'Hull_Skirt':(65,75,69),'Hull_Tracks':(38,42,43),'Hull_Wheels':(100,109,98),'Hull_Marks':(188,63,51),'Hull_Detail':(43,54,56),'Turret_Olive':(91,101,91),'Turret_Light':(125,133,117),'Turret_Detail':(43,54,56),'Turret_Marks':(188,63,51)}
+PALETTE={'Hull_Olive':(113,121,111),'Hull_Skirt':(64,75,76),'Hull_Tracks':(35,40,43),'Hull_Wheels':(119,129,122),'Hull_Marks':(222,69,55),'Hull_Detail':(46,57,60),'Turret_Olive':(100,113,111),'Turret_Light':(151,159,145),'Turret_Detail':(46,57,60),'Turret_Marks':(222,69,55)}
 parts={n:{'name':n,'vertices':[],'indices':[]} for n in PALETTE}
 def sub(a,b):return tuple(x-y for x,y in zip(a,b))
 def cross(a,b):return (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
@@ -37,37 +37,48 @@ def cyl(name,axis,origin,length,r,n=10):
             ring.append((x+end*length,y+u,z+v) if axis=='x' else (x+u,y+end*length,z+v) if axis=='y' else (x+u,y+v,z+end*length))
         rings.append(ring)
     loft(name,rings)
-# Broad faceted chassis. All sizes are artistic Unity units, not real dimensions.
-loft('Hull_Olive',[octagon(1.43,-3.35,3.15,.42,.55),octagon(1.92,-3.65,3.65,.45,1.30),octagon(1.78,-3.38,2.95,.42,1.83)])
+# Fictional visual blockout, no functional systems. Bold shapes read from top-down.
+loft('Hull_Olive',[octagon(1.43,-3.35,3.15,.42,.55),octagon(2.06,-3.65,3.65,.55,1.30),octagon(1.72,-3.38,2.95,.62,1.83)])
 for side in [-1,1]:
     x=side*1.65
-    # Track outline in YZ plane, angular ends; wheel discs are deliberately graphic.
     profile=[(0,-2.62),(0,2.62),(.54,3.28),(1.19,3.10),(1.42,2.52),(1.42,-2.52),(1.19,-3.10),(.54,-3.28)]
     loft('Hull_Tracks',[[(x+s*.43,y,z) for y,z in profile] for s in [-1,1]])
     for z in [-2.35,-1.4,-.47,.47,1.4,2.35]:
         cyl('Hull_Wheels','x',(side*2.045,.65,z),.14,.43,8)
-    # Upper skirt with chamfered lower edge, no individual link clutter.
-    profile=[(.88,-3.12),(.88,2.88),(1.20,3.26),(1.76,3.00),(1.76,-3.12),(1.45,-3.36)]
-    loft('Hull_Skirt',[[(side*s,y,z) for y,z in profile] for s in [1.50,2.15]])
-    box('Hull_Marks',side*2.16,1.48,-1.82,.03,.20,.72)
-    box('Hull_Detail',side*1.45,1.87,2.45,.42,.14,.56)
-# Rear deck vents and simple hatch silhouette.
-for z in [-2.95,-2.66,-2.37,-2.08]:box('Hull_Detail',0,1.855,z,2.45,.07,.14)
-cyl('Hull_Detail','y',(.69,1.88,2.0),.13,.37,8)
-# Low angular turret, broad shoulders narrowing toward front and roof.
-# Intentionally stylized decorative barrel, no functional interior.
-loft('Turret_Detail',[octagon(1.26,-1.72,1.25,.42,1.76),octagon(1.37,-1.77,1.30,.42,2.02)])
-loft('Turret_Olive',[octagon(1.54,-2.04,1.54,.48,1.94),octagon(1.81,-2.28,1.87,.63,2.28),octagon(1.22,-1.88,1.24,.49,2.99)])
-loft('Turret_Light',[octagon(1.19,-1.83,1.20,.46,2.98),octagon(1.05,-1.70,1.12,.40,3.04)])
+    # Three chunky bevelled side panels with dark gaps and a distinctive stepped outline.
+    for z0,z1 in [(-3.23,-1.33),(-1.22,.65),(.76,3.08)]:
+        profile=[(.98,z0+.16),(.98,z1-.28),(1.42,z1),(1.84,z1-.21),(1.84,z0+.25),(1.40,z0)]
+        loft('Hull_Skirt',[[(side*w,y,z) for y,z in profile] for w in [1.50,2.24]])
+    box('Hull_Marks',side*2.25,1.49,-2.18,.03,.24,.98)
+    box('Hull_Detail',side*1.30,1.87,2.40,.62,.14,.56)
+    # Broad colored shoulder panels on the deck; no tiny hardware clutter.
+    loft('Hull_Skirt',[[(side*x,y,z) for x,z in [(1.15,.95),(1.83,1.18),(1.83,2.44),(1.15,2.68)]] for y in [1.81,1.94]])
+    box('Hull_Marks',side*1.42,1.96,2.12,.36,.04,.68)
+# Exposed dark decorative rear grille, framed by raised contrasting deck blocks.
+box('Hull_Detail',0,1.86,-2.79,2.55,.14,1.04)
+for side in [-1,1]:
+    box('Hull_Skirt',side*1.38,1.99,-2.82,.52,.33,1.04)
+for z in [-3.16,-2.89,-2.62,-2.35]:box('Hull_Wheels',0,1.97,z,2.05,.08,.105)
+# Asymmetric polygonal turret roof, angular shoulders and offset observation prop.
+# Retain the existing turret group and all ten material identities.
+loft('Turret_Detail',[octagon(1.29,-1.74,1.25,.42,1.76),octagon(1.47,-1.84,1.30,.42,2.02)])
+def turret_ring(w,back,front,bevel,y):
+    v=octagon(w,back,front,bevel,y)
+    return [(x+(.17 if z<0 else -.12),y,z) for x,y,z in v]
+loft('Turret_Olive',[turret_ring(1.46,-2.00,1.44,.55,1.98),turret_ring(1.88,-2.30,1.76,.80,2.32),turret_ring(1.30,-1.97,1.20,.58,2.92)])
+loft('Turret_Light',[turret_ring(1.26,-1.92,1.16,.54,2.91),turret_ring(1.17,-1.83,1.07,.49,3.03)])
 box('Turret_Detail',0,2.44,1.66,.82,.62,.65)
 cyl('Turret_Olive','z',(0,2.48,3.53),3.7,.19,10)
 cyl('Turret_Detail','z',(0,2.48,5.40),.28,.25,10)
-# Sparse roof details sized for the arcade camera.
-box('Turret_Detail',-.69,3.12,.45,.48,.24,.68)
-box('Turret_Olive',.63,3.17,-.26,.48,.34,.58)
-box('Turret_Detail',.63,3.18,.043,.31,.16,.03)
-box('Turret_Marks',-.63,3.05,-1.07,.75,.035,.28)
-box('Turret_Marks',.63,3.05,-1.07,.75,.035,.28)
+# Offset raised roof block and broad contrasting graphic panels.
+loft('Turret_Detail',[[(x,y,z) for x,z in [(-1.00,-.56),(-.32,-.56),(-.32,.68),(-.92,.91),(-1.12,.63)]] for y in [3.02,3.23]])
+loft('Turret_Olive',[octagon(.43,-.86,.24,.12,3.02),octagon(.34,-.79,.16,.12,3.32)])
+box('Turret_Detail',.0,3.19,.25,.48,.19,.04)
+box('Turret_Marks',.76,3.06,-.66,.48,.045,1.24)
+box('Turret_Marks',-.38,3.06,-1.38,.83,.045,.30)
+# Uniform 25% artistic size increase baked into mesh vertices, not scene scale.
+for p in parts.values():
+    p['vertices']=[round(v*1.25,5) for v in p['vertices']]
 OUT.parent.mkdir(parents=True,exist_ok=True)
 OUT.write_text(json.dumps({'parts':list(parts.values())},separators=(',',':'))+'\n',encoding='utf-8')
 try:import bpy

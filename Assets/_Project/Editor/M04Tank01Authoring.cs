@@ -19,7 +19,7 @@ namespace AirCombat
         private const string ModelPath = Root + "Editor/TANK01_Model.json";
         private const string ReviewName = "TANK01 / visual review";
         private static readonly string[] Names = { "Hull_Olive", "Hull_Skirt", "Hull_Tracks", "Hull_Wheels", "Hull_Marks", "Hull_Detail", "Turret_Olive", "Turret_Light", "Turret_Detail", "Turret_Marks" };
-        private static readonly Color32[] Palette = { new Color32(91,101,91,255), new Color32(65,75,69,255), new Color32(38,42,43,255), new Color32(100,109,98,255), new Color32(188,63,51,255), new Color32(43,54,56,255), new Color32(91,101,91,255), new Color32(125,133,117,255), new Color32(43,54,56,255), new Color32(188,63,51,255) };
+        private static readonly Color32[] Palette = { new Color32(113,121,111,255), new Color32(64,75,76,255), new Color32(35,40,43,255), new Color32(119,129,122,255), new Color32(222,69,55,255), new Color32(46,57,60,255), new Color32(100,113,111,255), new Color32(151,159,145,255), new Color32(46,57,60,255), new Color32(222,69,55,255) };
         [Serializable] private sealed class Model { public Part[] parts; }
         [Serializable] private sealed class Part { public string name; public float[] vertices; public int[] indices; }
 
@@ -46,8 +46,8 @@ namespace AirCombat
             position.y = hit.point.y;
             // Validate the entire visual footprint on the existing terrain before saving.
             Quaternion rotation = Quaternion.Euler(0f, player.transform.eulerAngles.y, 0f);
-            foreach (float x in new[] {-2.2f, 0f, 2.2f})
-            foreach (float z in new[] {-3.7f, 0f, 5.6f})
+            foreach (float x in new[] {-2.85f, 0f, 2.85f})
+            foreach (float z in new[] {-4.6f, 0f, 7.0f})
             {
                 Vector3 sample = position + rotation * new Vector3(x, 0f, z);
                 if (!ground.Raycast(new Ray(sample + Vector3.up * 150f, Vector3.down), out RaycastHit footprint, 250f) || Mathf.Abs(footprint.point.y-position.y) > .3f)
@@ -117,6 +117,54 @@ namespace AirCombat
                 Debug.LogException(ex);
             }
         }
+        [MenuItem("Air Combat/Missions/M04 - Apply TANK01 V2")]
+        private static void RefreshVisual()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            var data = AssetDatabase.LoadAssetAtPath<TextAsset>(ModelPath);
+            if (!prefab || !data)
+            { Debug.LogError("TANK01 V2: install the visual review first."); return; }
+            var meshes = new Mesh[Names.Length];
+            var materials = new Material[Names.Length];
+            var vertices = new Vector3[Names.Length][];
+            var triangles = new int[Names.Length][];
+            try
+            {
+                var model = JsonUtility.FromJson<Model>(data.text);
+                if (model == null || model.parts == null || model.parts.Length != Names.Length)
+                    throw new InvalidOperationException("TANK01 V2: invalid model.");
+                // Preflight every reference before editing the existing assets.
+                for (int i = 0; i < Names.Length; i++)
+                {
+                    var part = model.parts[i]; ValidatePart(part, Names[i]);
+                    var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(Art + "/TANK01_" + Names[i] + ".asset");
+                    var mat = AssetDatabase.LoadAssetAtPath<Material>(Art + "/TANK01_" + Names[i] + ".mat");
+                    var node = prefab.transform.Find((Names[i].StartsWith("Turret_", StringComparison.Ordinal) ? "Visual/Turret/" : "Visual/") + Names[i]);
+                    var filter = node ? node.GetComponent<MeshFilter>() : null;
+                    var renderer = node ? node.GetComponent<MeshRenderer>() : null;
+                    if (!mesh || !mat || !filter || !renderer || filter.sharedMesh != mesh || renderer.sharedMaterial != mat)
+                        throw new InvalidOperationException("TANK01 V2: existing prefab/asset mismatch: " + Names[i]);
+                    meshes[i] = mesh; materials[i] = mat;
+                    vertices[i] = new Vector3[part.vertices.Length / 3];
+                    for (int v = 0; v < vertices[i].Length; v++)
+                        vertices[i][v] = new Vector3(part.vertices[3*v], part.vertices[3*v+1], part.vertices[3*v+2]);
+                    triangles[i] = part.indices;
+                }
+                Undo.RecordObjects(meshes, "TANK01 V2 mesh");
+                Undo.RecordObjects(materials, "TANK01 V2 palette");
+                for (int i = 0; i < Names.Length; i++)
+                {
+                    var mesh = meshes[i]; mesh.Clear(); mesh.vertices = vertices[i]; mesh.SetTriangles(triangles[i], 0);
+                    mesh.RecalculateNormals(); mesh.RecalculateBounds(); EditorUtility.SetDirty(mesh);
+                    materials[i].SetColor("_BaseColor", Palette[i]); EditorUtility.SetDirty(materials[i]);
+                }
+                AssetDatabase.SaveAssets(); SceneView.RepaintAll();
+                Debug.Log("TANK01 V2: existing ten meshes and materials updated in place; prefab and scene references preserved.", prefab);
+            }
+            catch (Exception ex) { Debug.LogException(ex); }
+        }
+
         private static void ValidatePart(Part p, string name)
         {
             if (p == null || p.name != name || p.vertices == null || p.vertices.Length == 0 || p.vertices.Length % 3 != 0 ||
