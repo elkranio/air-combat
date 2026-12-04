@@ -38,6 +38,7 @@ namespace AirCombat
         private const float LaunchBeat = TurnSeconds + PrepSeconds;
         private const float VisualEnd = LaunchBeat + DepartureSeconds;
         private const float InsetSeconds = 3.0f;
+        private const float ArrivalVignetteSeconds = .85f;
         private sealed class LaunchPose
         {
             public Transform swivel, display;
@@ -47,6 +48,7 @@ namespace AirCombat
         private readonly List<LaunchPose> launchPoses = new List<LaunchPose>();
         private LaunchPose launchPose;
         private GameObject departingProp;
+        private bool arrivalStaged;
         private Vector3 departureOrigin, departureDirection, smokeOrigin;
         private Quaternion departureRotation;
         private GameObject[] smoke;
@@ -182,8 +184,10 @@ namespace AirCombat
                 return;
             }
             cueAge += dt;
+            float resolveAt = Mathf.Max(3.2f, reviewResolveSeconds);
             TickLaunchVisual();
-            if (cueAge >= Mathf.Max(3.2f, reviewResolveSeconds))
+            TickArrivalVignette(resolveAt);
+            if (cueAge >= resolveAt)
             {
                 cueActive = false;
                 StopLaunchEffects();
@@ -235,7 +239,7 @@ namespace AirCombat
                     departureDirection = departureRotation * Vector3.forward;
                     var filter = pose.display.GetComponent<MeshFilter>();
                     var renderer = pose.display.GetComponent<MeshRenderer>();
-                    // A mesh-only copy for a short local vignette. No projectile component.
+                    // A mesh-only copy reused by both cinematic shots. No projectile component.
                     departingProp = new GameObject("SHIP10 / decorative departure", typeof(MeshFilter), typeof(MeshRenderer));
                     departingProp.GetComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
                     departingProp.GetComponent<MeshRenderer>().sharedMaterials = renderer.sharedMaterials;
@@ -247,14 +251,34 @@ namespace AirCombat
             if ((pose.detached || (insetBoat && insetBoat.IsAlive)) && cueAge < VisualEnd)
                 TickSmoke();
             else HideSmoke();
-            if (departingProp)
+            if (departingProp && !arrivalStaged)
             {
                 float t = Mathf.Clamp01((cueAge - LaunchBeat) / DepartureSeconds);
                 // Ease-in of a local animation, then leave the inset. Never steered toward CM02.
                 Vector3 travel = departureDirection * (52f * t * t) + Vector3.up * (8f * t);
                 departingProp.transform.SetPositionAndRotation(departureOrigin + travel, departureRotation);
-                if (t >= 1f) { departingProp.SetActive(false); Destroy(departingProp); departingProp = null; }
+                if (t >= 1f) departingProp.SetActive(false);
             }
+        }
+
+        private void TickArrivalVignette(float resolveAt)
+        {
+            // Second cinematic shot: reuse the same art as a CM02-local visual FX.
+            // The off-screen transition is deliberately omitted. No world-space
+            // trajectory, target prediction, steering, collision or weapon model.
+            float startAt = Mathf.Max(VisualEnd, resolveAt - ArrivalVignetteSeconds);
+            if (!departingProp || cueAge < startAt) return;
+            var prop = departingProp.transform;
+            if (!arrivalStaged)
+            {
+                arrivalStaged = true;
+                prop.SetParent(model.transform, true);
+                prop.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            }
+            float t = Mathf.InverseLerp(startAt, resolveAt, cueAge);
+            // Fixed authored local offset, not a simulated projectile.
+            prop.localPosition = Vector3.Lerp(new Vector3(-68f, 0f, 0f), Vector3.zero, t);
+            departingProp.SetActive(true);
         }
 
         private void TickSmoke()
@@ -298,7 +322,7 @@ namespace AirCombat
         private void StopLaunchEffects()
         {
             if (departingProp) { departingProp.SetActive(false); Destroy(departingProp); }
-            departingProp = null; HideSmoke();
+            departingProp = null; arrivalStaged = false; HideSmoke();
         }
 
         private void RestoreLaunchVisuals()

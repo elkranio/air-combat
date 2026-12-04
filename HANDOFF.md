@@ -1,8 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-04 | SHIP10 cinematic launch review. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-04 | SHIP10B arrival vignette. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
+
+**SHIP10B — visual continuity:** user accepted SHIP10 launch and PiP, but CM02 appeared to explode spontaneously: the detached mesh was deleted at 2.3 s while the story event resolved at 3.2 s. Reuse the same decorative mesh in a second CM02-local arrival vignette during the final .85 s of the existing event; synchronize flash with the final animation beat. The unshown intermediate transition is cinematic, not a world-space flight or guidance simulation. Preserve the accepted launch, PiP, game-event eligibility, resolution time, F6–F10 and R/reset behavior. Missing visual references still do not alter the abstract outcome. No scene changes or installer. Unity compile and visual review pending.
 
 **SHIP10 — staged launch review:** SHIP09 prefab update pushed by user. Replace instantaneous line with an editor-only local animation: cosmetic swivel facing the CM02 prop at cue start (no tracking), .8 s turn, .4 s smoke preparation, 1.1 s eased mesh-only departure from left display; right display stays on deck. Gray puff placeholders only. Existing abstract story cue resolves at 3.2 s or later configured review duration, independently of the detached prop; no projectile, aiming solution, collision or guidance. Existing per-boat event eligibility, CM02 path, forward weapons and invulnerability unchanged; an active cue still resolves if the visual path has ended, as before. PiP begins on turn and lasts 3 s. F8 replay/R/W/disable restore original swivel rotations and display visibility, clear local effects; existing F6/F7/F9/F10 controls retained. No installer or scene edits. Unity compile and visual test pending; no claim of timing coverage after lengthening the review cue. Test all source modes, repeat/reset and Tab. Smoke/animation polish and mission outcomes remain separate.
 
