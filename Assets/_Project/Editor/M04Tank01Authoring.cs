@@ -19,7 +19,7 @@ namespace AirCombat
         private const string ModelPath = Root + "Editor/TANK01_Model.json";
         private const string ReviewName = "TANK01 / visual review";
         private static readonly string[] Names = { "Hull_Olive", "Hull_Skirt", "Hull_Tracks", "Hull_Wheels", "Hull_Marks", "Hull_Detail", "Turret_Olive", "Turret_Light", "Turret_Detail", "Turret_Marks" };
-        private static readonly Color32[] Palette = { new Color32(113,121,111,255), new Color32(64,75,76,255), new Color32(35,40,43,255), new Color32(119,129,122,255), new Color32(222,69,55,255), new Color32(46,57,60,255), new Color32(100,113,111,255), new Color32(151,159,145,255), new Color32(46,57,60,255), new Color32(222,69,55,255) };
+        private static readonly Color32[] Palette = { new Color32(113,121,111,255), new Color32(64,75,76,255), new Color32(35,40,43,255), new Color32(119,129,122,255), new Color32(189,55,49,255), new Color32(46,57,60,255), new Color32(100,113,111,255), new Color32(151,159,145,255), new Color32(46,57,60,255), new Color32(189,55,49,255) };
         [Serializable] private sealed class Model { public Part[] parts; }
         [Serializable] private sealed class Part { public string name; public float[] vertices; public int[] indices; }
 
@@ -117,14 +117,14 @@ namespace AirCombat
                 Debug.LogException(ex);
             }
         }
-        [MenuItem("Air Combat/Missions/M04 - Apply TANK01 V2")]
+        [MenuItem("Air Combat/Missions/M04 - Apply TANK01 V3")]
         private static void RefreshVisual()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             var data = AssetDatabase.LoadAssetAtPath<TextAsset>(ModelPath);
             if (!prefab || !data)
-            { Debug.LogError("TANK01 V2: install the visual review first."); return; }
+            { Debug.LogError("TANK01 V3: install the visual review first."); return; }
             var meshes = new Mesh[Names.Length];
             var materials = new Material[Names.Length];
             var vertices = new Vector3[Names.Length][];
@@ -133,7 +133,7 @@ namespace AirCombat
             {
                 var model = JsonUtility.FromJson<Model>(data.text);
                 if (model == null || model.parts == null || model.parts.Length != Names.Length)
-                    throw new InvalidOperationException("TANK01 V2: invalid model.");
+                    throw new InvalidOperationException("TANK01 V3: invalid model.");
                 // Preflight every reference before editing the existing assets.
                 for (int i = 0; i < Names.Length; i++)
                 {
@@ -144,15 +144,15 @@ namespace AirCombat
                     var filter = node ? node.GetComponent<MeshFilter>() : null;
                     var renderer = node ? node.GetComponent<MeshRenderer>() : null;
                     if (!mesh || !mat || !filter || !renderer || filter.sharedMesh != mesh || renderer.sharedMaterial != mat)
-                        throw new InvalidOperationException("TANK01 V2: existing prefab/asset mismatch: " + Names[i]);
+                        throw new InvalidOperationException("TANK01 V3: existing prefab/asset mismatch: " + Names[i]);
                     meshes[i] = mesh; materials[i] = mat;
                     vertices[i] = new Vector3[part.vertices.Length / 3];
                     for (int v = 0; v < vertices[i].Length; v++)
                         vertices[i][v] = new Vector3(part.vertices[3*v], part.vertices[3*v+1], part.vertices[3*v+2]);
                     triangles[i] = part.indices;
                 }
-                Undo.RecordObjects(meshes, "TANK01 V2 mesh");
-                Undo.RecordObjects(materials, "TANK01 V2 palette");
+                Undo.RecordObjects(meshes, "TANK01 V3 mesh");
+                Undo.RecordObjects(materials, "TANK01 V3 palette");
                 for (int i = 0; i < Names.Length; i++)
                 {
                     var mesh = meshes[i]; mesh.Clear(); mesh.vertices = vertices[i]; mesh.SetTriangles(triangles[i], 0);
@@ -160,7 +160,7 @@ namespace AirCombat
                     materials[i].SetColor("_BaseColor", Palette[i]); EditorUtility.SetDirty(materials[i]);
                 }
                 AssetDatabase.SaveAssets(); SceneView.RepaintAll();
-                Debug.Log("TANK01 V2: existing ten meshes and materials updated in place; prefab and scene references preserved.", prefab);
+                Debug.Log("TANK01 V3: existing ten meshes and materials updated in place; prefab and scene references preserved.", prefab);
             }
             catch (Exception ex) { Debug.LogException(ex); }
         }

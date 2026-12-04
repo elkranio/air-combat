@@ -1,8 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-04 | TANK01 V2 visual review. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-04 | TANK01 V3 visual review. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
+
+**TANK01 V3 — twin silhouette:** user requests a more distinctive experimental prop with twin decorative rods and coherent red markings. Keep V2 size, track geometry, separate turret group and ten material/mesh identities. Replace scattered accents with matching side belt segments, longitudinal shoulder stripes and a single roof stripe; use muted red. Apply via Air Combat > Missions > M04 - Apply TANK01 V3. Pure visual mesh pass; no combat or scene changes. Unity visual review pending.
 
 **TANK01 V2 — decorative Dominion prototype:** user reports V1 looks small and generic from the game camera. V2 bakes a uniform 25% size increase, more pronounced angular asymmetric upper silhouette, three segmented side panels, graphic rear grille and stronger contrasting gray-olive/red markings. Update the existing ten mesh/material assets in place using Air Combat > Missions > M04 - Apply TANK01 V2. Original install menu also uses V2 for fresh installs. Preserve prefab identity, turret group, scene review position and all gameplay. User accepted AIRFIELD02 and reports roughly 30 s faster clearance. Agreed optional objective concept: freight station on north side, three unloaded prototype vehicles, scripted crew boarding and departure, persistent burnt wrecks, no return fire; possible single Bastion and independent optional timer remain unapproved tuning. No crew or station yet. Blender source and baked JSON updated; Unity visual review pending.
 

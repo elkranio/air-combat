@@ -5,7 +5,7 @@ from pathlib import Path
 import math, json
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'Assets/_Project/Editor/TANK01_Model.json'
-PALETTE={'Hull_Olive':(113,121,111),'Hull_Skirt':(64,75,76),'Hull_Tracks':(35,40,43),'Hull_Wheels':(119,129,122),'Hull_Marks':(222,69,55),'Hull_Detail':(46,57,60),'Turret_Olive':(100,113,111),'Turret_Light':(151,159,145),'Turret_Detail':(46,57,60),'Turret_Marks':(222,69,55)}
+PALETTE={'Hull_Olive':(113,121,111),'Hull_Skirt':(64,75,76),'Hull_Tracks':(35,40,43),'Hull_Wheels':(119,129,122),'Hull_Marks':(189,55,49),'Hull_Detail':(46,57,60),'Turret_Olive':(100,113,111),'Turret_Light':(151,159,145),'Turret_Detail':(46,57,60),'Turret_Marks':(189,55,49)}
 parts={n:{'name':n,'vertices':[],'indices':[]} for n in PALETTE}
 def sub(a,b):return tuple(x-y for x,y in zip(a,b))
 def cross(a,b):return (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
@@ -49,11 +49,14 @@ for side in [-1,1]:
     for z0,z1 in [(-3.23,-1.33),(-1.22,.65),(.76,3.08)]:
         profile=[(.98,z0+.16),(.98,z1-.28),(1.42,z1),(1.84,z1-.21),(1.84,z0+.25),(1.40,z0)]
         loft('Hull_Skirt',[[(side*w,y,z) for y,z in profile] for w in [1.50,2.24]])
-    box('Hull_Marks',side*2.25,1.49,-2.18,.03,.24,.98)
+    # Repeated belt stripe follows the three existing panel divisions.
+    for z0,z1 in [(-3.23,-1.33),(-1.22,.65),(.76,3.08)]:
+        box('Hull_Marks',side*2.25,1.52,(z0+z1)/2,.026,.13,z1-z0-.50)
     box('Hull_Detail',side*1.30,1.87,2.40,.62,.14,.56)
     # Broad colored shoulder panels on the deck; no tiny hardware clutter.
     loft('Hull_Skirt',[[(side*x,y,z) for x,z in [(1.15,.95),(1.83,1.18),(1.83,2.44),(1.15,2.68)]] for y in [1.81,1.94]])
-    box('Hull_Marks',side*1.42,1.96,2.12,.36,.04,.68)
+    # Matched longitudinal stripes on the two contrasting shoulder panels.
+    box('Hull_Marks',side*1.49,1.955,1.95,.25,.03,1.12)
 # Exposed dark decorative rear grille, framed by raised contrasting deck blocks.
 box('Hull_Detail',0,1.86,-2.79,2.55,.14,1.04)
 for side in [-1,1]:
@@ -67,15 +70,19 @@ def turret_ring(w,back,front,bevel,y):
     return [(x+(.17 if z<0 else -.12),y,z) for x,y,z in v]
 loft('Turret_Olive',[turret_ring(1.46,-2.00,1.44,.55,1.98),turret_ring(1.88,-2.30,1.76,.80,2.32),turret_ring(1.30,-1.97,1.20,.58,2.92)])
 loft('Turret_Light',[turret_ring(1.26,-1.92,1.16,.54,2.91),turret_ring(1.17,-1.83,1.07,.49,3.03)])
-box('Turret_Detail',0,2.44,1.66,.82,.62,.65)
-cyl('Turret_Olive','z',(0,2.48,3.53),3.7,.19,10)
-cyl('Turret_Detail','z',(0,2.48,5.40),.28,.25,10)
+# Twin silhouette: two non-functional decorative rods on a shared visual block.
+box('Turret_Detail',0,2.44,1.62,1.68,.64,.76)
+for side in [-1,1]:
+    x=side*.51
+    box('Turret_Olive',x,2.46,1.99,.63,.49,.42)
+    cyl('Turret_Olive','z',(x,2.48,3.64),3.50,.165,10)
+    cyl('Turret_Detail','z',(x,2.48,5.40),.28,.225,10)
 # Offset raised roof block and broad contrasting graphic panels.
 loft('Turret_Detail',[[(x,y,z) for x,z in [(-1.00,-.56),(-.32,-.56),(-.32,.68),(-.92,.91),(-1.12,.63)]] for y in [3.02,3.23]])
 loft('Turret_Olive',[octagon(.43,-.86,.24,.12,3.02),octagon(.34,-.79,.16,.12,3.32)])
 box('Turret_Detail',.0,3.19,.25,.48,.19,.04)
-box('Turret_Marks',.76,3.06,-.66,.48,.045,1.24)
-box('Turret_Marks',-.38,3.06,-1.38,.83,.045,.30)
+# One deliberate roof stripe; align it with the longitudinal shoulder graphics.
+box('Turret_Marks',.78,3.045,-.40,.32,.03,1.96)
 # Uniform 25% artistic size increase baked into mesh vertices, not scene scale.
 for p in parts.values():
     p['vertices']=[round(v*1.25,5) for v in p['vertices']]
