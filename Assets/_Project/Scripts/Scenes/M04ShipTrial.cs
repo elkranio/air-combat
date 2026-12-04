@@ -36,6 +36,7 @@ namespace AirCombat
         private M04AirfieldLaunch launch;
         private M04Scramble scramble;
         private M04BastionDefense defense;
+        private M04StationEvacuation station;
         private Material rocketHull, rocketFx;
         private GameObject boatRoot;
         private bool bound, ready, defeated;
@@ -89,6 +90,9 @@ namespace AirCombat
             defense = GetComponent<M04BastionDefense>();
             if (defense && !defense.Bind(health, radar, camera, feedback))
             { Debug.LogError("BASTION01: missing encounter binding.", this); return; }
+            station = GetComponent<M04StationEvacuation>();
+            if (station && !station.Bind(camera, groundMesh, feedback))
+            { Debug.LogError("TANK04: missing station binding.", this); return; }
             bound = true;
         }
 
@@ -129,6 +133,8 @@ namespace AirCombat
             { Debug.LogError("SCRAMBLE01: Jackal initialization failed.", this); jdam.ResetTrial(); ClearBoats(); return; }
             if (defense && !defense.Restart(jdam))
             { Debug.LogError("BASTION01: site initialization failed.", this); jdam.ResetTrial(); ClearBoats(); if (scramble) scramble.Clear(); return; }
+            if (station && !station.Restart(jdam))
+            { Debug.LogError("TANK04: station target reset failed.", this); jdam.ResetTrial(); ClearBoats(); if (scramble) scramble.Clear(); if (defense) defense.Stop(); return; }
             Physics.SyncTransforms(); ready = true;
         }
 
@@ -164,7 +170,9 @@ namespace AirCombat
                 boat.TickMove(dt, patrolSpeed);
                 patrolTravel += Vector3.Distance(before, boat.transform.position);
             }
-            // The JDAM hit test reads the moving BoxColliders this frame.
+            // Move station actors before syncing their target colliders and
+            // ticking the existing JDAM projectile hit tests.
+            if (station) station.Tick(dt);
             Physics.SyncTransforms();
             jdam.TickProjectiles(dt);
             if (defense) defense.Tick();

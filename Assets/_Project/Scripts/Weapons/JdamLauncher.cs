@@ -63,6 +63,7 @@ namespace AirCombat
         {
             if (!target || !target.isActiveAndEnabled || target.Domain != CombatTargetDomain.Ground) return false;
             if (target is ShipPatrolUnit ship) return ship.IsAlive;
+            if (target is M04TankTarget tank) return tank.IsAlive;
             if (target is SurfaceToAirLauncher site) return !site.IsDown;
             if (target is PicketHealth picket) return picket.IsAlive;
             if (target is DepotBuildingTarget depot) return !depot.IsDestroyed;

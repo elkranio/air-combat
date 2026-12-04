@@ -338,6 +338,20 @@ namespace AirCombat
             EmitPuffs(point, true);
         }
 
+        // Stationary wrecks reuse the existing world-space FX pools. Distance-
+        // based smoke is seeded from elapsed game time for stationary anchors.
+        internal void EmitStationWreck(Vector3 point, float dt, ref float smokeDebt,
+            ref float cloudDebt, ref float fireDebt)
+        {
+            if (dt <= 0f || criticalSmoke == null || criticalCloud == null || criticalFire == null) return;
+            dt = Mathf.Min(dt, .25f);
+            smokeDebt += dt * 13f;
+            cloudDebt += dt * 8f;
+            EmitSmokeLayer(criticalSmoke, point, point, trailSmokeSpacing, ref smokeDebt, false, true, 1.5f);
+            EmitSmokeLayer(criticalCloud, point, point, trailCloudSpacing, ref cloudDebt, true, true, 1.5f);
+            EmitFireTrail(point, point, dt, ref fireDebt, 1.35f);
+        }
+
         // A terrain impact detonates in place; do not spawn a falling wreck
         // inside the mountain. GroundCrashFeedback is visual/audio only.
         public void EmitTerrainCrash(Vector3 point)
