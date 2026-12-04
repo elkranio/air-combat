@@ -1,8 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-04 | CREW02 run and boarding review. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-04 | CREW02 speed review. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
+
+**CREW02 speed:** user requests +20% run speed; update the serialized M04 review and script default from 4.2 to 5.04 game units/s. The existing stride-length phase calculation automatically scales cadence with travel speed; boarding hold, endpoints and pose amplitudes unchanged. No installer rerun. Unity visual test pending.
 
 **CREW02 — parked run/boarding review:** user accepts CREW01 scale and silhouette. Install via Air Combat > Missions > M04 - Install CREW02 run review; Play with Skip Takeoff off, F3 toggles repeated run from the side to the TANK01 skirt, hide figure on arrival, hold briefly, then repeat. Uses existing segmented joint pivots and procedural alternating arm/leg poses with boot-height correction. R or W cancels/restores original pose; Tab pauses. Tank remains static; no mission, combat, prefab or material changes. Unity visual test pending.
 

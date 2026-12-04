@@ -13,7 +13,7 @@ namespace AirCombat
         [SerializeField] private Transform crew;
         [SerializeField] private M04AirfieldLaunch launch;
         [SerializeField] private Vector3 start, end;
-        [SerializeField, Min(.1f)] private float runSpeed = 4.2f;
+        [SerializeField, Min(.1f)] private float runSpeed = 5.04f;
         [SerializeField, Min(.1f)] private float strideLength = 2.05f;
         [SerializeField, Min(.1f)] private float seatedHold = 1.15f;
 
