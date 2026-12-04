@@ -16,11 +16,25 @@ namespace AirCombat
         [SerializeField] private M04AirfieldLaunch launch;
         [SerializeField] private Vector3[] frames;
         [SerializeField, Min(1f)] private float duration = 32f;
+        [Header("Fictional review event / picture in picture")]
+        [SerializeField, Min(1f)] private float storyZoneRadius = 900f;
+        [SerializeField, Min(.1f)] private float cueSeconds = 1.6f;
+        [SerializeField] private bool showLaunchInset = true;
 
 #if UNITY_EDITOR
         private ArcadeCameraFollow follow;
         private bool running, cameraOwned, followWasEnabled, airborneReview;
-        private bool invulnerable, checkedCue, cueActive, intercepted, passed;
+        private bool invulnerable, cueActive, intercepted, passed;
+        private ShipPatrolUnit[] reviewBoats;
+        private bool[] usedCue;
+        private float cueAge;
+        private ShipPatrolUnit insetBoat;
+        private Camera insetCamera;
+        private RenderTexture insetTexture;
+        private float insetRemaining;
+        private GameObject launchFlash;
+        private const float InsetSeconds = 2.5f;
+        private const float LaunchFlashSeconds = .45f;
         private int testBoat = -1; // -1: actual living boats; 0: none; 1..7: isolated visual test
         private string sourceLabel = "";
         private Vector3 cueOrigin;
@@ -28,8 +42,6 @@ namespace AirCombat
         private GameObject flash;
         private Material cueMaterial, flashMaterial;
         private float flashAge = -1f;
-        // Fixed storyboard beats; deliberately independent of world distances.
-        private const float CueBeat = .75f, ResolveBeat = .875f;
         private float elapsed;
         private Vector3 cameraOffset, parkedPosition;
         private Quaternion cameraRotation, parkedRotation;
@@ -66,6 +78,7 @@ namespace AirCombat
             { if (running) ResetReview(); return; }
             if (MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
             if (keys.f10Key.wasPressedThisFrame) invulnerable = !invulnerable;
+            if (keys.f6Key.wasPressedThisFrame) showLaunchInset = !showLaunchInset;
             if (keys.f7Key.wasPressedThisFrame && (!running || intercepted || passed))
                 testBoat = testBoat >= 7 ? -1 : testBoat + 1;
             if (keys.f8Key.wasPressedThisFrame) BeginReview();
@@ -79,10 +92,11 @@ namespace AirCombat
                 elapsed = Mathf.Min(duration, elapsed + dt);
                 float fraction = elapsed / Mathf.Max(1f, duration);
                 Pose(fraction);
-                TickStoryCue(fraction);
-                if (!intercepted && elapsed >= duration) passed = true;
+                TickStoryCue(dt);
+                if (!intercepted && !cueActive && elapsed >= duration) passed = true;
             }
             TickFlash(dt);
+            TickInset(dt);
         }
 
         private void LateUpdate()
@@ -91,50 +105,74 @@ namespace AirCombat
             // Launch transitions happen in the encounter's LateUpdate.
             if ((!airborneReview && launch.PatrolActive) || (airborneReview && !launch.FlightActive))
             { ResetReview(); return; }
-            if (cameraOwned && view && model && !MissionPause.IsTacticalMapPausedFor(gameObject.scene))
+            bool paused = MissionPause.IsTacticalMapPausedFor(gameObject.scene);
+            if (cameraOwned && view && model && !paused)
                 view.transform.SetPositionAndRotation(model.transform.position + cameraOffset, cameraRotation);
+            if (insetCamera)
+            {
+                insetCamera.enabled = !paused && showLaunchInset && insetRemaining > 0f;
+                if (insetCamera.enabled && insetBoat && insetBoat.IsAlive)
+                {
+                    Vector3 center = insetBoat.transform.position + Vector3.up * 2f;
+                    Quaternion rotation = view.transform.rotation;
+                    insetCamera.transform.SetPositionAndRotation(center - rotation * Vector3.forward * 90f, rotation);
+                }
+            }
         }
 
         private void BeginReview()
         {
             if (running) ResetReview();
             elapsed = 0f; running = true; airborneReview = launch.FlightActive;
-            checkedCue = cueActive = intercepted = passed = false;
-            sourceLabel = "";
+            cueActive = intercepted = passed = false;
+            sourceLabel = ""; cueAge = 0f;
+            // Stable IDs across this run; never allow a dead boat to start a cue.
+            reviewBoats = GetComponentsInChildren<ShipPatrolUnit>(true);
+            Array.Sort(reviewBoats, (a,b) => string.CompareOrdinal(a.name,b.name));
+            usedCue = new bool[reviewBoats.Length];
             Pose(0f); model.SetActive(true);
             if (!airborneReview) TakeCamera();
         }
 
-        private ShipPatrolUnit SelectStorySource()
+        private int SelectStorySource()
         {
-            if (testBoat == 0) return null;
-            // Actual living actors only. Include inactive entries for stable test IDs,
-            // but never let a destroyed actor trigger the event.
-            var boats = GetComponentsInChildren<ShipPatrolUnit>(true);
-            Array.Sort(boats, (a,b) => string.CompareOrdinal(a.name,b.name));
-            for (int i = 0; i < boats.Length; i++)
-                if (boats[i] && boats[i].IsAlive && (testBoat < 0 || testBoat == i+1)) return boats[i];
-            return null;
+            if (testBoat == 0 || reviewBoats == null) return -1;
+            // A circular game-event trigger, not a physical sensor or weapon range.
+            // First entry wins; if multiple zones overlap in this frame, prefer
+            // the nearest eligible actor for a readable shot.
+            float best = storyZoneRadius * storyZoneRadius;
+            int selected = -1;
+            for (int i = 0; i < reviewBoats.Length; i++)
+            {
+                var boat = reviewBoats[i];
+                if (!boat || !boat.IsAlive || usedCue[i] || (testBoat > 0 && testBoat != i+1)) continue;
+                Vector3 delta = boat.transform.position - model.transform.position; delta.y = 0f;
+                float d = delta.sqrMagnitude;
+                if (d <= best && (selected < 0 || d < best)) { selected = i; best = d; }
+            }
+            return selected;
         }
 
-        private void TickStoryCue(float fraction)
+        private void TickStoryCue(float dt)
         {
-            if (!checkedCue && fraction >= CueBeat)
+            if (!cueActive)
             {
-                checkedCue = true;
-                var boat = SelectStorySource();
-                if (boat)
-                {
-                    cueActive = true; sourceLabel = boat.name;
-                    cueOrigin = boat.transform.position;
-                    // Read a decorative node, not a ballistic launch socket.
-                    foreach (var node in boat.GetComponentsInChildren<Transform>())
-                        if (node.name == "Defensive display L") { cueOrigin = node.position; break; }
-                    EnsureCueVisual();
-                }
+                if (elapsed >= duration) return;
+                int index = SelectStorySource();
+                if (index < 0) return;
+                usedCue[index] = true;
+                var boat = reviewBoats[index];
+                cueActive = true; cueAge = 0f; sourceLabel = boat.name;
+                cueOrigin = boat.transform.position;
+                foreach (var node in boat.GetComponentsInChildren<Transform>())
+                    if (node.name == "Defensive display L") { cueOrigin = node.position; break; }
+                EnsureCueVisual();
+                if (streak) { streak.SetPosition(0, cueOrigin); streak.SetPosition(1, cueOrigin); }
+                BeginInset(boat);
+                return;
             }
-            if (!cueActive) return;
-            if (fraction >= ResolveBeat)
+            cueAge += dt;
+            if (cueAge >= Mathf.Max(.1f, cueSeconds))
             {
                 cueActive = false;
                 if (streak) streak.enabled = false;
@@ -142,16 +180,70 @@ namespace AirCombat
                 if (!invulnerable) { intercepted = true; model.SetActive(false); }
                 return;
             }
-            // A nonphysical storyboard streak: fixed normalized animation time,
-            // no velocity, aiming, collision, tracking controller or hit test.
+            // Purely decorative transition between the event's two visual beats.
             if (streak)
             {
-                float t = Mathf.InverseLerp(CueBeat, ResolveBeat, fraction);
+                float t = Mathf.Clamp01(cueAge / Mathf.Max(.1f, cueSeconds));
                 Vector3 end = model.transform.position;
                 Vector3 head = Vector3.Lerp(cueOrigin, end, t);
                 Vector3 tail = Vector3.Lerp(cueOrigin, end, Mathf.Max(0f, t-.035f));
                 streak.SetPosition(0, tail); streak.SetPosition(1, head);
                 streak.enabled = true;
+            }
+        }
+
+        private void BeginInset(ShipPatrolUnit boat)
+        {
+            insetBoat = boat; insetRemaining = InsetSeconds;
+            if (!insetCamera)
+            {
+                insetTexture = new RenderTexture(512, 288, 24) { name = "CM02 launch inset" };
+                insetTexture.Create();
+                var go = new GameObject("CM02 / launch inset camera", typeof(Camera));
+                go.transform.SetParent(transform, false);
+                insetCamera = go.GetComponent<Camera>();
+                insetCamera.CopyFrom(view);
+                insetCamera.enabled = false;
+                insetCamera.targetTexture = insetTexture;
+                insetCamera.rect = new Rect(0f, 0f, 1f, 1f);
+                insetCamera.aspect = 512f / 288f;
+                insetCamera.orthographic = true; insetCamera.orthographicSize = 23f;
+                insetCamera.nearClipPlane = .3f; insetCamera.farClipPlane = 250f;
+                insetCamera.depth = view.depth - 1f;
+                insetCamera.ResetProjectionMatrix(); insetCamera.ResetWorldToCameraMatrix();
+            }
+            if (insetCamera)
+            {
+                Vector3 center = boat.transform.position + Vector3.up * 2f;
+                Quaternion rotation = view.transform.rotation;
+                insetCamera.transform.SetPositionAndRotation(center - rotation * Vector3.forward * 90f, rotation);
+            }
+            var shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (!shader) return;
+            if (!launchFlash)
+            {
+                launchFlash = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                launchFlash.name = "CM02 / launch cue flash";
+                launchFlash.transform.SetParent(transform, false);
+                var collider = launchFlash.GetComponent<Collider>();
+                if (collider) { collider.enabled = false; Destroy(collider); }
+                var renderer = launchFlash.GetComponent<Renderer>();
+                renderer.sharedMaterial = cueMaterial;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            launchFlash.transform.position = cueOrigin;
+            launchFlash.transform.localScale = Vector3.one * 2f;
+            launchFlash.SetActive(true);
+        }
+
+        private void TickInset(float dt)
+        {
+            insetRemaining = Mathf.Max(0f, insetRemaining - dt);
+            if (launchFlash && launchFlash.activeSelf)
+            {
+                float t = Mathf.Clamp01((InsetSeconds - insetRemaining) / LaunchFlashSeconds);
+                launchFlash.transform.localScale = Vector3.one * (2f + 5f * Mathf.Sin(Mathf.PI * t));
+                if (t >= 1f) launchFlash.SetActive(false);
             }
         }
 
@@ -241,7 +333,10 @@ namespace AirCombat
         private void ResetReview()
         {
             RestoreCamera(); running = false; elapsed = 0f;
-            checkedCue = cueActive = intercepted = passed = false; flashAge = -1f;
+            cueActive = intercepted = passed = false; flashAge = -1f; cueAge = 0f;
+            reviewBoats = null; usedCue = null; insetBoat = null; insetRemaining = 0f;
+            if (insetCamera) insetCamera.enabled = false;
+            if (launchFlash) launchFlash.SetActive(false);
             if (streak) streak.enabled = false;
             if (flash) flash.SetActive(false);
             if (model) { model.SetActive(false); model.transform.SetPositionAndRotation(parkedPosition, parkedRotation); }
@@ -250,6 +345,9 @@ namespace AirCombat
         private void OnDisable() { if (running) ResetReview(); }
         private void OnDestroy()
         {
+            if (insetCamera) { insetCamera.enabled = false; insetCamera.targetTexture = null; Destroy(insetCamera.gameObject); }
+            if (insetTexture) { insetTexture.Release(); Destroy(insetTexture); }
+            if (launchFlash) Destroy(launchFlash);
             if (streak) Destroy(streak.gameObject);
             if (flash) Destroy(flash);
             if (cueMaterial) Destroy(cueMaterial);
@@ -260,6 +358,14 @@ namespace AirCombat
         {
             if (distances == null || MissionPause.IsTacticalMapPausedFor(gameObject.scene) || Event.current.type != EventType.Repaint) return;
             if (!running && launch.PatrolActive && !launch.FlightActive) return;
+            if (running && showLaunchInset && insetRemaining > 0f && insetTexture)
+            {
+                float iw = Mathf.Min(320f, Screen.width * .28f), ih = iw * 9f / 16f;
+                var box = new Rect(Screen.width - iw - 18f, 112f, iw + 8f, ih + 32f);
+                GUI.Box(box, GUIContent.none);
+                GUI.Label(new Rect(box.x + 4f, box.y + 2f, iw, 20f), "LIVE / " + sourceLabel);
+                GUI.DrawTexture(new Rect(box.x + 4f, box.y + 24f, iw, ih), insetTexture, ScaleMode.StretchToFill);
+            }
             if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
             float w = Mathf.Min(630f, Screen.width-24f);
             var r = new Rect((Screen.width-w)*.5f, 48f, w, 48f);
@@ -268,7 +374,7 @@ namespace AirCombat
             string test = testBoat < 0 ? "LIVE BOATS" : testBoat == 0 ? "NO BOATS (TEST)" : $"BOAT {testBoat} ONLY (TEST)";
             GUI.Box(r, GUIContent.none);
             GUI.Label(new Rect(r.x,r.y,r.width,24), $"CM02 | {state} | {test} | INV {(invulnerable ? "ON" : "OFF")}", label);
-            GUI.Label(new Rect(r.x,r.y+24,r.width,24), "F7 test source / F8 replay / F9 camera / F10 invulnerability / R reset", label);
+            GUI.Label(new Rect(r.x,r.y+24,r.width,24), "F6 inset / F7 source / F8 replay / F9 camera / F10 INV / R reset", label);
         }
 #endif
     }
