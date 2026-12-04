@@ -321,6 +321,63 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 003863439b0342cb9907ff6fbec70471, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AirCombat.CombatCameraRig
+--- !u!1001 &173209474
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2467370526641385047, guid: f886408a3a9ca764f9403774ba9dd411, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1565.6877
+      objectReference: {fileID: 0}
+    - target: {fileID: 2467370526641385047, guid: f886408a3a9ca764f9403774ba9dd411, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 2467370526641385047, guid: f886408a3a9ca764f9403774ba9dd411, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1067.4471
+      objectReference: {fileID: 0}
+    - target: {fileID: 2467370526641385047, guid: f886408a3a9ca764f9403774ba9dd411, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.8808591
+      objectReference: {fileID: 0}
+    - target: {fileID: 2467370526641385047, guid: f886408a3a9ca764f9403774ba9dd411, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2467370526641385047, guid: f886408a3a9ca764f9403774ba9dd411, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.4733786
+      objectReference: {fileID: 0}
+    - target: {fileID: 2467370526641385047, guid: f886408a3a9ca764f9403774ba9dd411, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2467370526641385047, guid: f886408a3a9ca764f9403774ba9dd411, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2467370526641385047, guid: f886408a3a9ca764f9403774ba9dd411, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2467370526641385047, guid: f886408a3a9ca764f9403774ba9dd411, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5223030115911277565, guid: f886408a3a9ca764f9403774ba9dd411, type: 3}
+      propertyPath: m_Name
+      value: CM02 / visual review
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f886408a3a9ca764f9403774ba9dd411, type: 3}
 --- !u!1001 &208898357
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1528,3 +1585,4 @@ SceneRoots:
   - {fileID: 697225994}
   - {fileID: 998206988}
   - {fileID: 520820351}
+  - {fileID: 173209474}
