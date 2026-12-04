@@ -49,6 +49,7 @@ namespace AirCombat
         private LaunchPose launchPose;
         private GameObject departingProp;
         private bool arrivalStaged;
+        private Vector3 arrivalVisualOffset;
         private Vector3 departureOrigin, departureDirection, smokeOrigin;
         private Quaternion departureRotation;
         private GameObject[] smoke;
@@ -272,12 +273,23 @@ namespace AirCombat
             if (!arrivalStaged)
             {
                 arrivalStaged = true;
-                prop.SetParent(model.transform, true);
-                prop.localRotation = Quaternion.Euler(0f, 90f, 0f);
+                // Stage the second shot on the same side as the actual first shot.
+                // Freeze the visual offset in world axes; CM02's yaw must not rotate it.
+                Vector3 side = departureOrigin - model.transform.position;
+                side.y = 0f;
+                if (side.sqrMagnitude < .001f)
+                {
+                    side = -departureDirection;
+                    side.y = 0f;
+                }
+                if (side.sqrMagnitude < .001f) side = Vector3.back;
+                arrivalVisualOffset = side.normalized * 68f;
+                prop.rotation = Quaternion.LookRotation(-arrivalVisualOffset, Vector3.up);
             }
             float t = Mathf.InverseLerp(startAt, resolveAt, cueAge);
-            // Fixed authored local offset, not a simulated projectile.
-            prop.localPosition = Vector3.Lerp(new Vector3(-68f, 0f, 0f), Vector3.zero, t);
+            // Screen-local cinematic cue with a fixed world-oriented offset.
+            // The unseen transition and story result remain abstract.
+            prop.position = model.transform.position + Vector3.Lerp(arrivalVisualOffset, Vector3.zero, t);
             departingProp.SetActive(true);
         }
 
@@ -322,7 +334,7 @@ namespace AirCombat
         private void StopLaunchEffects()
         {
             if (departingProp) { departingProp.SetActive(false); Destroy(departingProp); }
-            departingProp = null; arrivalStaged = false; HideSmoke();
+            departingProp = null; arrivalStaged = false; arrivalVisualOffset = Vector3.zero; HideSmoke();
         }
 
         private void RestoreLaunchVisuals()

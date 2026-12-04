@@ -1,8 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-04 | SHIP10B arrival vignette. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-04 | SHIP10C arrival visual continuity. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
+
+**SHIP10C — arrival-side correction:** user reports the arrival shot comes from the wrong direction after an otherwise accepted launch. SHIP10B used a fixed CM02-local left offset, regardless of launch location and rotating with CM02 yaw. Stage the second cinematic shot on the side of the stored departure origin; freeze its world-oriented visual offset for that vignette and clear it on reset. The hidden transition remains a cinematic cut, not continuous world-space travel. No change to cue timing, story results, PiP, boat settings or accepted launch. No installer; Unity visual review pending. Apply after SHIP10B.
 
 **SHIP10B — visual continuity:** user accepted SHIP10 launch and PiP, but CM02 appeared to explode spontaneously: the detached mesh was deleted at 2.3 s while the story event resolved at 3.2 s. Reuse the same decorative mesh in a second CM02-local arrival vignette during the final .85 s of the existing event; synchronize flash with the final animation beat. The unshown intermediate transition is cinematic, not a world-space flight or guidance simulation. Preserve the accepted launch, PiP, game-event eligibility, resolution time, F6–F10 and R/reset behavior. Missing visual references still do not alter the abstract outcome. No scene changes or installer. Unity compile and visual review pending.
 
