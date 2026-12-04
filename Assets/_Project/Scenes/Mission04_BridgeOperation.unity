@@ -1853,7 +1853,7 @@ MonoBehaviour:
   start: {x: -1557.257, y: 0, z: -1075.6581}
   end: {x: -1561.8646, y: 0, z: -1068.6945}
   runSpeed: 5.04
-  strideLength: 2.05
+  strideLength: 2.5625
   seatedHold: 1.15
 --- !u!1001 &2099622029
 PrefabInstance:

@@ -1,8 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-04 | CREW02 speed review. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-04 | CREW02 final cadence review. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
+
+**CREW02 cadence:** user requests 20% slower animation steps while retaining accepted 5.04 game units/s movement. Increase the visual cycle distance from 2.05 to 2.5625 in both the saved M04 scene and script default (frequency exactly 0.8 of previous). Run duration, boarding hold, endpoints and pose amplitudes unchanged. The coordinated arm/leg cycle slows together. No installer rerun; finish visual review and move on after confirmation.
 
 **CREW02 speed:** user requests +20% run speed; update the serialized M04 review and script default from 4.2 to 5.04 game units/s. The existing stride-length phase calculation automatically scales cadence with travel speed; boarding hold, endpoints and pose amplitudes unchanged. No installer rerun. Unity visual test pending.
 
