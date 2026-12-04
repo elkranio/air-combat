@@ -1021,6 +1021,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8444738831885795403, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
   m_PrefabInstance: {fileID: 1257360855}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1608974860
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 483437874128342454, guid: d34d5807c9c2d344ca02a08f2c8629e2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1563.1859
+      objectReference: {fileID: 0}
+    - target: {fileID: 483437874128342454, guid: d34d5807c9c2d344ca02a08f2c8629e2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 483437874128342454, guid: d34d5807c9c2d344ca02a08f2c8629e2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1065.7916
+      objectReference: {fileID: 0}
+    - target: {fileID: 483437874128342454, guid: d34d5807c9c2d344ca02a08f2c8629e2, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.8808591
+      objectReference: {fileID: 0}
+    - target: {fileID: 483437874128342454, guid: d34d5807c9c2d344ca02a08f2c8629e2, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 483437874128342454, guid: d34d5807c9c2d344ca02a08f2c8629e2, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.4733786
+      objectReference: {fileID: 0}
+    - target: {fileID: 483437874128342454, guid: d34d5807c9c2d344ca02a08f2c8629e2, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 483437874128342454, guid: d34d5807c9c2d344ca02a08f2c8629e2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 483437874128342454, guid: d34d5807c9c2d344ca02a08f2c8629e2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 483437874128342454, guid: d34d5807c9c2d344ca02a08f2c8629e2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4341995724936197461, guid: d34d5807c9c2d344ca02a08f2c8629e2, type: 3}
+      propertyPath: m_Name
+      value: TANK01 / visual review
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d34d5807c9c2d344ca02a08f2c8629e2, type: 3}
 --- !u!1 &1651632098
 GameObject:
   m_ObjectHideFlags: 0
@@ -1711,6 +1768,11 @@ MonoBehaviour:
   - {x: 1345.9243, y: -4, z: 883.4134}
   - {x: 1350, y: -4, z: 886}
   duration: 32
+  sortieLaunchDelay: 150
+  sortieVisualSeconds: 30
+  storyZoneRadius: 900
+  reviewResolveSeconds: 3.2
+  showLaunchInset: 1
 --- !u!1001 &2099622029
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1908,3 +1970,4 @@ SceneRoots:
   - {fileID: 998206988}
   - {fileID: 520820351}
   - {fileID: 173209474}
+  - {fileID: 1608974860}

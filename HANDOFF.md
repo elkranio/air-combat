@@ -1,8 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-04 | M04-TIMER01 sortie playtest. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-04 | TANK01 visual review. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
+
+**TANK01 — decorative experimental Dominion tank:** user accepted AIRFIELD02 and reports roughly 30 s faster clearance. Agreed optional objective concept: freight station on north side, three unloaded prototype vehicles, scripted crew boarding and departure, persistent burnt wrecks, no return fire; possible single Bastion and independent optional timer remain unapproved tuning. First visual-only tank model beside friendly Lynx: angular fictional mesh with separate turret group, matte olive/gray and red test markings. Run Air Combat > Missions > M04 - Install TANK01 visual review. No target, damage, collision, station, crew, departure or mission changes. Blender source and baked JSON included; Unity visual review pending.
 
 **M04-TIMER01 — timed sortie playtest:** user accepts SHIP10D visual result and asks to measure the normal mission with 150 s until CM02 launch and 30 s of nominal visual travel. Clock origin is the existing FLIGHT diagnostic (control handover, not W press); Tab pauses and R starts a fresh sortie, including Skip Takeoff. In Editor Play, the accepted scripted review starts automatically once at 150 s with live boats and no invulnerability; keeps normal player camera, existing PiP and abstract story events. HUD shows launch countdown, arrival countdown and test-only primary outcome. Parked F8 review retains its existing 32 s and debug controls, isolated from timed sortie. Both timings editable on M04Cm02FlightReview. Existing combat, event eligibility, animation and authored route unchanged. A previously committed visual event can still finish after the nominal end as before; no bridge damage, mission end/RTB, map marker or optional objective in this atom. Unity compile and playtest pending; 150+30 is provisional, not final balance.
 
