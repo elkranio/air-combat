@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -18,7 +19,7 @@ namespace AirCombat
         [SerializeField, Min(1f)] private float duration = 32f;
         [Header("Fictional review event / picture in picture")]
         [SerializeField, Min(1f)] private float storyZoneRadius = 900f;
-        [SerializeField, Min(.1f)] private float cueSeconds = 1.6f;
+        [SerializeField, Min(3.2f)] private float reviewResolveSeconds = 3.2f;
         [SerializeField] private bool showLaunchInset = true;
 
 #if UNITY_EDITOR
@@ -32,15 +33,28 @@ namespace AirCombat
         private Camera insetCamera;
         private RenderTexture insetTexture;
         private float insetRemaining;
-        private GameObject launchFlash;
-        private const float InsetSeconds = 2.5f;
-        private const float LaunchFlashSeconds = .45f;
+        // Authored local visual beats, independent of the abstract story result.
+        private const float TurnSeconds = .8f, PrepSeconds = .4f, DepartureSeconds = 1.1f;
+        private const float LaunchBeat = TurnSeconds + PrepSeconds;
+        private const float VisualEnd = LaunchBeat + DepartureSeconds;
+        private const float InsetSeconds = 3.0f;
+        private sealed class LaunchPose
+        {
+            public Transform swivel, display;
+            public Quaternion rest, facing;
+            public bool wasVisible, detached;
+        }
+        private readonly List<LaunchPose> launchPoses = new List<LaunchPose>();
+        private LaunchPose launchPose;
+        private GameObject departingProp;
+        private Vector3 departureOrigin, departureDirection, smokeOrigin;
+        private Quaternion departureRotation;
+        private GameObject[] smoke;
+        private Material smokeMaterial;
         private int testBoat = -1; // -1: actual living boats; 0: none; 1..7: isolated visual test
         private string sourceLabel = "";
-        private Vector3 cueOrigin;
-        private LineRenderer streak;
         private GameObject flash;
-        private Material cueMaterial, flashMaterial;
+        private Material flashMaterial;
         private float flashAge = -1f;
         private float elapsed;
         private Vector3 cameraOffset, parkedPosition;
@@ -163,33 +177,139 @@ namespace AirCombat
                 usedCue[index] = true;
                 var boat = reviewBoats[index];
                 cueActive = true; cueAge = 0f; sourceLabel = boat.name;
-                cueOrigin = boat.transform.position;
-                foreach (var node in boat.GetComponentsInChildren<Transform>())
-                    if (node.name == "Defensive display L") { cueOrigin = node.position; break; }
-                EnsureCueVisual();
-                if (streak) { streak.SetPosition(0, cueOrigin); streak.SetPosition(1, cueOrigin); }
+                BeginLaunchVisual(boat);
                 BeginInset(boat);
                 return;
             }
             cueAge += dt;
-            if (cueAge >= Mathf.Max(.1f, cueSeconds))
+            TickLaunchVisual();
+            if (cueAge >= Mathf.Max(3.2f, reviewResolveSeconds))
             {
                 cueActive = false;
-                if (streak) streak.enabled = false;
+                StopLaunchEffects();
                 BeginFlash();
                 if (!invulnerable) { intercepted = true; model.SetActive(false); }
+            }
+        }
+
+        private void BeginLaunchVisual(ShipPatrolUnit boat)
+        {
+            StopLaunchEffects();
+            launchPose = null;
+            var swivel = boat.transform.Find("SHIP02 armament visual/Defensive swivel");
+            var display = swivel ? swivel.Find("Defensive display L") : null;
+            var filter = display ? display.GetComponent<MeshFilter>() : null;
+            var renderer = display ? display.GetComponent<MeshRenderer>() : null;
+            if (!swivel || !display || !filter || !filter.sharedMesh || !renderer)
+            {
+                Debug.LogWarning("SHIP10: missing SHIP09 decorative hierarchy; story result unchanged.", boat);
                 return;
             }
-            // Purely decorative transition between the event's two visual beats.
-            if (streak)
+            // Cosmetic facing only: one staged pose, no tracking, lead or guidance.
+            Vector3 direction = model.transform.position - swivel.position;
+            direction.y = 0f;
+            Quaternion facing = direction.sqrMagnitude > .001f
+                ? Quaternion.Inverse(swivel.parent.rotation) * Quaternion.LookRotation(direction)
+                : swivel.localRotation;
+            launchPose = new LaunchPose { swivel = swivel, display = display, rest = swivel.localRotation,
+                facing = facing, wasVisible = display.gameObject.activeSelf };
+            launchPoses.Add(launchPose);
+        }
+
+        private void TickLaunchVisual()
+        {
+            var pose = launchPose;
+            if (pose == null) return;
+            if (pose.swivel && insetBoat && insetBoat.IsAlive)
+                pose.swivel.localRotation = Quaternion.Slerp(pose.rest, pose.facing,
+                    Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(cueAge / TurnSeconds)));
+            if (cueAge < TurnSeconds) return;
+            if (!pose.detached && pose.display && insetBoat && insetBoat.IsAlive)
             {
-                float t = Mathf.Clamp01(cueAge / Mathf.Max(.1f, cueSeconds));
-                Vector3 end = model.transform.position;
-                Vector3 head = Vector3.Lerp(cueOrigin, end, t);
-                Vector3 tail = Vector3.Lerp(cueOrigin, end, Mathf.Max(0f, t-.035f));
-                streak.SetPosition(0, tail); streak.SetPosition(1, head);
-                streak.enabled = true;
+                smokeOrigin = pose.display.position;
+                if (cueAge >= LaunchBeat)
+                {
+                    pose.detached = true;
+                    departureOrigin = pose.display.position;
+                    departureRotation = pose.display.rotation;
+                    departureDirection = departureRotation * Vector3.forward;
+                    var filter = pose.display.GetComponent<MeshFilter>();
+                    var renderer = pose.display.GetComponent<MeshRenderer>();
+                    // A mesh-only copy for a short local vignette. No projectile component.
+                    departingProp = new GameObject("SHIP10 / decorative departure", typeof(MeshFilter), typeof(MeshRenderer));
+                    departingProp.GetComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
+                    departingProp.GetComponent<MeshRenderer>().sharedMaterials = renderer.sharedMaterials;
+                    departingProp.transform.localScale = pose.display.lossyScale;
+                    departingProp.transform.SetPositionAndRotation(departureOrigin, departureRotation);
+                    pose.display.gameObject.SetActive(false);
+                }
             }
+            if ((pose.detached || (insetBoat && insetBoat.IsAlive)) && cueAge < VisualEnd)
+                TickSmoke();
+            else HideSmoke();
+            if (departingProp)
+            {
+                float t = Mathf.Clamp01((cueAge - LaunchBeat) / DepartureSeconds);
+                // Ease-in of a local animation, then leave the inset. Never steered toward CM02.
+                Vector3 travel = departureDirection * (52f * t * t) + Vector3.up * (8f * t);
+                departingProp.transform.SetPositionAndRotation(departureOrigin + travel, departureRotation);
+                if (t >= 1f) { departingProp.SetActive(false); Destroy(departingProp); departingProp = null; }
+            }
+        }
+
+        private void TickSmoke()
+        {
+            if (smoke == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Unlit");
+                if (!shader) return;
+                smokeMaterial = new Material(shader) { name = "SHIP10 placeholder smoke" };
+                smokeMaterial.SetColor("_BaseColor", new Color(.64f,.65f,.64f,1f));
+                smoke = new GameObject[4];
+                for (int i = 0; i < smoke.Length; i++)
+                {
+                    var puff = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    puff.name = "SHIP10 / smoke placeholder";
+                    var collider = puff.GetComponent<Collider>();
+                    if (collider) { collider.enabled = false; Destroy(collider); }
+                    var renderer = puff.GetComponent<Renderer>(); renderer.sharedMaterial = smokeMaterial;
+                    renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    puff.SetActive(false); smoke[i] = puff;
+                }
+            }
+            for (int i = 0; i < smoke.Length; i++)
+            {
+                float age = cueAge - TurnSeconds - i * .09f;
+                float t = Mathf.Clamp01(age / .9f);
+                var puff = smoke[i];
+                bool visible = age >= 0f && age < .9f;
+                puff.SetActive(visible);
+                if (!visible) continue;
+                puff.transform.position = smokeOrigin + new Vector3((i - 1.5f) * .8f * t, t * 2f, -i * .5f * t);
+                puff.transform.localScale = Vector3.one * Mathf.Max(.05f, (1f + 4f * t) * (1f - t));
+            }
+        }
+
+        private void HideSmoke()
+        {
+            if (smoke != null) foreach (var puff in smoke) if (puff) puff.SetActive(false);
+        }
+
+        private void StopLaunchEffects()
+        {
+            if (departingProp) { departingProp.SetActive(false); Destroy(departingProp); }
+            departingProp = null; HideSmoke();
+        }
+
+        private void RestoreLaunchVisuals()
+        {
+            StopLaunchEffects();
+            foreach (var pose in launchPoses)
+            {
+                if (pose.swivel) pose.swivel.localRotation = pose.rest;
+                if (pose.display) pose.display.gameObject.SetActive(pose.wasVisible);
+            }
+            launchPoses.Clear(); launchPose = null;
         }
 
         private void BeginInset(ShipPatrolUnit boat)
@@ -218,49 +338,11 @@ namespace AirCombat
                 Quaternion rotation = view.transform.rotation;
                 insetCamera.transform.SetPositionAndRotation(center - rotation * Vector3.forward * 90f, rotation);
             }
-            var shader = Shader.Find("Universal Render Pipeline/Unlit");
-            if (!shader) return;
-            if (!launchFlash)
-            {
-                launchFlash = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                launchFlash.name = "CM02 / launch cue flash";
-                launchFlash.transform.SetParent(transform, false);
-                var collider = launchFlash.GetComponent<Collider>();
-                if (collider) { collider.enabled = false; Destroy(collider); }
-                var renderer = launchFlash.GetComponent<Renderer>();
-                renderer.sharedMaterial = cueMaterial;
-                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            }
-            launchFlash.transform.position = cueOrigin;
-            launchFlash.transform.localScale = Vector3.one * 2f;
-            launchFlash.SetActive(true);
         }
 
         private void TickInset(float dt)
         {
             insetRemaining = Mathf.Max(0f, insetRemaining - dt);
-            if (launchFlash && launchFlash.activeSelf)
-            {
-                float t = Mathf.Clamp01((InsetSeconds - insetRemaining) / LaunchFlashSeconds);
-                launchFlash.transform.localScale = Vector3.one * (2f + 5f * Mathf.Sin(Mathf.PI * t));
-                if (t >= 1f) launchFlash.SetActive(false);
-            }
-        }
-
-        private void EnsureCueVisual()
-        {
-            if (streak) return;
-            var shader = Shader.Find("Universal Render Pipeline/Unlit");
-            if (!shader) return; // Missing FX cannot alter the story outcome.
-            cueMaterial = new Material(shader) { name = "CM02 storyboard streak" };
-            cueMaterial.SetColor("_BaseColor", new Color(1f,.83f,.32f,1f));
-            var go = new GameObject("CM02 / storyboard streak", typeof(LineRenderer));
-            go.transform.SetParent(transform,false);
-            streak = go.GetComponent<LineRenderer>();
-            streak.sharedMaterial = cueMaterial; streak.useWorldSpace = true;
-            streak.positionCount = 2; streak.startWidth = .4f; streak.endWidth = 1.1f;
-            streak.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            streak.receiveShadows = false; streak.enabled = false;
         }
 
         private void BeginFlash()
@@ -336,8 +418,7 @@ namespace AirCombat
             cueActive = intercepted = passed = false; flashAge = -1f; cueAge = 0f;
             reviewBoats = null; usedCue = null; insetBoat = null; insetRemaining = 0f;
             if (insetCamera) insetCamera.enabled = false;
-            if (launchFlash) launchFlash.SetActive(false);
-            if (streak) streak.enabled = false;
+            RestoreLaunchVisuals();
             if (flash) flash.SetActive(false);
             if (model) { model.SetActive(false); model.transform.SetPositionAndRotation(parkedPosition, parkedRotation); }
         }
@@ -347,10 +428,10 @@ namespace AirCombat
         {
             if (insetCamera) { insetCamera.enabled = false; insetCamera.targetTexture = null; Destroy(insetCamera.gameObject); }
             if (insetTexture) { insetTexture.Release(); Destroy(insetTexture); }
-            if (launchFlash) Destroy(launchFlash);
-            if (streak) Destroy(streak.gameObject);
+            RestoreLaunchVisuals();
+            if (smoke != null) foreach (var puff in smoke) if (puff) Destroy(puff);
+            if (smokeMaterial) Destroy(smokeMaterial);
             if (flash) Destroy(flash);
-            if (cueMaterial) Destroy(cueMaterial);
             if (flashMaterial) Destroy(flashMaterial);
         }
 
@@ -370,7 +451,8 @@ namespace AirCombat
             float w = Mathf.Min(630f, Screen.width-24f);
             var r = new Rect((Screen.width-w)*.5f, 48f, w, 48f);
             string state = intercepted ? "INTERCEPTED (REVIEW)" : passed ? "PASSED (REVIEW)" :
-                cueActive ? "STORY CUE: " + sourceLabel : running ? $"{elapsed:F1} / {duration:F0}s" : "READY";
+                cueActive ? (cueAge < TurnSeconds ? "TURN / " : cueAge < LaunchBeat ? "PREP / " :
+                    cueAge < VisualEnd ? "DEPARTURE / " : "STORY CUE / ") + sourceLabel : running ? $"{elapsed:F1} / {duration:F0}s" : "READY";
             string test = testBoat < 0 ? "LIVE BOATS" : testBoat == 0 ? "NO BOATS (TEST)" : $"BOAT {testBoat} ONLY (TEST)";
             GUI.Box(r, GUIContent.none);
             GUI.Label(new Rect(r.x,r.y,r.width,24), $"CM02 | {state} | {test} | INV {(invulnerable ? "ON" : "OFF")}", label);
