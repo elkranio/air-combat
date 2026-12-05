@@ -23,11 +23,18 @@ namespace AirCombat
         private DemoPilot demo;
         private AirshowFlightLab lab;
         private AirshowCourse course;
+        private AirshowExhibition exhibition;
         [Header("AIRSHOW06A course build (next F9/F10)")]
         [SerializeField, Range(4f, 35f)] private float courseHalfWidth = 12f;
         [SerializeField, Range(12f, 80f)] private float courseGateSpacing = 28f;
         [SerializeField, Range(0f, 4f)] private float courseEdgeTolerance = 1.5f;
         [SerializeField, Range(1f, 6f)] private float courseOutsideTimeMultiplier = 3f;
+        [Header("AIRSHOW06B exhibition (next F9)")]
+        [SerializeField, Range(2f, 10f)] private float balloonRadius = 5.5f;
+        [SerializeField, Range(15f, 60f)] private float railgunAimLength = 36f;
+        [SerializeField, Range(60f, 200f)] private float railgunRange = 135f;
+        [SerializeField, Range(.25f, 5f)] private float railgunCooldown = 2f;
+        [SerializeField, Range(0f, 5f)] private float balloonTimeBonus = 2f;
         private Vector3 spawn;
         private Quaternion spawnRotation;
         private ArcadeCameraFollow follow;
@@ -56,7 +63,7 @@ namespace AirCombat
             }
         }
 
-        public string DebugStatus => "AIRSHOW06A / " + InputLabel;
+        public string DebugStatus => "AIRSHOW06B / " + InputLabel;
         private string InputLabel => course != null ? "COURSE / KEYBOARD" : lab != null && lab.OwnsClock ? "RUN / " + lab.Status :
             lab != null && lab.Recording ? "RECORDING" : !flight || flight.InputSource == null ? "KEYBOARD" :
             flight.InputSource == demo ? "DEMO PILOT" : "SCRIPT";
@@ -156,6 +163,17 @@ namespace AirCombat
             catch (Exception ex) { lab.Cancel(); Debug.LogException(ex, this); }
         }
 
+        private void LateUpdate()
+        {
+            if (exhibition == null || !flight || !flight.isActiveAndEnabled ||
+                MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            var mouse = Mouse.current;
+            var keyboard = Keyboard.current;
+            bool fire = Application.isFocused && mouse != null && mouse.leftButton.wasPressedThisFrame &&
+                (keyboard == null || !keyboard.rKey.wasPressedThisFrame);
+            exhibition.Tick(fire);
+        }
+
         private void ResetToStart()
         {
             flight.transform.SetPositionAndRotation(spawn, spawnRotation);
@@ -165,6 +183,7 @@ namespace AirCombat
 
         private void ClearCourse()
         {
+            exhibition?.Dispose(); exhibition = null;
             course?.Dispose(); course = null;
         }
 
@@ -178,7 +197,14 @@ namespace AirCombat
             ResetToStart();
             course = new AirshowCourse(transform, flight, result, courseHalfWidth, courseGateSpacing,
                 courseEdgeTolerance, courseOutsideTimeMultiplier);
-            Debug.Log("AIRSHOW06A: built course from " + input);
+            try
+            {
+                exhibition = AirshowExhibition.TryCreate(transform, flight, course, result.inputHash,
+                    balloonRadius, railgunAimLength, railgunRange, railgunCooldown, balloonTimeBonus);
+            }
+            catch { ClearCourse(); throw; }
+            Debug.Log("AIRSHOW06B: built course from " + input +
+                (exhibition != null ? " / exhibition active" : " / no matching balloon layout"));
         }
 
         private void BeginRun(string input, string output, AirshowRunResult expected)
@@ -221,6 +247,7 @@ namespace AirCombat
             fuel.enabled = true;
             flight.enabled = true;
             course?.Restart();
+            exhibition?.Restart();
         }
 
         public void SetAltitude(float altitude) { } // No separate altitude lab controls.
@@ -276,7 +303,7 @@ namespace AirCombat
             if (!flight || !fuel || Event.current.type != EventType.Repaint) return;
             if (label == null)
                 label = new GUIStyle(GUI.skin.label) { fontSize = 14, normal = { textColor = Color.white } };
-            GUI.Box(new Rect(12f, 12f, 490f, course != null ? 174f : 134f), GUIContent.none);
+            GUI.Box(new Rect(12f, 12f, 490f, course != null ? 194f : 134f), GUIContent.none);
             GUI.Label(new Rect(20f, 17f, 440f, 22f), "AIRSHOW / " + InputLabel, label);
             string mode = fuel.IsActive ? "BOOST" : fuel.IsManeuvering ? "MANEUVER" : "CRUISE";
             GUI.Label(new Rect(20f, 38f, 344f, 22f), $"{mode}  |  SPEED {flight.CurrentSpeed:F0}  |  FUEL {fuel.Charge01:P0}", label);
@@ -286,7 +313,12 @@ namespace AirCombat
             if (course != null && course.Outside) label.normal.textColor = new Color(1f, .32f, .25f);
             GUI.Label(new Rect(20f, 119f, 470f, 20f), course != null ? course.Status : $"{lab?.Status}  |  {lab?.Elapsed:F2}s", label);
             label.normal.textColor = Color.white;
-            if (course != null) GUI.Label(new Rect(20f, 139f, 470f, 20f), course.Guidance, label);
+            if (course != null)
+            {
+                GUI.Label(new Rect(20f, 139f, 470f, 20f), course.Guidance, label);
+                GUI.Label(new Rect(20f, 159f, 470f, 20f), exhibition != null
+                    ? "LMB | " + exhibition.Status : "Balloon layout: Staircase reference only", label);
+            }
         }
 
         private void OnDisable() { ClearCourse(); StopDemo(); lab?.Cancel(); }

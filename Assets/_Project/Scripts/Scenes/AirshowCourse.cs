@@ -44,13 +44,19 @@ namespace AirCombat
         private readonly LineRenderer[] markers = new LineRenderer[5];
         private Vector3 previous;
         private int next, hits, misses;
-        private double elapsed, outsideElapsed;
+        private double elapsed, outsideElapsed, bonusSeconds;
         private bool disposed;
         internal bool Complete => next >= data.gates.Length;
         internal bool Outside { get; private set; }
         internal float ActualTime => (float)elapsed;
         internal float OutsideSeconds => (float)outsideElapsed;
-        internal float AdjustedTime => (float)(elapsed + outsideElapsed * (data.outsideTimeMultiplier - 1f));
+        internal float AdjustedTime => Mathf.Max(0f, (float)(elapsed + outsideElapsed * (data.outsideTimeMultiplier - 1f) - bonusSeconds));
+        internal bool TryAwardTimeBonus(float seconds)
+        {
+            if (Complete || disposed || !AirshowFlightRun.Finite(seconds) || seconds < 0f) return false;
+            bonusSeconds += seconds;
+            return true;
+        }
         internal string Status => $"{(Complete ? "FINISH" : "COURSE")} | {next}/{data.gates.Length} | TIME {AdjustedTime:F2}s" +
             (Outside ? $"  OUT x{data.outsideTimeMultiplier:0.##}" : "");
         internal string Guidance
@@ -160,7 +166,7 @@ namespace AirCombat
         internal void Restart()
         {
             next = hits = misses = 0;
-            elapsed = outsideElapsed = 0;
+            elapsed = outsideElapsed = bonusSeconds = 0;
             Outside = false;
             previous = flight.transform.position; RefreshVisuals();
         }
@@ -248,7 +254,7 @@ namespace AirCombat
             if (live && changed) RefreshVisuals();
             else if (live && wasOutside != Outside) RefreshColors();
             if (live && Complete)
-                Debug.Log($"AIRSHOW06A-FIX: {Status} | actual {ActualTime:F2}s | outside {OutsideSeconds:F2}s | near misses {misses}");
+                Debug.Log($"AIRSHOW06A-FIX: {Status} | actual {ActualTime:F2}s | outside {OutsideSeconds:F2}s | bonus {bonusSeconds:F2}s | near misses {misses}");
         }
 
         private void RefreshVisuals()
