@@ -197,8 +197,23 @@ namespace AirCombat
             if (!ready || defeated || !health.IsAlive || Time.deltaTime <= 0f || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
             if (launch)
             {
+                // Only attempt recovery after control was handed over in an
+                // earlier frame; never capture on the takeoff handover frame.
+                bool wasFlying = launch.FlightActive;
                 launch.TickLaunch(Time.deltaTime);
                 if (!launch.FlightActive) return;
+                if (wasFlying && launch.TryLanding(boats.Count > 0 && destroyed == boats.Count, Time.deltaTime))
+                {
+                    jdam.CeaseFire(Time.time); jdam.CancelProjectiles();
+                    if (bomb) { bomb.CeaseFire(Time.time); bomb.CancelProjectiles(); }
+                    boost.Tick(false, 0f);
+                    ClearPlayerRounds(); ClearRockets();
+                    if (scramble) scramble.Clear();
+                    if (defense) defense.Stop();
+                    // Keep the story review and station state intact. The primary
+                    // timer continues even after the aircraft is on the runway.
+                    return;
+                }
             }
             if (defense) defense.Arm();
             rockets.RemoveAll(r => r == null);

@@ -198,8 +198,11 @@ namespace AirCombat
                 { BeginPuff(rockPoint); return false; }
                 if (!float.IsPositiveInfinity(nearest))
                 {
-                    if (target != null && closest.collider.GetComponentInParent<PlayerHitPoints>() == target &&
-                        target.ApplyDamage(closest.point, damage)) onHit?.Invoke();
+                    // The designated player controls the existing flight animation,
+                    // not damage eligibility. An intercepting aircraft takes the hit.
+                    var receiver = closest.collider.GetComponentInParent<AirDamageableTarget>();
+                    if (receiver && receiver.isActiveAndEnabled && receiver.IsAlive &&
+                        receiver.ApplyDamage(closest.point, damage)) onHit?.Invoke();
                     BeginPuff(closest.point); return false;
                 }
             }

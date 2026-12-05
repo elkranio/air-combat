@@ -103,14 +103,14 @@ namespace AirCombat
             }
             var keys = Application.isFocused ? Keyboard.current : null;
             if ((!timedReview && keys != null && keys.rKey.wasPressedThisFrame) ||
-                (running && airborneReview && !launch.FlightActive) ||
-                (!launch.FlightActive && (launch.PatrolActive || (keys != null && keys.wKey.wasPressedThisFrame))))
+                (running && airborneReview && !launch.SortieActive) ||
+                (!launch.SortieActive && (launch.PatrolActive || (keys != null && keys.wKey.wasPressedThisFrame))))
             { if (running) ResetReview(); return; }
             if (MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
             if (keys != null && keys.f6Key.wasPressedThisFrame) showLaunchInset = !showLaunchInset;
-            if (launch.FlightActive)
+            if (launch.SortieActive)
             {
-                // Reuse the sortie clock rather than starting an independent countdown.
+                // Reuse the sortie clock, including recovery before story resolution.
                 if (!running && launch.FlightElapsed >= Mathf.Max(0f, sortieLaunchDelay))
                 {
                     BeginReview(true);
@@ -142,6 +142,7 @@ namespace AirCombat
                 Pose(elapsed / VisualDuration);
                 TickStoryCue(step);
                 if (!intercepted && !cueActive && elapsed >= VisualDuration) passed = true;
+                if (timedReview && (intercepted || passed)) insetRemaining = InsetSeconds;
             }
             TickFlash(dt);
             TickInset(dt);
@@ -151,7 +152,7 @@ namespace AirCombat
         {
             if (!running) return;
             // Launch transitions happen in the encounter's LateUpdate.
-            if ((!airborneReview && launch.PatrolActive) || (airborneReview && !launch.FlightActive))
+            if ((!airborneReview && launch.PatrolActive) || (airborneReview && !launch.SortieActive))
             { ResetReview(); return; }
             bool paused = MissionPause.IsTacticalMapPausedFor(gameObject.scene);
             if (cameraOwned && view && model && !paused)
@@ -163,8 +164,16 @@ namespace AirCombat
             }
             if (insetCamera)
             {
-                insetCamera.enabled = !paused && showLaunchInset && insetRemaining > 0f;
-                if (insetCamera.enabled && insetBoat && insetBoat.IsAlive)
+                insetCamera.enabled = !paused && showLaunchInset && InsetVisible;
+                if (insetCamera.enabled && timedReview && model)
+                {
+                    // Track the decorative Flamingo, even when hidden for the
+                    // terminal flash. Keep the main pilot view untouched.
+                    Vector3 center = model.transform.position;
+                    Quaternion rotation = view.transform.rotation;
+                    insetCamera.transform.SetPositionAndRotation(center - rotation * Vector3.forward * 120f, rotation);
+                }
+                else if (insetCamera.enabled && insetBoat && insetBoat.IsAlive)
                 {
                     Vector3 center = insetBoat.transform.position + Vector3.up * 2f;
                     Quaternion rotation = view.transform.rotation;
@@ -182,7 +191,7 @@ namespace AirCombat
                 // The actual sortie always uses normal game rules, not parked debug modes.
                 testBoat = -1; invulnerable = false;
             }
-            elapsed = 0f; running = true; airborneReview = launch.FlightActive;
+            elapsed = 0f; running = true; airborneReview = launch.SortieActive;
             cueActive = intercepted = passed = false;
             sourceLabel = ""; cueAge = 0f;
             // Stable IDs across this run; never allow a dead boat to start a cue.
@@ -190,6 +199,12 @@ namespace AirCombat
             Array.Sort(reviewBoats, (a,b) => string.CompareOrdinal(a.name,b.name));
             usedCue = new bool[reviewBoats.Length];
             Pose(0f); model.SetActive(true);
+            if (timedReview)
+            {
+                EnsureInset();
+                insetCamera.orthographicSize = 45f;
+                insetRemaining = 0f;
+            }
             if (!airborneReview) TakeCamera();
         }
 
@@ -394,9 +409,10 @@ namespace AirCombat
             launchPoses.Clear(); launchPose = null;
         }
 
-        private void BeginInset(ShipPatrolUnit boat)
+        private bool InsetVisible => running && (timedReview ? (!intercepted && !passed) || insetRemaining > 0f : insetRemaining > 0f);
+
+        private void EnsureInset()
         {
-            insetBoat = boat; insetRemaining = InsetSeconds;
             if (!insetCamera)
             {
                 insetTexture = new RenderTexture(512, 288, 24) { name = "CM02 launch inset" };
@@ -414,8 +430,18 @@ namespace AirCombat
                 insetCamera.depth = view.depth - 1f;
                 insetCamera.ResetProjectionMatrix(); insetCamera.ResetWorldToCameraMatrix();
             }
+        }
+
+        private void BeginInset(ShipPatrolUnit boat)
+        {
+            // The authored boat animation still needs its source reference.
+            insetBoat = boat;
+            if (timedReview) return;
+            EnsureInset();
+            insetRemaining = InsetSeconds;
             if (insetCamera)
             {
+                insetCamera.orthographicSize = 23f;
                 Vector3 center = boat.transform.position + Vector3.up * 2f;
                 Quaternion rotation = view.transform.rotation;
                 insetCamera.transform.SetPositionAndRotation(center - rotation * Vector3.forward * 90f, rotation);
@@ -528,16 +554,17 @@ namespace AirCombat
         {
             if (distances == null || MissionPause.IsTacticalMapPausedFor(gameObject.scene) || Event.current.type != EventType.Repaint) return;
             if (!running && launch.PatrolActive && !launch.FlightActive) return;
-            if (running && showLaunchInset && insetRemaining > 0f && insetTexture)
+            if (showLaunchInset && InsetVisible && insetTexture)
             {
                 float iw = Mathf.Min(320f, Screen.width * .28f), ih = iw * 9f / 16f;
                 var box = new Rect(Screen.width - iw - 18f, 112f, iw + 8f, ih + 32f);
                 GUI.Box(box, GUIContent.none);
-                GUI.Label(new Rect(box.x + 4f, box.y + 2f, iw, 20f), "LIVE / " + sourceLabel);
+                string insetLabel = timedReview ? (intercepted ? "FLAMINGO / LOST" : passed ? "FLAMINGO / ARRIVED" : "LIVE / FLAMINGO") : "LIVE / " + sourceLabel;
+                GUI.Label(new Rect(box.x + 4f, box.y + 2f, iw, 20f), insetLabel);
                 GUI.DrawTexture(new Rect(box.x + 4f, box.y + 24f, iw, ih), insetTexture, ScaleMode.StretchToFill);
             }
             if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
-            if (launch.FlightActive)
+            if (launch.SortieActive)
             {
                 float width = Mathf.Min(500f, Screen.width - 24f);
                 var missionBox = new Rect((Screen.width-width)*.5f, 48f, width, 34f);
