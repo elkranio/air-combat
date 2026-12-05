@@ -19,6 +19,8 @@ namespace AirCombat
         [SerializeField, Min(1f)] private float detectionRange = 210f;
         [SerializeField, Min(.1f)] private float cooldown = 2.5f;
         [SerializeField] private ShipRocketSettings rocketSettings = new ShipRocketSettings();
+        [Header("BOMB01 review loadout")]
+        [SerializeField] private bool useGuidedBombForReview; // Set before Play to compare JDAM09.
         [Header("Unchanged JDAM sandbox defaults")]
         [SerializeField] private JdamSettings jdamSettings = new JdamSettings();
 
@@ -33,6 +35,7 @@ namespace AirCombat
         private CombatHitFeedback feedback;
         private TargetingCursor cursor;
         private JdamLauncher jdam;
+        private ArcadeBombLauncher bomb;
         private M04AirfieldLaunch launch;
         private M04Scramble scramble;
         private M04BastionDefense defense;
@@ -43,7 +46,7 @@ namespace AirCombat
         private int shots, hits, destroyed;
         private float patrolTravel;
 
-        public string DebugStatus => $"SHIP07 | MOVE {patrolTravel:F0} | BOATS {boats.Count - destroyed}/{boats.Count} | AA {shots}/{hits} | {jdam?.Status}";
+        public string DebugStatus => $"SHIP07 | MOVE {patrolTravel:F0} | BOATS {boats.Count - destroyed}/{boats.Count} | AA {shots}/{hits} | {(bomb ? bomb.Status : jdam?.Status)}";
 
         public void Configure(GameObject prefab, Collider ground, ShipPatrolRoute[] patrols)
         { boatPrefab = prefab; groundMesh = ground; routes = patrols; }
@@ -76,7 +79,15 @@ namespace AirCombat
             if (!jdam.Bind(player, camera, cursor, feedback, jdamSettings))
             { Debug.LogError("SHIP05: JDAM binding failed.", this); return; }
             jdam.SetTrialGroundMesh(groundMesh);
-            trigger.ConfigureDualSlots(jdam);
+            // Keep the existing JDAM registry for encounter/target reset, but
+            // equip only one secondary. No scene/prefab regeneration required.
+            if (!useGuidedBombForReview)
+            {
+                bomb = gameObject.AddComponent<ArcadeBombLauncher>();
+                if (!bomb.Bind(flight, trigger, groundMesh, feedback))
+                { Debug.LogError("BOMB01: bomb binding failed.", this); return; }
+            }
+            trigger.ConfigureDualSlots(bomb ? (MonoBehaviour)bomb : jdam);
             rocketHull = new Material(lit) { name = "SHIP05 rocket body / runtime" };
             rocketHull.SetColor("_BaseColor", new Color(.52f, .59f, .57f));
             rocketHull.SetFloat("_Smoothness", .08f);
@@ -104,6 +115,7 @@ namespace AirCombat
             ready = false; defeated = false;
             if (defense) defense.Stop();
             jdam.ResetTrial();
+            if (bomb) bomb.ResetTrial();
             ClearRockets(); ClearBoats(); ClearPlayerRounds();
             if (scramble) scramble.Clear();
             feedback.ResetEffects();
@@ -148,6 +160,7 @@ namespace AirCombat
                 defeated = true;
                 if (launch) launch.Fail();
                 jdam.CeaseFire(Time.time); jdam.CancelProjectiles();
+                if (bomb) { bomb.CeaseFire(Time.time); bomb.CancelProjectiles(); }
                 trigger.enabled = false;
                 feedback.SpawnWreck(health, flight.CurrentSpeed);
                 flight.enabled = false; boost.Tick(false, 0f);
@@ -171,10 +184,10 @@ namespace AirCombat
                 patrolTravel += Vector3.Distance(before, boat.transform.position);
             }
             // Move station actors before syncing their target colliders and
-            // ticking the existing JDAM projectile hit tests.
+            // ticking the selected secondary projectile hit tests.
             if (station) station.Tick(dt);
             Physics.SyncTransforms();
-            jdam.TickProjectiles(dt);
+            if (bomb) bomb.TickProjectiles(dt); else jdam.TickProjectiles(dt);
             if (defense) defense.Tick();
             if (scramble && (!launch || launch.FlightActive)) scramble.Tick(dt);
         }
@@ -230,6 +243,7 @@ namespace AirCombat
         {
             ready = false;
             if (jdam) { jdam.CeaseFire(Time.time); jdam.CancelProjectiles(); }
+            if (bomb) { bomb.CeaseFire(Time.time); bomb.CancelProjectiles(); }
             ClearRockets(); ClearBoats();
             if (scramble) scramble.Clear();
             if (defense) defense.Stop();

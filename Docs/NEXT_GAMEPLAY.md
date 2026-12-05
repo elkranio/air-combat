@@ -1,16 +1,22 @@
 # Next gameplay passes — design queue
 
-2026-12-03 | M01–M03 base gameplay accepted. JDAM, Viper and Jackal sandbox baseline good enough; next active work is M04. Future ideas are not implemented commitments.
+2026-12-05 | M01–M03 base gameplay accepted. M04 is active; BOMB01 is the next weapon feel review. Future ideas are not implemented commitments.
 
 ## JDAM — sandbox baseline
 
-Free cursor acquisition, release-angle consequences, dedicated fictional arcade round. JDAM05 balance retained; rejected JDAM06 warning removed in CLEAN-JDAM07. AC01 + JDAM is the current M04 trial loadout. See [JDAM](JDAM01.md). Do not retune existing AAM/NURS during M04 assembly.
+JDAM09 is retained as a comparison and sandbox weapon, not the default M04 secondary. The user rejected its feel even after the visual arc pass. See [JDAM](JDAM01.md). Do not retune existing AAM/NURS during M04 assembly.
+
+## Parked weapon / mission ideas (2026-12-05)
+
+- JDAM multi-designation: retain one to four distinct game targets in a common provisional ~30 s window starting at the first completed lock. Further locks do not refresh it. A single release spends the queued shots, each on its designated game actor. Intended to reward planning and a good approach; expiry, range, individual lost targets and reload balance are undecided. Not implemented.
+- Canyon skill course: a short timed flight with targets in side openings. Try tossing BOMB01 to either side during powered turns; slower alignment remains possible but costs time. Only pursue after the ordinary bomb feels good. No course implemented.
+- Optional protect-the-agent task: one hostile-looking enemy fighter/interceptor is secretly allied and attacks the player convincingly. Player must evade without destroying it until mission completion/return; it breaks pursuit before the friendly defense area. Killing it fails only the optional objective, not the main mission. Preserve normal enemy threat and avoid compulsory AI wingmen. Story, UI and exact outcome rules deferred.
 
 ## M04 — fictional railway bridge operation
 
-See [M04 — current mission and agreed design](MISSION_04.md). Seven patrol boats, six Jackals, four Bastions, AC01 + JDAM and both airfields accepted. The timed editor review uses a provisional 150 s countdown and 30 s nominal visual travel; the real primary lifecycle and train/bridge set piece remain pending. Keep the existing combat tuning. The agreed optional station layout is documented in [station sketch](M04_STATION_LAYOUT01.webp).
+See [M04 — current mission and agreed design](MISSION_04.md). Seven patrol boats, six Jackals, six Bastions including the station pair, both airfields and the station/evacuation blockout are installed. BOMB01 temporarily replaces JDAM in M04; JDAM comparison remains available. The timed editor review uses a provisional 150 s countdown and 30 s nominal visual travel; the real primary lifecycle and train/bridge set piece remain pending. Keep the existing combat tuning. The agreed optional station layout is documented in [station sketch](M04_STATION_LAYOUT01.webp).
 
-Next: CREW03/TANK02 parked vignette, station/rail layout, station slice and optional lifecycle; then primary lifecycle, bridge blockout, RTB/results, full sortie balance, train/set piece and polish. Follow the authoritative M04 atom table. GAMEPAD01 follows M04 gameplay. No permanent AI wingmen.
+Next: BOMB01 feel review, optional lifecycle, full rail link; then primary lifecycle, bridge blockout, RTB/results, full sortie balance, train/set piece and polish. Follow the authoritative M04 atom table. GAMEPAD01 follows M04 gameplay. No permanent AI wingmen.
 
 ## Optional base training — future
 
