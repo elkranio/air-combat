@@ -22,6 +22,7 @@ Candidate visual course: physical inflatable pylons, floating gate pairs and che
 | AIRSHOW06A | Spatial-only progress and continuous outside-time penalty, red corridor/HUD accepted by user. FIX removes chained recovery skips; user reports the jump appears fixed. |
 | AIRSHOW06B | Combined Staircase and eight balloon targets; exhibition railgun (first pass hitscan), cooldown, short aim line, hit feedback and time bonus. Implemented; local review pending. |
 | AIRSHOW06C | Tune combined time challenge, useful boost opportunities and the character's optional record. No medals. Not implemented. |
+| AIRSHOW07 | Four corridor presentation prototypes in the existing Staircase sandbox. Compare them with the original during the same flight. Manual selection pending. |
 | Later | Colored Trident smoke, polished balloons/confetti, physical show markers, scenery and crowd, service transport rendezvous/docking/drop, combat phase and final mission lifecycle. |
 
 GAMEPAD01 remains required, but no longer blocks M05 prototype work. The free-flight lab is a possible analog-control test bed. No controller changes in AIRSHOW01.
@@ -108,6 +109,39 @@ LMB pressed (not held auto-fire) fires a single yaw-aligned hitscan from the cen
 Adjusted time = actual elapsed + outside elapsed * (outside multiplier - 1) - balloon time bonuses (2 s each by default). Display is clamped at zero without discarding credit. The timer, gate order and penalty from 06A-FIX are otherwise unchanged. The HUD shows balloons hit, earned time credit and ready/reload/hit/miss. Finish freezes the time and disables the exhibition visuals/shots. R resets all eight targets, cooldown, effects and credit along with the course; F11 and F4–F8 dispose of the exhibition, and rebuilding loads fresh targets only for matching commands. No shared flight, camera, weapons or campaign changes.
 
 Local gate: F9 Staircase, inspect the first balloon at the turn exit, verify a shot along its centre hits and a visible near miss does not, confirm a held button does not repeat and cooldown is about 2 actual seconds even outside, confirm a hit subtracts exactly 2 s of credit once, test R and F11, finish and confirm the result freezes. Check F10/other candidates are still target-free. Test visibility, radius and sight length before tuning. Unity compile, particle appearance and combined gameplay remain local review gates.
+
+## AIRSHOW07 — сравнение виртуальных коридоров
+
+Откройте существующий AirshowSandbox через **Air Combat > Sandbox > Airshow** и нажмите **Play**. **F9** загружает текущего кандидата. Если в `Library/AirshowRuns/candidate.json` лежит другая трасса, скопируйте туда `Tools/Airshow/AIRSHOW05/03-staircase/reference.json`.
+
+| Управление | Действие |
+| --- | --- |
+| **F12** | Цикл **Original → A → B → C → D → Original**. Режим отображается в строке коридора. Переключение доступно в ручном полёте и во время воспроизведения. |
+| **Shift+F8** | Эталонный полёт текущего кандидата с его коридором и шариками при совпадении хеша Staircase. Прицел виден, выстрелы во время воспроизведения отключены. Телеметрия сохраняется в `Library/AirshowRuns/course-replay-result.json`. |
+| **F8** | Обычное воспроизведение кандидата в свободном полёте. |
+| **R / F11** | Повторить курс вручную с выбранным стилем / снять курс и вернуться к свободному полёту. Стиль сохраняется до выхода из Play Mode. |
+
+- **A · Holographic Ribbon** — прозрачные ленты вдоль краёв, тонкие светлые кромки и шевроны по обе стороны от линии прицела.
+- **B · Floating Beacons** — пары парящих ромбов с более крупными маяками у ворот. Там, где узкий поворот поглощает внутреннюю кромку, несколько одиночных маячков очерчивают внешнюю дугу.
+- **C · Energy Corridor** — вертикальные полупрозрачные стенки высотой около 5 ед. с градиентом к верхнему краю и слабой волной яркости.
+- **D · Aviation HUD** — светлые штрихи и угловые скобы, привязанные к трассе в мире игры.
+
+В новых режимах видны текущая секция и до четырёх следующих, дальние показаны слабее. Новая секция плавно проявляется. Предыдущая затухает не дольше 0,16 с, а на финише коридор скрывается. Янтарные метки обозначают текущие ворота. Когда расчёт курса отмечает выход, коридор и строка времени краснеют. При возвращении в текущую секцию восстанавливаются обычные цвета.
+
+Новые границы строятся по тем же отсчётам центральной линии и эффективной полуширине, которые использует курс. Они визуально стыкуют ближайшие секции. Штраф продолжает рассчитываться только по активной секции, поэтому соседняя видимая ветка сама по себе штраф не снимает. Небольшой вертикальный сдвиг разметки оставляет отдельный слой для Lynx, шариков и короткой линии прицела. В Original сохранены исходные линии на номинальной ширине.
+
+### Скриншоты Staircase
+
+Каждое сравнение снято с игровой камеры в одном состоянии полёта, с одинаковыми положением Lynx, курсом и масштабом. В подборках показан вывод камеры. Служебная панель песочницы видна в Play Mode.
+
+- [Смена направления на связке, 20,48 с](AIRSHOW07/staircase-reversal.png)
+- [Выход на B5, 21,67 с](AIRSHOW07/staircase-balloon.png)
+- [Длинный разворот перед B8, 35,41 с](AIRSHOW07/staircase-long-turn.png)
+- [Красная индикация при отклонении от первого участка](AIRSHOW07/staircase-outside.png)
+
+В Unity 6000.6.10f1 с D3D11 воспроизведение прошло 93/93 ворот за 40,0451 с с нулевым временем вне коридора. Экспорт геометрии совпал побайтно с исходным курсом, телеметрия совпала с прогоном до изменений. При смене режимов проверены положение самолёта и камеры, номер ворот, фактическое и скорректированное время и состояние выставки. Отдельное отклонение показало красный цвет и рост скорректированного времени. Вызов штатного сброса очистил время, прогресс и признак выхода из курса.
+
+Ручной выбор остаётся открытым. На длинном развороте часть следующих секций может уйти за край кадра при штатном движении камеры. Стенки C видны тоньше, если проекция камеры совпадает с их плоскостью. На тесных дугах стыки разметки показывают общую форму маршрута, а HUD остаётся ориентиром для штрафа и текущих ворот.
 
 ## Next: AIRSHOW06C
 

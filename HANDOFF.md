@@ -1,8 +1,10 @@
 # Air Combat — current handoff
 
-2026-12-05 | M04 gameplay baseline frozen / AIRSHOW06B active. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
+2026-12-06 | M04 gameplay baseline frozen / AIRSHOW07 visual comparison ready. Master; small verifiable atoms, review/apply locally, compile/Play Mode, then commit green. Unity 6000.6.10f1 / URP. Open existing authored scenes; do not regenerate.
 
 ## Resume here
+
+**AIRSHOW07 — compare the Staircase corridor styles.** In the existing AirshowSandbox, F9 starts manual flight and Shift+F8 replays the reference with the corridor and balloons. F12 cycles Original, Ribbon, Beacons, Energy and Aviation in the same attempt. Rendered Unity check completed 93/93 with zero outside time and matching geometry and flight telemetry. The visual choice is open. See [controls, limitations and screenshots](Docs/MISSION_05.md#airshow07--сравнение-виртуальных-коридоров).
 
 **Current atom: AIRSHOW06B — combined Staircase/balloons, local review pending.** User prefers 03-staircase ([AIRSHOW05 report](Docs/AIRSHOW05.md)); 06A penalty/feedback accepted and user reports FIX removed the gate jumps. F9 builds from scratch candidate.json or Staircase fallback; only matching Staircase reference hash loads eight balloons from the existing layout. F10/other candidates remain course-only. LMB single hitscan exhibition shot, 36-unit short sight, 135 range, 5.5-unit balloon radius, 2 s real cooldown, -2 s per hit, visible beam and confetti. All provisional; no combat weapon or damage. Actual time plus x3 outside penalty minus credits; one adjusted time, no medals. R resets course/targets/credit/cooldown; F11 or F4–F8 clear exhibition; finish freezes time. Strict active-gate crossings and 06A-FIX corridor rules unchanged. See [M05](Docs/MISSION_05.md) for acceptance. Next 06C: tune combined challenge/boost and optional character record (beat or not). No shared flight, scene/prefab or M04 changes; Unity compile and combined playtest pending.
 

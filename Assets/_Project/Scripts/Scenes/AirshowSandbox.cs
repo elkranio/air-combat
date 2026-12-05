@@ -23,6 +23,8 @@ namespace AirCombat
         private DemoPilot demo;
         private AirshowFlightLab lab;
         private AirshowCourse course;
+        private AirshowCourseVisuals courseVisuals;
+        private AirshowCourseStyle courseStyle;
         private AirshowExhibition exhibition;
         [Header("AIRSHOW06A course build (next F9/F10)")]
         [SerializeField, Range(4f, 35f)] private float courseHalfWidth = 12f;
@@ -64,7 +66,8 @@ namespace AirCombat
         }
 
         public string DebugStatus => "AIRSHOW06B / " + InputLabel;
-        private string InputLabel => course != null ? "COURSE / KEYBOARD" : lab != null && lab.OwnsClock ? "RUN / " + lab.Status :
+        private string InputLabel => course != null ? (lab.OwnsClock ? "COURSE / " + lab.Status : "COURSE / KEYBOARD") :
+            lab != null && lab.OwnsClock ? "RUN / " + lab.Status :
             lab != null && lab.Recording ? "RECORDING" : !flight || flight.InputSource == null ? "KEYBOARD" :
             flight.InputSource == demo ? "DEMO PILOT" : "SCRIPT";
         public FlightController EngineAudioFlight => flight;
@@ -110,6 +113,11 @@ namespace AirCombat
             {
                 if (Application.isFocused && keys != null)
                 {
+                    if (keys.f12Key.wasPressedThisFrame)
+                    {
+                        SetCourseStyle(courseStyle == AirshowCourseStyle.Aviation
+                            ? AirshowCourseStyle.Original : courseStyle + 1);
+                    }
                     if (keys.f9Key.wasPressedThisFrame || keys.f10Key.wasPressedThisFrame)
                     {
                         BuildCourse(keys.f10Key.wasPressedThisFrame ? AirshowFlightRun.Resolve("last-recording.json") : CandidatePath);
@@ -138,6 +146,11 @@ namespace AirCombat
                     }
                     if (keys.f8Key.wasPressedThisFrame)
                     {
+                        if (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed)
+                        {
+                            BeginCourseReplay(CandidatePath);
+                            return;
+                        }
                         var path = AirshowFlightRun.Resolve("candidate-fast-result.json");
                         var reference = File.Exists(path)
                             ? JsonUtility.FromJson<AirshowRunResult>(File.ReadAllText(path)) : null;
@@ -165,11 +178,13 @@ namespace AirCombat
 
         private void LateUpdate()
         {
-            if (exhibition == null || !flight || !flight.isActiveAndEnabled ||
+            if (!flight || !flight.isActiveAndEnabled ||
                 MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            courseVisuals?.Refresh(Time.unscaledDeltaTime);
+            if (exhibition == null) return;
             var mouse = Mouse.current;
             var keyboard = Keyboard.current;
-            bool fire = Application.isFocused && mouse != null && mouse.leftButton.wasPressedThisFrame &&
+            bool fire = !lab.OwnsClock && Application.isFocused && mouse != null && mouse.leftButton.wasPressedThisFrame &&
                 (keyboard == null || !keyboard.rKey.wasPressedThisFrame);
             exhibition.Tick(fire);
         }
@@ -184,7 +199,14 @@ namespace AirCombat
         private void ClearCourse()
         {
             exhibition?.Dispose(); exhibition = null;
+            courseVisuals?.Dispose(); courseVisuals = null;
             course?.Dispose(); course = null;
+        }
+
+        internal void SetCourseStyle(AirshowCourseStyle value)
+        {
+            courseStyle = value;
+            courseVisuals?.SetStyle(value);
         }
 
         private void BuildCourse(string input)
@@ -195,16 +217,25 @@ namespace AirCombat
             RunFast(input, output);
             var result = JsonUtility.FromJson<AirshowRunResult>(File.ReadAllText(output));
             ResetToStart();
-            course = new AirshowCourse(transform, flight, result, courseHalfWidth, courseGateSpacing,
+            course = new AirshowCourse(flight, result, courseHalfWidth, courseGateSpacing,
                 courseEdgeTolerance, courseOutsideTimeMultiplier);
             try
             {
+                courseVisuals = new AirshowCourseVisuals(transform, course, courseStyle);
                 exhibition = AirshowExhibition.TryCreate(transform, flight, course, result.inputHash,
                     balloonRadius, railgunAimLength, railgunRange, railgunCooldown, balloonTimeBonus);
             }
             catch { ClearCourse(); throw; }
             Debug.Log("AIRSHOW06B: built course from " + input +
                 (exhibition != null ? " / exhibition active" : " / no matching balloon layout"));
+        }
+
+        internal void BeginCourseReplay(string input)
+        {
+            BuildCourse(input);
+            var steps = AirshowFlightRun.Load(input).Expand();
+            lab.BeginReplay(steps, AirshowFlightRun.Resolve("course-replay-result.json"),
+                AirshowFlightRun.Fingerprint(input), null);
         }
 
         private void BeginRun(string input, string output, AirshowRunResult expected)
@@ -247,6 +278,7 @@ namespace AirCombat
             fuel.enabled = true;
             flight.enabled = true;
             course?.Restart();
+            courseVisuals?.Reset();
             exhibition?.Restart();
         }
 
@@ -317,7 +349,16 @@ namespace AirCombat
             {
                 GUI.Label(new Rect(20f, 139f, 470f, 20f), course.Guidance, label);
                 GUI.Label(new Rect(20f, 159f, 470f, 20f), exhibition != null
-                    ? "LMB | " + exhibition.Status : "Balloon layout: Staircase reference only", label);
+                    ? (lab.OwnsClock ? "REPLAY | " : "LMB | ") + exhibition.Status : "Balloon layout: Staircase reference only", label);
+                string styleName = courseStyle switch
+                {
+                    AirshowCourseStyle.Ribbon => "A / Holographic Ribbon",
+                    AirshowCourseStyle.Beacons => "B / Floating Beacons",
+                    AirshowCourseStyle.Energy => "C / Energy Corridor",
+                    AirshowCourseStyle.Aviation => "D / Aviation HUD",
+                    _ => "Original"
+                };
+                GUI.Label(new Rect(20f, 179f, 470f, 20f), $"F12 {styleName}   |   Shift+F8 course replay", label);
             }
         }
 

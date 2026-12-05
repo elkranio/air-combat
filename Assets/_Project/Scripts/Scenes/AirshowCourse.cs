@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace AirCombat
 {
@@ -31,17 +30,16 @@ namespace AirCombat
 
         private readonly FlightController flight;
         private readonly CourseData data;
-        private readonly Gate[] path;
         private readonly Gate[][] sections;
         // Only the active gate can advance. A small near miss at that gate
         // is allowed (and still incurs outside time), never a future gate.
         private const float NearMissAllowance = 4f;
         private const float MaxSampleDistance = 1f, MaxSampleSeconds = .02f;
-        private float EffectiveHalfWidth => data.halfWidth + data.edgeTolerance;
-        private readonly GameObject root;
-        private readonly Material material;
-        private readonly LineRenderer left, right;
-        private readonly LineRenderer[] markers = new LineRenderer[5];
+        internal float HalfWidth => data.halfWidth;
+        internal float EffectiveHalfWidth => data.halfWidth + data.edgeTolerance;
+        internal int NextSection => next;
+        internal int SectionCount => sections.Length;
+        internal ReadOnlySpan<Gate> Section(int index) => sections[index];
         private Vector3 previous;
         private int next, hits, misses;
         private double elapsed, outsideElapsed, bonusSeconds;
@@ -70,7 +68,7 @@ namespace AirCombat
             }
         }
 
-        internal AirshowCourse(Transform owner, FlightController controller, AirshowRunResult result,
+        internal AirshowCourse(FlightController controller, AirshowRunResult result,
             float halfWidth, float spacing, float edgeTolerance, float outsideTimeMultiplier)
         {
             flight = controller;
@@ -115,7 +113,7 @@ namespace AirCombat
                 referenceDuration = result.duration, gates = new Gate[count] };
             for (int i = 0; i < count; i++) data.gates[i] = At(length * (i + 1) / count);
             int pathCount = Mathf.CeilToInt(length / 4f);
-            path = new Gate[pathCount + 1];
+            var path = new Gate[pathCount + 1];
             for (int i = 0; i <= pathCount; i++) path[i] = At(length * i / pathCount);
             // Cache short centreline sections with exact gate endpoints. These
             // follow the rendered rails' resampling, with a round edge tolerance.
@@ -143,24 +141,8 @@ namespace AirCombat
                 throw new InvalidDataException($"AIRSHOW06A: reference passed {hits}/{count}, outside {outsideElapsed:F3}s; adjust width/spacing or choose another run.");
             AirshowFlightRun.Save(AirshowFlightRun.Resolve("course.json"), data);
 
-            var shader = Shader.Find("AirCombat/SandboxEffect");
-            if (!shader) throw new InvalidOperationException("AIRSHOW04: missing course shader.");
-            material = new Material(shader) { name = "Airshow / course preview" };
-            root = new GameObject("Airshow / course preview");
-            root.transform.SetParent(owner, false);
-            left = MakeLine("Left corridor", .7f); right = MakeLine("Right corridor", .7f);
-            for (int i = 0; i < markers.Length; i++) markers[i] = MakeLine("Gate " + i, 1.2f);
             Restart();
             flight.FlightStepped += OnStep;
-        }
-
-        private LineRenderer MakeLine(string name, float width)
-        {
-            var obj = new GameObject(name, typeof(LineRenderer)); obj.transform.SetParent(root.transform, false);
-            var line = obj.GetComponent<LineRenderer>(); line.sharedMaterial = material;
-            line.useWorldSpace = true; line.widthMultiplier = width; line.shadowCastingMode = ShadowCastingMode.Off;
-            line.receiveShadows = false; line.positionCount = 0;
-            return line;
         }
 
         internal void Restart()
@@ -168,7 +150,7 @@ namespace AirCombat
             next = hits = misses = 0;
             elapsed = outsideElapsed = bonusSeconds = 0;
             Outside = false;
-            previous = flight.transform.position; RefreshVisuals();
+            previous = flight.transform.position;
         }
 
         private void OnStep(FlightInput input, float dt)
@@ -227,7 +209,6 @@ namespace AirCombat
         private void Advance(Vector3 current, float dt, bool live)
         {
             if (Complete || disposed || dt <= 0f) return;
-            bool changed = false, wasOutside = Outside;
             int slices = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(Vector3.Distance(previous, current) / MaxSampleDistance,
                 dt / MaxSampleSeconds)), 1, 128);
             float seconds = dt / slices;
@@ -244,60 +225,21 @@ namespace AirCombat
                 Vector3 crossing = Vector3.Lerp(start, end, fraction);
                 Accumulate(start, crossing, seconds * fraction);
                 if (nearMiss) misses++; else hits++;
-                next++; changed = true;
+                next++;
                 // At most one gate per <=1-unit slice. No chain of expirations
                 // or same-position projections can eat the remaining course.
                 if (!Complete) Accumulate(crossing, end, seconds * (1f - fraction));
             }
             previous = current;
             Outside = !Complete && !InsideCorridor(current);
-            if (live && changed) RefreshVisuals();
-            else if (live && wasOutside != Outside) RefreshColors();
             if (live && Complete)
                 Debug.Log($"AIRSHOW06A-FIX: {Status} | actual {ActualTime:F2}s | outside {OutsideSeconds:F2}s | bonus {bonusSeconds:F2}s | near misses {misses}");
-        }
-
-        private void RefreshVisuals()
-        {
-            if (Complete) { root.SetActive(false); return; }
-            root.SetActive(true);
-            for (int i = 0; i < markers.Length; i++)
-            {
-                var line = markers[i]; int index = next + i; line.enabled = index < data.gates.Length;
-                if (!line.enabled) continue;
-                var gate = data.gates[index]; Vector3 side = gate.Right * data.halfWidth;
-                Vector3 a = gate.position - side, b = gate.position + side;
-                line.positionCount = 4;
-                line.SetPositions(new[] { a + Vector3.up * 5f, a, b, b + Vector3.up * 5f });
-                line.widthMultiplier = i == 0 ? 1.6f : .85f;
-            }
-            var l = new List<Vector3>(); var r = new List<Vector3>();
-            void Add(Gate g) { l.Add(g.position - g.Right * data.halfWidth); r.Add(g.position + g.Right * data.halfWidth); }
-            int end = Mathf.Min(sections.Length, next + markers.Length);
-            for (int i = next; i < end; i++)
-                for (int j = i == next ? 0 : 1; j < sections[i].Length; j++) Add(sections[i][j]);
-            left.positionCount = l.Count; right.positionCount = r.Count;
-            left.SetPositions(l.ToArray()); right.SetPositions(r.ToArray());
-            RefreshColors();
-        }
-
-        private void RefreshColors()
-        {
-            if (Complete) return;
-            Color active = Outside ? new Color(1f, .18f, .12f, 1f) : new Color(1f, .73f, .17f, 1f);
-            Color upcoming = Outside ? new Color(1f, .22f, .16f, .55f) : new Color(.2f, .9f, 1f, .65f);
-            for (int i = 0; i < markers.Length; i++)
-                markers[i].startColor = markers[i].endColor = i == 0 ? active : upcoming;
-            left.startColor = left.endColor = right.startColor = right.endColor = Outside
-                ? new Color(1f, .16f, .1f, .8f) : new Color(.2f, .9f, 1f, .42f);
         }
 
         public void Dispose()
         {
             if (disposed) return;
             disposed = true; flight.FlightStepped -= OnStep;
-            if (root) { root.SetActive(false); UnityEngine.Object.Destroy(root); }
-            if (material) UnityEngine.Object.Destroy(material);
         }
     }
 }
