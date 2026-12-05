@@ -19,6 +19,7 @@ namespace AirCombat
         private float width;
 
         private static readonly Color Ribbon = new Color(.36f, .81f, .95f, .81f);
+        private static readonly Color LiteChevron = Ribbon * .75f;
         private static readonly Color Beacon = new Color(.38f, .96f, .83f, .91f);
         private static readonly Color Energy = new Color(.64f, .69f, 1f, .64f);
         private static readonly Color Aviation = new Color(.86f, .91f, .76f, .84f);
@@ -30,6 +31,12 @@ namespace AirCombat
             width = course.EffectiveHalfWidth;
             var section = course.Section(index);
             float first = section[0].distance, last = section[section.Length - 1].distance;
+            if (mode == AirshowCourseStyle.RibbonLite)
+            {
+                AddMarkers(section, mode, first, last);
+                Upload(mesh);
+                return;
+            }
             int low = index, high = index;
             while (low > 0 && course.Section(low)[0].distance > first - width * 2f) low--;
             while (high + 1 < course.SectionCount && course.Section(high + 1)[0].distance < last + width * 2f) high++;
@@ -66,6 +73,11 @@ namespace AirCombat
                     }
                 }
             }
+            Upload(mesh);
+        }
+
+        private void Upload(Mesh mesh)
+        {
             mesh.Clear();
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
@@ -76,8 +88,10 @@ namespace AirCombat
         private void AddMarkers(ReadOnlySpan<AirshowCourse.Gate> section, AirshowCourseStyle mode, float first, float last)
         {
             Gate(section[section.Length - 1]);
-            if (mode != AirshowCourseStyle.Beacons && mode != AirshowCourseStyle.Ribbon) return;
-            float spacing = mode == AirshowCourseStyle.Beacons ? 9f : 16f;
+            if (mode != AirshowCourseStyle.Beacons && mode != AirshowCourseStyle.Ribbon &&
+                mode != AirshowCourseStyle.RibbonLite) return;
+            float spacing = mode == AirshowCourseStyle.Beacons ? 9f : mode == AirshowCourseStyle.RibbonLite ? 24f : 16f;
+            Color chevron = mode == AirshowCourseStyle.RibbonLite ? LiteChevron : Ribbon;
             for (float station = (Mathf.Floor(first / spacing) + 1f) * spacing; station < last; station += spacing)
             {
                 var mark = PositionAt(section, station);
@@ -95,8 +109,8 @@ namespace AirCombat
                 else
                 {
                     float offset = Mathf.Min(width * .53f, 8f);
-                    Arrow(mark.position - mark.Right * offset, mark, Ribbon);
-                    Arrow(mark.position + mark.Right * offset, mark, Ribbon);
+                    Arrow(mark.position - mark.Right * offset, mark, chevron);
+                    Arrow(mark.position + mark.Right * offset, mark, chevron);
                 }
             }
         }

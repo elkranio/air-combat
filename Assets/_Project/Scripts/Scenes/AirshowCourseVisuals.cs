@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 
 namespace AirCombat
 {
-    internal enum AirshowCourseStyle { Original, Ribbon, Beacons, Energy, Aviation }
+    internal enum AirshowCourseStyle { Original, Ribbon, Beacons, Energy, Aviation, RibbonLite }
 
     // Reads the course's shared samples and status. Mesh/line lifetime and fades
     // belong to the view and cannot advance gates or change the clock.
@@ -33,6 +33,7 @@ namespace AirCombat
         private readonly SectionView[] sections = new SectionView[PreviewCount + 1];
         private readonly MaterialPropertyBlock properties = new MaterialPropertyBlock();
         private readonly AirshowCorridorMesh builder = new AirshowCorridorMesh();
+        private AirshowRibbonLiteView ribbonLite;
         private AirshowCourseStyle style;
         private int lastNext = -1;
         private bool lastOutside;
@@ -71,6 +72,9 @@ namespace AirCombat
 
         internal void SetStyle(AirshowCourseStyle value)
         {
+            if (value == AirshowCourseStyle.RibbonLite && ribbonLite == null)
+                ribbonLite = new AirshowRibbonLiteView(root.transform, course);
+            ribbonLite?.SetVisible(value == AirshowCourseStyle.RibbonLite);
             style = value;
             original.SetActive(style == AirshowCourseStyle.Original);
             Reset();
@@ -100,6 +104,8 @@ namespace AirCombat
             else
             {
                 int end = Mathf.Min(course.SectionCount, next + PreviewCount);
+                bool lite = style == AirshowCourseStyle.RibbonLite;
+                if (lite) ribbonLite.BeginFrame(next, end);
                 if (next != lastNext)
                 {
                     foreach (var section in sections)
@@ -123,12 +129,14 @@ namespace AirCombat
                     // at most .16s, and only its immediate predecessor can linger.
                     section.opacity = Mathf.MoveTowards(section.opacity, target, dt / (offset < 0 ? .16f : .30f));
                     if (offset < 0 && section.opacity <= 0f) { Hide(section); continue; }
+                    if (lite) ribbonLite.SetOpacity(section.index, section.opacity);
                     properties.SetFloat(Opacity, section.opacity);
                     properties.SetFloat(ActiveGate, offset == 0 ? 1f : 0f);
                     properties.SetFloat(Outside, course.Outside ? 1f : 0f);
                     properties.SetFloat(Energy, style == AirshowCourseStyle.Energy ? 1f : 0f);
                     section.renderer.SetPropertyBlock(properties);
                 }
+                if (lite) ribbonLite.EndFrame(course.Outside);
             }
             lastNext = next;
             lastOutside = course.Outside;
@@ -201,6 +209,7 @@ namespace AirCombat
         public void Dispose()
         {
             root.SetActive(false);
+            ribbonLite?.Dispose();
             foreach (var section in sections) UnityEngine.Object.Destroy(section.mesh);
             UnityEngine.Object.Destroy(root);
             UnityEngine.Object.Destroy(lineMaterial);

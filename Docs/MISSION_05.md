@@ -23,6 +23,7 @@ Candidate visual course: physical inflatable pylons, floating gate pairs and che
 | AIRSHOW06B | Combined Staircase and eight balloon targets; exhibition railgun (first pass hitscan), cooldown, short aim line, hit feedback and time bonus. Implemented; local review pending. |
 | AIRSHOW06C | Tune combined time challenge, useful boost opportunities and the character's optional record. No medals. Not implemented. |
 | AIRSHOW07 | Four corridor presentation prototypes in the existing Staircase sandbox. Compare them with the original during the same flight. Manual selection pending. |
+| AIRSHOW07B | Ribbon Lite with sparser chevrons and a shared translucent surface across joins. Ribbon remains available for manual comparison. |
 | Later | Colored Trident smoke, polished balloons/confetti, physical show markers, scenery and crowd, service transport rendezvous/docking/drop, combat phase and final mission lifecycle. |
 
 GAMEPAD01 remains required, but no longer blocks M05 prototype work. The free-flight lab is a possible analog-control test bed. No controller changes in AIRSHOW01.
@@ -116,7 +117,7 @@ Local gate: F9 Staircase, inspect the first balloon at the turn exit, verify a s
 
 | Управление | Действие |
 | --- | --- |
-| **F12** | Цикл **Original → A → B → C → D → Original**. Режим отображается в строке коридора. Переключение доступно в ручном полёте и во время воспроизведения. |
+| **F12** | Цикл **Original → A → B → C → D → E → Original**. Режим отображается в строке коридора. Переключение доступно в ручном полёте и во время воспроизведения. |
 | **Shift+F8** | Эталонный полёт текущего кандидата с его коридором и шариками при совпадении хеша Staircase. Прицел виден, выстрелы во время воспроизведения отключены. Телеметрия сохраняется в `Library/AirshowRuns/course-replay-result.json`. |
 | **F8** | Обычное воспроизведение кандидата в свободном полёте. |
 | **R / F11** | Повторить курс вручную с выбранным стилем / снять курс и вернуться к свободному полёту. Стиль сохраняется до выхода из Play Mode. |
@@ -125,6 +126,7 @@ Local gate: F9 Staircase, inspect the first balloon at the turn exit, verify a s
 - **B · Floating Beacons** — пары парящих ромбов с более крупными маяками у ворот. Там, где узкий поворот поглощает внутреннюю кромку, несколько одиночных маячков очерчивают внешнюю дугу.
 - **C · Energy Corridor** — вертикальные полупрозрачные стенки высотой около 5 ед. с градиентом к верхнему краю и слабой волной яркости.
 - **D · Aviation HUD** — светлые штрихи и угловые скобы, привязанные к трассе в мире игры.
+- **E · Ribbon Lite** — шевроны реже и слабее. Непрерывная лента на стыках и внутренних радиусах.
 
 В новых режимах видны текущая секция и до четырёх следующих, дальние показаны слабее. Новая секция плавно проявляется. Предыдущая затухает не дольше 0,16 с, а на финише коридор скрывается. Янтарные метки обозначают текущие ворота. Когда расчёт курса отмечает выход, коридор и строка времени краснеют. При возвращении в текущую секцию восстанавливаются обычные цвета.
 
@@ -142,6 +144,17 @@ Local gate: F9 Staircase, inspect the first balloon at the turn exit, verify a s
 В Unity 6000.6.10f1 с D3D11 воспроизведение прошло 93/93 ворот за 40,0451 с с нулевым временем вне коридора. Экспорт геометрии совпал побайтно с исходным курсом, телеметрия совпала с прогоном до изменений. При смене режимов проверены положение самолёта и камеры, номер ворот, фактическое и скорректированное время и состояние выставки. Отдельное отклонение показало красный цвет и рост скорректированного времени. Вызов штатного сброса очистил время, прогресс и признак выхода из курса.
 
 Ручной выбор остаётся открытым. На длинном развороте часть следующих секций может уйти за край кадра при штатном движении камеры. Стенки C видны тоньше, если проекция камеры совпадает с их плоскостью. На тесных дугах стыки разметки показывают общую форму маршрута, а HUD остаётся ориентиром для штрафа и текущих ворот.
+
+### AIRSHOW07B — Ribbon Lite
+
+Шаг пар шевронов вырос с 16 до 24 ед. Это примерно на треть меньше отметок на единицу длины. Яркость цвета и непрозрачность шевронов составляют 75% от Ribbon, чтобы края оставались основным ориентиром.
+
+В исходном Ribbon отдельные полупрозрачные полосы на сгибах могут пересекаться и давать поперечные полосы. Lite рисует весь видимый участок одной поверхностью по расстоянию до тех же отрезков центральной линии. На стыке соседние секции сходятся к общей прозрачности. Границы, красное состояние и затухание используют данные курса и существующее окно видимости. Исходный Ribbon остаётся в цикле **F12**.
+
+На эталонном воспроизведении Staircase сравнили обычный поворот около 12,36 с, смену направления около 20,48 с и длинный разворот около 35,41 с. Отдельно проверили красную разметку при выходе и уменьшение непрозрачности пройденной секции до нуля. Эталон прошёл 93 из 93 ворот за 40,0451 с без штрафа. Экспорт геометрии и телеметрия совпали с AIRSHOW07.
+
+- [Ribbon и Ribbon Lite на трёх поворотах](AIRSHOW07/ribbon-lite-turns.png)
+- [Красная индикация в обоих режимах](AIRSHOW07/ribbon-lite-outside.png)
 
 ## Next: AIRSHOW06C
 

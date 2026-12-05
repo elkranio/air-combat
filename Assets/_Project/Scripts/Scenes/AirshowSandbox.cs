@@ -115,7 +115,7 @@ namespace AirCombat
                 {
                     if (keys.f12Key.wasPressedThisFrame)
                     {
-                        SetCourseStyle(courseStyle == AirshowCourseStyle.Aviation
+                        SetCourseStyle(courseStyle == AirshowCourseStyle.RibbonLite
                             ? AirshowCourseStyle.Original : courseStyle + 1);
                     }
                     if (keys.f9Key.wasPressedThisFrame || keys.f10Key.wasPressedThisFrame)
@@ -356,6 +356,7 @@ namespace AirCombat
                     AirshowCourseStyle.Beacons => "B / Floating Beacons",
                     AirshowCourseStyle.Energy => "C / Energy Corridor",
                     AirshowCourseStyle.Aviation => "D / Aviation HUD",
+                    AirshowCourseStyle.RibbonLite => "E / Ribbon Lite",
                     _ => "Original"
                 };
                 GUI.Label(new Rect(20f, 179f, 470f, 20f), $"F12 {styleName}   |   Shift+F8 course replay", label);
