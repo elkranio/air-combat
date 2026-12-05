@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "coordinateSpace": "Unity world X/Y/Z",
+  "targets": [
+    {
+      "id": "B1",
+      "position": {
+        "x": 113.873,
+        "y": 78,
+        "z": -938.174
+      },
+      "aimFrom": 1.728,
+      "fireAt": 2.165,
+      "aimTo": 2.772,
+      "heading": 97.25,
+      "rangeAtFire": 105,
+      "minReferenceClearance": 21.69,
+      "pilotPositionAtFire": {
+        "x": 9.712,
+        "y": 78,
+        "z": -924.932
+      }
+    },
+    {
+      "id": "B2",
+      "position": {
+        "x": 16.573,
+        "y": 78,
+        "z": -704.399
+      },
+      "aimFrom": 7.7,
+      "fireAt": 8.106,
+      "aimTo": 8.554,
+      "heading": 254.19,
+      "rangeAtFire": 85,
+      "minReferenceClearance": 30.64,
+      "pilotPositionAtFire": {
+        "x": 98.358,
+        "y": 78,
+        "z": -681.241
+      }
+    },
+    {
+      "id": "B3",
+      "position": {
+        "x": 158.199,
+        "y": 78,
+        "z": -482.399
+      },
+      "aimFrom": 12.329,
+      "fireAt": 12.806,
+      "aimTo": 13.315,
+      "heading": 91.04,
+      "rangeAtFire": 105,
+      "minReferenceClearance": 26.0,
+      "pilotPositionAtFire": {
+        "x": 53.216,
+        "y": 78,
+        "z": -480.498
+      }
+    },
+    {
+      "id": "B4",
+      "position": {
+        "x": 342.292,
+        "y": 78,
+        "z": -212.913
+      },
+      "aimFrom": 18.039,
+      "fireAt": 18.484,
+      "aimTo": 18.97,
+      "heading": 100.45,
+      "rangeAtFire": 105,
+      "minReferenceClearance": 27.1,
+      "pilotPositionAtFire": {
+        "x": 239.033,
+        "y": 78,
+        "z": -193.873
+      }
+    },
+    {
+      "id": "B5",
+      "position": {
+        "x": 369.811,
+        "y": 78,
+        "z": -434.391
+      },
+      "aimFrom": 23.423,
+      "fireAt": 23.845,
+      "aimTo": 24.301,
+      "heading": 94.51,
+      "rangeAtFire": 85,
+      "minReferenceClearance": 30.19,
+      "pilotPositionAtFire": {
+        "x": 285.074,
+        "y": 78,
+        "z": -427.711
+      }
+    },
+    {
+      "id": "B6",
+      "position": {
+        "x": 315.445,
+        "y": 78,
+        "z": -607.76
+      },
+      "aimFrom": 27.402,
+      "fireAt": 27.871,
+      "aimTo": 28.371,
+      "heading": 252.92,
+      "rangeAtFire": 95,
+      "minReferenceClearance": 36.15,
+      "pilotPositionAtFire": {
+        "x": 406.255,
+        "y": 78,
+        "z": -579.858
+      }
+    },
+    {
+      "id": "B7",
+      "position": {
+        "x": 327.306,
+        "y": 78,
+        "z": -822.647
+      },
+      "aimFrom": 31.911,
+      "fireAt": 32.38,
+      "aimTo": 32.889,
+      "heading": 244.54,
+      "rangeAtFire": 105,
+      "minReferenceClearance": 25.99,
+      "pilotPositionAtFire": {
+        "x": 422.112,
+        "y": 78,
+        "z": -777.518
+      }
+    },
+    {
+      "id": "B8",
+      "position": {
+        "x": 322.994,
+        "y": 78,
+        "z": -1029.963
+      },
+      "aimFrom": 36.954,
+      "fireAt": 37.423,
+      "aimTo": 37.929,
+      "heading": 251.97,
+      "rangeAtFire": 95,
+      "minReferenceClearance": 35.82,
+      "pilotPositionAtFire": {
+        "x": 413.331,
+        "y": 78,
+        "z": -1000.567
+      }
+    }
+  ]
+}

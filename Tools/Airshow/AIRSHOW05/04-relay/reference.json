@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "stepSeconds": 0.0078125,
+  "commands": [
+    {
+      "duration": 0.64,
+      "steer": 1,
+      "boost": true
+    },
+    {
+      "duration": 0.624,
+      "steer": -1,
+      "maneuver": true
+    },
+    {
+      "duration": 0.95,
+      "steer": 0
+    },
+    {
+      "duration": 0.632,
+      "steer": 1
+    },
+    {
+      "duration": 0.76,
+      "steer": 1,
+      "precision": true
+    },
+    {
+      "duration": 0.94,
+      "steer": 0
+    },
+    {
+      "duration": 0.8,
+      "steer": -1,
+      "precision": true
+    },
+    {
+      "duration": 0.74,
+      "steer": 0
+    },
+    {
+      "duration": 0.5467,
+      "steer": -1,
+      "boost": true
+    },
+    {
+      "duration": 0.596,
+      "steer": 1,
+      "maneuver": true
+    },
+    {
+      "duration": 0.97,
+      "steer": 0
+    },
+    {
+      "duration": 0.568,
+      "steer": -1
+    },
+    {
+      "duration": 0.7,
+      "steer": -1,
+      "precision": true
+    },
+    {
+      "duration": 0.7,
+      "steer": 0
+    },
+    {
+      "duration": 1.06,
+      "steer": 1,
+      "precision": true
+    },
+    {
+      "duration": 0.72,
+      "steer": 0
+    },
+    {
+      "duration": 0.7467,
+      "steer": 1,
+      "boost": true
+    },
+    {
+      "duration": 0.544,
+      "steer": -1,
+      "maneuver": true
+    },
+    {
+      "duration": 0.648,
+      "steer": 1,
+      "maneuver": true
+    },
+    {
+      "duration": 0.91,
+      "steer": 0
+    },
+    {
+      "duration": 1.12,
+      "steer": -1,
+      "precision": true
+    },
+    {
+      "duration": 0.84,
+      "steer": -1,
+      "precision": true
+    },
+    {
+      "duration": 0.68,
+      "steer": 0
+    },
+    {
+      "duration": 1.02,
+      "steer": -1,
+      "precision": true
+    },
+    {
+      "duration": 0.86,
+      "steer": 0
+    },
+    {
+      "duration": 0.5733,
+      "steer": -1,
+      "boost": true
+    },
+    {
+      "duration": 0.58,
+      "steer": 1,
+      "maneuver": true
+    },
+    {
+      "duration": 1.06,
+      "steer": 0
+    },
+    {
+      "duration": 0.98,
+      "steer": -1,
+      "precision": true
+    },
+    {
+      "duration": 0.86,
+      "steer": -1,
+      "precision": true
+    },
+    {
+      "duration": 0.72,
+      "steer": 0
+    },
+    {
+      "duration": 1.14,
+      "steer": 1,
+      "precision": true
+    },
+    {
+      "duration": 0.79,
+      "steer": 0
+    },
+    {
+      "duration": 0.5867,
+      "steer": 1,
+      "boost": true
+    },
+    {
+      "duration": 0.66,
+      "steer": -1,
+      "maneuver": true
+    },
+    {
+      "duration": 0.88,
+      "steer": 0
+    },
+    {
+      "duration": 0.656,
+      "steer": 1
+    },
+    {
+      "duration": 0.88,
+      "steer": 1,
+      "precision": true
+    },
+    {
+      "duration": 0.93,
+      "steer": 0
+    },
+    {
+      "duration": 1.02,
+      "steer": -1,
+      "precision": true
+    },
+    {
+      "duration": 0.68,
+      "steer": 0
+    },
+    {
+      "duration": 0.8667,
+      "steer": -1,
+      "boost": true
+    },
+    {
+      "duration": 0.632,
+      "steer": 1,
+      "maneuver": true
+    },
+    {
+      "duration": 0.652,
+      "steer": -1,
+      "maneuver": true
+    },
+    {
+      "duration": 1.02,
+      "steer": 0
+    },
+    {
+      "duration": 1.12,
+      "steer": 1,
+      "precision": true
+    },
+    {
+      "duration": 0.82,
+      "steer": 1,
+      "precision": true
+    },
+    {
+      "duration": 0.82,
+      "steer": 0
+    },
+    {
+      "duration": 0.66,
+      "steer": 1,
+      "precision": true
+    },
+    {
+      "duration": 0.79,
+      "steer": 0
+    },
+    {
+      "duration": 0.5067,
+      "steer": 1,
+      "boost": true
+    },
+    {
+      "duration": 0.58,
+      "steer": -1,
+      "maneuver": true
+    },
+    {
+      "duration": 1.05,
+      "steer": 0
+    },
+    {
+      "duration": 1.0,
+      "steer": 1,
+      "precision": true
+    },
+    {
+      "duration": 0.7,
+      "steer": 1,
+      "precision": true
+    },
+    {
+      "duration": 0.81,
+      "steer": 0
+    }
+  ]
+}
