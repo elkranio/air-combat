@@ -13,7 +13,7 @@ namespace AirCombat
         [SerializeField, Min(1)] private int damage = 3;
         [Header("Game animation (Unity units, not physical ordnance)")]
         [SerializeField, Min(.1f)] private float fallSeconds = .9f;
-        [SerializeField, Min(0f)] private float forwardTravelScale = .36f;
+        [SerializeField, Min(0f)] private float forwardTravelScale = .54f;
         [SerializeField, Min(0f)] private float maxSideTravel = 10f;
         [SerializeField, Min(1f)] private float fullTurnRate = 125f;
         [SerializeField] private float waterSurfaceY = -16f;
