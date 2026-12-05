@@ -1,6 +1,6 @@
 # Next gameplay passes — design queue
 
-2026-12-05 | M01–M03 base gameplay accepted. M04 is active; BOMB01 is the next weapon feel review. Future ideas are not implemented commitments.
+2026-12-05 | M01–M04 base gameplay accepted for content prototyping; M04 finishing work deferred. M05 Airshow is active. Future ideas are not implemented commitments.
 
 ## JDAM — sandbox baseline
 
@@ -12,17 +12,19 @@ JDAM09 is retained as a comparison and sandbox weapon, not the default M04 secon
 - Canyon skill course: a short timed flight with targets in side openings. Try tossing BOMB01 to either side during powered turns; slower alignment remains possible but costs time. Only pursue after the ordinary bomb feels good. No course implemented.
 - Optional protect-the-agent task: one hostile-looking enemy fighter/interceptor is secretly allied and attacks the player convincingly. Player must evade without destroying it until mission completion/return; it breaks pursuit before the friendly defense area. Killing it fails only the optional objective, not the main mission. Preserve normal enemy threat and avoid compulsory AI wingmen. Story, UI and exact outcome rules deferred.
 
-## M04 — fictional railway bridge operation
+## M04 — fictional railway bridge operation (finishing backlog)
 
-See [M04 — current mission and agreed design](MISSION_04.md). Seven patrol boats, six Jackals, six Bastions including the station pair, both airfields and the station/evacuation blockout are installed. BOMB01 temporarily replaces JDAM in M04; JDAM comparison remains available. The timed editor review uses a provisional 150 s countdown and 30 s nominal visual travel; the real primary lifecycle and train/bridge set piece remain pending. Keep the existing combat tuning. The agreed optional station layout is documented in [station sketch](M04_STATION_LAYOUT01.webp).
+See [M04](MISSION_04.md). BOMB03, Barracuda 3.5 s and Jackal behavior accepted; station, timed primary review and assisted recovery playable. Preserve gameplay; final outcomes/results, rail/station art, bridge/train set piece and edge cases deferred. Consider shorter Flamingo countdown and optional evacuation window only during polish.
 
-Next: BOMB01 feel review, optional lifecycle, full rail link; then primary lifecycle, bridge blockout, RTB/results, full sortie balance, train/set piece and polish. Follow the authoritative M04 atom table. GAMEPAD01 follows M04 gameplay. No permanent AI wingmen.
+## M05 — Airshow (active)
+
+See [M05](MISSION_05.md). Create the separate free-flight lab, expose the real flight commands, record/replay and generate short reference-flight courses, then test manual play before building show scenery. GAMEPAD01 remains required but does not gate this prototype. No permanent AI wingmen.
 
 ## Optional base training — future
 
 From the base, launch a weapon-specific virtual practice sortie, a simple sandbox with passive targets and optionally staged threats. A virtual grid rises from below and resolves into ordinary-looking low-poly terrain/targets. Let players learn timing, ranges and good approaches by shooting freely, without campaign stakes or compulsory tutorial interruptions. Reuse normal flight, weapon modules and existing target assets; no separate weapon physics. Training selection, grid transition, presets and rewards remain future decisions. Not part of M04 implementation.
 
-## GAMEPAD01 — after M04
+## GAMEPAD01 — required, deferred during AIRSHOW01–05
 
 Controller support is required. If controller is more enjoyable, it becomes the primary design and balance reference; keyboard/mouse remains a complete supported option. Test all four missions, not just a single flight sandbox.
 

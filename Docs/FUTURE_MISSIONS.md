@@ -1,6 +1,6 @@
 # Trident Elite — parked mission concepts
 
-2026-12-04 | User's idea dump. Design only, not implemented or scheduled. Finish M04 and GAMEPAD01 first. Preserve these concepts without expanding the current scope.
+2026-12-05 | Original concept notes. Airshow is now the active M05 prototype; see [M05](MISSION_05.md) for the current plan. Transport escort remains parked. Preserve the concepts without expanding the current scope.
 
 ## Airshow (possible M05)
 
@@ -27,4 +27,4 @@
 
 ## Shared design opportunities
 
-Airshow introduces unusual uses for existing controls, a peaceful-to-combat contrast and the reusable airborne service transport. Escort introduces a defensive secondary slot and a priority-switching rhythm. Keep both in the backlog until current M04 work and controller experiments finish. Neither mission number nor shared transport identity is locked.
+Airshow introduces unusual uses for existing controls, a peaceful-to-combat contrast and the reusable airborne service transport. Escort introduces a defensive secondary slot and a priority-switching rhythm. Airshow M05 is active; escort remains unnumbered and parked. Shared transport identity is not locked.
