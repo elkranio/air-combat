@@ -22,6 +22,11 @@ namespace AirCombat
         private GUIStyle label;
         private DemoPilot demo;
         private AirshowFlightLab lab;
+        private AirshowCourse course;
+        [Header("AIRSHOW04 course build (next F9/F10)")]
+        [SerializeField, Range(4f, 35f)] private float courseHalfWidth = 12f;
+        [SerializeField, Range(12f, 80f)] private float courseGateSpacing = 28f;
+        [SerializeField, Range(1f, 15f)] private float courseGraceSeconds = 5f;
         private Vector3 spawn;
         private Quaternion spawnRotation;
         private ArcadeCameraFollow follow;
@@ -50,8 +55,8 @@ namespace AirCombat
             }
         }
 
-        public string DebugStatus => "AIRSHOW03 / " + InputLabel;
-        private string InputLabel => lab != null && lab.OwnsClock ? "RUN / " + lab.Status :
+        public string DebugStatus => "AIRSHOW04 / " + InputLabel;
+        private string InputLabel => course != null ? "COURSE / KEYBOARD" : lab != null && lab.OwnsClock ? "RUN / " + lab.Status :
             lab != null && lab.Recording ? "RECORDING" : !flight || flight.InputSource == null ? "KEYBOARD" :
             flight.InputSource == demo ? "DEMO PILOT" : "SCRIPT";
         public FlightController EngineAudioFlight => flight;
@@ -97,8 +102,15 @@ namespace AirCombat
             {
                 if (Application.isFocused && keys != null)
                 {
+                    if (keys.f9Key.wasPressedThisFrame || keys.f10Key.wasPressedThisFrame)
+                    {
+                        BuildCourse(keys.f10Key.wasPressedThisFrame ? AirshowFlightRun.Resolve("last-recording.json") : CandidatePath);
+                        return;
+                    }
+                    if (keys.f11Key.wasPressedThisFrame) { ClearCourse(); return; }
                     if (keys.f5Key.wasPressedThisFrame)
                     {
+                        ClearCourse();
                         if (lab.Recording) lab.EndRecording();
                         else { ResetToStart(); lab.BeginRecording(); }
                         return;
@@ -126,6 +138,7 @@ namespace AirCombat
                     }
                     if (keys.f4Key.wasPressedThisFrame)
                     {
+                        ClearCourse();
                         if (lab.Recording) lab.EndRecording();
                         if (lab.OwnsClock) { lab.Cancel(); return; }
                         if (flight.InputSource != null) { flight.SetInputSource(null); demo = null; }
@@ -149,8 +162,26 @@ namespace AirCombat
             if (follow) follow.SnapToAircraft();
         }
 
+        private void ClearCourse()
+        {
+            course?.Dispose(); course = null;
+        }
+
+        private void BuildCourse(string input)
+        {
+            // Re-evaluate the exact input with current tuning rather than using
+            // possibly stale telemetry from a previous candidate or project revision.
+            string output = AirshowFlightRun.Resolve("course-reference-result.json");
+            RunFast(input, output);
+            var result = JsonUtility.FromJson<AirshowRunResult>(File.ReadAllText(output));
+            ResetToStart();
+            course = new AirshowCourse(transform, flight, result, courseHalfWidth, courseGateSpacing, courseGraceSeconds);
+            Debug.Log("AIRSHOW04: built course from " + input);
+        }
+
         private void BeginRun(string input, string output, AirshowRunResult expected)
         {
+            ClearCourse();
             var steps = AirshowFlightRun.Load(input).Expand();
             var hash = AirshowFlightRun.Fingerprint(input);
             ResetToStart(); lab.BeginReplay(steps, output, hash, expected);
@@ -187,6 +218,7 @@ namespace AirCombat
             fuel.enabled = false;
             fuel.enabled = true;
             flight.enabled = true;
+            course?.Restart();
         }
 
         public void SetAltitude(float altitude) { } // No separate altitude lab controls.
@@ -242,19 +274,22 @@ namespace AirCombat
             if (!flight || !fuel || Event.current.type != EventType.Repaint) return;
             if (label == null)
                 label = new GUIStyle(GUI.skin.label) { fontSize = 14, normal = { textColor = Color.white } };
-            GUI.Box(new Rect(12f, 12f, 460f, 112f), GUIContent.none);
+            GUI.Box(new Rect(12f, 12f, 490f, course != null ? 174f : 134f), GUIContent.none);
             GUI.Label(new Rect(20f, 17f, 440f, 22f), "AIRSHOW / " + InputLabel, label);
             string mode = fuel.IsActive ? "BOOST" : fuel.IsManeuvering ? "MANEUVER" : "CRUISE";
             GUI.Label(new Rect(20f, 38f, 344f, 22f), $"{mode}  |  SPEED {flight.CurrentSpeed:F0}  |  FUEL {fuel.Charge01:P0}", label);
             GUI.Label(new Rect(20f, 59f, 344f, 20f), "W/S A/D Shift | F4 demo / manual | R reset", label);
             GUI.Label(new Rect(20f, 79f, 440f, 20f), "F5 record/save | F6 replay | F7 fast | F8 candidate", label);
-            GUI.Label(new Rect(20f, 99f, 440f, 20f), $"{lab?.Status}  |  {lab?.Elapsed:F2}s", label);
+            GUI.Label(new Rect(20f, 99f, 470f, 20f), "F9 candidate course | F10 recorded course | F11 clear", label);
+            GUI.Label(new Rect(20f, 119f, 470f, 20f), course != null ? course.Status : $"{lab?.Status}  |  {lab?.Elapsed:F2}s", label);
+            if (course != null) GUI.Label(new Rect(20f, 139f, 470f, 20f), course.Guidance, label);
         }
 
-        private void OnDisable() { StopDemo(); lab?.Cancel(); }
+        private void OnDisable() { ClearCourse(); StopDemo(); lab?.Cancel(); }
 
         private void OnDestroy()
         {
+            ClearCourse();
             lab?.Dispose();
             if (gridMesh) Destroy(gridMesh);
             if (gridMaterial) Destroy(gridMaterial);
