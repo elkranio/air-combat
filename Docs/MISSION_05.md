@@ -10,6 +10,8 @@ The pilot routine should take roughly 30–45 s, with little empty straight flig
 
 Candidate visual course: physical inflatable pylons, floating gate pairs and chevrons, with minimal projected guides where needed. A simple holographic corridor is a fallback, not the final art direction. Use a recorded feasible reference flight as the centreline; vary human clearance and reaction time after manual tests. Bot quality is not proof of human fun.
 
+AS01 parallel art study: [grandstand and instanced animated crowd](AIRSHOW_STAND01.md). Review one module in the existing sandbox before laying out the venue; independent of the selected corridor style.
+
 ## Execution order
 
 | Atom | Deliverable / gate |
