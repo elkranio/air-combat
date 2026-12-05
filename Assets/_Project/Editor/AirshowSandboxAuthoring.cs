@@ -67,6 +67,9 @@ namespace AirCombat
                 PrefabUtility.RecordPrefabInstancePropertyModifications(cheats);
             }
             var camera = (GameObject)PrefabUtility.InstantiatePrefab(cameraPrefab, scene);
+            // Match the normal mission camera clearance before the follow rig binds.
+            camera.transform.position = player.transform.position + Vector3.up * 244f;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(camera.transform);
             PrefabUtility.InstantiatePrefab(lightPrefab, scene);
             var session = new GameObject("Airshow / flight session");
             session.AddComponent<AirshowSandbox>();
