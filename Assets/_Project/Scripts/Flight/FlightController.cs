@@ -24,6 +24,17 @@ namespace AirCombat
         public Transform Visual => visual; // Shared with optional flight maneuvers.
         private MissionCheats cheats;
         private AircraftMotor motor;
+        private bool manualDrive;
+        internal event System.Action<FlightInput, float> FlightStepped;
+
+        // The lab may own the clock, but never a second movement implementation.
+        internal void SetManualDrive(bool value) => manualDrive = value;
+        internal void StepManual(FlightInput input, float dt)
+        {
+            if (!manualDrive || !isActiveAndEnabled || dt <= 0f)
+                throw new System.InvalidOperationException("Manual flight step requires an enabled, externally clocked controller.");
+            TickVariableFlight(input, dt);
+        }
 
         // Null uses the ordinary keyboard source. This is runtime-only; no
         // prefab migration or scene wiring is required for existing missions.
@@ -58,7 +69,7 @@ namespace AirCombat
 
         private void Update()
         {
-            if (MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            if (manualDrive || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
             float dt = Time.deltaTime;
             FlightInput input = (InputSource ?? KeyboardFlightInputSource.Instance).Read(dt);
             TickVariableFlight(input, dt);
@@ -99,6 +110,7 @@ namespace AirCombat
             if (cheats != null && cheats.TripleSpeed && input.DebugTripleSpeed)
                 transform.position += transform.forward * (2f * motor.CurrentSpeed * dt);
 #endif
+            FlightStepped?.Invoke(input, dt);
         }
     }
 }

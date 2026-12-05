@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -19,6 +21,14 @@ namespace AirCombat
         private Material gridMaterial;
         private GUIStyle label;
         private DemoPilot demo;
+        private AirshowFlightLab lab;
+        private Vector3 spawn;
+        private Quaternion spawnRotation;
+        private ArcadeCameraFollow follow;
+        public bool LabReady { get; private set; }
+        private static string CandidatePath => File.Exists(AirshowFlightRun.Resolve("candidate.json"))
+            ? AirshowFlightRun.Resolve("candidate.json")
+            : Path.Combine(Path.GetDirectoryName(Application.dataPath), "Tools", "Airshow", "example.json");
 
         // Short proof of programmatic intent, not a course or exact replay.
         // Every command is processed by the ordinary flight controller/fuel.
@@ -40,8 +50,9 @@ namespace AirCombat
             }
         }
 
-        public string DebugStatus => "AIRSHOW02 / " + InputLabel;
-        private string InputLabel => !flight || flight.InputSource == null ? "KEYBOARD" :
+        public string DebugStatus => "AIRSHOW03 / " + InputLabel;
+        private string InputLabel => lab != null && lab.OwnsClock ? "RUN / " + lab.Status :
+            lab != null && lab.Recording ? "RECORDING" : !flight || flight.InputSource == null ? "KEYBOARD" :
             flight.InputSource == demo ? "DEMO PILOT" : "SCRIPT";
         public FlightController EngineAudioFlight => flight;
         public PlayerEnginePhase EngineAudioPhase => flight && flight.isActiveAndEnabled
@@ -60,6 +71,10 @@ namespace AirCombat
                 return;
             }
             visualRest = flight.Visual.localRotation;
+            spawn = flight.transform.position;
+            spawnRotation = flight.transform.rotation;
+            follow = camera.GetComponent<ArcadeCameraFollow>();
+            lab = new AirshowFlightLab(flight, fuel);
             weapons.enabled = false;
             // The first deterministic baseline must use ordinary fuel rules.
             var cheats = aircraft.GetComponent<MissionCheats>();
@@ -70,26 +85,88 @@ namespace AirCombat
         {
             Restart();
             BuildGrid();
+            LabReady = lab != null;
         }
 
         private void Update()
         {
             if (!flight || !flight.isActiveAndEnabled || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
-            // Do not steal ownership if a different external source replaced the demo.
-            if (demo != null && flight.InputSource != demo) demo = null;
-            if (demo != null && demo.Finished) StopDemo();
             var keys = Keyboard.current;
-            if (!Application.isFocused || keys == null || keys.rKey.wasPressedThisFrame || !keys.f4Key.wasPressedThisFrame) return;
-            if (flight.InputSource != null)
+            if (Application.isFocused && keys != null && keys.rKey.wasPressedThisFrame) return;
+            try
             {
-                flight.SetInputSource(null);
-                demo = null;
+                if (Application.isFocused && keys != null)
+                {
+                    if (keys.f5Key.wasPressedThisFrame)
+                    {
+                        if (lab.Recording) lab.EndRecording();
+                        else { ResetToStart(); lab.BeginRecording(); }
+                        return;
+                    }
+                    if (keys.f6Key.wasPressedThisFrame)
+                    {
+                        var referencePath = AirshowFlightRun.Resolve("last-recording-result.json");
+                        var reference = File.Exists(referencePath)
+                            ? JsonUtility.FromJson<AirshowRunResult>(File.ReadAllText(referencePath)) : null;
+                        BeginRun(AirshowFlightRun.Resolve("last-recording.json"),
+                            AirshowFlightRun.Resolve("last-replay-result.json"), reference);
+                        return;
+                    }
+                    if (keys.f7Key.wasPressedThisFrame)
+                    {
+                        RunFast(CandidatePath, AirshowFlightRun.Resolve("candidate-fast-result.json")); return;
+                    }
+                    if (keys.f8Key.wasPressedThisFrame)
+                    {
+                        var path = AirshowFlightRun.Resolve("candidate-fast-result.json");
+                        var reference = File.Exists(path)
+                            ? JsonUtility.FromJson<AirshowRunResult>(File.ReadAllText(path)) : null;
+                        BeginRun(CandidatePath, AirshowFlightRun.Resolve("candidate-replay-result.json"), reference);
+                        return;
+                    }
+                    if (keys.f4Key.wasPressedThisFrame)
+                    {
+                        if (lab.Recording) lab.EndRecording();
+                        if (lab.OwnsClock) { lab.Cancel(); return; }
+                        if (flight.InputSource != null) { flight.SetInputSource(null); demo = null; }
+                        else { demo = new DemoPilot(); flight.SetInputSource(demo); }
+                        return;
+                    }
+                }
+                if (lab.Replaying) { lab.Tick(Time.deltaTime); return; }
+                if (lab.OwnsClock) return;
+                // Do not steal ownership if an external source replaced the demo.
+                if (demo != null && flight.InputSource != demo) demo = null;
+                if (demo != null && demo.Finished) StopDemo();
             }
-            else
+            catch (Exception ex) { lab.Cancel(); Debug.LogException(ex, this); }
+        }
+
+        private void ResetToStart()
+        {
+            flight.transform.SetPositionAndRotation(spawn, spawnRotation);
+            Restart();
+            if (follow) follow.SnapToAircraft();
+        }
+
+        private void BeginRun(string input, string output, AirshowRunResult expected)
+        {
+            var steps = AirshowFlightRun.Load(input).Expand();
+            var hash = AirshowFlightRun.Fingerprint(input);
+            ResetToStart(); lab.BeginReplay(steps, output, hash, expected);
+        }
+
+        // Also called by the batch-mode editor bridge after the normal scene
+        // has entered Play Mode. No render frames or time scaling per step.
+        public void RunFast(string input, string output)
+        {
+            if (!LabReady || !isActiveAndEnabled) throw new InvalidOperationException("AIRSHOW03: lab not initialized.");
+            try
             {
-                demo = new DemoPilot();
-                flight.SetInputSource(demo);
+                BeginRun(input, output, null); lab.RunFast();
+                if (follow) follow.SnapToAircraft();
             }
+            catch { lab.Cancel(); throw; }
         }
 
         private void StopDemo()
@@ -101,6 +178,7 @@ namespace AirCombat
         public void Restart()
         {
             if (!flight || !fuel || !flight.Visual) return;
+            lab?.Cancel();
             flight.SetInputSource(null);
             demo = null;
             weapons.enabled = false;
@@ -164,17 +242,20 @@ namespace AirCombat
             if (!flight || !fuel || Event.current.type != EventType.Repaint) return;
             if (label == null)
                 label = new GUIStyle(GUI.skin.label) { fontSize = 14, normal = { textColor = Color.white } };
-            GUI.Box(new Rect(12f, 12f, 360f, 70f), GUIContent.none);
-            GUI.Label(new Rect(20f, 17f, 344f, 22f), "AIRSHOW / " + InputLabel, label);
+            GUI.Box(new Rect(12f, 12f, 460f, 112f), GUIContent.none);
+            GUI.Label(new Rect(20f, 17f, 440f, 22f), "AIRSHOW / " + InputLabel, label);
             string mode = fuel.IsActive ? "BOOST" : fuel.IsManeuvering ? "MANEUVER" : "CRUISE";
             GUI.Label(new Rect(20f, 38f, 344f, 22f), $"{mode}  |  SPEED {flight.CurrentSpeed:F0}  |  FUEL {fuel.Charge01:P0}", label);
-            GUI.Label(new Rect(20f, 59f, 344f, 20f), "W/S  A/D  Shift  |  F4 demo  |  R reset", label);
+            GUI.Label(new Rect(20f, 59f, 344f, 20f), "W/S A/D Shift | F4 demo / manual | R reset", label);
+            GUI.Label(new Rect(20f, 79f, 440f, 20f), "F5 record/save | F6 replay | F7 fast | F8 candidate", label);
+            GUI.Label(new Rect(20f, 99f, 440f, 20f), $"{lab?.Status}  |  {lab?.Elapsed:F2}s", label);
         }
 
-        private void OnDisable() => StopDemo();
+        private void OnDisable() { StopDemo(); lab?.Cancel(); }
 
         private void OnDestroy()
         {
+            lab?.Dispose();
             if (gridMesh) Destroy(gridMesh);
             if (gridMaterial) Destroy(gridMaterial);
         }

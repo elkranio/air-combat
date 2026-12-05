@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "stepSeconds": 0.008333333,
+  "commands": [
+    { "duration": 1.2, "steer": 0, "boost": true },
+    { "duration": 0.8, "steer": -1, "maneuver": true },
+    { "duration": 1.6, "steer": 0 },
+    { "duration": 0.8, "steer": 1, "maneuver": true },
+    { "duration": 0.8, "steer": -1, "precision": true },
+    { "duration": 0.8, "steer": 0 }
+  ]
+}
