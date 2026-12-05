@@ -26,7 +26,7 @@ MonoBehaviour:
   hasAirfield: 1
   airfieldPosition: {x: -1500, y: -1000}
   airfieldForward: {x: 0.8339597, y: 0.5518254}
-  sourceFingerprint: f90da29b451db47afdf17a6ef0a0bdf7
+  sourceFingerprint: f977b52c09b21d36b7e0f19ecc500530
   terrainSectionVersion: 1
   terrainEdges: []
   terrainFill: []

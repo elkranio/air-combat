@@ -17,7 +17,7 @@ namespace AirCombat
         [SerializeField, Min(1)] private int boatHp = 3;
         [Header("SHIP-only arcade attack tuning")]
         [SerializeField, Min(1f)] private float detectionRange = 210f;
-        [SerializeField, Min(.1f)] private float cooldown = 4f;
+        [SerializeField, Min(.1f)] private float cooldown = 3.5f;
         [SerializeField] private ShipRocketSettings rocketSettings = new ShipRocketSettings();
         [Header("BOMB01 review loadout")]
         [SerializeField] private bool useGuidedBombForReview; // Set before Play to compare JDAM09.

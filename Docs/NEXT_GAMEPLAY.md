@@ -42,4 +42,6 @@ First mission attempt retains takeoff for immersion. On R, proposed normal retry
 
 ## Parked work
 
+**Midgame difficulty progression:** preserve M04 as a comfortable early-game mission. Later, consider an upgraded Barracuda with a 2.5 s player-facing arcade attack cooldown versus the proposed M04 baseline of 3.5 s. The earlier M04 playtest at 2.5 s created enjoyable near-failure/retry tension but was judged too demanding for mission four. Current Jackals remain avoidable threats that punish neglect. No new variant or tuning implemented here.
+
 M03: objectives/normal RTB, airfield operations, terrain, sound and destruction feedback, possible distinct optional scout model. See [M03](MISSION_03.md). Retain baseline speed/counts until a real polish test. ArtLab remains available for reusable art studies; no new visual migration now. One Lynx, handcrafted mission variety, no permanent allied wingmen; multiplayer/editor and later mission ideas remain outside the immediate scope.
