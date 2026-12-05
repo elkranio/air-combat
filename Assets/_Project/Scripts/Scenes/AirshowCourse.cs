@@ -33,9 +33,9 @@ namespace AirCombat
         private readonly CourseData data;
         private readonly Gate[] path;
         private readonly Gate[][] sections;
-        // Recovery can skip only one or two nearby gates after an excursion/near miss.
-        // Never project onto the whole course or advance from the reference clock.
-        private const int RecoveryLookahead = 2;
+        // Only the active gate can advance. A small near miss at that gate
+        // is allowed (and still incurs outside time), never a future gate.
+        private const float NearMissAllowance = 4f;
         private const float MaxSampleDistance = 1f, MaxSampleSeconds = .02f;
         private float EffectiveHalfWidth => data.halfWidth + data.edgeTolerance;
         private readonly GameObject root;
@@ -45,7 +45,7 @@ namespace AirCombat
         private Vector3 previous;
         private int next, hits, misses;
         private double elapsed, outsideElapsed;
-        private bool disposed, recoveryPending;
+        private bool disposed;
         internal bool Complete => next >= data.gates.Length;
         internal bool Outside { get; private set; }
         internal float ActualTime => (float)elapsed;
@@ -161,7 +161,7 @@ namespace AirCombat
         {
             next = hits = misses = 0;
             elapsed = outsideElapsed = 0;
-            Outside = recoveryPending = false;
+            Outside = false;
             previous = flight.transform.position; RefreshVisuals();
         }
 
@@ -170,30 +170,28 @@ namespace AirCombat
             Advance(flight.transform.position, dt, true);
         }
 
-        // A corridor is the local ordered strip currently displayed (current
-        // gate and four previews), not all branches of the reference route.
+        // Preview sections are visual guidance only. A later branch cannot
+        // clear the time penalty while the active gate is still outstanding.
         private bool InsideCorridor(Vector3 point)
         {
+            if (Complete) return true;
             float limit2 = EffectiveHalfWidth * EffectiveHalfWidth;
             point.y = 0f;
-            int end = Mathf.Min(sections.Length, next + markers.Length);
-            for (int i = next; i < end; i++)
+            var points = sections[next];
+            for (int j = 1; j < points.Length; j++)
             {
-                var points = sections[i];
-                for (int j = 1; j < points.Length; j++)
-                {
-                    Vector3 a = points[j - 1].position, b = points[j].position; a.y = b.y = 0f;
-                    Vector3 edge = b - a;
-                    float t = Mathf.Clamp01(Vector3.Dot(point - a, edge) / Mathf.Max(.000001f, edge.sqrMagnitude));
-                    if ((point - (a + t * edge)).sqrMagnitude <= limit2) return true;
-                }
+                Vector3 a = points[j - 1].position, b = points[j].position; a.y = b.y = 0f;
+                Vector3 edge = b - a;
+                float t = Mathf.Clamp01(Vector3.Dot(point - a, edge) / Mathf.Max(.000001f, edge.sqrMagnitude));
+                if ((point - (a + t * edge)).sqrMagnitude <= limit2) return true;
             }
             return false;
         }
 
-        private bool CrossesGate(int index, Vector3 start, Vector3 end, out float fraction)
+        private bool CrossesActiveGate(Vector3 start, Vector3 end, out float fraction, out bool nearMiss)
         {
-            var gate = data.gates[index];
+            var gate = data.gates[next];
+            nearMiss = false;
             Vector3 f = gate.Forward;
             float a = Vector3.Dot(start - gate.position, f);
             float b = Vector3.Dot(end - gate.position, f);
@@ -203,7 +201,11 @@ namespace AirCombat
             if (a >= 0f || b < -.001f || b <= a) return false;
             fraction = Mathf.Clamp01(-a / (b - a));
             Vector3 p = Vector3.Lerp(start, end, fraction);
-            return Mathf.Abs(Vector3.Dot(p - gate.position, gate.Right)) <= EffectiveHalfWidth;
+            float lateral = Mathf.Abs(Vector3.Dot(p - gate.position, gate.Right));
+            if (lateral <= EffectiveHalfWidth) return true;
+            // A near miss consumes only this gate. Keep the final gate strict.
+            nearMiss = next < data.gates.Length - 1 && lateral <= EffectiveHalfWidth + NearMissAllowance;
+            return nearMiss;
         }
 
         private void Accumulate(Vector3 start, Vector3 end, float seconds)
@@ -213,11 +215,7 @@ namespace AirCombat
             // Continuous time integration by short spatial/temporal samples;
             // no rounded 100 ms ticks or global Time.timeScale changes.
             if (!InsideCorridor(Vector3.Lerp(start, end, .5f)))
-            {
                 outsideElapsed += seconds;
-                recoveryPending = true;
-            }
-            if (!InsideCorridor(end)) recoveryPending = true;
         }
 
         private void Advance(Vector3 current, float dt, bool live)
@@ -231,49 +229,26 @@ namespace AirCombat
             {
                 Vector3 start = Vector3.Lerp(previous, current, (float)i / slices);
                 Vector3 end = Vector3.Lerp(previous, current, (float)(i + 1) / slices);
-                if (!InsideCorridor(start)) recoveryPending = true;
-                int crossed = -1;
-                float fraction;
-                // Always prefer the required gate. Recovery cannot jump to a
-                // distant branch or occur without actual spatial movement.
-                if (CrossesGate(next, start, end, out fraction)) crossed = next;
-                else
+                if (!CrossesActiveGate(start, end, out float fraction, out bool nearMiss))
                 {
-                    // Touching/overlapping corridor strips may hide a near miss
-                    // from the distance test. Latch it, but do not consume the gate.
-                    if (fraction >= 0f)
-                    {
-                        var gate = data.gates[next];
-                        float lateral = Mathf.Abs(Vector3.Dot(Vector3.Lerp(start, end, fraction) - gate.position, gate.Right));
-                        if (lateral <= EffectiveHalfWidth + 4f) recoveryPending = true;
-                    }
-                    if (recoveryPending)
-                    {
-                        int limit = Mathf.Min(data.gates.Length - 1, next + RecoveryLookahead);
-                        for (int g = next + 1; g <= limit; g++)
-                        {
-                            if (CrossesGate(g, start, end, out fraction)) { crossed = g; break; }
-                        }
-                    }
+                    Accumulate(start, end, seconds);
+                    continue;
                 }
-                if (crossed < 0) { Accumulate(start, end, seconds); continue; }
 
                 Vector3 crossing = Vector3.Lerp(start, end, fraction);
                 Accumulate(start, crossing, seconds * fraction);
-                misses += crossed - next;
-                hits++; next = crossed + 1; changed = true;
-                recoveryPending = false;
+                if (nearMiss) misses++; else hits++;
+                next++; changed = true;
                 // At most one gate per <=1-unit slice. No chain of expirations
                 // or same-position projections can eat the remaining course.
                 if (!Complete) Accumulate(crossing, end, seconds * (1f - fraction));
             }
             previous = current;
             Outside = !Complete && !InsideCorridor(current);
-            if (Outside) recoveryPending = true;
             if (live && changed) RefreshVisuals();
             else if (live && wasOutside != Outside) RefreshColors();
             if (live && Complete)
-                Debug.Log($"AIRSHOW06A: {Status} | actual {ActualTime:F2}s | outside {OutsideSeconds:F2}s | recovery skipped {misses} gates");
+                Debug.Log($"AIRSHOW06A-FIX: {Status} | actual {ActualTime:F2}s | outside {OutsideSeconds:F2}s | near misses {misses}");
         }
 
         private void RefreshVisuals()
