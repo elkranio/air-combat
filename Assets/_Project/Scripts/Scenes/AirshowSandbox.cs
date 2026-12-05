@@ -23,17 +23,18 @@ namespace AirCombat
         private DemoPilot demo;
         private AirshowFlightLab lab;
         private AirshowCourse course;
-        [Header("AIRSHOW04 course build (next F9/F10)")]
+        [Header("AIRSHOW06A course build (next F9/F10)")]
         [SerializeField, Range(4f, 35f)] private float courseHalfWidth = 12f;
         [SerializeField, Range(12f, 80f)] private float courseGateSpacing = 28f;
-        [SerializeField, Range(1f, 15f)] private float courseGraceSeconds = 5f;
+        [SerializeField, Range(0f, 4f)] private float courseEdgeTolerance = 1.5f;
+        [SerializeField, Range(1f, 6f)] private float courseOutsideTimeMultiplier = 3f;
         private Vector3 spawn;
         private Quaternion spawnRotation;
         private ArcadeCameraFollow follow;
         public bool LabReady { get; private set; }
         private static string CandidatePath => File.Exists(AirshowFlightRun.Resolve("candidate.json"))
             ? AirshowFlightRun.Resolve("candidate.json")
-            : Path.Combine(Path.GetDirectoryName(Application.dataPath), "Tools", "Airshow", "example.json");
+            : Path.Combine(Path.GetDirectoryName(Application.dataPath), "Tools", "Airshow", "AIRSHOW05", "03-staircase", "reference.json");
 
         // Short proof of programmatic intent, not a course or exact replay.
         // Every command is processed by the ordinary flight controller/fuel.
@@ -55,7 +56,7 @@ namespace AirCombat
             }
         }
 
-        public string DebugStatus => "AIRSHOW04 / " + InputLabel;
+        public string DebugStatus => "AIRSHOW06A / " + InputLabel;
         private string InputLabel => course != null ? "COURSE / KEYBOARD" : lab != null && lab.OwnsClock ? "RUN / " + lab.Status :
             lab != null && lab.Recording ? "RECORDING" : !flight || flight.InputSource == null ? "KEYBOARD" :
             flight.InputSource == demo ? "DEMO PILOT" : "SCRIPT";
@@ -175,8 +176,9 @@ namespace AirCombat
             RunFast(input, output);
             var result = JsonUtility.FromJson<AirshowRunResult>(File.ReadAllText(output));
             ResetToStart();
-            course = new AirshowCourse(transform, flight, result, courseHalfWidth, courseGateSpacing, courseGraceSeconds);
-            Debug.Log("AIRSHOW04: built course from " + input);
+            course = new AirshowCourse(transform, flight, result, courseHalfWidth, courseGateSpacing,
+                courseEdgeTolerance, courseOutsideTimeMultiplier);
+            Debug.Log("AIRSHOW06A: built course from " + input);
         }
 
         private void BeginRun(string input, string output, AirshowRunResult expected)
@@ -281,7 +283,9 @@ namespace AirCombat
             GUI.Label(new Rect(20f, 59f, 344f, 20f), "W/S A/D Shift | F4 demo / manual | R reset", label);
             GUI.Label(new Rect(20f, 79f, 440f, 20f), "F5 record/save | F6 replay | F7 fast | F8 candidate", label);
             GUI.Label(new Rect(20f, 99f, 470f, 20f), "F9 candidate course | F10 recorded course | F11 clear", label);
+            if (course != null && course.Outside) label.normal.textColor = new Color(1f, .32f, .25f);
             GUI.Label(new Rect(20f, 119f, 470f, 20f), course != null ? course.Status : $"{lab?.Status}  |  {lab?.Elapsed:F2}s", label);
+            label.normal.textColor = Color.white;
             if (course != null) GUI.Label(new Rect(20f, 139f, 470f, 20f), course.Guidance, label);
         }
 
