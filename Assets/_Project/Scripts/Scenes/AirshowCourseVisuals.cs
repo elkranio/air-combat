@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 
 namespace AirCombat
 {
-    internal enum AirshowCourseStyle { Original, Ribbon, Beacons, Energy, Aviation, RibbonLite }
+    internal enum AirshowCourseStyle { Original, Ribbon, Beacons, Energy, Aviation, RibbonLite, RibbonVector }
 
     // Reads the course's shared samples and status. Mesh/line lifetime and fades
     // belong to the view and cannot advance gates or change the clock.
@@ -72,9 +72,10 @@ namespace AirCombat
 
         internal void SetStyle(AirshowCourseStyle value)
         {
-            if (value == AirshowCourseStyle.RibbonLite && ribbonLite == null)
+            bool useRibbon = value == AirshowCourseStyle.RibbonLite || value == AirshowCourseStyle.RibbonVector;
+            if (useRibbon && ribbonLite == null)
                 ribbonLite = new AirshowRibbonLiteView(root.transform, course);
-            ribbonLite?.SetVisible(value == AirshowCourseStyle.RibbonLite);
+            ribbonLite?.SetVisible(useRibbon, value == AirshowCourseStyle.RibbonVector);
             style = value;
             original.SetActive(style == AirshowCourseStyle.Original);
             Reset();
@@ -104,8 +105,8 @@ namespace AirCombat
             else
             {
                 int end = Mathf.Min(course.SectionCount, next + PreviewCount);
-                bool lite = style == AirshowCourseStyle.RibbonLite;
-                if (lite) ribbonLite.BeginFrame(next, end);
+                bool useRibbon = style == AirshowCourseStyle.RibbonLite || style == AirshowCourseStyle.RibbonVector;
+                if (useRibbon) ribbonLite.BeginFrame(next, end);
                 if (next != lastNext)
                 {
                     foreach (var section in sections)
@@ -129,14 +130,14 @@ namespace AirCombat
                     // at most .16s, and only its immediate predecessor can linger.
                     section.opacity = Mathf.MoveTowards(section.opacity, target, dt / (offset < 0 ? .16f : .30f));
                     if (offset < 0 && section.opacity <= 0f) { Hide(section); continue; }
-                    if (lite) ribbonLite.SetOpacity(section.index, section.opacity);
+                    if (useRibbon) ribbonLite.SetOpacity(section.index, section.opacity);
                     properties.SetFloat(Opacity, section.opacity);
                     properties.SetFloat(ActiveGate, offset == 0 ? 1f : 0f);
                     properties.SetFloat(Outside, course.Outside ? 1f : 0f);
                     properties.SetFloat(Energy, style == AirshowCourseStyle.Energy ? 1f : 0f);
                     section.renderer.SetPropertyBlock(properties);
                 }
-                if (lite) ribbonLite.EndFrame(course.Outside);
+                if (useRibbon) ribbonLite.EndFrame(course.Outside);
             }
             lastNext = next;
             lastOutside = course.Outside;

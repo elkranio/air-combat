@@ -20,6 +20,7 @@ namespace AirCombat
 
         private static readonly Color Ribbon = new Color(.36f, .81f, .95f, .81f);
         private static readonly Color LiteChevron = Ribbon * .75f;
+        private static readonly Color VectorInk = new Color(.71f, .97f, .96f, .88f);
         private static readonly Color Beacon = new Color(.38f, .96f, .83f, .91f);
         private static readonly Color Energy = new Color(.64f, .69f, 1f, .64f);
         private static readonly Color Aviation = new Color(.86f, .91f, .76f, .84f);
@@ -31,6 +32,12 @@ namespace AirCombat
             width = course.EffectiveHalfWidth;
             var section = course.Section(index);
             float first = section[0].distance, last = section[section.Length - 1].distance;
+            if (mode == AirshowCourseStyle.RibbonVector)
+            {
+                AddVectorMarkers(section, index);
+                Upload(mesh);
+                return;
+            }
             if (mode == AirshowCourseStyle.RibbonLite)
             {
                 AddMarkers(section, mode, first, last);
@@ -74,6 +81,38 @@ namespace AirCombat
                 }
             }
             Upload(mesh);
+        }
+
+        private void AddVectorMarkers(ReadOnlySpan<AirshowCourse.Gate> section, int index)
+        {
+            var start = section[0];
+            var gate = section[section.Length - 1];
+            float turn = Mathf.Abs(Mathf.DeltaAngle(start.yaw, gate.yaw));
+            bool showDirection = index % 2 == 0 || turn >= 24f;
+            var mark = PositionAt(section, Mathf.Lerp(start.distance, gate.distance, .42f));
+            Vector3 down = Vector3.down * 4.85f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 outward = gate.Right * side;
+                Vector3 foot = gate.position + outward * width + down;
+                Vector3 back = -gate.Forward;
+                Vector3 elbow = foot + outward * 1.65f + back * 1.05f;
+                Vector3 tail = elbow + back * 3.65f;
+                Color translucent = new Color(VectorInk.r, VectorInk.g, VectorInk.b, .15f);
+                Quad(foot, elbow, tail, foot + back * 3.6f, VectorInk, translucent, true, gate.distance);
+                Stroke(foot, foot - outward * Mathf.Min(4.5f, width * .4f), .7f, VectorInk, true);
+
+                if (!showDirection) continue;
+                Vector3 across = mark.Right;
+                Vector3 center = mark.position + across * (side * Mathf.Min(width * .53f, 7.5f)) + down;
+                Vector3 forward = mark.Forward;
+                Vector3 tip = center + forward * 1.8f;
+                Vector3 notch = center - forward * .22f;
+                Vector3 tails = center - forward * 1.7f;
+                Color subdued = new Color(VectorInk.r, VectorInk.g, VectorInk.b, .33f);
+                Quad(tip, notch, tails - across * .76f, tails - across * 1.65f, VectorInk, subdued, false, mark.distance);
+                Quad(tip, notch, tails + across * .76f, tails + across * 1.65f, VectorInk, subdued, false, mark.distance);
+            }
         }
 
         private void Upload(Mesh mesh)

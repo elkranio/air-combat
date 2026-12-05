@@ -26,6 +26,7 @@ AS01 parallel art study: [grandstand and instanced animated crowd](AIRSHOW_STAND
 | AIRSHOW06C | Tune combined time challenge, useful boost opportunities and the character's optional record. No medals. Not implemented. |
 | AIRSHOW07 | Four corridor presentation prototypes in the existing Staircase sandbox. Compare them with the original during the same flight. Manual selection pending. |
 | AIRSHOW07B | Ribbon Lite with sparser chevrons and a shared translucent surface across joins. Ribbon remains available for manual comparison. |
+| AIRSHOW07C | Ribbon Vector, a separate art pass with a dark translucent lane, a bright rim and amber approach markers. |
 | Later | Colored Trident smoke, polished balloons/confetti, physical show markers, scenery and crowd, service transport rendezvous/docking/drop, combat phase and final mission lifecycle. |
 
 GAMEPAD01 remains required, but no longer blocks M05 prototype work. The free-flight lab is a possible analog-control test bed. No controller changes in AIRSHOW01.
@@ -119,7 +120,7 @@ Local gate: F9 Staircase, inspect the first balloon at the turn exit, verify a s
 
 | Управление | Действие |
 | --- | --- |
-| **F12** | Цикл **Original → A → B → C → D → E → Original**. Режим отображается в строке коридора. Переключение доступно в ручном полёте и во время воспроизведения. |
+| **F12** | Цикл **Original → A → B → C → D → E → F → Original**. Режим отображается в строке коридора. Переключение доступно в ручном полёте и во время воспроизведения. |
 | **Shift+F8** | Эталонный полёт текущего кандидата с его коридором и шариками при совпадении хеша Staircase. Прицел виден, выстрелы во время воспроизведения отключены. Телеметрия сохраняется в `Library/AirshowRuns/course-replay-result.json`. |
 | **F8** | Обычное воспроизведение кандидата в свободном полёте. |
 | **R / F11** | Повторить курс вручную с выбранным стилем / снять курс и вернуться к свободному полёту. Стиль сохраняется до выхода из Play Mode. |
@@ -129,6 +130,7 @@ Local gate: F9 Staircase, inspect the first balloon at the turn exit, verify a s
 - **C · Energy Corridor** — вертикальные полупрозрачные стенки высотой около 5 ед. с градиентом к верхнему краю и слабой волной яркости.
 - **D · Aviation HUD** — светлые штрихи и угловые скобы, привязанные к трассе в мире игры.
 - **E · Ribbon Lite** — шевроны реже и слабее. Непрерывная лента на стыках и внутренних радиусах.
+- **F · Ribbon Vector** — тёмное полупрозрачное полотно, бирюзовые края с тонкой светлой кромкой и янтарный акцент на подходе к активным воротам.
 
 В новых режимах видны текущая секция и до четырёх следующих, дальние показаны слабее. Новая секция плавно проявляется. Предыдущая затухает не дольше 0,16 с, а на финише коридор скрывается. Янтарные метки обозначают текущие ворота. Когда расчёт курса отмечает выход, коридор и строка времени краснеют. При возвращении в текущую секцию восстанавливаются обычные цвета.
 
@@ -157,6 +159,12 @@ Local gate: F9 Staircase, inspect the first balloon at the turn exit, verify a s
 
 - [Ribbon и Ribbon Lite на трёх поворотах](AIRSHOW07/ribbon-lite-turns.png)
 - [Красная индикация в обоих режимах](AIRSHOW07/ribbon-lite-outside.png)
+
+### AIRSHOW07C — Ribbon Vector
+
+Отдельный вариант на той же непрерывной поверхности, что у Ribbon Lite. Кромка показывает силуэт поворота, внутренний пунктир даёт ощущение направления, а парные указатели оставляют свободной линию прицела. На прямых указатели реже. Короткий янтарный акцент перед текущими воротами отделяет их от следующих. При выезде лента становится красной. Сохраняются штатные окно видимости и затухание пройденных участков.
+
+В Unity проверены смена направления, выход на B5, длинный разворот и красная индикация. Эталон Staircase прошёл 93/93 ворот за 40,0451 с без штрафа. Геометрия и телеметрия совпали с AIRSHOW07B. Ручная оценка стиля остаётся открытой. [Кадры с игровой камеры](AIRSHOW07/ribbon-vector.png)
 
 ## Next: AIRSHOW06C
 

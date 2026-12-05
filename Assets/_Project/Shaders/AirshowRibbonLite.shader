@@ -5,6 +5,8 @@ Shader "AirCombat/AirshowRibbonLite"
         _HalfWidth ("Effective half width", Float) = 13.5
         _Outside ("Outside corridor", Float) = 0
         [HideInInspector] _SectionCount ("Section count", Float) = 0
+        [HideInInspector] _VectorStyle ("Ribbon Vector", Float) = 0
+        [HideInInspector] _CurrentSection ("Current section", Float) = 0
     }
     SubShader
     {
@@ -28,7 +30,7 @@ Shader "AirCombat/AirshowRibbonLite"
                 float4 _SectionRanges[6];
                 float4 _SectionBounds[6];
                 float _SectionOpacity[6];
-                float _SectionCount, _HalfWidth, _Outside;
+                float _SectionCount, _HalfWidth, _Outside, _VectorStyle, _CurrentSection;
             CBUFFER_END
 
             struct Attributes { float4 position : POSITION; };
@@ -46,6 +48,32 @@ Shader "AirCombat/AirshowRibbonLite"
             float JoinOpacity(float a, float b)
             {
                 return 2 * a * b / max(.0001, a + b);
+            }
+
+            half4 VectorRibbon(float inset, float aa, float distance, float opacity, float approach)
+            {
+                // A dark floor, a satin shoulder and one fine highlight give
+                // depth without a second transparent surface at the seams.
+                float inside = smoothstep(-aa, aa, inset);
+                float shoulder = 1 - smoothstep(.3, min(5.2, _HalfWidth * .65), inset);
+                float rim = 1 - smoothstep(.18 - aa, .18 + aa, abs(inset));
+                float seam = min(2.35, _HalfWidth * .3);
+                float stitch = 1 - smoothstep(.12, .12 + aa, abs(inset - seam));
+                float phase = frac((distance - _Time.y * 1.15) / 18);
+                float dash = smoothstep(.06, .12, phase) * (1 - smoothstep(.33, .39, phase));
+                float detail = stitch * dash;
+
+                half3 floorTint = lerp(half3(.035, .13, .20), half3(.28, .075, .07), _Outside);
+                half3 shoulderTint = lerp(half3(.12, .70, .69), half3(.91, .21, .16), _Outside);
+                half3 rimTint = lerp(half3(.74, .97, .94), half3(1, .50, .40), _Outside);
+                shoulderTint = lerp(shoulderTint, half3(.91, .62, .31), approach * .56);
+                rimTint = lerp(rimTint, half3(1, .83, .52), approach);
+                half3 tint = lerp(floorTint, shoulderTint, shoulder);
+                tint = lerp(tint, rimTint, saturate(rim + detail * .48));
+                float body = inside * (.16 + .34 * shoulder);
+                float alpha = lerp(body, .90, rim);
+                alpha = max(alpha, detail * .59);
+                return half4(tint, saturate(alpha * lerp(1, 1.22, _Outside)) * opacity);
             }
 
             half4 Frag(Varyings i) : SV_Target
@@ -93,6 +121,14 @@ Shader "AirCombat/AirshowRibbonLite"
                 float start = lerp(JoinOpacity(before, level), level, smoothstep(0, .34, along));
                 float end = lerp(JoinOpacity(level, after), level, smoothstep(0, .34, 1 - along));
                 float opacity = along < .5 ? start : end;
+                if (_VectorStyle > .5)
+                {
+                    float2 distance = _SectionRanges[owner].zw;
+                    // Finish the active accent before the shared section join.
+                    float approach = owner == (int)_CurrentSection
+                        ? smoothstep(.62, .80, along) * (1 - smoothstep(.91, 1, along)) * (1 - _Outside) : 0;
+                    return VectorRibbon(inset, aa, lerp(distance.x, distance.y, along), opacity, approach);
+                }
                 half3 tint = lerp(half3(.36, .81, .95), half3(1, .22, .16), _Outside);
                 return half4(tint, saturate(alpha * lerp(1, 1.4, _Outside)) * opacity);
             }

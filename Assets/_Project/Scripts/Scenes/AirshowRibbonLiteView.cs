@@ -18,6 +18,8 @@ namespace AirCombat
         private static readonly int SectionCount = Shader.PropertyToID("_SectionCount");
         private static readonly int HalfWidth = Shader.PropertyToID("_HalfWidth");
         private static readonly int Outside = Shader.PropertyToID("_Outside");
+        private static readonly int VectorStyle = Shader.PropertyToID("_VectorStyle");
+        private static readonly int CurrentSection = Shader.PropertyToID("_CurrentSection");
 
         private readonly AirshowCourse course;
         private readonly GameObject surface;
@@ -48,13 +50,18 @@ namespace AirCombat
             renderer.receiveShadows = false;
         }
 
-        internal void SetVisible(bool visible) => surface.SetActive(visible);
+        internal void SetVisible(bool visible, bool vectorStyle)
+        {
+            surface.SetActive(visible);
+            properties.SetFloat(VectorStyle, vectorStyle ? 1f : 0f);
+        }
 
         internal void BeginFrame(int next, int end)
         {
             Array.Clear(opacity, 0, opacity.Length);
             int first = Mathf.Max(0, next - 1);
             int last = end;
+            properties.SetFloat(CurrentSection, next - first);
             if (first == firstSection && last == lastSection) return;
             firstSection = first;
             lastSection = last;
@@ -80,7 +87,7 @@ namespace AirCombat
                 minimum = Vector3.Min(minimum, lo);
                 maximum = Vector3.Max(maximum, hi);
                 int slot = i - first;
-                ranges[slot] = new Vector4(begin, cursor, 0f, 0f);
+                ranges[slot] = new Vector4(begin, cursor, span[0].distance, span[span.Length - 1].distance);
                 bounds[slot] = new Vector4(lo.x, lo.z, hi.x, hi.z);
             }
             mesh.vertices = new[]
