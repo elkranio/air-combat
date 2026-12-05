@@ -2094,7 +2094,7 @@ MonoBehaviour:
   patrolSpeed: 8
   boatHp: 3
   detectionRange: 210
-  cooldown: 2.5
+  cooldown: 4
   rocketSettings:
     ejectionSeconds: 0.48
     alignSeconds: 0.32

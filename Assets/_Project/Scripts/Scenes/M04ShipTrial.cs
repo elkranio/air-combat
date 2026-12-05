@@ -17,7 +17,7 @@ namespace AirCombat
         [SerializeField, Min(1)] private int boatHp = 3;
         [Header("SHIP-only arcade attack tuning")]
         [SerializeField, Min(1f)] private float detectionRange = 210f;
-        [SerializeField, Min(.1f)] private float cooldown = 2.5f;
+        [SerializeField, Min(.1f)] private float cooldown = 4f;
         [SerializeField] private ShipRocketSettings rocketSettings = new ShipRocketSettings();
         [Header("BOMB01 review loadout")]
         [SerializeField] private bool useGuidedBombForReview; // Set before Play to compare JDAM09.
@@ -132,7 +132,7 @@ namespace AirCombat
             for (int i = 0; i < routes.Length; i++)
             {
                 var instance = Instantiate(boatPrefab, boatRoot.transform);
-                instance.name = "SHIP05 / Patrol " + (i + 1);
+                instance.name = "SHIP01 / Barracuda " + (i + 1);
                 var unit = instance.AddComponent<ShipPatrolUnit>();
                 if (!unit.Initialize(this, routes[i], radar, boatHp, detectionRange, .5f + .3f * i) || !jdam.Register(unit))
                 {
