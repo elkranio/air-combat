@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace AirCombat
 {
@@ -25,6 +24,11 @@ namespace AirCombat
         public Transform Visual => visual; // Shared with optional flight maneuvers.
         private MissionCheats cheats;
         private AircraftMotor motor;
+
+        // Null uses the ordinary keyboard source. This is runtime-only; no
+        // prefab migration or scene wiring is required for existing missions.
+        public IFlightInputSource InputSource { get; private set; }
+        public void SetInputSource(IFlightInputSource source) => InputSource = source;
 
         [Header("Powered maneuverability")]
         [SerializeField, Min(.1f)] private float tightSpeed = 35f;
@@ -55,18 +59,17 @@ namespace AirCombat
         private void Update()
         {
             if (MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
-            var keyboard = Keyboard.current;
-            TickVariableFlight(keyboard, Time.deltaTime);
+            float dt = Time.deltaTime;
+            FlightInput input = (InputSource ?? KeyboardFlightInputSource.Instance).Read(dt);
+            TickVariableFlight(input, dt);
         }
 
-        private void TickVariableFlight(Keyboard keyboard, float dt)
+        private void TickVariableFlight(FlightInput input, float dt)
         {
-            bool focused = Application.isFocused && keyboard != null;
-            // S takes priority if both are held; fuel is consumed exactly once.
-            bool tightHeld = focused && keyboard.sKey.isPressed;
-            bool boostHeld = focused && !tightHeld && keyboard.wKey.isPressed;
-            float steer = focused ? (keyboard.dKey.isPressed ? 1f : 0f)
-                - (keyboard.aKey.isPressed ? 1f : 0f) : 0f;
+            // Maneuver takes priority over boost, regardless of input source.
+            bool tightHeld = input.Maneuver;
+            bool boostHeld = !tightHeld && input.Boost;
+            float steer = input.Steer;
 
             bool powered = afterburner != null && afterburner.TickResource(
                 tightHeld || boostHeld, boostHeld, dt);
@@ -85,7 +88,7 @@ namespace AirCombat
                 accel = Mathf.Max(accel, afterburner.BoostAcceleration);
             }
             // Shift modifies only the resolved yaw rate, including W/S flight modes.
-            if (focused && (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed))
+            if (input.Precision)
                 yaw *= Mathf.Clamp(precisionTurnMultiplier, .1f, 1f);
 
             // The motor still owns smooth speed and bank. Steering is never
@@ -93,7 +96,7 @@ namespace AirCombat
             motor.Tick(target, steer, accel, maneuverResponse, yaw, maxBank, bankRate, dt);
 #if UNITY_EDITOR
             // Two additional displacements = x3 travel, without accelerating simulation.
-            if (cheats != null && cheats.TripleSpeed && focused && keyboard.spaceKey.isPressed)
+            if (cheats != null && cheats.TripleSpeed && input.DebugTripleSpeed)
                 transform.position += transform.forward * (2f * motor.CurrentSpeed * dt);
 #endif
         }
