@@ -70,6 +70,7 @@ namespace AirCombat
         }
         private readonly Dictionary<PlayerHitPoints, Tracked> targets =
             new Dictionary<PlayerHitPoints, Tracked>();
+        private readonly List<PlayerHitPoints> destroyedTargets = new List<PlayerHitPoints>();
         private readonly List<AircraftWreck> wrecks = new List<AircraftWreck>();
         internal GroundSurface Surface { get; private set; }
         // Separate random stream: presentation cannot change enemy spawn/AI RNG.
@@ -188,10 +189,11 @@ namespace AirCombat
 
         public void Untrack(PlayerHitPoints health)
         {
-            if (health == null || !targets.TryGetValue(health, out var tracked)) return;
+            // A destroyed Unity object can still be the managed dictionary key.
+            if (ReferenceEquals(health, null) || !targets.Remove(health, out var tracked)) return;
             health.Damaged -= OnDamage;
             Restore(tracked);
-            targets.Remove(health);
+            if (tracked.IsPlayer && !playerListener) playerListener = null;
         }
 
         // Called once by the encounter before removing a killed aircraft. The
@@ -271,10 +273,17 @@ namespace AirCombat
         {
             foreach (var pair in targets)
             {
+                if (pair.Key == null)
+                {
+                    destroyedTargets.Add(pair.Key);
+                    continue;
+                }
                 var tracked = pair.Value;
                 if (tracked.Flashing && Time.time >= tracked.FlashUntil) Restore(tracked);
                 TickDamageTrail(pair.Key, tracked, Time.deltaTime);
             }
+            foreach (var health in destroyedTargets) Untrack(health);
+            destroyedTargets.Clear();
             TickWrecks(Time.deltaTime);
         }
 
@@ -441,7 +450,7 @@ namespace AirCombat
 
         private void TickDamageTrail(PlayerHitPoints health, Tracked tracked, float dt)
         {
-            if (criticalSmoke == null || health == null || !health.isActiveAndEnabled || !health.IsAlive)
+            if (criticalSmoke == null || !health.isActiveAndEnabled || !health.IsAlive)
             {
                 tracked.TrailActive = false;
                 return;
