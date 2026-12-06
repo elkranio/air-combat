@@ -2,6 +2,8 @@
 
 Atlas V1 accepted by user. No mesh/paint changes. Review in the existing AtlasSandbox, not M05. Apply patch, exit Play Mode and run `Air Combat > Sandbox > Atlas Docking (SERVICE02)` once. The existing scene is bound and saved in place: shared player/camera/session unchanged except for an aligned approach spawn, old F6/F7 visual controller disabled, new AtlasDocking component on FlightSession. Repeat menu calls do not overwrite tuning or recreate the scene.
 
+User accepted the initial docking pass. SERVICE02b rotates the saved sandbox Atlas and aligned Lynx approach by +30 degrees in world yaw, preserving the capture distance, flight altitude, and camera clearance. The camera yaw is unchanged. Review this oblique view, then close docking and refine the belly release/departure in the next atom. No changes to the docking controller.
+
 ## Capture and motion
 
 Atlas flies straight at 45 u/s, berth Y92; Lynx remains on the usual Y78 plane until capture. Cyan corridor is on that plane, 60–110 units behind RearMouth, +/-5 lateral units. Match heading within 15 degrees for a continuous .5 s. Relative forward speed must be positive (at least 2 u/s). The measured real displacement includes boost and editor speed modifiers. Conditions are evaluated every frame and reset on violation. No capture if insufficient distance for minimum 1.4 s climb plus 8 u reserve at the current closing speed; a cubic longitudinal path must also stay within 0–60 u/s relative speed. Too close, fast, misaligned or wrong-direction passes stay under manual control with no collision or punishment. Guide becomes green during alignment; debug panel shows aft/heading/closing/lock and reason.
