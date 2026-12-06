@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DC01 V4 + DC02b stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
+"""DC01 V4 + DC02c stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
 Outputs deterministic native mesh source; no Blender or external asset dependency.
 """
 import json, math
@@ -309,59 +309,49 @@ aux.box(-49.7,-30,6.7,3.2,29.31,29.9,'Dark')
 for z in [11,18]:
     aux.box(-50,z,7,4.7,24.4,26.2,'HullDark','Equipment')
     aux.box(-50,z,5.7,1.1,26.2,26.8,'HullDark')
-# DC02b: compact fictional deck props. Fixed foundation follows the hull;
-# only the upper visual assembly is yawed. No simulated mechanics.
+# DC02c: compact fictional deck props. Fixed foundation follows the hull;
+# only the upper visual assembly is yawed. One square launcher pod with 4 cells.
 def disc(x,z,r,n=16):
     return [(x+r*math.cos(2*math.pi*i/n),z+r*math.sin(2*math.pi*i/n)) for i in range(n)]
 
-def display_pod(p,x,row):
-    # Stylized closed display cylinder, angled upward. Color bands belong to
-    # one continuous exterior mesh, with a dark end cap (no modeled internals).
-    angle=math.radians(38)
-    sy,cz=math.sin(angle),math.cos(angle)
-    def ring(t,r):
-        return [(x+r*math.cos(2*math.pi*k/12),
-                 5.2+t*sy+(row+r*math.sin(2*math.pi*k/12))*cz,
-                 -4.4+t*cz-(row+r*math.sin(2*math.pi*k/12))*sy) for k in range(12)]
-    profiles=[(0,1.10),(.45,1.40),(1.2,1.40),(1.45,1.23),
-              (7.5,1.23),(7.7,1.39),(8.35,1.39),(8.55,1.12)]
-    rings=[ring(t,r) for t,r in profiles]
-    for a,b,ink in zip(rings,rings[1:],['HullDark','Dark','Armor','Equipment','Armor','Red','HullDark']):
-        for k in range(12):
-            j=(k+1)%12;p.quad(a[k],a[j],b[j],b[k],ink)
-    for k in range(1,11):
-        p.tri(rings[0][0],rings[0][k+1],rings[0][k],'HullDark')
-        p.tri(rings[-1][0],rings[-1][k],rings[-1][k+1],'Dark')
+def cell_recess(p,x,z,w,l,y_top,depth,lip=.34):
+    # Raised armor frame around a recessed launch cell.
+    p.loft([(y_top,chamfer(x,z,w,l,.35)),(y_top+.34,chamfer(x,z,w,l,.35)),(y_top+.68,chamfer(x,z,w-.45,l-.45,.28))],['Armor','Hull'],'Panel','HullDark')
+    p.box(x,z,w-1.0,l-1.0,y_top-.85,y_top+.05,'Dark','DeckRecess')
+    p.box(x,z,w-1.55,l-1.55,y_top-.55,y_top-.1,'DeckRecess')
+
+def launcher_shell(p):
+    # Turntable / lower body
+    p.loft([(1.35,disc(0,0,5.2)),(2.0,disc(0,0,5.2)),(2.75,disc(0,0,4.7))],['Dark','Hull'],'Panel','HullDark')
+    # Main square pod with a slightly directional roof.
+    p.loft([(2.75,chamfer(0,-.3,8.6,8.4,.85)),(5.0,chamfer(0,-.3,8.6,8.4,.85)),(6.25,chamfer(0,.45,7.6,7.2,.68))],['HullDark','Hull'],'DeckRaised','HullDark')
+    # Front cheek / chin to give the pod a readable forward face.
+    p.loft([(3.2,chamfer(0,-3.45,6.5,1.85,.42)),(5.9,chamfer(0,-3.55,6.0,1.55,.35))],['HullDark'],'Panel','HullDark')
+    # Broad top plate where the four launch cells sit.
+    p.paint(chamfer(0,.95,6.7,5.7,.45),6.28,'DeckRaised')
+    # 2x2 launch cells.
+    for cz in [-.55,2.1]:
+        for cx in [-1.85,1.85]:
+            cell_recess(p,cx,cz,2.35,2.2,6.28,.85)
+    # Small rear equipment blister for asymmetry.
+    p.loft([(5.0,chamfer(0,3.3,3.6,1.9,.35)),(6.4,chamfer(0,3.35,3.2,1.6,.28))],['Armor'],'Panel','HullDark')
+    # Offset sensor package on the port-rear quarter.
+    p.box(-4.25,1.15,1.4,1.55,4.25,7.0,'HullDark','Armor')
+    p.loft([(7.0,chamfer(-4.25,1.15,2.45,2.2,.35)),(8.85,chamfer(-4.25,1.15,2.45,2.2,.35)),(9.25,chamfer(-4.25,1.15,2.05,1.8,.28))],['Hull','Armor'],'Panel','HullDark')
+    p.box(-4.25,2.15,1.75,.22,7.45,8.4,'Glass')
+    p.box(-4.25,1.15,.42,.62,9.25,9.65,'Light')
+    # Dominion accents.
+    p.paint(rect(0,-2.85,5.0,.48),6.33,'Red')
+    p.paint(rect(3.05,1.9,.44,1.4),6.33,'Red')
+    p.paint(rect(-3.05,1.9,.44,1.4),6.33,'Red')
 
 for i,(x,z) in enumerate([(-44,51),(44,-71),(-44,-71),(38.5,94.5)],1):
     p=Part(f'DefenseModule_{i:02d}')
-    # Identical deck-aligned mounting plates, including faction tabs.
-    p.loft([(-.18,chamfer(0,0,12.4,13.4,1.8)),(.7,chamfer(0,0,12.4,13.4,1.8)),
-            (1.35,chamfer(0,0,11.2,12.2,1.3))],['HullDark','Hull'],'DeckRecess','HullDark')
-    for dx in [-4.45,4.45]:p.paint(rect(dx,-4.8,1.1,1.15),1.38,'Red')
+    # Deck-aligned mounting plate.
+    p.loft([(-.18,chamfer(0,0,12.6,13.7,1.8)),(.7,chamfer(0,0,12.6,13.7,1.8)),(1.35,chamfer(0,0,11.4,12.5,1.3))],['HullDark','Hull'],'DeckRecess','HullDark')
+    for dx in [-4.5,4.5]:p.paint(rect(dx,-4.95,1.1,1.15),1.38,'Red')
     upper_start=len(p.v)
-    p.loft([(1.35,disc(0,0,5.25)),(2.0,disc(0,0,5.25)),
-            (2.65,disc(0,0,4.75))],['Dark','Hull'],'Panel','HullDark')
-    # Compact central body and sculpted side cheeks retain the visible swivel seam.
-    p.loft([(2.65,chamfer(0,-.8,6.4,8.0,1.1)),(4.5,chamfer(0,-.8,6.4,8.0,1.1)),
-            (5.5,chamfer(0,-.1,5.2,6.8,.85))],['HullDark','Hull'],'DeckRecess','HullDark')
-    for s in [-1,1]:
-        p.loft([(2.65,chamfer(s*3.4,-1.25,2.4,6.4,.6)),(4.3,chamfer(s*3.4,-1.1,2.4,6.0,.6)),
-                (6.0,chamfer(s*3.4,-.6,1.9,3.8,.45))],['Hull','Armor'],'HullDark','HullDark')
-        p.box(s*4.4,-.8,.55,2.2,3.2,4.2,'Dark')
-    # Four identical decorative pods in a compact two-by-two silhouette.
-    for row in [-.8,2.35]:
-        for dx in [-1.6,1.6]:display_pod(p,dx,row)
-    # Dark sculpted rear accent joins the rows visually without hiding the red tips.
-    p.loft([(5.1,chamfer(0,-4.65,6.0,2.9,.55)),(7.7,chamfer(0,-4.65,5.6,2.65,.5))],
-           ['HullDark'],'Panel','HullDark')
-    # Offset tinted sensor gives the otherwise symmetric cluster a readable face.
-    p.box(-4.3,-3.6,1.45,1.7,4.1,7.15,'HullDark','Armor')
-    p.loft([(7.15,chamfer(-4.3,-3.6,2.5,2.9,.45)),(9.2,chamfer(-4.3,-3.6,2.5,2.9,.45)),
-            (9.6,chamfer(-4.3,-3.6,2.1,2.5,.35))],['Hull','Armor'],'Panel','HullDark')
-    p.box(-4.3,-2.10,1.8,.22,7.65,8.85,'Glass')
-    p.box(-4.3,-3.6,.45,.65,9.6,10.05,'Light')
-    # Preserve the existing module pivot, names and socket; yaw only the upper mesh.
+    launcher_shell(p)
     yaw=math.radians(-35 if i==4 else (15 if x>0 else -15));co,si=math.cos(yaw),math.sin(yaw)
     p.v[upper_start:]=[(round(v[0]*co+v[2]*si,5),v[1],round(-v[0]*si+v[2]*co,5)) for v in p.v[upper_start:]]
     p.pivot=(x,22,z)
