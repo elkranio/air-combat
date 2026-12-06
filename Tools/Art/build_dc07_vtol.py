@@ -67,6 +67,8 @@ for s in [-1,1]:
     b.wing(s,[(1.25,1.55,-2.55,0,.48),(4.75,.0,-3.4,.06,.28),(5.75,-.5,-3.55,.07,.17)],y=.65)
     b.wing(s,[(.45,-4.25,-6.4,0,.24),(2.75,-5.1,-6.7,.1,.16),(3.2,-5.3,-6.7,.15,.11)],y=.18)
 b.fin(0,[(-6.5,.4),(-3.65,.55),(-5.25,3.15),(-6.3,3.2)])
+# DC07d: more sculptural volume without changing the chosen plan silhouette.
+b.vertices=[(x,y*1.28,z) for x,y,z in b.vertices]
 # C: broad faceted center mass and trapezoid wings, outward canted tail pair.
 c=Model('DC07_C_Lightning')
 c.body([(-7.1,0,0,.92,.82),(-5.55,0,.02,1.45,.99),(-2.2,0,.03,2.12,1.18),(1.65,0,.05,2.28,1.22),(3.3,0,.02,1.8,.98),(5.15,0,.01,1.03,.66),(7.45,0,0,.09,.09)])

@@ -104,7 +104,15 @@ namespace AirCombat
                 string prefabPath = Root + "Prefabs/Aircraft/" + model.name + ".prefab";
                 var materials = new Material[model.slots.Length];
                 for (int i = 0; i < materials.Length; i++)
-                    materials[i] = Require<Material>(Art + model.slots[i].material + ".mat");
+                {
+                    string ink = model.slots[i].material;
+                    if (model.name == "DC07_B_Harrier")
+                    {
+                        if (ink == "Armor") ink = "Hull";
+                        else if (ink == "Panel") ink = "HullDark";
+                    }
+                    materials[i] = Require<Material>(Art + ink + ".mat");
+                }
                 var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
                 if (!mesh) { mesh = new Mesh { name = model.name }; AssetDatabase.CreateAsset(mesh, meshPath); }
                 mesh.Clear(); mesh.name = model.name;

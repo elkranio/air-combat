@@ -139,21 +139,23 @@ for sign in [-1,1]:
     for x in [-18,0,18]:
         pit.box(x,z,12,.18,14.8,18.8,'HullDark','Panel')
         pit.box(x,z-sign*.06,7,.10,19.5,20.2,'Light')
-# Platform: same slab, surface level and original three visual socket centers.
+# Platform: same slab and surface level, six parking centers.
 lift=Part('GroupLift',(0,22,-5))
 lift.box(0,-5,51.8,75.8,20.8,22,'HullDark','Panel')
-# Dark parking lane inserts and simple corner guides instead of tiny clutter.
-for i,x in enumerate([-17,0,17],1):
-    lift.paint(chamfer(x,-5,14.6,45,2),22.008,'DeckRaised')
-    for z in [-25,15]:
-        lift.paint(rect(x,z,11,.60),22.022,'Mark')
-        for dx in [-5.2,5.2]:
-            lift.paint(rect(x+dx,z+(2 if z<0 else -2),.60,4),22.025,'Mark')
-    lift.paint(rect(x,-5,.42,18),22.022,'Mark')
-    # I / II / III bay identifiers, chunky enough for the overhead camera.
-    for j in range(i):
-        lift.paint(rect(x+(j-(i-1)/2)*1.5,-30,.65,2.8),22.025,'Mark')
+# Six graphic parking bays, in two rows of three; static flat markings.
+for row,z in enumerate([-23,13]):
+    for col,x in enumerate([-17,0,17]):
+        lift.paint(chamfer(x,z,14.4,23,1.5),22.008,'DeckRaised')
+        for dz in [-10,10]:
+            for dx in [-5.7,5.7]:
+                lift.paint(rect(x+dx*.75,z+dz,3.8,.55),22.022,'Mark')
+                lift.paint(rect(x+dx,z+dz-math.copysign(1.7,dz),.55,3.4),22.025,'Mark')
+        lift.paint(rect(x,z,.38,12),22.022,'Mark')
+        # Distinguish the two rows with one/two broad dashes near the bay edge.
+        for j in range(row+1):
+            lift.paint(rect(x+(j-row/2)*1.5,z-13,.65,2.1),22.025,'Mark')
 for x in [-8.5,8.5]:lift.paint(rect(x,-5,.65,63),22.018,'DeckRecess')
+lift.paint(rect(0,-5,46,.65),22.018,'DeckRecess')
 # Graphic perimeter edging: deliberately flat so the original travel is retained.
 for x in [-24.2,24.2]:
     lift.paint(rect(x,-5,1.35,72),22.016,'DeckRecess')
@@ -162,7 +164,8 @@ for x in [-24.2,24.2]:
 for z in [-39,29]:lift.paint(rect(0,z,46,1.7),22.018,'DeckRecess')
 for x in [-25,25]:lift.paint(rect(x,-5,.7,74),22.03,'Hazard')
 for z in [-41.8,31.8]:lift.paint(rect(0,z,49,.7),22.03,'Hazard')
-for i,x in enumerate([-17,0,17],1):sock(f'VTOL_{i:02d}',(x,.06,0),'GroupLift')
+for i,(x,z) in enumerate([(x,z) for z in [-18,18] for x in [-17,0,17]],1):
+    sock(f'VTOL_{i:02d}',(x,.06,z),'GroupLift')
 sock('LiftLower',(0,14,-5))
 # Thick structural collar outside the clear lift rectangle, stepped end beams.
 # The collar never enters the opening. The top-level rails define the visual hangar bay.

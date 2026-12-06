@@ -68,8 +68,8 @@ MeshRenderer:
   m_Materials:
   - {fileID: 2100000, guid: 53d04b2bc1881c346a74edec0a3b5146, type: 2}
   - {fileID: 2100000, guid: 110fe08cda5c19e43a279842940e5789, type: 2}
-  - {fileID: 2100000, guid: 340e809ee13469b4eb7b675632278414, type: 2}
-  - {fileID: 2100000, guid: 1b81c39f53d086342ac32b9b59cd8fa8, type: 2}
+  - {fileID: 2100000, guid: 110fe08cda5c19e43a279842940e5789, type: 2}
+  - {fileID: 2100000, guid: 73306b802126d9f44ab6d237f80ed4f7, type: 2}
   - {fileID: 2100000, guid: 005be083416165f4cababf7ce88d2cce, type: 2}
   - {fileID: 2100000, guid: 819b833fdcea8ca4d88a81bc1167adf3, type: 2}
   m_StaticBatchInfo:
