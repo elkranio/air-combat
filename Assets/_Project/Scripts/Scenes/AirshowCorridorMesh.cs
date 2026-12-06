@@ -21,6 +21,8 @@ namespace AirCombat
         private static readonly Color Ribbon = new Color(.36f, .81f, .95f, .81f);
         private static readonly Color LiteChevron = Ribbon * .75f;
         private static readonly Color VectorInk = new Color(.71f, .97f, .96f, .88f);
+        private static readonly Color HologramInk = new Color(.60f, .94f, 1f, .89f);
+        private static readonly Color HologramShadow = new Color(.04f, .19f, .25f, .46f);
         private static readonly Color Beacon = new Color(.38f, .96f, .83f, .91f);
         private static readonly Color Energy = new Color(.64f, .69f, 1f, .64f);
         private static readonly Color Aviation = new Color(.86f, .91f, .76f, .84f);
@@ -32,6 +34,12 @@ namespace AirCombat
             width = course.EffectiveHalfWidth;
             var section = course.Section(index);
             float first = section[0].distance, last = section[section.Length - 1].distance;
+            if (mode == AirshowCourseStyle.Holographic)
+            {
+                AddHologramMarkers(section, first, last);
+                Upload(mesh);
+                return;
+            }
             if (mode == AirshowCourseStyle.RibbonVector)
             {
                 AddVectorMarkers(section, index);
@@ -81,6 +89,33 @@ namespace AirCombat
                 }
             }
             Upload(mesh);
+        }
+
+        private void AddHologramMarkers(ReadOnlySpan<AirshowCourse.Gate> section, float first, float last)
+        {
+            const float spacing = 19f, offset = 10f;
+            float firstChevron = Mathf.Ceil((first - offset) / spacing) * spacing + offset;
+            for (float station = firstChevron; station < last; station += spacing)
+            {
+                var mark = PositionAt(section, station);
+                // The glyphs float above the rails and follow the sampled flight heading.
+                Vector3 center = mark.position - Vector3.up * 1.6f;
+                Vector3 tip = center + mark.Forward * 2.8f + Vector3.up * .55f;
+                Vector3 tail = center - mark.Forward * 1.35f;
+                Vector3 wing = mark.Right * 3.25f;
+                Stroke(tail - wing, tip, 1.1f, HologramShadow);
+                Stroke(tip, tail + wing, 1.1f, HologramShadow);
+                Stroke(tail - wing, tip, .53f, HologramInk);
+                Stroke(tip, tail + wing, .53f, HologramInk);
+            }
+
+            var gate = section[section.Length - 1];
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 across = gate.Right * side;
+                Vector3 edge = gate.position + across * width - Vector3.up * 4.85f;
+                Stroke(edge, edge - across * 2.4f, .50f, HologramInk, true);
+            }
         }
 
         private void AddVectorMarkers(ReadOnlySpan<AirshowCourse.Gate> section, int index)

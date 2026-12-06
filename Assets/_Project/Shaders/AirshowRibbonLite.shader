@@ -5,7 +5,7 @@ Shader "AirCombat/AirshowRibbonLite"
         _HalfWidth ("Effective half width", Float) = 13.5
         _Outside ("Outside corridor", Float) = 0
         [HideInInspector] _SectionCount ("Section count", Float) = 0
-        [HideInInspector] _VectorStyle ("Ribbon Vector", Float) = 0
+        [HideInInspector] _RenderStyle ("Course render style", Float) = 0
         [HideInInspector] _CurrentSection ("Current section", Float) = 0
     }
     SubShader
@@ -30,7 +30,7 @@ Shader "AirCombat/AirshowRibbonLite"
                 float4 _SectionRanges[6];
                 float4 _SectionBounds[6];
                 float _SectionOpacity[6];
-                float _SectionCount, _HalfWidth, _Outside, _VectorStyle, _CurrentSection;
+                float _SectionCount, _HalfWidth, _Outside, _RenderStyle, _CurrentSection;
             CBUFFER_END
 
             struct Attributes { float4 position : POSITION; };
@@ -74,6 +74,25 @@ Shader "AirCombat/AirshowRibbonLite"
                 float alpha = lerp(body, .90, rim);
                 alpha = max(alpha, detail * .59);
                 return half4(tint, saturate(alpha * lerp(1, 1.22, _Outside)) * opacity);
+            }
+
+            half4 HolographicRails(float inset, float aa, float distance, float opacity, float active)
+            {
+                // A fine lit boundary over a dark fringe keeps the center clear
+                // and gives the rails contrast against both grass and water.
+                float edge = abs(inset);
+                float rail = 1 - smoothstep(.24 - aa, .24 + aa, edge);
+                float fringe = (1 - smoothstep(.32, .78 + aa, edge)) * .45;
+                float phase = frac(distance / 10);
+                float dash = smoothstep(.08, .14, phase) * (1 - smoothstep(.60, .68, phase));
+                float strength = lerp(.67 + .20 * dash, .98, active);
+                float face = rail * strength;
+                float alpha = max(face, fringe);
+                half3 preview = half3(.34, .82, .99);
+                half3 lead = half3(.76, 1, .95);
+                half3 ink = lerp(lerp(preview, lead, active), half3(1, .36, .26), _Outside);
+                half3 tint = lerp(half3(.035, .15, .22), ink, face / max(.001, alpha));
+                return half4(tint, alpha * opacity);
             }
 
             half4 Frag(Varyings i) : SV_Target
@@ -121,7 +140,14 @@ Shader "AirCombat/AirshowRibbonLite"
                 float start = lerp(JoinOpacity(before, level), level, smoothstep(0, .34, along));
                 float end = lerp(JoinOpacity(level, after), level, smoothstep(0, .34, 1 - along));
                 float opacity = along < .5 ? start : end;
-                if (_VectorStyle > .5)
+                if (_RenderStyle > 1.5)
+                {
+                    float2 distance = _SectionRanges[owner].zw;
+                    float active = owner == (int)_CurrentSection
+                        ? smoothstep(0, .13, along) * (1 - smoothstep(.87, 1, along)) : 0;
+                    return HolographicRails(inset, aa, lerp(distance.x, distance.y, along), opacity, active);
+                }
+                if (_RenderStyle > .5)
                 {
                     float2 distance = _SectionRanges[owner].zw;
                     // Finish the active accent before the shared section join.

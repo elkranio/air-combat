@@ -18,7 +18,7 @@ namespace AirCombat
         private static readonly int SectionCount = Shader.PropertyToID("_SectionCount");
         private static readonly int HalfWidth = Shader.PropertyToID("_HalfWidth");
         private static readonly int Outside = Shader.PropertyToID("_Outside");
-        private static readonly int VectorStyle = Shader.PropertyToID("_VectorStyle");
+        private static readonly int RenderStyle = Shader.PropertyToID("_RenderStyle");
         private static readonly int CurrentSection = Shader.PropertyToID("_CurrentSection");
 
         private readonly AirshowCourse course;
@@ -50,10 +50,15 @@ namespace AirCombat
             renderer.receiveShadows = false;
         }
 
-        internal void SetVisible(bool visible, bool vectorStyle)
+        internal void SetStyle(bool visible, AirshowCourseStyle style)
         {
             surface.SetActive(visible);
-            properties.SetFloat(VectorStyle, vectorStyle ? 1f : 0f);
+            properties.SetFloat(RenderStyle, style switch
+            {
+                AirshowCourseStyle.RibbonVector => 1f,
+                AirshowCourseStyle.Holographic => 2f,
+                _ => 0f
+            });
         }
 
         internal void BeginFrame(int next, int end)
