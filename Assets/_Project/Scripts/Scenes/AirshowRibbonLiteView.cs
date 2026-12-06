@@ -11,6 +11,7 @@ namespace AirCombat
         // Five preview sections and one fading predecessor.
         // Course samples are about 4 units apart, with exact gate endpoints.
         private const int MaxSections = 6, MaxSegments = 160;
+        internal const float SurfaceHeightOffset = -5f;
         private static readonly int Segments = Shader.PropertyToID("_Segments");
         private static readonly int SectionRanges = Shader.PropertyToID("_SectionRanges");
         private static readonly int SectionBounds = Shader.PropertyToID("_SectionBounds");
@@ -69,7 +70,7 @@ namespace AirCombat
             var maximum = -minimum;
             var padding = Vector3.one * (course.EffectiveHalfWidth + 1f);
             int cursor = 0;
-            float elevation = course.Section(first)[0].position.y - 5f;
+            float elevation = course.Section(first)[0].position.y + SurfaceHeightOffset;
             for (int i = first; i < last; i++)
             {
                 var span = course.Section(i);

@@ -30,6 +30,8 @@ UX01 uses a serialized 15° heading tolerance on `Mission05Airshow`. A crossing 
 
 UX02 uses the existing HUD screen marker, radar and Tab map. A real missed crossing triggers the setup target once the aircraft is at least 5 units past the gate and outside the corridor. The setup samples the incoming route 36 units before the active gate, with a tangent fallback if the route folds back. At 14 units on the inbound side the target switches to the gate. Crossing the active gate clears recovery. Batch Play Mode checked gates 1, 26, 82 and 93 with controlled approach positions, reverse crossing, boundary touch, hysteresis, shared target bindings and continued ability to fire. Manual rendering and ease of rejoining are pending. UX02 also updates `TacticalMapView.cs`.
 
+The recovery cue also uses three cyan approach chevrons along the incoming curve. Their tips follow the centerline on the same display plane as Ribbon Vector, with the last tip at the active gate. They remain visible while the target switches from the setup point to the gate and disappear when the gate is scored or the attempt ends. `AirshowEntryPresentation.cs` uses the same chevron shape as the start approach.
+
 ## UX03 — First balloon and practice shot
 
 The B1 center moved 15 units toward the reference shot origin to `(143.629, 78, -965.613)`. The minimum distance to the full reference centerline is 29.16 units, leaving 10.16 units between the full-size balloon and the effective corridor. The 15-, 20- and 25-unit variants all produced B1 hits in the cruise probe. The 15-unit variant offers the widest clearance of the three with the same measured aiming envelope.

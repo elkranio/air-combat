@@ -12,14 +12,16 @@ namespace AirCombat
         private const float FirstChevronDistance = 128f, ChevronSpacing = 22f;
         private const float GoDuration = .72f;
         private readonly Transform start;
-        private readonly GameObject root, markers;
+        private readonly GameObject root, markers, recoveryMarkers;
         private readonly Material material;
         private readonly LineRenderer gate;
         private readonly LineRenderer[] chevrons = new LineRenderer[6];
+        private readonly LineRenderer[] recoveryChevrons = new LineRenderer[3];
         private readonly AudioSource speaker;
         private readonly AudioClip chime;
         private GUIStyle goLabel;
         private float goUntil;
+        private int recoverySection = -1;
 
         internal float Reveal { get; private set; }
 
@@ -39,14 +41,22 @@ namespace AirCombat
 
             markers = new GameObject("M05 / approach chevrons");
             markers.transform.SetParent(root.transform, false);
+            recoveryMarkers = new GameObject("M05 / rejoin chevrons");
+            recoveryMarkers.transform.SetParent(root.transform, false);
             material = new Material(shader) { name = "M05 / approach cues" };
             Vector3 p = start.position, f = start.forward, r = start.right;
-            gate = MakeLine("Entrance", .75f, p - r * halfWidth, p + r * halfWidth);
+            gate = MakeLine(markers.transform, "Entrance", .75f, p - r * halfWidth, p + r * halfWidth);
             for (int i = 0; i < chevrons.Length; i++)
             {
                 Vector3 center = p - f * (FirstChevronDistance - i * ChevronSpacing);
-                Vector3 tail = center - f * 2f, wing = r * 5.2f;
-                chevrons[i] = MakeLine("Inbound chevron", .58f, tail - wing, center + f * 3.6f, tail + wing);
+                chevrons[i] = MakeLine(markers.transform, "Inbound chevron", .58f, Vector3.zero, Vector3.zero, Vector3.zero);
+                PlaceChevron(chevrons[i], center + f * 3.6f, f, r);
+            }
+            for (int i = 0; i < recoveryChevrons.Length; i++)
+            {
+                var line = MakeLine(recoveryMarkers.transform, "Rejoin chevron", .82f, Vector3.zero, Vector3.zero, Vector3.zero);
+                SetInk(line, TargetMarkerHud.NavigationInk);
+                recoveryChevrons[i] = line;
             }
             Reset();
         }
@@ -84,6 +94,35 @@ namespace AirCombat
 
         internal void UpdateShow(float dt) => Reveal = Mathf.MoveTowards(Reveal, 1f, dt / .52f);
 
+        internal void UpdateRecovery(AirshowCourse course, bool active)
+        {
+            if (!active)
+            {
+                HideRecovery();
+                return;
+            }
+            if (recoverySection == course.NextSection) return;
+
+            var section = course.Section(course.NextSection);
+            int sample = section.Length - 1;
+            float gateDistance = section[sample].distance;
+            // Work back from the active gate along the actual incoming curve.
+            for (int i = 0; i < recoveryChevrons.Length; i++)
+            {
+                float station = gateDistance - i * 8f;
+                while (sample > 1 && section[sample - 1].distance > station) sample--;
+                var a = section[sample - 1];
+                var b = section[sample];
+                float t = Mathf.InverseLerp(a.distance, b.distance, station);
+                // Match the visible ribbon plane so the pitched camera cannot offset the arrows.
+                Vector3 tip = Vector3.Lerp(a.position, b.position, t) + Vector3.up * AirshowRibbonLiteView.SurfaceHeightOffset;
+                var direction = Quaternion.Euler(0f, Mathf.LerpAngle(a.yaw, b.yaw, t), 0f);
+                PlaceChevron(recoveryChevrons[i], tip, direction * Vector3.forward, direction * Vector3.right);
+            }
+            recoverySection = course.NextSection;
+            recoveryMarkers.SetActive(true);
+        }
+
         internal void DrawGo()
         {
             float remaining = goUntil - Time.time;
@@ -107,13 +146,20 @@ namespace AirCombat
             Reveal = 0f;
             goUntil = 0f;
             if (markers) markers.SetActive(false);
+            HideRecovery();
             if (speaker) speaker.Stop();
         }
 
-        private LineRenderer MakeLine(string name, float width, params Vector3[] points)
+        private void HideRecovery()
+        {
+            recoverySection = -1;
+            if (recoveryMarkers.activeSelf) recoveryMarkers.SetActive(false);
+        }
+
+        private LineRenderer MakeLine(Transform parent, string name, float width, params Vector3[] points)
         {
             var obj = new GameObject(name, typeof(LineRenderer));
-            obj.transform.SetParent(markers.transform, false);
+            obj.transform.SetParent(parent, false);
             var line = obj.GetComponent<LineRenderer>();
             line.sharedMaterial = material;
             line.useWorldSpace = true;
@@ -125,6 +171,14 @@ namespace AirCombat
             line.shadowCastingMode = ShadowCastingMode.Off;
             line.receiveShadows = false;
             return line;
+        }
+
+        private static void PlaceChevron(LineRenderer line, Vector3 tip, Vector3 forward, Vector3 right)
+        {
+            Vector3 tail = tip - forward * 5.6f, wing = right * 5.2f;
+            line.SetPosition(0, tail - wing);
+            line.SetPosition(1, tip);
+            line.SetPosition(2, tail + wing);
         }
 
         private static void SetInk(LineRenderer line, Color ink) => line.startColor = line.endColor = ink;

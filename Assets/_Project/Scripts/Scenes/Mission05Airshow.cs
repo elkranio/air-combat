@@ -354,6 +354,7 @@ namespace AirCombat
             if (phase == Phase.Show)
             {
                 UpdateRecoveryNavigation();
+                entry.UpdateRecovery(course, recovery != Recovery.None);
                 entry.UpdateShow(dt);
             }
             visuals.Refresh(Time.unscaledDeltaTime, entry.Reveal);
