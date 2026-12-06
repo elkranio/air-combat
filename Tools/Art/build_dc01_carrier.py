@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""DC01 V2 stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
+"""DC01 V3 stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
 Outputs deterministic native mesh source; no Blender or external asset dependency.
 """
 import json, math
 from pathlib import Path
 
 PALETTE = {
-    'Hull': (111,120,128), 'HullDark': (61,69,79), 'Waterline': (76,47,45),
-    'Armor': (133,142,148), 'Deck': (81,89,99), 'Panel': (99,109,119),
-    'Dark': (28,34,42), 'Pit': (38,45,53), 'Glass': (34,69,81),
+    'Hull': (103,115,126), 'HullDark': (48,60,74), 'Waterline': (76,47,45),
+    'Armor': (145,155,160), 'Deck': (64,73,85), 'Panel': (101,113,125),
+    'Dark': (25,33,43), 'Pit': (32,40,49), 'Glass': (32,81,96),
     'Red': (177,64,51), 'Mark': (181,185,176), 'Hazard': (179,143,69),
-    'Light': (119,192,185), 'DeckRaised': (72,81,91), 'DeckRecess': (49,58,68),
+    'Light': (119,192,185), 'DeckRaised': (80,94,108), 'DeckRecess': (43,54,67),
+    'Equipment': (119,129,130), 'Grille': (47,59,68), 'Trim': (172,176,168),
 }
 assemblies=[]
 sockets=[]
@@ -72,6 +73,36 @@ def clip(p,axis,value,greater):
 
 def sock(name,p,parent=''):sockets.append({'name':name,'position':xyz(p),'parent':parent})
 
+# Mid-scale visual equipment: long ribbed surfaces, beams, and panel strips.
+# Each pattern is confined to its host assembly; no extra scene behaviours.
+def grille(p,x,z,w,l,y,n,axis='z'):
+    p.box(x,z,w,l,y,y+.40,'HullDark','Dark')
+    p.box(x-w/2+.24,z,.48,l,y+.4,y+.72,'Equipment')
+    p.box(x+w/2-.24,z,.48,l,y+.4,y+.72,'Equipment')
+    p.box(x,z-l/2+.24,w,.48,y+.4,y+.72,'Equipment')
+    p.box(x,z+l/2-.24,w,.48,y+.4,y+.72,'Equipment')
+    for i in range(n):
+        u=(i+.5)/n-.5
+        if axis=='z':p.box(x,z+u*(l-1),w-1,.44,y+.4,y+.85,'Grille','Panel')
+        else:p.box(x+u*(w-1),z,.44,l-1,y+.4,y+.85,'Grille','Panel')
+
+def rail(p,x,z,length,y,axis='z'):
+    # Chunky stylized maintenance guard, deliberately not hairline geometry.
+    for k in range(max(2,math.ceil(length/5)+1)):
+        n=max(2,math.ceil(length/5)+1); u=(k/(n-1)-.5)*length
+        p.box(x+(u if axis=='x' else 0),z+(u if axis=='z' else 0),.55,.55,y,y+1.6,'Equipment')
+    p.box(x,z,length+.55 if axis=='x' else .42,.42 if axis=='x' else length+.55,y+1.2,y+1.58,'Trim')
+
+def panel_bank(p,x,z,w,l,y,columns,rows):
+    # Grouped removable floor plates, with a dark seam between each plate.
+    p.paint(rect(x,z,w,l),y,'DeckRecess')
+    for i in range(columns):
+        for j in range(rows):
+            cx=x+(i+.5-columns/2)*w/columns; cz=z+(j+.5-rows/2)*l/rows
+            p.paint(rect(cx,cz,w/columns-.38,l/rows-.38),y+.025,'DeckRaised')
+
+
+
 # Fine silhouette, deep lower hull, projecting shoulder belt and a stepped deck.
 # Full 252 x 120 envelope; cut-back bow and transom distinguish the ends.
 outline=[(-34,-126),(34,-126),(49,-116),(57,-96),(60,-65),(60,66),(54,89),(42,106),(17,126),(-17,126),(-42,106),(-54,89),(-60,66),(-60,-65),(-57,-96),(-49,-116)]
@@ -124,17 +155,35 @@ for z in [-46.7,36.7]:
 # Wide raised foredeck armor and distinct recessed service lanes, no runway.
 bow=Part('Bow_Armor')
 bow.loft([(22,[(-25,40),(25,40),(34,57),(32,85),(16,116),(-16,116),(-32,85),(-34,57)]),(24,[(-24,43),(24,43),(31,58),(29,85),(15,113),(-15,113),(-29,85),(-31,58)]),(25,[(-22,45),(22,45),(28,59),(26,84),(14,110),(-14,110),(-26,84),(-28,59)])],['HullDark','Armor'],'DeckRaised','HullDark')
-# Broad inset foredeck facets split the armor at the natural changes of section.
+# Make the bow a layered engineering volume rather than an oversized logo plate.
+# Long, angled cheeks framing a central machinery spine, with real fins/recesses.
+bow.loft([(25,[(-9,47),(9,47),(12,61),(10,95),(7,107),(-7,107),(-10,95),(-12,61)]),
+          (27.2,[(-8,49),(8,49),(10,62),(9,94),(6,105),(-6,105),(-9,94),(-10,62)]),
+          (29,[(-6.5,50),(6.5,50),(8,64),(7.5,92),(5,103),(-5,103),(-7.5,92),(-8,64)])],['HullDark','Hull'],'DeckRecess','HullDark')
 for sign in [-1,1]:
-    # CCW irrespective of mirrored side.
-    plate=[(sign*14,52),(sign*23,56),(sign*26,76),(sign*21,88),(sign*14,83)]
-    if sign<0:plate.reverse()
-    bow.paint(plate,25.035,'Panel')
-# Distinct raised central spine, angular side facets.
-bow.loft([(25,chamfer(0,74,25,48,8)),(27,chamfer(0,76,20,45,7))],['Hull'],'Panel','HullDark')
-for z in [79,87]:
-    bow.paint([(-8,z-3),(0,z+1),(0,z+4),(-8,z)],27.04,'Red')
-    bow.paint([(0,z+1),(8,z-3),(8,z),(0,z+4)],27.04,'Red')
+    cheek=[(sign*14,49),(sign*23,56),(sign*25.5,76),(sign*19,93),(sign*12,102),(sign*12.5,75)]
+    if sign<0:cheek.reverse()
+    bow.prism(cheek,25,26.8,'HullDark','Panel')
+    # A sequence of narrower cross braces gives the sides a smaller scale.
+    for z in [59,68,77,86]:
+        x=sign*(19 if z<80 else 17)
+        bow.box(x,z,8 if z<80 else 5.5,1.3,26.8,27.7,'Hull','Armor')
+    grille(bow,sign*19,71,7,17,26.82,7)
+    bow.box(sign*15.3,54,1.1,7,26.82,27.7,'Red')
+# Central spine divided into equipment groups, not a featureless slab.
+grille(bow,0,66,13,22,29.03,9)
+grille(bow,0,88,11,15,29.03,6)
+for z in [51.8,79.7,99.5]:bow.box(0,z,10 if z<95 else 7,1.4,29.02,30.1,'Armor','Equipment')
+# Small faction accents rather than a giant chevron taking the entire foredeck.
+for z in [119,122]:
+    bow.paint([(-6,z-1.6),(0,z+.3),(0,z+1.5),(-6,z-.4)],22.035,'Red')
+    bow.paint([(0,z+.3),(6,z-1.6),(6,z-.4),(0,z+1.5)],22.035,'Red')
+# Bow shoulder walkways, cut into small plates and simple service rail segments.
+for sign in [-1,1]:
+    for z,x in [(63,37),(77,35),(91,25)]:
+        # Avoid the existing forward placeholder footprint on the starboard side.
+        if sign>0 and z>=77:continue
+        panel_bank(bow,sign*x,z,4.4,8,22.052,1,3)
 # Recessed walkways and stepped service galleries separate the large upper volumes.
 for sign in [-1,1]:
     gallery=Part('Gallery_Port' if sign<0 else 'Gallery_Starboard')
@@ -142,6 +191,18 @@ for sign in [-1,1]:
     for z,l in [(-23,32),(13,30)]:
         gallery.loft([(22,chamfer(x,z,16, l,4)),(23.5,chamfer(x,z,16,l,4)),(24.4,chamfer(x,z,13,l-3,3))],['HullDark','Armor'],'DeckRaised','HullDark')
     gallery.paint(rect(sign*57,-4,1.0,65),22.035,'Mark')
+    # Segmented service bays, clearly smaller than the main assemblies.
+    for z in [-34,-25,4,14,23]:
+        if sign<0 and -23<=z<=4:continue # auxiliary housing is here
+        if sign>0 and z>=23:continue # island starts above this gallery
+        panel_bank(gallery,x,z,9,6.6,24.425,2,2)
+        gallery.box(x-sign*4.8,z,1.25,4,24.42,25.9,'Hull','Equipment')
+    # Keep a continuous outer walking strip and visible guard pieces.
+    for z in [-25,3,23]:rail(gallery,sign*58.2,z,12,22.03)
+    # Small cable housings in the open inner aisle, clear of the lift collar.
+    for z in [-29,-15,1,17]:
+        gallery.box(sign*37.0,z,3.8,8.2,22,23.05,'HullDark','Panel')
+        gallery.box(sign*37.0,z-2.8,3.2,.7,23.05,23.65,'Equipment')
     # Wide sloped structural bands, outboard of the walkways.
     for z in [-57,53]:gallery.paint(rect(sign*53,z,3.2,9),22.04,'Red')
 # Rear six symbolic cell lids in a recessed dark visual block.
@@ -151,46 +212,96 @@ for x in [-27.5,27.5]:
     frame.loft([(23,chamfer(x,-85,5,62,2)),(25,chamfer(x,-85,4,59,1.6))],['Hull'],'DeckRaised','HullDark')
     for z in [-111,-85,-60]:frame.paint(rect(x,z,2.6,3),25.03,'Red')
 for z in [-96.5,-73.5]:frame.box(0,z,43,1.1,24,24.55,'HullDark','Armor')
+for sign in [-1,1]:
+    for z in [-108,-85,-62]:
+        frame.box(sign*27.3,z,3.2,10,25.01,25.9,'Hull','Equipment')
+        frame.box(sign*27.3,z-3.1,2.1,1,25.9,26.2,'Dark')
+    for z in [-100,-76]:rail(frame,sign*31.7,z,12,22.04)
+for z in [-120,-50.5]:
+    panel_bank(frame,0,z,27,3,22.045,6,1)
 for i,(x,z) in enumerate([(x,z) for z in [-108,-85,-62] for x in [-12,12]],1):
     lid=Part(f'Cell_{i:02d}',(x,24,z))
     lid.bevel(x,z,20,19,24,25.8,2.4,'Hull','Panel')
-    lid.paint(rect(x,z-5,16,1.2),25.83,'Red')
-    lid.paint(rect(x,z+5,12,2.0),25.83,'HullDark')
-    lid.paint(rect(x,z,1,12),25.83,'Dark')
+    lid.paint(rect(x,z,1.05,14.4),25.83,'Dark')
+    for sign in [-1,1]:
+        lid.paint(rect(x+sign*4.4,z,6.4,12.6),25.83,'DeckRaised')
+        lid.box(x+sign*7.3,z,1.15,10.6,25.81,26.25,'HullDark','Equipment')
+        for dz in [-6.0,6.0]:lid.box(x+sign*4.3,z+dz,3.1,1.15,25.84,26.35,'Hull','Armor')
+    lid.paint(rect(x,z-7.5,12.5,.9),25.85,'Red')
+    # Contrasting inspection markings, separated from the deck panels.
+    for j in range(3):lid.paint(rect(x-5.3+j*1.6,z+3.3,.7,2.1),25.86,'Mark')
     sock(f'CellVisual_{i:02d}',(x,25.9,z))
-# Broad lower block, offset bridge and separate mast tower: silhouette at game distance.
+# Island V3: multi-level industrial structure, not another oversized cap.
+# Original named part and origin retained; all details remain a single mesh.
 island=Part('Island',(44,22,46))
-island.loft([(22,chamfer(44,47,25,47,5)),(27,chamfer(44,47,25,47,5)),(32,chamfer(45,48,21,42,5)),(33,chamfer(45,48,20,40,4))],['HullDark','Hull','Armor'],'DeckRaised','HullDark')
-# Lower outboard service volume and recessed glass band, layered command deck.
-island.bevel(46,45,17,34,33,38,3,'Hull','Panel')
-island.bevel(44,57,23,22,38,43,4,'HullDark','Armor')
-island.box(44,68.12,15,.35,39.0,41.6,'Glass')
-for x in [32.35,55.65]:island.box(x,57,.35,13,39,41.6,'Glass')
-for x in [39,44,49]:island.box(x,68.35,.55,.3,38.9,41.7,'Armor')
-# Aft technical tower, broad horizontal cap and asymmetric mast mass.
-island.loft([(38,chamfer(46,37,14,15,3)),(45,chamfer(46,38,12,12,2)),(46,chamfer(46,38,10,10,2))],['Hull','Armor'],'DeckRaised','HullDark')
-island.bevel(46,38,12,12,46,49,2,'Dark','Armor')
-island.box(46,38,3.2,3.2,49,57,'HullDark')
-island.box(46,38,18,2.8,53,55,'Armor')
-island.box(46,38,3,13,53,55,'Armor')
-island.box(46,38,1.6,1.6,57,58.4,'Light')
-# Visible side panels set a human-readable smaller scale without micro greebles.
-for z in [35,45,55]:island.box(56.7,z,.35,5,27.2,29.3,'Dark')
-# Low port machinery block nested in its raised deck gallery.
+base=chamfer(44,47,25,47,4)
+island.loft([(22,base),(25,base),(30,chamfer(44,47,23,44,3)),(31.3,chamfer(44,47,22,43,3))],['HullDark','Hull','Armor'],'DeckRecess','HullDark')
+# Narrower central spine, with a large forward bridge over a dark window band.
+island.loft([(31.3,chamfer(44,51,17,33,3)),(35,chamfer(44,51,17,33,3)),(36.2,chamfer(44,52,19,32,3))],['Hull','Armor'],'Panel','HullDark')
+bridge=[(-9,-7),(9,-7),(12,-4),(12,6),(8,10),(-8,10),(-12,6),(-12,-4)]
+bp=[(44+x,59+z) for x,z in bridge]
+# A real continuous window belt between two angled overhangs.
+island.loft([(36.2,chamfer(44,59,20,17,3)),(38,bp),(41.0,bp),(42.5,chamfer(44,59,21,18,3)),(43.6,chamfer(44,59,19,16,2.5))],['HullDark','Glass','HullDark','Armor'],'DeckRaised','HullDark')
+# Mullions along the outward sides, forward-facing windows and corner facets.
+for x in [32,56]:
+    for z in [56.2,59.7,63.2]:island.box(x,z,.6,.7,38,41.08,'HullDark','Armor')
+for x in [38,42,46,50]:island.box(x,69.12,.65,.52,38,41.08,'HullDark','Armor')
+# Extended lower command galleries and distinct small roof volumes.
+for x in [34.4,53.8]:
+    island.box(x,43,2.2,15,31.3,33.2,'HullDark','Panel')
+    for z in [38.5,43,47.5]:island.box(x,z,1.5,2.2,33.2,34,'Equipment')
+    rail(island,x,43,12,33.2)
+# Aft exhaust trunks and a contrasting machinery deck.
+for x in [39.2,48.8]:
+    island.loft([(31.3,chamfer(x,35,7.8,12.2,1.7)),(42,chamfer(x,36,7.2,10.5,1.5)),(43,chamfer(x,36,7.2,10.5,1.5))],['Hull','HullDark'],'Dark','HullDark')
+    grille(island,x,36,5.6,8.4,43.04,5)
+    island.box(x,30.0,5.5,.8,36,37.4,'Red')
+# High, asymmetrical communications mast and panel arrays.
+island.loft([(42.5,chamfer(44,48,8.8,10.6,1.9)),(48.5,chamfer(44,48,7.1,8.2,1.4)),(51,chamfer(44,48,5,6.4,1))],['HullDark','Hull'],'Armor','HullDark')
+island.box(44,48,1.8,2,51,63,'HullDark')
+island.box(44,48,14,1.4,54.1,55.2,'Armor','Equipment')
+island.box(44,48,1.5,11,57.4,58.4,'Hull','Armor')
+# Angular panel silhouettes, not generic blobs.
+island.loft([(55,chamfer(44,48,12.4,3.7,1)),(58.5,chamfer(44,48.7,10.5,2.1,.7))],['DeckRecess'],'Equipment','HullDark')
+for x in [39.5,42.5,45.5,48.5]:island.box(x,50.0,.38,.45,55.1,57.2,'Trim')
+for x,z,hi in [(38,48,59.3),(50,48,59.3),(45,42.5,57.8),(44,48,64.6)]:
+    island.box(x,z,.64,.64,hi-3.2,hi,'Equipment')
+    island.box(x,z,.94,.94,hi,hi+.65,'Light')
+# Staggered visible machinery doors, louvers, and service ports around island foot.
+for sign in [-1,1]:
+    x=44+sign*11.7
+    for z in [31.5,38,45,51.5,58,64]:
+        island.box(x,z,.72,3.8,25.1,28.6,'HullDark','Panel')
+        island.box(x+sign*.4,z,.46,2.7,26.0,27.0,'Dark')
+    for z in [34.5,47.5,60.5]:island.box(x+sign*.25,z,.55,.72,25,30.1,'Armor')
+# Port machinery island: a long ribbed service structure and compact plant, not a single box.
 aux=Part('Auxiliary')
-aux.loft([(24.4,chamfer(-45,-8,19,30,4)),(28,chamfer(-45,-8,18,28,4)),(30,chamfer(-45,-8,15,23,3))],['HullDark','Hull'],'DeckRaised','HullDark')
-for z in [-15,-8,-1]:aux.box(-45,z,12,2.3,30,30.55,'Dark')
+aux.loft([(24.4,chamfer(-45,-8,19,30,3)),(26.4,chamfer(-45,-8,19,30,3)),(28,chamfer(-45,-8,17,28,2))],['HullDark','Hull'],'DeckRecess','HullDark')
+for z in [-17,-8,1]:
+    grille(aux,-45,z,13,8,28.04,6)
+for x in [-52.4,-37.6]:
+    aux.box(x,-8,1,25,28.03,29.2,'Hull','Armor')
+    for z in [-16,-8,0]:aux.box(x,z,1.45,1.7,29.2,30.6,'Equipment')
+# A pair of small adjacent technical rooms with different silhouettes.
+aux.loft([(24.4,chamfer(-49.7,-30,10.5,10,1.5)),(28,chamfer(-49.7,-30,10.5,10,1.5)),(29.3,chamfer(-49.7,-30,9,8.5,1.2))],['Hull','Armor'],'Panel','HullDark')
+aux.box(-49.7,-30,6.7,3.2,29.31,29.9,'Dark')
+for z in [11,18]:
+    aux.box(-50,z,7,4.7,24.4,26.2,'HullDark','Equipment')
+    aux.box(-50,z,5.7,1.1,26.2,26.8,'HullDark')
 # Independent fictional defense-module silhouettes; no weapon/collision behavior.
 for i,(x,z) in enumerate([(-44,51),(44,-71),(-44,-71),(36,94)],1):
     p=Part(f'DefenseModule_{i:02d}',(x,22,z))
     p.loft([(20.3,chamfer(x,z,20,22,5)),(22,chamfer(x,z,25,26,5)),(24,chamfer(x,z,25,26,5)),(25.5,chamfer(x,z,22,23,4))],['HullDark','Hull','Armor'],'DeckRaised','HullDark')
-    # Lower, elongated armored placeholders: deliberately not final defense art.
-    p.loft([(25.5,chamfer(x,z,16,19,3)),(29,chamfer(x,z,16,19,3)),(32,chamfer(x,z+1,13,16,3))],['HullDark','Hull'],'DeckRecess','HullDark')
+    # Rectangular stepped machinery silhouette, with broad recessed visual bands.
+    p.loft([(25.5,chamfer(x,z,16.5,19,1.5)),(28,chamfer(x,z,16.5,19,1.5)),(30.8,chamfer(x,z+.6,14.5,17,1.5))],['HullDark','Hull'],'DeckRecess','HullDark')
     for dx in [-4.3,4.3]:
-        p.bevel(x+dx,z+1,5.4,12,32,33.4,1.4,'Hull','Armor')
-    p.box(x,z+1,1.5,10,32,33.05,'Dark')
-    p.box(x,z+8.9,9,.5,27.7,29,'Red')
-    p.box(x,z-3,3,1.7,33.05,34,'Glass')
+        p.loft([(30.8,chamfer(x+dx,z+.6,6.2,13.8,.7)),(32.4,chamfer(x+dx,z+1,6.2,13.4,.7)),(33.4,chamfer(x+dx,z+1.4,5.2,12.2,.7))],['HullDark','Armor'],'Panel','HullDark')
+        for dz in [-3.6,0,3.6]:p.paint(rect(x+dx,z+1.4+dz,4.2,.8),33.43,'HullDark')
+        p.paint(rect(x+dx,z+6.6,4.2,.75),33.44,'Red')
+    p.box(x,z-4.1,2.3,4,30.8,32.0,'HullDark','Glass')
+    for dx in [-8.7,8.7]:
+        p.box(x+dx,z,2.2,12,25.5,26.7,'HullDark','Equipment')
+        for dz in [-4,0,4]:p.box(x+dx,z+dz,2.3,.8,26.7,27.3,'Hull','Armor')
     sock(f'DefenseVisual_{i:02d}',(x,33,z))
 # Sculpted outboard galleries and inset broad structural ribbing. Main envelope retained.
 side=Part('Hull_Detail')
@@ -204,6 +315,29 @@ for sign in [-1,1]:
     for z in [-59,-24,12,48]:
         x=sign*57.0
         side.loft([(14.9,chamfer(x,z,5.8,8,2)),(18.9,chamfer(x,z,4.0,6,1.4)),(20.3,chamfer(x,z,5.6,8,2))],['Hull','Armor'],'HullDark','HullDark')
+# Upper hull shoulder detail at visible height. Deliberately grouped instead of
+# distributing identical objects uniformly across the entire deck.
+for sign in [-1,1]:
+    for z in [-42,-30,-12,0,20,32,43]:
+        side.box(sign*59.1,z,.35,5.8,20.45,21.5,'HullDark')
+        side.box(sign*59.35,z,.23,3.8,20.7,21.18,'Equipment')
+    for z in [-51,-7,34]:
+        side.box(sign*58.0,z,1.8,9.5,22,22.85,'HullDark','Panel')
+        side.box(sign*58.0,z-3.2,1.2,1.1,22.85,23.18,'Red')
+# Additional collar machinery in the existing deck-markings assembly, wholly
+# outboard of the 54 x 78 well. Door-like panels and hazard dashes set scale.
+for sign in [-1,1]:
+    for z in [-32,-13,6,25]:
+        x=sign*31.9
+        trim.box(x,z,2.6,4.5,23.4,25.0,'HullDark','Panel')
+        trim.box(x,z,1.8,2.6,25.0,25.4,'Equipment')
+        trim.box(x,z-1.8,1.8,.48,25.02,25.42,'Light')
+    for z in [-24,-5,14]:
+        # Walkway strip at the outside of the long beam.
+        trim.paint(rect(sign*35.2,z,1.5,10),22.049,'DeckRecess')
+        for dz in [-3,0,3]:trim.paint(rect(sign*35.2,z+dz,1.1,.65),22.071,'Hazard')
+for z in [-46.7,36.7]:
+    for x in [-18,-9,9,18]:trim.box(x,z,3.8,2.4,24.0,24.7,'HullDark','Equipment')
 # Distinct transom: two structural housings and recessed-looking exhaust/utility slots.
 stern=Part('Stern_Detail')
 for x in [-20,20]:
