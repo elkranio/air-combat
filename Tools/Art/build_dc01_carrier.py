@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DC01 V4 + DC02d + DC04b + DC05 + DC06 + DC07 stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
+"""DC01 V4 + DC02d + DC04b + DC05 + DC06 + DC07 + DC08 stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
 Outputs deterministic native mesh source; no Blender or external asset dependency.
 """
 import json, math
@@ -219,12 +219,10 @@ for sign in [-1,1]:
     for z,x in [(63,37),(77,35),(91,25)]:
         if sign>0 and z>=77:continue
         panel_bank(bow,sign*x,z,4.4,8,22.052,1,3)
-# Long asymmetric service decks form the carrier's structural shoulders.
-# Starboard ends aft of the island (Z23.5) with a genuine maintenance gap.
-# Port continues under the existing machinery island; no second decorative pedestal.
+# DC08: integrated decorative machinery and crew-service shoulders.
+# The port foundation carries Auxiliary; starboard carries a walk-through visual gallery.
 for sign in [-1,1]:
     gallery=Part('Gallery_Port' if sign<0 else 'Gallery_Starboard')
-    x=sign*49.7
     aft=-39; fore=28 if sign<0 else 20
     def shoulder(inboard,outboard,aft,fore,cut):
         q=[(inboard+cut,aft),(outboard-2,aft),(outboard,aft+5),
@@ -233,27 +231,32 @@ for sign in [-1,1]:
         q=[(sign*u,z) for u,z in q]
         return q if sign>0 else list(reversed(q))
     gallery.loft([(22,shoulder(40,57.5,aft,fore,5)),
-                  (23.3,shoulder(40,57.5,aft,fore,5)),
+                  (22.65,shoulder(40,57.5,aft,fore,5)),
                   (24.4,shoulder(42,56.2,aft+1,fore-1,4))],
                   ['HullDark','Hull'],'DeckRaised','HullDark')
-    # Long contrasting rim and divided technical bays share one structure.
-    gallery.paint(rect(sign*54.8,(aft+fore)/2,1.0,fore-aft-12),24.43,'Trim')
-    gallery.paint(rect(sign*43.2,(aft+fore)/2,.65,fore-aft-14),24.43,'Dark')
-    for z in ([-33,14,22] if sign<0 else [-30,-14,2,13]):
-        # Avoid equipment on port; choose actual clear floor on each side.
-        if sign<0 and z in [14,22]:continue
-        panel_bank(gallery,x,z,8.0,7.0,24.455,2,2)
-        gallery.box(x-sign*4.8,z,1.25,4,24.4,25.9,'Hull','Equipment')
-    # Continuous low cable/service spine outside lift frame, split by access hatches.
-    gallery.loft([(22,chamfer(sign*37.0,-9,4.2,58,1.0)),
-                  (23.05,chamfer(sign*37.0,-9,3.8,56,.8))],['HullDark'],'Panel','HullDark')
-    for z in [-32,-18,-4,10]:
-        gallery.box(sign*37.0,z,2.9,5.4,23.05,23.38,'DeckRecess','Equipment')
-        gallery.box(sign*37.0,z-2.8,3.1,.55,23.38,23.72,'Equipment')
-    # Explicit dark gangway from the starboard maintenance platform to the island.
+    # One clear walkway instead of isolated square deck panels and cable boxes.
+    gallery.paint(rect(sign*44.5,(aft+fore)/2,3.6,fore-aft-13),24.425,'DeckRecess')
+    gallery.paint(rect(sign*42.95,(aft+fore)/2,.38,fore-aft-16),24.45,'Mark')
+    for z in [-28,-17,-6,5]:
+        gallery.paint(rect(sign*44.5,z,2.5,.48),24.45,'Hazard')
     if sign>0:
+        # Crew shelter and service lockers form one low asymmetric gallery.
+        gallery.loft([(24.4,chamfer(51.5,-17,8.6,26,1.7)),
+                      (30.4,chamfer(51.5,-17,8.6,26,1.7)),
+                      (31.7,chamfer(51.5,-17,7.2,24,1.2))],['Hull','Armor'],'Panel','HullDark')
+        gallery.box(47.12,-17,.25,19,27.1,29.7,'Glass')
+        for z in [-23,-17,-11]:gallery.box(46.95,z,.24,.46,27.1,29.7,'HullDark')
+        gallery.paint(rect(51.5,-17,2.2,16),31.73,'DeckRecess')
+        gallery.paint(rect(51.5,-26,4.6,1),31.73,'Red')
+        gallery.loft([(24.4,chamfer(51.2,6,8.3,12,1.2)),
+                      (28.2,chamfer(51.2,6,8.3,12,1.2)),
+                      (29.2,chamfer(51.2,6,7.1,10.8,.8))],['HullDark','Armor'],'DeckRaised','HullDark')
+        for z in [2,6,10]:gallery.box(46.96,z,.20,2.9,25.0,27.8,'Panel')
+        gallery.paint(rect(51.2,6,4.5,5.5),29.23,'Dark')
+        # Painted continuation toward the island; no walkable gameplay surface.
         gallery.paint(rect(48,21.9,8,2.9),22.055,'DeckRecess')
         for gx in [44.3,51.7]:gallery.paint(rect(gx,21.9,.35,2.9),22.08,'Mark')
+    # Keep narrow deck-edge accents and guards from the accepted layout.
     gallery.paint(rect(sign*58.0,-4,1.0,65),22.035,'Mark')
     for z in [-25,3,17]:rail(gallery,sign*58.6,z,10,22.03)
     for z in [-57,53]:gallery.paint(rect(sign*53,z,3.2,9),22.04,'Red')
@@ -333,20 +336,28 @@ for z in [34,43,52,61]:
 # Faction graphic accents on the upper roof and aft deck.
 island.paint(rect(38,57,1.15,10.5),50.23,'Red')
 island.paint(rect(44.5,66,8,.75),50.23,'Mark')
-# Port machinery island: a long ribbed service structure and compact plant, not a single box.
+# DC08: port decorative ventilation and maintenance plant, on Gallery_Port.
 aux=Part('Auxiliary')
-aux.loft([(24.4,chamfer(-45,-8,19,30,3)),(26.4,chamfer(-45,-8,19,30,3)),(28,chamfer(-45,-8,17,28,2))],['HullDark','Hull'],'DeckRecess','HullDark')
-for z in [-17,-8,1]:
-    grille(aux,-45,z,13,8,28.04,6)
-for x in [-52.4,-37.6]:
-    aux.box(x,-8,1,25,28.03,29.2,'Hull','Armor')
-    for z in [-16,-8,0]:aux.box(x,z,1.45,1.7,29.2,30.6,'Equipment')
-# A pair of small adjacent technical rooms with different silhouettes.
-aux.loft([(24.4,chamfer(-49.7,-30,10.5,10,1.5)),(28,chamfer(-49.7,-30,10.5,10,1.5)),(29.3,chamfer(-49.7,-30,9,8.5,1.2))],['Hull','Armor'],'Panel','HullDark')
-aux.box(-49.7,-30,6.7,3.2,29.31,29.9,'Dark')
-for z in [11,18]:
-    aux.box(-50,z,7,4.7,24.4,26.2,'HullDark','Equipment')
-    aux.box(-50,z,5.7,1.1,26.2,26.8,'HullDark')
+# A long sloped plant enclosure leaves the inboard service lane clear.
+aux.loft([(24.4,chamfer(-51,-8,9.3,37,1.7)),
+          (30.8,chamfer(-51,-8,9.3,37,1.7)),
+          (32.3,chamfer(-51,-8,7.8,34,1.2))],['Hull','Armor'],'DeckRaised','HullDark')
+# Two separated broad cooling accents rather than a single giant grille.
+for z in [-18,3]:
+    grille(aux,-51,z,5.8,10,32.33,4)
+aux.paint(rect(-51,-7.5,5.8,3.6),32.33,'Dark')
+aux.paint(rect(-51,-7.5,4.4,1.1),32.36,'Red')
+# Inboard access doors and colored status bands.
+for z in [-18,-8,2]:
+    aux.box(-46.28,z,.18,4.4,25.2,29.6,'HullDark')
+    aux.box(-46.14,z,.14,3.3,26.0,28.7,'Panel')
+    aux.box(-46.02,z,.12,.65,27.5,28.2,'Light')
+# Short lower end enclosures with different roof treatments.
+for z in [-31,19]:
+    aux.loft([(24.4,chamfer(-51,z,8.5,7.7,1.2)),
+              (27.5,chamfer(-51,z,8.5,7.7,1.2)),
+              (28.5,chamfer(-51,z,7.0,6.3,.8))],['HullDark','Armor'],'Panel','HullDark')
+    aux.paint(rect(-51,z,4.8,3.2),28.53,'DeckRecess')
 # DC02d: compact fictional deck props. Fixed foundation follows the hull;
 # only the upper visual assembly is yawed. One square launcher pod with 4 cells.
 def disc(x,z,r,n=16):
