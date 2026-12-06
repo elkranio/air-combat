@@ -7,9 +7,9 @@ Bring the existing coastal airshow to a playable, understandable Good Enough sta
 | AS05a — Navigation and briefing | ACCEPTED | A first-time player knows where to fly and which side to approach from after either normal or skipped takeoff. |
 | AS05b — Visual approach and reveal | ACCEPTED | Light chevrons, a gradual reveal and a brief GO cue make the handoff into the course clear. A missed entry remains recoverable. |
 | AS06a — Airborne course style | SKIPPED | Manual review found the holographic boundaries hard to read in turns. Retain the accepted Ribbon Vector for this pass. |
-| AS06b — Complex turns | PENDING | The player can read the direction and shape of steep turns, including the 270° turn. Verify AS06a first and add a general solution only if needed. |
-| AS07a — Exhibition weapon availability | PENDING | Aim, ready status and LMB work from flight handover through free flight after finish. Only in-course shots affect results. Keep current hitscan and effects. |
-| AS07b — Exhibition projectile | PENDING | A visible 400 units/s projectile with swept hits, current range, 2 s cooldown and −2 s credit feels responsive. Verify pause, retry and frozen result. |
+| AS06b — Complex turns | ACCEPTED | User chose the restored Ribbon Vector as Good Enough; no further turn-visual changes in this pass. |
+| AS07a — Exhibition weapon availability | IN PROGRESS | Combined with AS07b by user request. Aim, ready status and LMB work from flight handover through free flight after finish. Only in-course shots affect results. |
+| AS07b — Exhibition projectile | IN PROGRESS | A visible 400 units/s projectile with swept hits, current range, 2 s cooldown and −2 s credit feels responsive. Verify pause, retry and frozen result. |
 | AS08a — Balloon placement | PENDING | Eight distinct targets clear the corridor visually and remain hittable. Recalculate and verify projectile hit windows. |
 | AS08b — Balloon appearance | PENDING | Targets appear ahead based on route progress, inflate in roughly 0.7–1 s and keep visual and hit size in sync. Retry resets them. |
 | AS09 — Full playthrough | PENDING | Verify briefing, both takeoff paths, approach, course, shots, penalties, result, retry, HUD/radar/map, pause, audio, cheats and noticeable hitches. Freeze the noncombat phase after acceptance. |
@@ -48,3 +48,13 @@ The user passed the manual review. Implementation is in `50ab729`.
 The user found the holographic boundaries too hard to read in turns and chose Ribbon Vector as Good Enough for M05. The experiment is preserved in Git (`b0397bd`). The saved M05 again uses Ribbon Vector for the approach reveal and show. AirshowSandbox keeps its existing comparison modes. Further visual polish is deferred.
 
 Unity Play Mode confirmed Ribbon Vector, the staged reveal, GO and a 93/93 reference run with zero penalty. The restored runtime and shader files match the accepted AS05b revision.
+
+## AS06b — accepted
+
+User accepted the restored Ribbon Vector as Good Enough, including complex turns. Do not reopen the visualization work during this polish pass.
+
+## AS07a/b — combined gauss pulse (Unity verification pending)
+
+M05 opts into a flight-time weapon with a fixed 400 units/s display pulse, unchanged 135 range from the muzzle, 36 sight, 5.5 balloon radius, 2 s cooldown, and 2 s credit. The sight, LMB and separate readiness display work from either takeoff handover until failure/retry, including free flight after FINISH. A pulse has a fixed world-space direction from the nose, a short bright core/tapered tail, swept nearest-balloon contact, launch/pop sounds and existing confetti. No homing, gravity, damage to combat actors or changes to the eight positions. Only a shot both launched and arriving during the timed course can pop a balloon. Course completion freezes the score and hides the remaining balloons, but practice shots still work. Pause freezes projectile movement/cooldown and audio. Retry clears the pulse and feedback and restores all balloons; failure hides the exhibition. The lab remains on its original hitscan and course-time clock.
+
+Manual acceptance: check both launch paths, fire twice during approach (course time remains zero, no credit), open Tab during flight/reload, confirm resume, fire in the course, and verify post-finish practice cannot change the result. R during flight/reload clears the shot and restores readiness. F7 fires at 1.478 s and simulates ordinary pulse travel until the manual handover at ~1.8 s; expected B1 hit around 1.71 s. F8 remains 93/93, about 40.0451 s, zero penalty and 0/8. Compare AirshowSandbox to the old hitscan baseline. Check sound, readability, and feel before accepting both atoms; only then proceed to AS08a.

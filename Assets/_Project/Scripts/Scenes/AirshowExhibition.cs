@@ -46,10 +46,34 @@ namespace AirCombat
         private bool disposed;
         private const float NoseOffset = 7.3f;
 
+        // AS07: M05 opts into a separate flight-time pulse. The laboratory
+        // retains its original immediate ray shot and course-time cooldown.
+        private readonly bool usePulse;
+        private readonly LineRenderer pulseTrail;
+        private readonly AudioSource speaker;
+        private readonly AudioClip shotClip, popClip;
+        private const float PulseSpeed = 400f;
+        private float weaponTime, pulseTravel;
+        private Vector3 pulseOrigin, pulseDirection;
+        private bool pulseActive, pulseCanScore, balloonsHidden;
+
+        internal string WeaponStatus
+        {
+            get
+            {
+                float remaining = Mathf.Max(0f, nextShotAt - weaponTime);
+                string ready = remaining > 0f ? $"RELOAD {remaining:F1}s" : pulseActive ? "IN FLIGHT" : "READY";
+                string recent = pulseActive ? " | PULSE" : weaponTime < feedbackUntil ? " | " + feedback : "";
+                return $"GAUSS [LMB] | {ready}{recent}";
+            }
+        }
+
         internal string Status
         {
             get
             {
+                if (usePulse)
+                    return $"BALLOONS {hits}/{targets.Length} | -{hits * bonus:F1}s" + (course.Complete ? " | FINISH" : "");
                 float remaining = Mathf.Max(0f, nextShotAt - course.ActualTime);
                 string rail = course.Complete ? "FINISH" : remaining > 0f ? $"RELOAD {remaining:F1}s" : "READY";
                 string recent = course.ActualTime < feedbackUntil ? " | " + feedback : "";
@@ -72,7 +96,8 @@ namespace AirCombat
 
         // M05 has a serialized layout and an explicit airborne reference altitude.
         internal static AirshowExhibition CreateFromJson(Transform owner, FlightController flight, AirshowCourse course,
-            string json, float referenceAltitude, float radius, float aimLength, float range, float cooldown, float bonus)
+            string json, float referenceAltitude, float radius, float aimLength, float range, float cooldown, float bonus,
+            bool usePulse = false)
         {
             var layout = JsonUtility.FromJson<Layout>(json);
             if (layout == null || layout.version != 1 || layout.targets == null || layout.targets.Length != 8)
@@ -86,12 +111,13 @@ namespace AirCombat
                     Mathf.Abs(t.position.x) > 1950f || Mathf.Abs(t.position.z) > 1950f)
                     throw new InvalidDataException("AIRSHOW06B: invalid balloon layout.");
             }
-            return new AirshowExhibition(owner, flight, course, layout.targets, radius, aimLength, range, cooldown, bonus);
+            return new AirshowExhibition(owner, flight, course, layout.targets, radius, aimLength, range, cooldown, bonus, usePulse);
         }
 
         private AirshowExhibition(Transform owner, FlightController controller, AirshowCourse course, TargetSpec[] specs,
-            float radius, float aimLength, float range, float cooldown, float bonus)
+            float radius, float aimLength, float range, float cooldown, float bonus, bool usePulse)
         {
+            this.usePulse = usePulse;
             this.course = course;
             flight = controller;
             this.radius = Mathf.Clamp(radius, 2f, 10f);
@@ -130,7 +156,26 @@ namespace AirCombat
                     targets[i] = new Target { position = spec.position, visual = obj };
                 }
                 aim = MakeLine("Exhibition sight", .30f);
-                beam = MakeLine("Exhibition shot", .95f);
+                beam = MakeLine("Exhibition shot", usePulse ? 1.35f : .95f);
+                if (usePulse)
+                {
+                    beam.numCapVertices = 4;
+                    pulseTrail = MakeLine("Exhibition pulse tail", 1.1f);
+                    pulseTrail.startWidth = .08f;
+                    pulseTrail.endWidth = 1.1f;
+                    pulseTrail.startColor = new Color(.2f, .65f, 1f, 0f);
+                    pulseTrail.endColor = new Color(.42f, .9f, 1f, .85f);
+                    beam.startColor = new Color(.60f, .94f, 1f, 1f);
+                    beam.endColor = Color.white;
+                    speaker = root.AddComponent<AudioSource>();
+                    speaker.playOnAwake = false;
+                    speaker.spatialBlend = 0f;
+                    speaker.dopplerLevel = 0f;
+                    speaker.ignoreListenerPause = false;
+                    speaker.volume = .35f;
+                    shotClip = MakePulseSound(false);
+                    popClip = MakePulseSound(true);
+                }
                 var fx = new GameObject("Exhibition confetti", typeof(ParticleSystem));
                 fx.transform.SetParent(root.transform, false);
                 confetti = fx.GetComponent<ParticleSystem>();
@@ -199,6 +244,10 @@ namespace AirCombat
             feedback = "";
             aim.enabled = beam.enabled = false;
             confetti.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            weaponTime = pulseTravel = 0f;
+            pulseActive = pulseCanScore = balloonsHidden = false;
+            if (pulseTrail) pulseTrail.enabled = false;
+            if (speaker) speaker.Stop();
         }
 
         // True sphere intersection along the actual yaw-aligned sight. No
@@ -217,11 +266,11 @@ namespace AirCombat
             return distance <= range;
         }
 
-        // Called once after normal player movement, never by headless flight
-        // replay or by the combat trigger. Cooldown uses unpenalized course time.
+        // Legacy lab entry point. Its course clock and instant shot are unchanged.
         internal void Tick(bool firePressed)
         {
             if (disposed) return;
+            if (usePulse) { TickFlight(Time.deltaTime, firePressed); return; }
             if (course.Complete)
             {
                 if (root.activeSelf) root.SetActive(false);
@@ -253,16 +302,7 @@ namespace AirCombat
                 beamUntil = now + .12f;
                 feedbackUntil = now + 1.1f;
                 feedback = "MISS";
-                if (hit != null && course.TryAwardTimeBonus(bonus))
-                {
-                    hit.popped = true;
-                    hit.visual.SetActive(false);
-                    hits++;
-                    feedback = $"HIT -{bonus:F1}s";
-                    confetti.transform.position = hit.position;
-                    if (!confetti.isPlaying) confetti.Play(false);
-                    confetti.Emit(32);
-                }
+                TryPop(hit);
                 ready = false;
             }
             aim.SetPosition(0, origin);
@@ -272,12 +312,141 @@ namespace AirCombat
             beam.enabled = now < beamUntil;
         }
 
+        // M05: the aircraft is already advanced to the end of this step.
+        // A new pulse starts at its nose NOW, not at a predicted future pose.
+        // Only existing pulses consume this step's travel; no first-frame jump.
+        internal void TickFlight(float dt, bool firePressed)
+        {
+            if (disposed || !usePulse || dt < 0f ||
+                MissionPause.IsTacticalMapPausedFor(flight.gameObject.scene)) return;
+            if (!root.activeSelf) root.SetActive(true);
+            weaponTime += dt;
+            if (course.Complete && !balloonsHidden)
+            {
+                balloonsHidden = true;
+                pulseCanScore = false;
+                foreach (var t in targets) t.visual.SetActive(false);
+            }
+            if (pulseActive) AdvancePulse(dt);
+
+            Vector3 direction = Vector3.ProjectOnPlane(flight.transform.forward, Vector3.up).normalized;
+            Vector3 origin = flight.transform.position + direction * NoseOffset;
+            bool ready = !pulseActive && weaponTime >= nextShotAt;
+            if (firePressed && ready && direction.sqrMagnitude > .5f)
+            {
+                pulseOrigin = origin;
+                pulseDirection = direction;
+                pulseTravel = 0f;
+                pulseActive = true;
+                // A practice shot cannot become a scoring shot by crossing GO
+                // in flight. A shot arriving after FINISH cannot change the result.
+                pulseCanScore = course.Started && !course.Complete;
+                nextShotAt = weaponTime + cooldown;
+                feedback = "";
+                feedbackUntil = 0f;
+                speaker.PlayOneShot(shotClip);
+                ready = false;
+            }
+            aim.SetPosition(0, origin);
+            aim.SetPosition(1, origin + direction * aimLength);
+            aim.startColor = aim.endColor = ready ? new Color(.38f, 1f, .60f, .95f) : new Color(.6f, .65f, .7f, .40f);
+            aim.enabled = true;
+            DrawPulse();
+        }
+
+        private void AdvancePulse(float dt)
+        {
+            float step = Mathf.Min(PulseSpeed * dt, range - pulseTravel);
+            if (step <= 0f) return;
+            Vector3 from = pulseOrigin + pulseDirection * pulseTravel;
+            Target hit = null;
+            float end = step;
+            // Swept ray/sphere over the actual traveled segment. At a long
+            // frame, the closest eligible balloon wins; no physics layers.
+            if (pulseCanScore && course.Started && !course.Complete)
+                foreach (var t in targets)
+                {
+                    if (t.popped || !RaySphere(from, pulseDirection, t.position, radius, step, out float distance)) continue;
+                    if (hit == null || distance < end) { hit = t; end = distance; }
+                }
+            pulseTravel = Mathf.Min(range, pulseTravel + end);
+            if (hit != null || pulseTravel >= range - .0001f)
+            {
+                pulseActive = false;
+                feedback = pulseCanScore ? "MISS" : "PRACTICE";
+                feedbackUntil = weaponTime + 1.1f;
+                if (TryPop(hit)) speaker.PlayOneShot(popClip);
+            }
+        }
+
+        private bool TryPop(Target hit)
+        {
+            if (hit == null || hit.popped || !course.TryAwardTimeBonus(bonus)) return false;
+            hit.popped = true;
+            hit.visual.SetActive(false);
+            hits++;
+            feedback = $"HIT -{bonus:F1}s";
+            confetti.transform.position = hit.position;
+            if (!confetti.isPlaying) confetti.Play(false);
+            confetti.Emit(32);
+            return true;
+        }
+
+        private void DrawPulse()
+        {
+            beam.enabled = pulseActive;
+            pulseTrail.enabled = pulseActive;
+            if (!pulseActive) return;
+            Vector3 head = pulseOrigin + pulseDirection * pulseTravel;
+            beam.SetPosition(0, head - pulseDirection * 1.5f);
+            beam.SetPosition(1, head + pulseDirection * 1.5f);
+            pulseTrail.SetPosition(0, head - pulseDirection * Mathf.Min(12f, pulseTravel));
+            pulseTrail.SetPosition(1, head);
+        }
+
+        // Failure/disable cannot leave a stationary shot or a live sight.
+        // Retry restores all eight targets, cooldown and feedback separately.
+        internal void SuspendFlightWeapon()
+        {
+            if (disposed || !usePulse) return;
+            pulseActive = pulseCanScore = false;
+            aim.enabled = beam.enabled = pulseTrail.enabled = false;
+            if (speaker) speaker.Stop();
+            confetti.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            root.SetActive(false);
+        }
+
+        // Short, soft synthesized display sounds; no external asset or combat
+        // audio dependency. The shared listener pause also pauses these clips.
+        private static AudioClip MakePulseSound(bool impact)
+        {
+            const int sampleRate = 24000;
+            float duration = impact ? .115f : .15f;
+            float startHz = impact ? 520f : 1050f;
+            float endHz = impact ? 210f : 290f;
+            var samples = new float[Mathf.CeilToInt(sampleRate * duration)];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float t = i / (float)sampleRate;
+                float u = t / duration;
+                float attack = Mathf.Clamp01(t / .004f);
+                float envelope = attack * (1f - u) * Mathf.Exp(-3.2f * u);
+                float phase = 2f * Mathf.PI * (startHz * t + .5f * (endHz - startHz) * t * u);
+                samples[i] = envelope * (.53f * Mathf.Sin(phase) + .13f * Mathf.Sin(phase * 2f) + .18f * Mathf.Sin(phase * .5f));
+            }
+            var clip = AudioClip.Create(impact ? "Airshow balloon pop" : "Airshow gauss pulse", samples.Length, 1, sampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
         public void Dispose()
         {
             if (disposed) return;
             disposed = true;
             if (root) { root.SetActive(false); UnityEngine.Object.Destroy(root); }
             if (effect) UnityEngine.Object.Destroy(effect);
+            if (shotClip) UnityEngine.Object.Destroy(shotClip);
+            if (popClip) UnityEngine.Object.Destroy(popClip);
             foreach (var mat in balloonMaterials) if (mat) UnityEngine.Object.Destroy(mat);
         }
     }

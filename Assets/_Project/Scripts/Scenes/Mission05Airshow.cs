@@ -154,7 +154,7 @@ namespace AirCombat
                 if (course.SectionCount != 93) throw new InvalidDataException("AS03: expected 93 Staircase gates.");
                 visuals = new AirshowCourseVisuals(transform, course, AirshowCourseStyle.RibbonVector);
                 exhibition = AirshowExhibition.CreateFromJson(transform, flight, course, balloonLayout.text,
-                    courseStart.position.y, 5.5f, 36f, 135f, 2f, 2f);
+                    courseStart.position.y, 5.5f, 36f, 135f, 2f, 2f, usePulse: true);
                 entry = new AirshowEntryPresentation(transform, courseStart, course.EffectiveHalfWidth);
                 boundary = new MissionBoundaryGuard(transform, operationBounds, 250f, 100f);
                 safety = new MissionFlightSafety(boundary);
@@ -245,6 +245,7 @@ namespace AirCombat
             UpdateApproachNavigation();
             entry.UpdateApproach(flight.transform.position, flight.transform.forward, 0f);
             flight.enabled = true;
+            exhibition.TickFlight(0f, false);
         }
 
         private void LateUpdate()
@@ -283,6 +284,10 @@ namespace AirCombat
             // Free flight after the result is still subject to the same
             // operation boundary. The completed score itself never changes.
             if (phase == Phase.Failed || (!wasQa && !CheckSafety())) return;
+            var mouse = Mouse.current;
+            // QA advances the same projectile in each fixed replay step; never
+            // advance it again by the outer frame delta or accept manual LMB.
+            if (!wasQa) exhibition.TickFlight(dt, focused && mouse != null && mouse.leftButton.wasPressedThisFrame);
             if (phase == Phase.Complete) return;
             if (phase == Phase.Approach)
             {
@@ -300,8 +305,6 @@ namespace AirCombat
             }
             if (phase == Phase.Show) entry.UpdateShow(dt);
             visuals.Refresh(Time.unscaledDeltaTime, entry.Reveal);
-            var mouse = Mouse.current;
-            exhibition.Tick(!wasQa && phase == Phase.Show && focused && mouse != null && mouse.leftButton.wasPressedThisFrame);
             if (course.Complete)
             {
                 phase = Phase.Complete;
@@ -338,6 +341,7 @@ namespace AirCombat
             boundary.Clear();
             entry.Reset();
             visuals.Reset(0f);
+            exhibition.SuspendFlightWeapon();
             if (terrain)
             {
                 if (health.IsAlive) health.ApplyDamage(stop, health.Hp);
@@ -360,6 +364,7 @@ namespace AirCombat
             flight.transform.SetPositionAndRotation(courseStart.position, courseStart.rotation);
             flight.Visual.localRotation = visualRest;
             fuel.enabled = false; fuel.enabled = true;
+            exhibition.Restart();
             EnterApproach();
             flight.SetManualDrive(true);
             follow.SnapToAircraft();
@@ -375,19 +380,21 @@ namespace AirCombat
                 qaCredit -= command.duration;
                 flight.StepManual(command.Input, command.duration);
                 if (!CheckSafety()) return;
-                // B1's committed aim window is 1.048..1.944; use its 1.478s
-                // reference fire point. This calls the ordinary ray-sphere shot.
-                if (qaProbe && !qaFired && course.ActualTime >= 1.478f)
-                {
-                    qaFired = true;
-                    exhibition.Tick(true);
-                    Debug.Log("AS03 QA B1: " + exhibition.Status, this);
-                }
+                // B1's unchanged reference shot travels about .23 s at 400u/s.
+                // Fire on the same reference sample and integrate its flight in
+                // the following manual steps, not by an instant score shortcut.
+                bool fire = qaProbe && !qaFired && course.ActualTime >= 1.478f;
+                if (fire) qaFired = true;
+                exhibition.TickFlight(command.duration, fire);
                 if (course.Complete || qaIndex >= qaSteps.Count || (qaProbe && course.ActualTime >= 1.8f))
                 {
                     if (!qaProbe && !course.Complete)
                         Debug.LogError("AS03 QA: reference input ended before the final gate.", this);
-                    if (qaProbe) Debug.Log("AS03 QA: manual control; deliberately leave the corridor and rejoin the current gate.", this);
+                    if (qaProbe)
+                    {
+                        Debug.Log("AS07 QA B1: " + exhibition.Status + " | " + exhibition.WeaponStatus, this);
+                        Debug.Log("AS03 QA: manual control; deliberately leave the corridor and rejoin the current gate.", this);
+                    }
                     StopQa();
                 }
             }
@@ -407,8 +414,8 @@ namespace AirCombat
             if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = Color.white } };
             bool briefing = phase == Phase.Ready && Time.time < guidanceUntil;
             bool approachNotice = phase == Phase.Approach && Time.time < guidanceUntil;
-            float height = briefing || phase == Phase.Approach ? 104f :
-                phase == Phase.Ready || phase == Phase.Takeoff ? 56f : 128f;
+            float height = phase == Phase.Approach ? 128f : briefing ? 104f :
+                phase == Phase.Ready || phase == Phase.Takeoff ? 56f : phase == Phase.Failed ? 128f : 152f;
             GUI.Box(new Rect(12f, 12f, 510f, height), GUIContent.none);
             string title = phase switch
             {
@@ -428,7 +435,7 @@ namespace AirCombat
                 {
                     GUI.Label(new Rect(22f, 40f, 490f, 24f), "Follow the cyan marker after takeoff.", label);
                     GUI.Label(new Rect(22f, 64f, 490f, 24f), "Enter from the south and fly through the gates.", label);
-                    GUI.Label(new Rect(22f, 88f, 490f, 24f), "A/D steer  |  Tab map", label);
+                    GUI.Label(new Rect(22f, 88f, 490f, 24f), "LMB gauss after takeoff  |  Tab map", label);
                 }
                 else GUI.Label(new Rect(22f, 40f, 490f, 24f), "A/D steer  |  Tab map", label);
                 return;
@@ -437,17 +444,24 @@ namespace AirCombat
             {
                 GUI.Label(new Rect(22f, 40f, 490f, 24f), ApproachGuidance(), label);
                 GUI.Label(new Rect(22f, 64f, 490f, 24f), "Time starts at the gate  |  Tab map", label);
-                GUI.Label(new Rect(22f, 88f, 490f, 24f), "A/D steer  |  W boost  |  S tight turn  |  Shift precision", label);
+                GUI.Label(new Rect(22f, 88f, 490f, 24f), exhibition.WeaponStatus + " | PRACTICE", label);
+                GUI.Label(new Rect(22f, 112f, 490f, 24f), "A/D steer  |  W boost  |  S tight turn  |  Shift precision", label);
                 return;
             }
             string detail = phase == Phase.Show ? course.Guidance :
                 phase == Phase.Failed ? course.Status : phase == Phase.Complete ? "Exhibition finished — free flight" :
                 "A/D steer | W boost | S tight | Shift precision";
             GUI.Label(new Rect(22f, 40f, 490f, 24f), detail, label);
-            GUI.Label(new Rect(22f, 64f, 490f, 24f), course.Started ? exhibition.Status : "0/93 gates | 0/8 balloons | LMB after entry", label);
+            GUI.Label(new Rect(22f, 64f, 490f, 24f), course.Started ? exhibition.Status : "0/93 gates | 0/8 balloons", label);
             GUI.Label(new Rect(22f, 88f, 490f, 24f), $"Actual {course.ActualTime:F2}s | Outside {course.OutsideSeconds:F2}s", label);
             string retry = cheats && cheats.SkipTakeoff ? "R retry at takeoff end" : "R retry from runway";
-            GUI.Label(new Rect(22f, 112f, 490f, 24f), retry + " | TAB map", label);
+            if (phase == Phase.Failed)
+                GUI.Label(new Rect(22f, 112f, 490f, 24f), retry + " | TAB map", label);
+            else
+            {
+                GUI.Label(new Rect(22f, 112f, 490f, 24f), exhibition.WeaponStatus, label);
+                GUI.Label(new Rect(22f, 136f, 490f, 24f), retry + " | TAB map", label);
+            }
         }
 
         private Vector3 ApproachSetup => courseStart.position - courseStart.forward * ApproachSetupDistance;
@@ -505,6 +519,7 @@ namespace AirCombat
             MissionPause.Release(this);
             boundary?.Clear();
             entry?.Reset();
+            exhibition?.SuspendFlightWeapon();
         }
 
         private void OnDestroy()
