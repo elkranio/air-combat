@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DC01 V4 + DC02d + DC04b + DC05 + DC06 stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
+"""DC01 V4 + DC02d + DC04b + DC05 + DC06 + DC07 stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
 Outputs deterministic native mesh source; no Blender or external asset dependency.
 """
 import json, math
@@ -118,24 +118,48 @@ for name in ['Deck_Bow','Deck_Stern','Deck_Port','Deck_Starboard']:
     rings=[(y,deck_section(scale(outline,sx,sz),name)) for y,sx,sz in [(11.9,.96,.99),(14.4,1,1),(15.6,1,1),(18.1,.94,.985),(19.2,.94,.985),(20.3,1,1),(22,1,1)]]
     assert len({len(poly) for _,poly in rings})==1,(name,[len(poly) for _,poly in rings])
     Part(name).loft(rings,['Hull','Armor','HullDark','DeckRecess','Armor','HullDark'],'Deck','HullDark')
-# Recessed floor, darker internal walls visible when the platform is lowered.
+# DC07: decorative lift wall panels and three marked parking bays.
+# Retain the original swept volume, platform surface and socket positions.
 pit=Part('Lift_Well')
 pit.box(0,-5,54,78,12.02,12.55,'Pit')
 for x in [-26.6,26.6]:pit.box(x,-5,.8,78,12.55,21.8,'Pit')
 for z in [-43.6,33.6]:pit.box(0,z,52.4,.8,12.55,21.8,'Pit')
-for x in [-26.25,26.25]:
+for sign in [-1,1]:
+    # Broad structural divisions and two rows of contrasting wall cladding.
     for z in [-33,-17,-1,15,28]:
-        pit.box(x,z,.35,2.1,13,21.6,'Armor')
-    for z in [-26,10]:pit.box(x,z,.3,9,16,19.5,'HullDark')
-# 52 x 76 platform, clear of the inner walls. Local origin is its upper surface.
+        pit.box(sign*26.25,z,.35,2.1,13,21.6,'Armor')
+    for z in [-25,-9,7,21.5]:
+        pit.box(sign*26.19,z,.20,11.5,14.4,18.3,'HullDark','Panel')
+        pit.box(sign*26.12,z,.10,8.0,18.65,19.6,'Equipment')
+        pit.box(sign*26.10,z,.10,4.0,20.0,20.6,'Light')
+    # Color band integrated into the wall, clear of the platform at all heights.
+    pit.box(sign*26.16,-5,.12,72,13.2,13.85,'Red')
+for sign in [-1,1]:
+    z=-5+sign*38.18
+    for x in [-18,0,18]:
+        pit.box(x,z,12,.18,14.8,18.8,'HullDark','Panel')
+        pit.box(x,z-sign*.06,7,.10,19.5,20.2,'Light')
+# Platform: same slab, surface level and original three visual socket centers.
 lift=Part('GroupLift',(0,22,-5))
 lift.box(0,-5,51.8,75.8,20.8,22,'HullDark','Panel')
-for x in [-24.5,24.5]:lift.paint(rect(x,-5,1.1,72),22.028,'DeckRaised')
-for z in [-39,29]:lift.paint(rect(0,z,46,2),22.028,'DeckRaised')
-for x in [-17,0,17]:
-    # Three simple parking guides; no permanently parked aircraft.
-    for z in [-25,15]:lift.paint(rect(x,z,11,.45),22.025,'Mark')
-    lift.paint(rect(x,-5,.35,18),22.025,'Mark')
+# Dark parking lane inserts and simple corner guides instead of tiny clutter.
+for i,x in enumerate([-17,0,17],1):
+    lift.paint(chamfer(x,-5,14.6,45,2),22.008,'DeckRaised')
+    for z in [-25,15]:
+        lift.paint(rect(x,z,11,.60),22.022,'Mark')
+        for dx in [-5.2,5.2]:
+            lift.paint(rect(x+dx,z+(2 if z<0 else -2),.60,4),22.025,'Mark')
+    lift.paint(rect(x,-5,.42,18),22.022,'Mark')
+    # I / II / III bay identifiers, chunky enough for the overhead camera.
+    for j in range(i):
+        lift.paint(rect(x+(j-(i-1)/2)*1.5,-30,.65,2.8),22.025,'Mark')
+for x in [-8.5,8.5]:lift.paint(rect(x,-5,.65,63),22.018,'DeckRecess')
+# Graphic perimeter edging: deliberately flat so the original travel is retained.
+for x in [-24.2,24.2]:
+    lift.paint(rect(x,-5,1.35,72),22.016,'DeckRecess')
+    for z in [-35,-23,-11,1,13,25]:
+        lift.paint(rect(x,z,1.0,6),22.026,'Hazard')
+for z in [-39,29]:lift.paint(rect(0,z,46,1.7),22.018,'DeckRecess')
 for x in [-25,25]:lift.paint(rect(x,-5,.7,74),22.03,'Hazard')
 for z in [-41.8,31.8]:lift.paint(rect(0,z,49,.7),22.03,'Hazard')
 for i,x in enumerate([-17,0,17],1):sock(f'VTOL_{i:02d}',(x,.06,0),'GroupLift')
