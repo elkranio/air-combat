@@ -132,8 +132,8 @@ namespace AirCombat
                     throw new InvalidDataException("AIRSHOW06B: invalid balloon layout.");
                 // Only M05 uses staged appearance. The old lab JSON need not
                 // contain reveal metadata. Reject missing/ambiguous M05 stages.
-                if (usePulse && ((previousReveal < 0 && t.revealAfterGates != 0) ||
-                    t.revealAfterGates <= previousReveal || t.revealAfterGates >= course.SectionCount))
+                if (usePulse && (t.revealAfterGates <= previousReveal ||
+                    t.revealAfterGates >= course.SectionCount))
                     throw new InvalidDataException("AS08b: invalid reveal gate for " + t.id);
                 previousReveal = t.revealAfterGates;
             }

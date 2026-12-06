@@ -26,7 +26,7 @@ The existing serialized `StaircaseBalloons.bytes` now matches the independent `m
 
 ## AS08b — staged balloon appearance
 
-`revealAfterGates` now controls ordered progress: GO, then 5/17/30/42/54/66/76 completed gates. Hidden targets cannot be hit; revealed targets inflate from 12% to 108% and settle at full size in 0.8 s, with the hit radius matching the visual scale. Pausing freezes growth, R restores hidden state, and FINISH hides all balloons. Unpopped revealed targets remain available. No time-based or proximity-based unlock, no new scene binding, and no change to the lab. F7/F8 expectations remain unchanged. Manual review pending.
+`revealAfterGates` now controls ordered progress: 1/7/19/32/44/56/68/78 (AS08b tuning: about one third less advance notice) completed gates. Hidden targets cannot be hit; revealed targets inflate from 12% to 108% and settle at full size in 0.8 s, with the hit radius matching the visual scale. Pausing freezes growth, R restores hidden state, and FINISH hides all balloons. Unpopped revealed targets remain available. No time-based or proximity-based unlock, no new scene binding, and no change to the lab. F7/F8 expectations remain unchanged. Manual review pending.
 
 ## AS04 — shared mission systems / Tab map
 

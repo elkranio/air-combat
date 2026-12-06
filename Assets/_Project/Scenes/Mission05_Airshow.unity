@@ -13803,7 +13803,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 611595460606994884, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: skipTakeoff
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5909889966356477815, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: m_Enabled

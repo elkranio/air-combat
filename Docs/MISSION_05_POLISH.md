@@ -67,21 +67,21 @@ Static geometry check against the committed 5152 Staircase reference samples: ev
 
 | Target | Centerline clearance | Aim type | Reference firing opportunity | AS08b reveal after completed gates |
 | --- | ---: | --- | --- | ---: |
-| B1 | 33.27 | Direct | 1.353–1.944 s | 0 (GO) |
-| B2 | 32.23 | Direct | 5.284–6.351 s | 5 |
-| B3 | 32.41 | Left ~6° | 10.218–11.320 s | 17 |
-| B4 | 34.11 | Right ~6° | 15.687–16.621 s | 30 |
-| B5 | 33.81 | Direct | 21.166–22.181 s | 42 |
-| B6 | 34.43 | Right ~6° | 26.057–27.064 s | 54 |
-| B7 | 34.35 | Left ~6° | 31.127–32.129 s | 66 |
-| B8 | 33.88 | Right ~6° | 35.953–37.075 s | 76 |
+| B1 | 33.27 | Direct | 1.353–1.944 s | 1 |
+| B2 | 32.23 | Direct | 5.284–6.351 s | 7 |
+| B3 | 32.41 | Left ~6° | 10.218–11.320 s | 19 |
+| B4 | 34.11 | Right ~6° | 15.687–16.621 s | 32 |
+| B5 | 33.81 | Direct | 21.166–22.181 s | 44 |
+| B6 | 34.43 | Right ~6° | 26.057–27.064 s | 56 |
+| B7 | 34.35 | Left ~6° | 31.127–32.129 s | 68 |
+| B8 | 33.88 | Right ~6° | 35.953–37.075 s | 78 |
 
-`revealAfterGates` is the ordered-progress threshold used by AS08b, not a timer or proximity trigger. Later targets unlock about six gates before the first reference opportunity (roughly 168 units of path, at least ~1.2 s at nominal maximum 140 u/s); B1 starts inflating at GO. Recheck visibility/lead during manual play, especially the first target at boost speed.
+`revealAfterGates` is the ordered-progress threshold used by AS08b, not a timer or proximity trigger. AS08b tuning: shorten the original lead to the first firing opportunity by approximately one third (two gates later for B2–B8, one gate later for B1). Later targets unlock about four gates before the first reference opportunity; B1 starts inflating after gate 1. Inflation duration is unchanged. Recheck visibility/lead during manual play, especially the first target at boost speed.
 
 QA: F7 fires B1 using the existing 1.478 s threshold (reference sample ~1.486 s), estimated impact ~1.80 s; extend the automatic probe to 1.95 s so the real swept pulse has time to hit before releasing to manual. Expect 1/8 and -2 s; F8 remains 93/93, zero penalty and 0/8. Manually fly the entire show and try small yaw corrections, especially B7/B8 after the sharp turns. Check clearance from adjacent ribbons, visibility, pause and R. User accepted the layout; preserve these coordinates and verify F7/F8 again in AS08b/AS09.
 
 ## AS08b — staged balloon appearance (review)
 
-M05 starts with all eight balloons hidden and non-hittable. B1 unlocks on GO; the others unlock after 5, 17, 30, 42, 54, 66 and 76 completed ordered gates. Unlock depends exclusively on `course.Started` and `course.NextSection`, never proximity, elapsed course time or shooting prior balloons. An unlocked balloon starts at 12% scale, grows to 108% in 0.56 s, then settles to 100% by 0.8 s. The existing sphere and knot scale together; swept pulse collision uses the displayed envelope radius at the start of each simulation step. A pulse cannot hit a hidden target retroactively on its reveal step. Previously revealed, unpopped balloons remain available until FINISH. No position, pulse tuning, camera, scoring or scene changes. The original lab retains immediate full-size targets and hitscan.
+M05 starts with all eight balloons hidden and non-hittable. The targets unlock after 1, 7, 19, 32, 44, 56, 68 and 78 completed ordered gates. Unlock depends exclusively on `course.Started` and `course.NextSection`, never proximity, elapsed course time or shooting prior balloons. An unlocked balloon starts at 12% scale, grows to 108% in 0.56 s, then settles to 100% by 0.8 s. The existing sphere and knot scale together; swept pulse collision uses the displayed envelope radius at the start of each simulation step. A pulse cannot hit a hidden target retroactively on its reveal step. Previously revealed, unpopped balloons remain available until FINISH. No position, pulse tuning, camera, scoring or scene changes. The original lab retains immediate full-size targets and hitscan.
 
-Manual review: normal/skip takeoff and pre-entry practice shots show no balloons; GO reveals B1. Stop advancing gates and fly toward a future balloon location: no new balloon unlocks. Return and advance the ordered gates; watch the next balloons appear well ahead of the firing window. Tab freezes the inflation and pulse; R clears all reveal/scale/hit state, including mid-inflation and after a pop. FINISH hides all targets and freezes the result. F7 should still hit B1 around 1.80 s (fully inflated before the shot) and release at 1.95 s; F8 should remain 93/93, zero penalty and 0/8. Check high-speed approach visibility manually, especially B1. Runtime verification pending; AS09 is next after user approval.
+Manual review: normal/skip takeoff and pre-entry practice shots show no balloons; GO starts the course; crossing the first gate reveals B1. Stop advancing gates and fly toward a future balloon location: no new balloon unlocks. Return and advance the ordered gates; watch the next balloons appear well ahead of the firing window. Tab freezes the inflation and pulse; R clears all reveal/scale/hit state, including mid-inflation and after a pop. FINISH hides all targets and freezes the result. F7 should still hit B1 around 1.80 s (check inflation after the new gate-1 reveal) and release at 1.95 s; F8 should remain 93/93, zero penalty and 0/8. Check high-speed approach visibility manually, especially B1. Runtime verification pending; AS09 is next after user approval.

@@ -23,7 +23,7 @@
         "y": 78,
         "z": -949.56
       },
-      "revealAfterGates": 0,
+      "revealAfterGates": 1,
       "referenceFireGate": 3,
       "estimatedImpactAt": 1.8,
       "nominalYawOffset": 2.15
@@ -47,7 +47,7 @@
         "y": 78,
         "z": -938.699
       },
-      "revealAfterGates": 5,
+      "revealAfterGates": 7,
       "referenceFireGate": 13,
       "estimatedImpactAt": 6.065,
       "nominalYawOffset": -1.86
@@ -71,7 +71,7 @@
         "y": 78,
         "z": -723.149
       },
-      "revealAfterGates": 17,
+      "revealAfterGates": 19,
       "referenceFireGate": 24,
       "estimatedImpactAt": 10.984,
       "nominalYawOffset": -6.24
@@ -95,7 +95,7 @@
         "y": 78,
         "z": -540.396
       },
-      "revealAfterGates": 30,
+      "revealAfterGates": 32,
       "referenceFireGate": 37,
       "estimatedImpactAt": 16.365,
       "nominalYawOffset": 6.12
@@ -119,7 +119,7 @@
         "y": 78,
         "z": -378.374
       },
-      "revealAfterGates": 42,
+      "revealAfterGates": 44,
       "referenceFireGate": 49,
       "estimatedImpactAt": 21.924,
       "nominalYawOffset": -2.24
@@ -143,7 +143,7 @@
         "y": 78,
         "z": -302.204
       },
-      "revealAfterGates": 54,
+      "revealAfterGates": 56,
       "referenceFireGate": 61,
       "estimatedImpactAt": 26.782,
       "nominalYawOffset": 6.2
@@ -167,7 +167,7 @@
         "y": 78,
         "z": -152.186
       },
-      "revealAfterGates": 66,
+      "revealAfterGates": 68,
       "referenceFireGate": 73,
       "estimatedImpactAt": 31.849,
       "nominalYawOffset": -5.66
@@ -191,7 +191,7 @@
         "y": 78,
         "z": -244.233
       },
-      "revealAfterGates": 76,
+      "revealAfterGates": 78,
       "referenceFireGate": 84,
       "estimatedImpactAt": 36.756,
       "nominalYawOffset": 6.45
