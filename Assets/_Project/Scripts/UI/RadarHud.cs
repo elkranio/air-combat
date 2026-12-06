@@ -23,11 +23,18 @@ namespace AirCombat
         private AircraftRadar radar;
         private Camera presentationCamera;
         private MissionBoundaryGuard operationBoundary;
+        private System.Func<Vector3?> navigationTarget;
         internal static readonly Color BoundaryInk = new Color(1f, .56f, .30f, .92f);
 
         internal void BindOperationBoundary(MissionBoundaryGuard boundary)
         {
             operationBoundary = boundary;
+            SetVerticesDirty();
+        }
+
+        internal void BindNavigationTarget(System.Func<Vector3?> target)
+        {
+            navigationTarget = target;
             SetVerticesDirty();
         }
 
@@ -187,6 +194,19 @@ namespace AirCombat
                         Disk(mesh, at, 5.2f, new Color(1f, .22f, .15f, .20f));
                         Disk(mesh, at, 2.65f, new Color(1f, .31f, .20f, .95f));
                     }
+                }
+                Vector3? target = navigationTarget?.Invoke();
+                if (target.HasValue)
+                {
+                    Vector3 delta = target.Value - radar.transform.position;
+                    Vector2 offset = RelativeOnDisplay(new Vector2(delta.x, delta.z), displayRight, displayUp) * scale;
+                    Vector2 at = center + Vector2.ClampMagnitude(offset, radius - 7f);
+                    Vector2 a = at + Vector2.up * 5f, b = at + Vector2.right * 5f;
+                    Vector2 c = at + Vector2.down * 5f, d = at + Vector2.left * 5f;
+                    Disk(mesh, at, 6f, new Color(.025f, .075f, .095f, .86f));
+                    Color ink = TargetMarkerHud.NavigationInk;
+                    Segment(mesh, a, b, 1.6f, ink); Segment(mesh, b, c, 1.6f, ink);
+                    Segment(mesh, c, d, 1.6f, ink); Segment(mesh, d, a, 1.6f, ink);
                 }
             }
 

@@ -17,6 +17,12 @@ namespace AirCombat
 
         public TargetMarkerHud Marker => targetMarker;
 
+        internal void BindNavigationTarget(System.Func<Vector3?> target)
+        {
+            if (targetMarker != null) targetMarker.BindNavigationTarget(target, showOnScreen: true);
+            if (radarDisplay != null) radarDisplay.BindNavigationTarget(target);
+        }
+
         internal void BindOperationBoundary(MissionBoundaryGuard boundary)
         {
             operationBoundary = boundary;

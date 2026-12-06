@@ -33,12 +33,18 @@ namespace AirCombat
         internal AirshowCourse MapCourse => course;
         internal string MapPhase => phase.ToString().ToUpperInvariant();
         internal string MapBalloonStatus => exhibition?.Status ?? "BALLOONS 0/8";
+        internal Vector3? NavigationTarget => bound && isActiveAndEnabled && phase == Phase.Approach && !course.Started
+            ? (Vector3?)ApproachPoint : null;
         [SerializeField] private TextAsset referenceGzip, referenceCommands, balloonLayout;
         // Explicit asset dependencies for the shared runtime Shader.Find calls.
         [SerializeField] private Shader[] showShaders;
         private enum Phase { Ready, Takeoff, Approach, Show, Complete, Failed }
         private Phase phase;
         private const float Roll = 2.2f, Climb = 2.5f, Pitch = 18f;
+        private const float BriefingSeconds = 7f, ApproachNoticeSeconds = 3.5f;
+        private const float ApproachSetupDistance = 140f, ApproachSetupRadius = 42f;
+        private bool approachAligned;
+        private float guidanceUntil;
         private FlightController flight;
         private Afterburner fuel;
         private PlayerWeaponTrigger weapons;
@@ -174,8 +180,7 @@ namespace AirCombat
             {
                 hud.BindOperationBoundary(boundary);
                 TerrainCollisionWarning.Create(hud.transform, flight, view);
-                if (hud.Marker != null) hud.Marker.BindNavigationTarget(() =>
-                    phase == Phase.Approach ? (Vector3?)ApproachPoint() : null);
+                hud.BindNavigationTarget(() => NavigationTarget);
             }
             Restart();
         }
@@ -190,6 +195,8 @@ namespace AirCombat
             boundary.Clear();
             failure = null;
             phase = Phase.Ready;
+            approachAligned = false;
+            guidanceUntil = Time.time + BriefingSeconds;
             flight.enabled = false;
             flight.SetInputSource(null);
             flight.SetManualDrive(false);
@@ -236,6 +243,8 @@ namespace AirCombat
             phase = Phase.Approach;
             if (safety.Begin(flight.transform.position, out Vector3 stop))
             { Fail(stop, "OPERATION AREA ABANDONED", false, true); return; }
+            guidanceUntil = Time.time + ApproachNoticeSeconds;
+            UpdateApproachNavigation();
             entry.SetActive(true);
             flight.enabled = true;
         }
@@ -277,11 +286,15 @@ namespace AirCombat
             // operation boundary. The completed score itself never changes.
             if (phase == Phase.Failed || (!wasQa && !CheckSafety())) return;
             if (phase == Phase.Complete) return;
-            if (phase == Phase.Approach && course.Started)
+            if (phase == Phase.Approach)
             {
-                phase = Phase.Show;
-                entry.SetActive(false);
-                Debug.Log($"AS03: start crossed; course clock {course.ActualTime:F3}s (post-crossing fraction only).", this);
+                if (course.Started)
+                {
+                    phase = Phase.Show;
+                    entry.SetActive(false);
+                    Debug.Log($"AS03: start crossed; course clock {course.ActualTime:F3}s (post-crossing fraction only).", this);
+                }
+                else UpdateApproachNavigation();
             }
             visuals.Refresh(Time.unscaledDeltaTime);
             var mouse = Mouse.current;
@@ -414,12 +427,16 @@ namespace AirCombat
         {
             if (!bound || Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
             if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = Color.white } };
-            GUI.Box(new Rect(12f, 12f, 510f, 128f), GUIContent.none);
+            bool briefing = phase == Phase.Ready && Time.time < guidanceUntil;
+            bool approachNotice = phase == Phase.Approach && Time.time < guidanceUntil;
+            float height = briefing || phase == Phase.Approach ? 104f :
+                phase == Phase.Ready || phase == Phase.Takeoff ? 56f : 128f;
+            GUI.Box(new Rect(12f, 12f, 510f, height), GUIContent.none);
             string title = phase switch
             {
                 Phase.Ready => "AIRSHOW / W TAKE OFF",
                 Phase.Takeoff => "AIRSHOW / TAKEOFF",
-                Phase.Approach => "AIRSHOW / APPROACH START — TIME 0.00s",
+                Phase.Approach => approachNotice ? "APPROACH THE COURSE" : "AIRSHOW / APPROACH",
                 Phase.Show => course.Status,
                 Phase.Failed => failure + " / R RETRY",
                 _ => "AIRSHOW COMPLETE / " + course.Status
@@ -427,7 +444,25 @@ namespace AirCombat
             label.normal.textColor = course.Outside ? new Color(1f, .32f, .25f) : Color.white;
             GUI.Label(new Rect(22f, 16f, 490f, 24f), title, label);
             label.normal.textColor = Color.white;
-            string detail = phase == Phase.Approach ? ApproachGuidance() : phase == Phase.Show ? course.Guidance :
+            if (phase == Phase.Ready || phase == Phase.Takeoff)
+            {
+                if (briefing)
+                {
+                    GUI.Label(new Rect(22f, 40f, 490f, 24f), "Follow the cyan marker after takeoff.", label);
+                    GUI.Label(new Rect(22f, 64f, 490f, 24f), "Enter from the south and fly through the gates.", label);
+                    GUI.Label(new Rect(22f, 88f, 490f, 24f), "A/D steer  |  Tab map", label);
+                }
+                else GUI.Label(new Rect(22f, 40f, 490f, 24f), "A/D steer  |  Tab map", label);
+                return;
+            }
+            if (phase == Phase.Approach)
+            {
+                GUI.Label(new Rect(22f, 40f, 490f, 24f), ApproachGuidance(), label);
+                GUI.Label(new Rect(22f, 64f, 490f, 24f), "Time starts at the gate  |  Tab map", label);
+                GUI.Label(new Rect(22f, 88f, 490f, 24f), "A/D steer  |  W boost  |  S tight turn  |  Shift precision", label);
+                return;
+            }
+            string detail = phase == Phase.Show ? course.Guidance :
                 phase == Phase.Failed ? course.Status : phase == Phase.Complete ? "Exhibition finished — free flight" :
                 "A/D steer | W boost | S tight | Shift precision";
             GUI.Label(new Rect(22f, 40f, 490f, 24f), detail, label);
@@ -437,18 +472,46 @@ namespace AirCombat
             GUI.Label(new Rect(22f, 112f, 490f, 24f), retry + " | TAB map", label);
         }
 
-        private bool BeyondEntry => Vector3.Dot(flight.transform.position - courseStart.position, courseStart.forward) >= 0f;
+        private Vector3 ApproachSetup => courseStart.position - courseStart.forward * ApproachSetupDistance;
+        private Vector3 ApproachPoint => approachAligned ? courseStart.position : ApproachSetup;
 
-        // A missed entrance is recoverable: guide back to a south-side setup
-        // point before the forward crossing. HUD and text use the same point.
-        private Vector3 ApproachPoint() => courseStart.position - (BeyondEntry ? courseStart.forward * 100f : Vector3.zero);
+        private void UpdateApproachNavigation()
+        {
+            Vector3 position = flight.transform.position;
+            Vector3 fromEntry = position - courseStart.position;
+            float along = Vector3.Dot(fromEntry, courseStart.forward);
+            if (along >= 0f)
+            {
+                // A missed pass sends the pilot back to the inbound side.
+                approachAligned = false;
+                return;
+            }
+            if (approachAligned) return;
+
+            Vector3 heading = flight.transform.forward;
+            float forward = Vector3.Dot(heading, courseStart.forward);
+            Vector3 toSetup = ApproachSetup - position;
+            toSetup.y = 0f;
+            if (forward > -.15f && toSetup.sqrMagnitude <= ApproachSetupRadius * ApproachSetupRadius)
+            {
+                approachAligned = true;
+                return;
+            }
+            // A pilot already lined up can fly straight in. The setup point is guidance only.
+            if (forward < .9f) return;
+            float crossingOffset = Vector3.Dot(fromEntry, courseStart.right) -
+                along * Vector3.Dot(heading, courseStart.right) / forward;
+            approachAligned = Mathf.Abs(crossingOffset) <= course.HalfWidth;
+        }
 
         private string ApproachGuidance()
         {
-            bool beyond = BeyondEntry;
-            Vector3 aim = ApproachPoint() - flight.transform.position; aim.y = 0f;
+            Vector3 aim = ApproachPoint - flight.transform.position;
+            aim.y = 0f;
             float angle = Vector3.SignedAngle(flight.transform.forward, aim, Vector3.up);
-            return $"{(beyond ? "TURN BACK" : "ENTRY +Z")} | {aim.magnitude:F0}u | {(angle < -5f ? "LEFT" : angle > 5f ? "RIGHT" : "AHEAD")} {Mathf.Abs(angle):F0} deg";
+            string instruction = approachAligned ? "FLY NORTH THROUGH ENTRY" : "LINE UP SOUTH OF ENTRY";
+            string bearing = angle < -5f ? $"LEFT {Mathf.Abs(angle):F0}°" : angle > 5f ? $"RIGHT {angle:F0}°" : "AHEAD";
+            return $"{instruction}  |  {aim.magnitude:F0}u  |  {bearing}";
         }
 
         private void DisposeShow()
@@ -468,7 +531,7 @@ namespace AirCombat
 
         private void OnDestroy()
         {
-            if (hud && hud.Marker != null) hud.Marker.BindNavigationTarget(null);
+            if (hud) hud.BindNavigationTarget(null);
             boundary?.Dispose();
 #if UNITY_EDITOR
             StopQa();

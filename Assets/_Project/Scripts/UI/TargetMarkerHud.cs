@@ -53,6 +53,8 @@ namespace AirCombat
         private Contact selected;
         private AircraftRadar automaticRadar;
         private System.Func<Vector3?> navigationTarget;
+        private bool showNavigationOnScreen;
+        internal static readonly Color NavigationInk = new Color(.45f, .9f, 1f, .92f);
         private readonly List<RadarDetection> detections = new List<RadarDetection>();
         private readonly List<Vector2> arrowPositions = new List<Vector2>();
 
@@ -79,9 +81,10 @@ namespace AirCombat
         }
 
         // Mission-owned navigation, separate from hostile contacts and radar range.
-        internal void BindNavigationTarget(System.Func<Vector3?> target)
+        internal void BindNavigationTarget(System.Func<Vector3?> target, bool showOnScreen = false)
         {
             navigationTarget = target;
+            showNavigationOnScreen = showOnScreen;
             SetVerticesDirty();
         }
 
@@ -194,7 +197,8 @@ namespace AirCombat
                 Vector2 pixel = new Vector2(p.x, p.y);
                 if (p.z <= viewCamera.nearClipPlane || p.z >= viewCamera.farClipPlane ||
                     !viewCamera.pixelRect.Contains(pixel))
-                    DrawTrackedArrow(mesh, pixel, p.z, new Color(.45f, .9f, 1f, .92f));
+                    DrawTrackedArrow(mesh, pixel, p.z, NavigationInk);
+                else if (showNavigationOnScreen) DrawNavigationDiamond(mesh, ScreenToLocal(pixel));
             }
             if (automaticRadar != null)
             {
@@ -246,6 +250,22 @@ namespace AirCombat
                 at - direction * 8f - wing * 8f, shadow);
             Triangle(mesh, at + direction * 7f, at - direction * 6f + wing * 5f,
                 at - direction * 6f - wing * 5f, highlight);
+        }
+
+        private void DrawNavigationDiamond(VertexHelper mesh, Vector2 center)
+        {
+            const float size = 9f;
+            Vector2 a = center + Vector2.up * size;
+            Vector2 b = center + Vector2.right * size;
+            Vector2 c = center + Vector2.down * size;
+            Vector2 d = center + Vector2.left * size;
+            var shadow = new Color(.04f, .09f, .12f, .85f);
+            void Edge(Vector2 from, Vector2 to)
+            {
+                Segment(mesh, from, to, 4f, shadow);
+                Segment(mesh, from, to, 2f, NavigationInk);
+            }
+            Edge(a, b); Edge(b, c); Edge(c, d); Edge(d, a);
         }
 
         private void DrawCannonSight(VertexHelper mesh)

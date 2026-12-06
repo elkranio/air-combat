@@ -377,8 +377,28 @@ namespace AirCombat
             if (show.MapStart && Inside(map.WorldToUV(show.MapStart.position)))
             {
                 Vector2 p = Point(rect, show.MapStart);
-                Diamond(p, 7f, Gold);
-                Text(new Rect(p.x+10,p.y-20,130,20), "SHOW ENTRY",12,Gold,true);
+                Vector3? target = show.NavigationTarget;
+                bool entryIsTarget = target.HasValue && target.Value == show.MapStart.position;
+                Color entryInk = entryIsTarget ? TargetMarkerHud.NavigationInk : Gold;
+                if (target.HasValue && !entryIsTarget)
+                {
+                    Vector2 uv = map.WorldToUV(target.Value);
+                    if (Inside(uv))
+                    {
+                        Vector2 setup = Point(rect, uv);
+                        Color ink = TargetMarkerHud.NavigationInk;
+                        Vector2 direction = (p - setup).normalized;
+                        Vector2 wing = new Vector2(-direction.y, direction.x);
+                        Vector2 tip = p - direction * 10f;
+                        Stroke(setup, tip, 2f, ink);
+                        Stroke(tip, tip - direction * 5f + wing * 3f, 2f, ink);
+                        Stroke(tip, tip - direction * 5f - wing * 3f, 2f, ink);
+                        Diamond(setup, 6f, ink);
+                        Text(new Rect(setup.x-120,setup.y-10,110,20), "LINE UP HERE",12,ink,true,TextAnchor.MiddleRight);
+                    }
+                }
+                Diamond(p, 7f, entryInk);
+                Text(new Rect(p.x+10,p.y-20,130,20), "SHOW ENTRY",12,entryInk,true);
             }
         }
 
@@ -616,7 +636,8 @@ namespace AirCombat
                 Legend(left,top+314,new Color32(112,132,98,255),"Land");
                 Legend(left,top+349,new Color32(75,120,139,255),"Water");
                 Legend(left,top+384,RadarHud.BoundaryInk,"Operation boundary");
-                Text(new Rect(left,top+432,width,25),"Map pauses flight and timing.",14,Muted);
+                Legend(left,top+419,TargetMarkerHud.NavigationInk,"Approach marker");
+                Text(new Rect(left,top+453,width,25),"Map pauses flight and timing.",14,Muted);
                 return;
             }
             if (gameObject.scene.name == "Mission04_BridgeOperation")

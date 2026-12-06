@@ -1,0 +1,32 @@
+# M05 Airshow — noncombat polish
+
+Bring the existing coastal airshow to a playable, understandable Good Enough state. Work one atom at a time on `master`. Keep the saved M05 scene, accepted course geometry and global flight tuning. No combat phase, map expansion, warm-up, colored smoke, final art or changes to M01–M04.
+
+| Atom | Status | Manual acceptance |
+| --- | --- | --- |
+| AS05a — Navigation and briefing | REVIEW | A first-time player knows where to fly and which side to approach from after either normal or skipped takeoff. |
+| AS05b — Visual approach and reveal | PENDING | Light chevrons, a gradual reveal and a brief GO cue make the handoff into the course clear. A missed entry remains recoverable. |
+| AS06a — Airborne course style | PENDING | Thin boundaries and directional cues read over land and sea. Retain the existing styles for comparison. Gate mechanics stay as authored. |
+| AS06b — Complex turns | PENDING | The player can read the direction and shape of steep turns, including the 270° turn. Verify AS06a first and add a general solution only if needed. |
+| AS07a — Exhibition weapon availability | PENDING | Aim, ready status and LMB work from flight handover through free flight after finish. Only in-course shots affect results. Keep current hitscan and effects. |
+| AS07b — Exhibition projectile | PENDING | A visible 400 units/s projectile with swept hits, current range, 2 s cooldown and −2 s credit feels responsive. Verify pause, retry and frozen result. |
+| AS08a — Balloon placement | PENDING | Eight distinct targets clear the corridor visually and remain hittable. Recalculate and verify projectile hit windows. |
+| AS08b — Balloon appearance | PENDING | Targets appear ahead based on route progress, inflate in roughly 0.7–1 s and keep visual and hit size in sync. Retry resets them. |
+| AS09 — Full playthrough | PENDING | Verify briefing, both takeoff paths, approach, course, shots, penalties, result, retry, HUD/radar/map, pause, audio, cheats and noticeable hitches. Freeze the noncombat phase after acceptance. |
+
+Use `REVIEW` once an atom passes technical checks and is ready for manual play. Record feedback and keep working on the same atom until it is `ACCEPTED` or `SKIPPED`. Commit green only after user acceptance. Advance only when the user asks to move on. Keep the saved scene and existing QA controls available throughout the work.
+
+- **«Го след пункт плана»** accepts the technically verified atom and starts the next open one.
+- **«Допиливаем»** or specific feedback keeps the current atom in work.
+- **«Закрываем»** accepts the result and records the commit here.
+- **«Пропускаем»** marks the atom `SKIPPED` and advances to the next open one.
+
+## AS05a
+
+Use the shared flight HUD, radar and tactical map. Brief the pilot before takeoff and show a short approach notification after handover. Guide to a setup point before the entry and then along the inbound direction. Support the normal handover and the existing Skip Takeoff option. The start gate still decides whether the show has started.
+
+The briefing lasts 7 s on the runway and the approach notification lasts 3.5 s after either handover. The cyan marker leads to the south-side setup or points directly to the entry when the pilot is already lined up. A missed pass restores the setup marker. The displayed setup is guidance only.
+
+Unity Play Mode on 2026-12-06 verified both takeoff paths, cue timers, the shared screen/radar target and marker geometry, both Tab-map states and pause/resume, a missed pass, a direct entry, and retry. The M05 reference completed 93/93 in 40.0451 s with zero outside time. AirshowSandbox reference output matched the baseline byte-for-byte. The automated test called the production launch and map methods because the batch Game view has no keyboard focus.
+
+Manual review: open the saved M05 scene and press Play. The scene currently has Skip Takeoff enabled. Check the cyan marker in flight and on Tab, pass the entry on the wrong side and verify it leads you back south. Disable Skip Takeoff on the player instance for a separate check of the runway briefing and W launch.

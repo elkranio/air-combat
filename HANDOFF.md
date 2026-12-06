@@ -4,7 +4,9 @@
 
 ## Resume here
 
-**AS04 shared mission pass (pending local authoring/QA):** run `AirCombat.Mission05AirshowLifecycleAuthoring.BindShared` on saved M05. Enables the existing MissionCheats component without changing its flags, handles Skip Takeoff on Play/R, installs shared HUD (no combat weapon UI), safety/boundary/audio warning, navigation marker and the shared Tab map with real coastal water and Staircase route. Commit the scene and generated MissionMaps asset/meta. QA normal and skipped launch, Tab pause/close, R and reference/probe, boundary failure/retry. Do not regenerate the venue or retune flight. See [M05](Docs/MISSION_05.md).
+**M05 polish — AS05a REVIEW.** Shared HUD, radar and Tab-map cues guide the pilot to the south-side setup and onward to the entry. Unity verified normal/skip handover, retry and the 93/93 reference replay. The saved scene still has Skip Takeoff enabled. Await manual acceptance before committing or advancing. [M05 polish plan](Docs/MISSION_05_POLISH.md).
+
+**AS04 shared mission systems:** the saved M05 scene already has the shared HUD, flight safety, enabled MissionCheats and the baked coastal Tab map. `AirCombat.Mission05AirshowLifecycleAuthoring.BindShared` is available for rebinding the existing scene. [M05](Docs/MISSION_05.md).
 
 **Next: AIRSHOW06C manual feel and balance.** Open the saved `Mission05_Airshow` scene. AS03 connects the runway start, scripted takeoff, manual approach, live Staircase and frozen result. Unity Play Mode QA travelled from the runway through the directed entrance to 93/93 in 40.0458 s with no penalty and 0/8 balloons. A separate probe rejected remote/reverse entrance, hit B1 for a two-second credit, accrued x3 outside time and verified runway reset. F8 is the isolated reference replay and F7 is the B1 hit probe. Full manual flight, keyboard feel and crowd performance are pending. [M05](Docs/MISSION_05.md).
 
