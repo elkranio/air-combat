@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DC01 V4 + DC02d + DC04b + DC05 + DC06 + DC07 + DC08 stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
+"""DC01 V4 + DC02d + DC04b + DC05 + DC06 + DC07 + DC08 + DC09 + DC10 stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
 Outputs deterministic native mesh source; no Blender or external asset dependency.
 """
 import json, math
@@ -436,24 +436,32 @@ for i,(x,z) in enumerate([(-44,51),(44,-71),(-44,-71),(38.5,94.5)],1):
     p.v[upper_start:]=[(round(v[0]*co+v[2]*si,5),v[1],round(-v[0]*si+v[2]*co,5)) for v in p.v[upper_start:]]
     p.pivot=(x,22,z)
     sock(f'DefenseVisual_{i:02d}',(x,33,z))
-# Sculpted outboard galleries and inset broad structural ribbing. Main envelope retained.
+# DC09: continuous outboard cladding and grouped visual service panels.
+# Retain the authored hull outline and all flight-deck sections.
 side=Part('Hull_Detail')
 for sign in [-1,1]:
-    for z,l in [(-42,30),(-6,30),(30,30)]:
-        x=sign*57.5
-        side.loft([(8.5,chamfer(x,z,2.8,l-5,1.2)),(11.5,chamfer(x,z,4.8,l,1.8)),(13.7,chamfer(x,z,4.5,l-2,1.7))],['HullDark','Hull'],'Armor','HullDark')
-        # Inset horizontal band on actual side surface, under upper deck lip.
-        side.box(sign*56.4,z,.3,l-9,16.3,17.4,'HullDark')
-    # Alternating armor columns bridge the upper shoulder recess.
-    for z in [-59,-24,12,48]:
-        x=sign*57.0
-        side.loft([(14.9,chamfer(x,z,5.8,8,2)),(18.9,chamfer(x,z,4.0,6,1.4)),(20.3,chamfer(x,z,5.6,8,2))],['Hull','Armor'],'HullDark','HullDark')
-# Upper hull shoulder detail at visible height. Deliberately grouped instead of
-# distributing identical objects uniformly across the entire deck.
-for sign in [-1,1]:
-    for z in [-42,-30,-12,0,20,32,43]:
-        side.box(sign*59.1,z,.35,5.8,20.45,21.5,'HullDark')
-        side.box(sign*59.35,z,.23,3.8,20.7,21.18,'Equipment')
+    # Broad, low-relief longitudinal fairings replace the detached blocks.
+    for z,l in [(-42,30),(-6,35),(32,30)]:
+        side.loft([(8.5,chamfer(sign*57.0,z,2.4,l-5,1.0)),
+                   (11.4,chamfer(sign*57.5,z,4.0,l,1.5)),
+                   (13.7,chamfer(sign*57.4,z,4.8,l-2,1.8))],
+                  ['HullDark','Hull'],'Armor','HullDark')
+    # Shoulder recess cladding: long dark panels broken by sloped ribs.
+    for z,l in [(-43,25),(-9,33),(28,31)]:
+        side.loft([(16.8,chamfer(sign*57.0,z,3.8,l,1.3)),
+                   (18.2,chamfer(sign*57.6,z,4.2,l,1.3)),
+                   (19.1,chamfer(sign*57.6,z,4.2,l,1.3)),
+                   (19.8,chamfer(sign*57.0,z,3.6,l-1,1.2))],
+                  ['HullDark','DeckRecess','Hull'],'Hull','HullDark')
+        # Broad contrasting decorative insets on the visible outer face.
+        side.box(sign*59.75,z,.12,l-7,18.3,19.05,'Dark')
+        side.box(sign*59.84,z,.06,l-9,18.55,18.78,'Equipment')
+    for z in [-60,-27,10,49]:
+        side.loft([(14.9,chamfer(sign*57.1,z,5.6,7.2,1.6)),
+                   (18.2,chamfer(sign*57.6,z,4.6,6.0,1.4)),
+                   (20.3,chamfer(sign*57.0,z,4.8,7.2,1.5))],
+                  ['Hull','Armor'],'HullDark','HullDark')
+    # Retain low deck-edge equipment; group color accents with each bay.
     for z in [-51,-7,34]:
         side.box(sign*58.0,z,1.8,9.5,22,22.85,'HullDark','Panel')
         side.box(sign*58.0,z-3.2,1.2,1.1,22.85,23.18,'Red')
@@ -471,21 +479,36 @@ for sign in [-1,1]:
         for dz in [-3,0,3]:trim.paint(rect(sign*35.2,z+dz,1.1,.65),22.071,'Hazard')
 for z in [-46.7,36.7]:
     for x in [-18,-9,9,18]:trim.box(x,z,3.8,2.4,24.0,24.7,'HullDark','Equipment')
-# Faction shoulder markings: long swept red strokes echo bow direction.
-# They lie in the exposed bow/stern corners, not on other raised assemblies.
+# DC10: original bow accents retained, aft markings use a common graphic language.
 for sign in [-1,1]:
-    for z0,z1 in [(-116,-104),(104,114)]:
-        q=[(sign*33,z0),(sign*36,z0+2),(sign*39,z1-2),(sign*36,z1)] if z0<0 else [(sign*23,z0),(sign*26,z0),(sign*20,z1),(sign*17,z1)]
+    # Swept paired stripes on the empty stern shoulders.
+    for dx in [0,4.4]:
+        q=[(sign*(25+dx),-117),(sign*(27+dx),-117),
+           (sign*(36+dx),-103),(sign*(34+dx),-103)]
         if sign<0:q.reverse()
-        # cap() expects CCW; ensure the paint faces up.
-        if sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(q,q[1:]+q[:1]))<0:q.reverse()
         trim.paint(q,22.06,'Red')
-# Distinct transom: two structural housings and recessed-looking exhaust/utility slots.
+    q=[(sign*23,104),(sign*26,106),(sign*20,112),(sign*17,114)]
+    if sign<0:q.reverse()
+    if sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(q,q[1:]+q[:1]))<0:q.reverse()
+    trim.paint(q,22.06,'Red')
+# Large, block-stencil 01 identifier on the clear strip behind the aft housing.
+# The digits read facing the bow, and are graphic deck paint only.
+for x,z,w,l in [(-3.8,-122.1,4.8,1.05),(-3.8,-115.9,4.8,1.05),
+                (-5.7,-119,1.0,5.15),(-1.9,-119,1.0,5.15),
+                (3.4,-119,1.15,7.25),(1.725,-122.1,2.2,1.05),
+                (2.325,-115.9,1.0,1.05)]:
+    trim.paint(rect(x,z,w,l),22.065,'Mark')
+for sign in [-1,1]:
+    trim.paint(rect(sign*12,-119,4.6,1.1),22.065,'Red')
+# DC09: retain the integrated aft housings; contrast the broad inset faces.
 stern=Part('Stern_Detail')
 for x in [-20,20]:
     stern.loft([(5.5,chamfer(x,-119,22,12,3)),(10,chamfer(x,-121.35,24,10,3)),(15.6,chamfer(x,-121.35,24,10,3)),(18.2,chamfer(x,-119,20,10,3))],['HullDark','Hull','Armor'],'DeckRaised','HullDark')
     stern.box(x,-126.52,16,.38,10.9,14.4,'Dark')
-    stern.box(x,-126.76,12,.28,12.15,13,'Armor')
+    # Split the old single bright slab into three short decorative bars.
+    for dx in [-4.25,0,4.25]:
+        stern.box(x+dx,-126.76,3.2,.28,12.15,13,'Armor')
+    stern.box(x,-126.76,1.2,.28,13.4,13.95,'Red')
 if __name__=='__main__':
     dst=Path(__file__).resolve().parents[2]/'Assets/_Project/Editor/Carrier01/DC01Geometry.json'
     data={'palette':[{'name':k,'rgb':list(v)} for k,v in PALETTE.items()], 'assemblies':[a.data() for a in assemblies], 'sockets':sockets}
