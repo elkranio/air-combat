@@ -1,0 +1,308 @@
+using System;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+namespace VARIANT_NAMESPACE
+{
+    public static partial class AirfieldAuthoring
+    {
+        private static bool AfterHours => AFTER_HOURS;
+
+        private static void StylePalette(Material[] palette)
+        {
+            void Set(Tone tone, string hex, float emission = 0)
+            {
+                Material material = palette[(int)tone];
+                ColorUtility.TryParseHtmlString("#" + hex, out Color color);
+                material.SetColor("_BaseColor", color);
+                if (emission > 0)
+                {
+                    material.EnableKeyword("_EMISSION");
+                    material.SetColor("_EmissionColor", color.linear * emission);
+                }
+                EditorUtility.SetDirty(material);
+            }
+
+            if (AfterHours)
+            {
+                Set(Tone.Meadow, "536A57");
+                Set(Tone.MeadowLight, "63795F");
+                Set(Tone.MeadowDeep, "435B54");
+                Set(Tone.Verge, "738269");
+                Set(Tone.Hill, "4E635C");
+                Set(Tone.GrassDry, "8A7B68");
+                Set(Tone.Tarmac, "272C43");
+                Set(Tone.TarmacCool, "373E56");
+                Set(Tone.TarmacWarm, "40475F");
+                Set(Tone.Shoulder, "4F5965");
+                Set(Tone.Concrete, "5C657A");
+                Set(Tone.ConcreteLight, "767D89");
+                Set(Tone.Joint, "4D566A");
+                Set(Tone.Rubber, "242839");
+                Set(Tone.White, "F8DFC2", .65f);
+                Set(Tone.Yellow, "F5AB78", .35f);
+                Set(Tone.Orange, "FF775F", .6f);
+                Set(Tone.Red, "EB6064", 1.24f);
+                Set(Tone.BlueLight, "7EABFF", 2.4f);
+                Set(Tone.GreenLight, "7BFFCC", 2.3f);
+                Set(Tone.Wall, "A29DAD");
+                Set(Tone.WallShade, "716981");
+                Set(Tone.Roof, "5F557A");
+                Set(Tone.RoofLight, "777494");
+                Set(Tone.RoofSeam, "413C5D");
+                Set(Tone.Frame, "313550");
+                Set(Tone.Interior, "353043");
+                Set(Tone.Door, "6C627E");
+                Set(Tone.Glass, "D88679", .68f);
+                Set(Tone.GlassLight, "F7BE9A", 1.12f);
+                Set(Tone.GlassDark, "613F67", .18f);
+                Set(Tone.Equipment, "8D6776");
+                Set(Tone.Jet, "64719C");
+                Set(Tone.JetLight, "A5A9BD");
+                Set(Tone.JetDark, "444B6D");
+                Set(Tone.Canopy, "343850");
+                Set(Tone.Flash, "FCB095", .35f);
+            }
+            else
+            {
+                Set(Tone.Meadow, "678652");
+                Set(Tone.MeadowLight, "76945C");
+                Set(Tone.MeadowDeep, "58754A");
+                Set(Tone.Verge, "819563");
+                Set(Tone.Pine, "365A48");
+                Set(Tone.PineTip, "55764F");
+                Set(Tone.Broadleaf, "50744D");
+                Set(Tone.BroadleafTip, "6C8C50");
+                Set(Tone.Tarmac, "363E47");
+                Set(Tone.TarmacCool, "47545D");
+                Set(Tone.TarmacWarm, "565D60");
+                Set(Tone.Shoulder, "858579");
+                Set(Tone.Concrete, "949A90");
+                Set(Tone.ConcreteLight, "B1B1A1");
+                Set(Tone.Joint, "777F77");
+                Set(Tone.White, "F3ECD6");
+                Set(Tone.Yellow, "F2C46A");
+                Set(Tone.Orange, "DB8550");
+                Set(Tone.Red, "A95742");
+                Set(Tone.Wall, "C5C6B3");
+                Set(Tone.WallShade, "898F86");
+                Set(Tone.Roof, "3E6869");
+                Set(Tone.RoofLight, "648580");
+                Set(Tone.RoofSeam, "335458");
+                Set(Tone.Frame, "303F46");
+                Set(Tone.Door, "557577");
+                Set(Tone.Glass, "3D8292");
+                Set(Tone.GlassLight, "70ADB5");
+                Set(Tone.Jet, "4C647B");
+                Set(Tone.JetLight, "9AA9A7");
+                Set(Tone.JetDark, "364755");
+                Set(Tone.Flash, "F4A358");
+            }
+        }
+
+        private static void StyleSun()
+        {
+            Light sun = RenderSettings.sun;
+            if (AfterHours)
+            {
+                sun.transform.rotation = Quaternion.Euler(37, -58, 0);
+                sun.color = new Color(.73f, .8f, 1f);
+                sun.intensity = .84f;
+                sun.shadowStrength = .74f;
+                RenderSettings.ambientSkyColor = new Color(.45f, .48f, .67f);
+                RenderSettings.ambientEquatorColor = new Color(.29f, .32f, .5f);
+                RenderSettings.ambientGroundColor = new Color(.22f, .17f, .27f);
+                return;
+            }
+
+            sun.transform.rotation = Quaternion.Euler(50, -49, 0);
+            sun.intensity = 1.39f;
+            RenderSettings.ambientSkyColor = new Color(.56f, .64f, .72f);
+        }
+
+        private static void BuildVariantMovement(Transform parent, Material[] palette)
+        {
+            var surfaces = new AirfieldGeometry(palette);
+            const float runway = -40;
+            Pad(surfaces, Tone.Shoulder, 0, runway, 232, 34, .11f);
+            Pad(surfaces, Tone.Tarmac, 0, runway, 226, 30, .14f);
+            Pad(surfaces, Tone.TarmacCool, 0, runway, 198, 13.8f, .15f);
+            foreach (int side in new[] { -1, 1 })
+                Pad(surfaces, Tone.TarmacWarm, side * 106, runway, 14, 30, .155f);
+
+            Vector2[] taxi = { P(-97, -29), P(-97, -23), P(-94, -17), P(-86, -9), P(-80, -7),
+                P(80, -7), P(86, -9), P(94, -17), P(97, -23), P(97, -29) };
+            surfaces.Path((int)Tone.Shoulder, 14.8f, .102f, taxi);
+            surfaces.Path((int)Tone.Tarmac, 11.6f, .124f, taxi);
+            Pad(surfaces, Tone.Shoulder, -14, 23, 174, 50.2f, .097f);
+            Pad(surfaces, Tone.Concrete, -14, 23, 169, 48, .13f);
+            Pad(surfaces, Tone.ConcreteLight, -14, 43, 169, 8, .14f);
+            foreach (float x in new[] { -80f, 52f })
+                Pad(surfaces, Tone.Tarmac, x, -.75f, 14, 4.1f, .126f);
+            Pad(surfaces, Tone.Concrete, -52, 57, 91, 23, .13f);
+            Pad(surfaces, Tone.Concrete, 20, 57, 54, 23, .13f);
+            Pad(surfaces, Tone.Concrete, 89, 39, 39, 34, .13f);
+            Pad(surfaces, Tone.ConcreteLight, 98, 57, 47, 13, .14f);
+            Pad(surfaces, Tone.TarmacWarm, 5, 76, 248, 5.2f, .13f);
+            surfaces.Path((int)Tone.TarmacCool, 5.6f, .143f, P(116, 55), P(124, 61), P(128, 69), P(128, 76));
+            if (AfterHours)
+            {
+                Pad(surfaces, Tone.TarmacCool, 94, 10, 48, 28, .14f);
+                Pad(surfaces, Tone.Concrete, 92, 12, 41, 22.8f, .16f);
+                Pad(surfaces, Tone.Tarmac, 113, 12, 3.2f, 23, .175f);
+            }
+            Surface("Movement area surface", parent, surfaces, false);
+
+            var ink = new AirfieldGeometry(palette);
+            for (int i = -10; i <= 10; i++)
+                Pad(ink, Tone.White, i * 7.9f, runway, 4.9f, .7f, .182f);
+            foreach (int side in new[] { -1, 1 })
+            {
+                Pad(ink, Tone.White, 0, runway + 13.1f * side, 221, .57f, .179f);
+                for (int i = -2; i <= 2; i++)
+                    Pad(ink, Tone.White, side * 107, runway + i * 4.4f, 7.1f, 2.03f, .18f);
+                ink.FlightNumber((int)Tone.White, side == -1 ? "09" : "27", P(side * 96.2f, runway),
+                    -side * Mathf.PI / 2f, 1.36f, .184f);
+                for (int flank = -1; flank <= 1; flank += 2)
+                {
+                    Pad(ink, Tone.White, side * 67, runway + flank * 7.25f, 9.4f, 1.68f, .179f);
+                    Pad(ink, Tone.White, side * 81, runway + flank * 7.25f, 4.2f, .92f, .179f);
+                    Pad(ink, Tone.Rubber, side * 57, runway + flank * 2.63f, 15, .16f, .155f);
+                }
+                Pad(ink, Tone.Yellow, side * 97, -25, 8.4f, .46f, .184f);
+                for (int i = -3; i <= 3; i++)
+                    Pad(ink, Tone.Yellow, side * 97 + i * 1.2f, -24.07f, .67f, .44f, .184f);
+            }
+            ink.Path((int)Tone.Yellow, .55f, .19f, taxi);
+            foreach (float x in new[] { -80f, 52f })
+                Line(ink, Tone.Yellow, x, -7, x, 12, .48f, .191f);
+            Pad(ink, Tone.Yellow, -14, 12, 152, .53f, .19f);
+            Pad(ink, Tone.White, -14, 2.4f, 164, .45f, .181f);
+            for (int x = -98; x < 71; x += 16)
+                Pad(ink, Tone.Joint, x, 23, .15f, 47.6f, .16f);
+            for (int z = 5; z < 44; z += 13)
+                Pad(ink, Tone.Joint, -14, z, 167.6f, .16f, .161f);
+            for (int bay = 0; bay < 7; bay++)
+            {
+                int x = -76 + bay * 21;
+                Pad(ink, AfterHours ? Tone.TarmacCool : Tone.Joint, x, 28.7f, 15.8f, 17.9f, .172f);
+                Pad(ink, Tone.White, x, 37.5f, 15.8f, .46f, .18f);
+                Pad(ink, Tone.White, x, 19.9f, 15.8f, .46f, .18f);
+                for (int wing = -1; wing <= 1; wing += 2)
+                {
+                    Pad(ink, Tone.White, x + wing * 7.7f, 34.18f, .48f, 6.4f, .18f);
+                    Pad(ink, Tone.White, x + wing * 7.7f, 23.05f, .48f, 6.4f, .18f);
+                    Pad(ink, AfterHours ? Tone.Orange : Tone.Yellow, x + wing * 9.19f, 34.8f, 1.7f, 5.25f, .179f);
+                }
+                Line(ink, Tone.Yellow, x, 12, x, 33, .36f, .191f);
+                Pad(ink, Tone.White, x, 23, 3.5f, .4f, .19f);
+            }
+
+            for (int z = 26; z <= 42; z += 2)
+                Line(ink, Tone.Yellow, 70.7f, z, 73.1f, z + 1.5f, .43f, .191f);
+            Surface("Bold movement markings and parking bays", parent, ink, false);
+
+            var lights = new AirfieldGeometry(palette);
+            for (int i = -100; i <= 100; i += 10)
+            {
+                VariantRunwayLight(lights, i, -56.3f);
+                if (Mathf.Abs(i) < 90) VariantRunwayLight(lights, i, -23.7f);
+                if (Mathf.Abs(i) < 81) EdgeLight(lights, i, -14.1f, Tone.BlueLight);
+            }
+            foreach (int side in new[] { -1, 1 })
+            {
+                for (int i = -4; i <= 4; i++)
+                {
+                    Box(lights, Tone.Frame, side * 115, .26f, runway + i * 3.65f, .84f, .45f, .53f);
+                    Box(lights, AfterHours ? Tone.GreenLight : Tone.White, side * 115, .55f, runway + i * 3.65f,
+                        .47f, .25f, .31f);
+                }
+                for (int i = 0; i < 3; i++)
+                {
+                    float x = side * (119.4f + i * 4.3f);
+                    Box(lights, Tone.Frame, x, .22f, runway, .43f, .42f, i == 1 ? 8f : 5f);
+                    for (int j = -2; j <= 2; j++) EdgeLight(lights, x, runway + j, Tone.Red);
+                }
+            }
+            Surface("Movement area lamps", parent, lights);
+        }
+
+        private static void VariantRunwayLight(AirfieldGeometry geometry, float x, float z)
+        {
+            if (!AfterHours)
+            {
+                EdgeLight(geometry, x, z, Tone.White);
+                return;
+            }
+            Box(geometry, Tone.Frame, x, .27f, z, .77f, .45f, .61f);
+            Box(geometry, Tone.BlueLight, x, .57f, z, .47f, .25f, .41f);
+        }
+
+        private static void FinishVariant(Transform facilities, Transform flightline, Material[] palette)
+        {
+            Transform tower = facilities.Find("Control tower");
+            tower.localScale = new Vector3(1.13f, AfterHours ? 1.16f : 1.28f, 1.11f);
+            facilities.Find("H01  Maintenance hangar").localScale = new Vector3(1.09f, 1.2f, 1.01f);
+            facilities.Find("H02  West shelter").localScale = new Vector3(1.065f, 1.13f, 1.02f);
+            facilities.Find("H03  East shelter").localScale = new Vector3(1.02f, 1.06f, .95f);
+            foreach (Transform child in flightline)
+            {
+                if (!child.name.StartsWith("Interceptor", StringComparison.Ordinal) || child.name.Contains("Maintenance"))
+                    continue;
+                child.localScale = Vector3.one * 1.24f;
+                if (AfterHours && child.name is "Interceptor 02" or "Interceptor 04")
+                {
+                    child.localRotation = Quaternion.Euler(0, child.name == "Interceptor 02" ? 166 : 195, 0);
+                    var renderer = child.GetComponent<MeshRenderer>();
+                    Material[] livery = renderer.sharedMaterials;
+                    for (int i = 0; i < livery.Length; i++)
+                    {
+                        if (livery[i] == palette[(int)Tone.Jet]) livery[i] = palette[(int)Tone.RoofLight];
+                        else if (livery[i] == palette[(int)Tone.Flash]) livery[i] = palette[(int)Tone.GreenLight];
+                    }
+                    renderer.sharedMaterials = livery;
+                }
+            }
+
+            var trim = new AirfieldGeometry(palette);
+            foreach (var hangar in new[] { (X: -77f, Width: 35.1f, Height: 10.1f, Z: 46.5f),
+                (X: -38f, Width: 18.5f, Height: 7.96f, Z: 46.9f), (X: -12f, Width: 17f, Height: 7.5f, Z: 47.6f) })
+            {
+                Box(trim, Tone.Frame, hangar.X, hangar.Height, hangar.Z, hangar.Width, .46f, .94f);
+                Box(trim, Tone.Orange, hangar.X, hangar.Height + .22f, hangar.Z - .45f, hangar.Width * .77f, .34f, .23f);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    float edge = hangar.X + side * (hangar.Width / 2 - .38f);
+                    Box(trim, Tone.Frame, edge, .83f, hangar.Z - .12f, .61f, 1.62f, .65f);
+                    Box(trim, Tone.Yellow, edge, 1.58f, hangar.Z - .12f, .66f, .38f, .7f);
+                }
+            }
+            Surface("Hangar fascia and protected door edges", facilities, trim);
+
+            if (AfterHours)
+                BuildDispatch(facilities, palette);
+            else
+                BuildArcadeService(facilities, palette);
+        }
+
+        private static void BuildArcadeService(Transform parent, Material[] palette)
+        {
+            var detail = new AirfieldGeometry(palette);
+            Pad(detail, Tone.ConcreteLight, 77, -62, 15, 5.6f, .11f);
+            for (int i = -3; i <= 3; i++)
+                Pad(detail, Tone.Yellow, 77 + i * 1.75f, -64.7f, 1.2f, .42f, .13f);
+            for (int i = 0; i < 3; i++)
+            {
+                float x = 98 + 3.8f * i;
+                Box(detail, Tone.Frame, x, .55f, 29, 3.1f, .85f, .65f);
+                Box(detail, Tone.Orange, x, .91f, 28.7f, 2.8f, .21f, .14f);
+            }
+            Pad(detail, Tone.TarmacWarm, 97.5f, 38.8f, 13, 9.4f, .17f);
+            Pad(detail, Tone.Yellow, 97.5f, 34.4f, 12.2f, .42f, .18f);
+            Pad(detail, Tone.Yellow, 97.5f, 43.1f, 12.2f, .42f, .18f);
+            detail.FlightNumber((int)Tone.White, "02", P(97.5f, 38.7f), 0, .61f, .184f);
+            Surface("Service staging and windsock hardstand", parent, detail);
+        }
+    }
+}

@@ -1,0 +1,153 @@
+using UnityEngine;
+
+namespace VARIANT_NAMESPACE
+{
+    public static partial class AirfieldAuthoring
+    {
+        private static AirfieldGeometry ReadyRoom(Material[] palette)
+        {
+            var g = new AirfieldGeometry(palette);
+            Box(g, Tone.ConcreteLight, 0, .13f, -.8f, 37, .25f, 21);
+            Box(g, Tone.Wall, -3.2f, 2.48f, 1, 26.8f, 4.7f, 14.2f);
+            Box(g, Tone.WallShade, 12.1f, 1.86f, 1.5f, 9.2f, 3.48f, 13);
+            Box(g, Tone.Frame, -3.2f, .65f, -6.21f, 27.1f, .86f, .42f);
+            Box(g, Tone.RoofSeam, -3.2f, 4.87f, .85f, 27.5f, .61f, 15.2f);
+            Box(g, Tone.RoofLight, -3.2f, 5.24f, .85f, 26.8f, .19f, 14.43f);
+            Box(g, Tone.Roof, 12.1f, 3.73f, 1.5f, 9.65f, .46f, 13.65f);
+
+            for (int cell = 0; cell < 7; cell++)
+            {
+                float x = -14.35f + cell * 3.69f;
+                Box(g, Tone.Frame, x, 2.76f, -6.19f, 3.69f, 2.86f, .33f);
+                Box(g, cell is 2 or 5 ? Tone.Glass : Tone.GlassLight, x, 2.82f, -6.39f, 3.36f, 2.44f, .14f);
+                Box(g, Tone.Frame, x + 1.02f, 2.9f, -6.5f, .12f, 2.43f, .10f);
+            }
+            Box(g, Tone.GlassLight, 12.5f, 1.76f, -5.13f, 3.76f, 2.6f, .26f);
+            Box(g, Tone.Frame, 12.5f, 1.74f, -5.32f, .17f, 2.61f, .16f);
+            Box(g, Tone.Orange, 12.5f, 3.04f, -5.19f, 4.68f, .25f, .28f);
+
+            for (int i = -1; i <= 1; i++)
+                Box(g, Tone.GlassDark, -4.5f + i * 6.6f, 5.53f, 4.35f, 3.28f, .48f, 2.41f);
+            Box(g, Tone.RoofSeam, -13.1f, 5.65f, 3.18f, 2.65f, .78f, 2.94f);
+            Box(g, Tone.RoofSeam, 5.15f, 5.58f, 3.15f, 2.7f, .57f, 2.9f);
+            return g;
+        }
+
+        private static void BuildDispatch(Transform parent, Material[] palette)
+        {
+            var club = new AirfieldGeometry(palette);
+            Box(club, Tone.Frame, 27, 3.8f, 48, 29, .38f, 2.8f);
+            Box(club, Tone.Orange, 27, 3.92f, 46.55f, 28.4f, .29f, .25f);
+            Box(club, Tone.GlassLight, 27, 3.58f, 47.15f, 24.7f, .11f, .27f);
+            foreach (float x in new[] { 13.5f, 21.3f, 32.7f, 40.5f })
+                Box(club, Tone.Frame, x, 1.94f, 46.88f, .32f, 3.58f, .37f);
+            Box(club, Tone.Orange, 36.3f, .42f, 43.4f, 8.6f, .38f, 4.8f);
+            Box(club, Tone.ConcreteLight, 36.3f, .66f, 43.4f, 7.65f, .31f, 3.95f);
+            Box(club, Tone.RoofSeam, 25.1f, 5.65f, 54.6f, 16.3f, .58f, 3.1f);
+            Box(club, Tone.Red, 25.1f, 5.97f, 54.59f, 16.05f, .18f, 2.38f);
+            Box(club, Tone.White, 25.1f, 6.08f, 54.59f, 1.4f, .06f, 1.47f);
+            Box(club, Tone.White, 25.1f, 6.08f, 54.59f, 2.9f, .06f, .61f);
+            for (int i = 0; i < 5; i++)
+            {
+                float x = 25.3f + i * 1.46f;
+                Box(club, Tone.WallShade, x, .37f, 44.9f, 1.33f, .34f, 1.35f);
+                Box(club, i % 2 == 0 ? Tone.GlassLight : Tone.Glass, x, .55f, 44.9f, 1.27f, .19f, 1.22f);
+            }
+            Surface("Crew ready room canopy and sign", parent, club);
+
+            var plaza = new AirfieldGeometry(palette);
+            const float x0 = 91, z0 = 10.4f;
+            Vector3 center = new(x0, .185f, z0);
+            plaza.Column((int)Tone.Tarmac, center, .07f, 10.58f, 10.58f, 24);
+            plaza.Column((int)Tone.RoofSeam, center + Vector3.up * .071f, .023f, 9.69f, 9.69f, 24);
+            for (int i = 0; i < 24; i++)
+            {
+                if (i % 6 == 0) continue;
+                float start = i * Mathf.PI / 12;
+                float end = (i + .91f) * Mathf.PI / 12;
+                Vector3 At(float angle, float radius) =>
+                    new(x0 + Mathf.Cos(angle) * radius, .287f, z0 + Mathf.Sin(angle) * radius);
+                plaza.Face((int)(i % 6 == 1 || i % 6 == 5 ? Tone.Red : Tone.Orange), At(start, 9.77f),
+                    At(end, 9.77f), At(end, 10.17f), At(start, 10.17f));
+            }
+            PaintMascot(plaza, x0, z0);
+            for (int i = 0; i < 6; i++)
+            {
+                float x = 76.2f + i * 6.05f;
+                Box(plaza, Tone.Frame, x, .51f, 22.2f, .71f, .78f, .91f);
+                Box(plaza, i % 3 == 0 ? Tone.Orange : Tone.BlueLight, x, .97f, 22.2f, .46f, .22f, .62f);
+            }
+            for (int side = -1; side <= 1; side += 2)
+            {
+                const float y = .19f;
+                for (int i = 0; i < 3; i++)
+                {
+                    float x = 91 + side * (11.8f + i * 1.45f);
+                    plaza.Path((int)Tone.Yellow, .42f, y, P(x - side * .56f, 8.6f), P(x, 10.4f), P(x - side * .56f, 12.2f));
+                }
+            }
+            Surface("Gremlin squadron compass and ramp fixtures", parent, plaza);
+
+            AddPractical(parent, "West hangar work light", new Vector3(-80, 5.4f, 47), new Color(1f, .51f, .34f), 21, 17);
+            foreach (float x in new[] { 19f, 31f, 39f })
+                AddPractical(parent, "Ready room canopy light", new Vector3(x, 3.6f, 46), new Color(1f, .52f, .32f), 19, 17);
+            AddPractical(parent, "Flightline lantern west", new Vector3(-40, 6, 33), new Color(.36f, .61f, 1f), 21, 23);
+            AddPractical(parent, "Flightline lantern east", new Vector3(51, 6.8f, 39), new Color(.4f, .59f, 1f), 24, 23);
+            AddPractical(parent, "Dispatch apron marker lamps", new Vector3(92, 3.4f, 21), new Color(1f, .53f, .3f), 18, 15);
+        }
+
+        private static void AddPractical(Transform parent, string name, Vector3 position, Color color,
+            float intensity, float range)
+        {
+            var lamp = new GameObject(name).AddComponent<Light>();
+            lamp.transform.SetParent(parent, false);
+            lamp.transform.localPosition = position;
+            lamp.type = LightType.Point;
+            lamp.color = color;
+            lamp.intensity = intensity;
+            lamp.range = range;
+            lamp.shadows = LightShadows.None;
+        }
+
+        private static void PaintMascot(AirfieldGeometry geometry, float x, float z)
+        {
+            // Screen-oriented enamel patch artwork. Convex pieces are split at the silhouette changes.
+            void Patch(Tone tone, int layer, params Vector2[] corners)
+            {
+                var polygon = new Vector3[corners.Length];
+                for (int i = 0; i < corners.Length; i++)
+                    polygon[i] = new Vector3(x + corners[i].x, .29f + layer * .005f, z + corners[i].y);
+                if (Vector3.Cross(polygon[1] - polygon[0], polygon[2] - polygon[0]).y < 0)
+                    System.Array.Reverse(polygon);
+                geometry.Face((int)tone, polygon);
+            }
+
+            Patch(Tone.Tarmac, 0, P(-5.3f, -2.7f), P(-5.9f, 2.2f), P(-4.2f, 5.3f), P(4.2f, 5.3f),
+                P(5.9f, 2.2f), P(5.3f, -2.7f), P(2.7f, -5.46f), P(-2.7f, -5.46f));
+            Patch(Tone.Flash, 1, P(-4.6f, -1.2f), P(-8.1f, 3.1f), P(-3.9f, 2.4f));
+            Patch(Tone.Flash, 1, P(4.6f, -1.2f), P(8.1f, 3.1f), P(3.9f, 2.4f));
+            Patch(Tone.Red, 2, P(-4.65f, -.23f), P(-7f, 2.34f), P(-4.3f, 1.68f));
+            Patch(Tone.Red, 2, P(4.65f, -.23f), P(7f, 2.34f), P(4.3f, 1.68f));
+            Patch(Tone.GlassLight, 1, P(-4.5f, -2.35f), P(-4.8f, 1.55f), P(-2.8f, 3.12f), P(2.8f, 3.12f),
+                P(4.8f, 1.55f), P(4.5f, -2.35f), P(2.4f, -3.95f), P(-2.4f, -3.95f));
+            Patch(Tone.TarmacCool, 2, P(-4.9f, 1.87f), P(-4.52f, 4.27f), P(-2.35f, 5.25f), P(2.35f, 5.25f),
+                P(4.52f, 4.27f), P(4.9f, 1.87f));
+            Patch(Tone.GreenLight, 3, P(-4.38f, 2.94f), P(-4.04f, 3.63f), P(4.04f, 3.63f), P(4.38f, 2.94f));
+            Patch(Tone.White, 3, P(-3.96f, 2.62f), P(-1.06f, 2.62f), P(-3.05f, .45f));
+            Patch(Tone.White, 3, P(-1.71f, 2.58f), P(1.71f, 2.58f), P(-.18f, .61f));
+            Patch(Tone.White, 3, P(1.0f, 2.58f), P(4.0f, 2.58f), P(3.14f, .36f));
+            Patch(Tone.Tarmac, 4, P(-3.84f, .24f), P(-1.04f, -.3f), P(-1.32f, -1.52f), P(-3.51f, -1.52f));
+            Patch(Tone.Tarmac, 4, P(3.84f, .24f), P(1.04f, -.3f), P(1.32f, -1.52f), P(3.51f, -1.52f));
+            Patch(Tone.White, 5, P(-3.27f, -.6f), P(-2.1f, -.66f), P(-2.34f, -1.21f), P(-3.22f, -1.22f));
+            Patch(Tone.White, 5, P(3.27f, -.6f), P(2.1f, -.66f), P(2.34f, -1.21f), P(3.22f, -1.22f));
+            Patch(Tone.Red, 4, P(-1.39f, -2f), P(1.39f, -2f), P(.9f, -3.19f), P(-.9f, -3.19f));
+            Patch(Tone.White, 5, P(-1.24f, -2f), P(-.51f, -2f), P(-.78f, -2.67f));
+            Patch(Tone.White, 5, P(1.24f, -2f), P(.51f, -2f), P(.78f, -2.67f));
+            Patch(Tone.Red, 3, P(-4.31f, -2f), P(-3.08f, -2f), P(-2.85f, -2.43f), P(-4.06f, -2.43f));
+            Patch(Tone.Red, 3, P(4.31f, -2f), P(3.08f, -2f), P(2.85f, -2.43f), P(4.06f, -2.43f));
+            Patch(Tone.GreenLight, 2, P(-3.95f, -3.23f), P(-1.89f, -3.75f), P(2.7f, -3.78f), P(3.78f, -4.85f),
+                P(.24f, -5.66f), P(-2.74f, -5.37f));
+            Patch(Tone.GreenLight, 2, P(2.61f, -4.33f), P(5.86f, -4.84f), P(4.55f, -6.01f), P(1.94f, -5.58f));
+        }
+    }
+}
