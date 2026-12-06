@@ -1,0 +1,49 @@
+# ARCH01 — Code quality and architecture
+
+## Baseline and continuation
+
+Baseline `475633021d5b1882193fb006ca5e29993e181fd2` on `master`, working tree clean at the start. Unity 6000.6.10f1 with URP. The saved M05 starts in the editor-only Skip Airshow rendezvous with Atlas. The first audit used the accepted scene files from that revision.
+
+| Atom | Status | Local commit | Evidence |
+|---|---|---|---|
+| ARCH00 | VERIFIED | See Git subject `ARCH00 inventory and baseline` | Inventory of 199 owned C# files, current docs and a baseline Play Mode run |
+| ARCH01A01 | READY | — | Same cannon-round disposal in M02/M03/M04 and CombatSandbox, with two distinct search scopes |
+| ARCH01B01 | READY | — | Campaign and lab code reset fuel by cycling a component lifecycle |
+
+Next atom is ARCH01A01. Commit identifiers are recorded by subject, which remains usable across an amended or rebased local history. Use `git log --oneline --grep='^ARCH'` to resolve the current hashes.
+
+## Coverage
+
+Tracked inventory includes 189 project files and 10 auxiliary airfield variant/authoring files. Excluded six imported water/shader tools under `Assets/ThirdParty` and package contents. Every owned file was included in inventory and source-pattern scans for lifecycles, object allocation/disposal, serialization boundaries and API shape. Targeted review includes the contracts below. The per-file inventory is local at `Library/ARCH01/source-inventory.csv`.
+
+| Area | Files | Review status |
+|---|---:|---|
+| Scenes and encounter controllers | 44 | Read ownership, reset, pause and handover paths in M01–M05, Atlas and Sandbox. Continue with M04 diagnostics, cargo and convoy internals. |
+| Aircraft, Flight, Camera | 19 | Read FlightSession consumers, fuel and movement boundaries, safety and camera retry ownership. Continue with radar terrain and landing internals. |
+| Combat, Enemy, Weapons, Targeting | 70 | Read player slots, ballistic rounds, missile ownership and existing contracts. Continue tracing enemy-policy and projectile internals individually. |
+| UI, Visual, Environment, ArtLab | 39 | Read map build/teardown, HUD/engine bindings and damage FX ownership. Continue with individual effect lifetimes and shared render setup. |
+| Editor and external airfield variants | 27 | Checked all batch/menu entry points, authoring write sites and variant provenance. Continue with safety contracts of individual installers. |
+
+Initial documentation read included HANDOFF, Gameplay Architecture, Gameplay Combat, current mission and service baselines and shared settings. Baseline `Library/ARCH01/baseline.log` reports 19 passing cases in batch Play Mode. It covers M01–M04 boot, retry/handover handlers and round ownership, M05 ordinary 4.70 s takeoff and F6/F7/F8 handlers with 40.0451 s baseline score, saved Skip Airshow with Atlas capture and release, Tab pause/restore and live Atlas annotation, AtlasSandbox two docking cycles with resets and two turn rejection cases, all 12 CombatSandbox mode boots/resets and AirshowSandbox reset. Scene loads use the committed map with Auto Bake disabled only inside the disposable copy. The harness is local at `Library/AS05a-Review/Project/Assets/_Project/Editor/ArchSmoke.cs`. Launch Unity via `-batchmode -nographics -projectPath <test copy> -executeMethod AirCombat.ArchSmoke.Run -logFile <log>`.
+
+Handlers and controlled flight steps bypass focus-dependent input. Cover actual keys, full combat wins, subjective presentation, generated audio playback and the release build separately. Batch QA demonstrates the scenario states listed, not those broader outcomes. No gameplay bugs are classified as architecture fixes.
+
+## Findings and queue
+
+| Finding and evidence | Action and dependencies | Risk and check | Priority |
+|---|---|---|---|
+| **A01 · Cannon-round disposal.** M02/M03 each filter by scene and owner. M02 escort, M04 and CombatSandbox use owner alone. These five copies must agree on immediate deactivation and deferred destruction. M01 disables only the projectile component and leaves its presentation until deferred destruction. [M02](../Assets/_Project/Scripts/Scenes/Mission02RouteTrial.cs#L656) · [M03](../Assets/_Project/Scripts/Scenes/Mission03Flight.cs#L455) · [Sandbox](../Assets/_Project/Scripts/Scenes/CombatSandboxEncounter.cs#L927) · [M01](../Assets/_Project/Scripts/Scenes/Mission01LaunchSequence.cs#L364) | Put the shared deactivate-and-destroy operation next to `BallisticProjectile.IsOwnedBy` and retain each caller's scene scope. Keep the M01 path. | Low. Play Mode retry plus owned, unrelated and cross-scene projectiles. | P2 / S |
+| **B01 · Fuel reset through lifecycle.** Mission and lab code toggles `Afterburner.enabled` to trigger `OnEnable`, so callers depend on component lifecycle for an ordinary sortie reset. [Afterburner](../Assets/_Project/Scripts/Flight/Afterburner.cs) · [M05](../Assets/_Project/Scripts/Scenes/Mission05Airshow.cs#L261) · [Atlas](../Assets/_Project/Scripts/Scenes/AtlasDocking.cs#L205) | Give Afterburner an explicit enable-and-restore operation. Preserve deferred initialization on inactive player hierarchies. Keep deliberate disabling for landing/failure. | Low–medium. Check active/depleted, disabled and inactive cases and run all affected encounter resets. | P1 / S |
+| **C01 · M05 production phase code holds QA replay bookkeeping.** F7/F8 expansion, budget and stop policy live in the same component as approach, score presentation and Atlas handoff. A change to fixed-step QA currently touches the main phase owner. [M05](../Assets/_Project/Scripts/Scenes/Mission05Airshow.cs#L459) | Investigate grouping editor-only replay ownership separately while retaining M05's production step, safety and pulse calls. Preserve the MonoBehaviour, inspector and phase sequencing. | Medium. Compare F6/F7/F8, GO, safety, real and debug FINISH service, and frame order. | P1 / M |
+| **C02 · CombatSandbox mode selection scattered across bind, reset, update and cleanup.** Adding a mode requires matching multiple decision sites and preserving the explicit enum IDs. [CombatSandbox](../Assets/_Project/Scripts/Scenes/CombatSandboxEncounter.cs) | Start with one mode family and one repeated decision after mapping serialized overrides. Preserve existing per-mode prerequisites and stop conditions. | Medium. All 12 mode-specific boot/reset probes, weapon availability and focused tests of the changed modes. | P1 / M |
+| **D01 · Damage FX lifetime crosses setup and presentation.** `CombatHitFeedback` coordinates tracked health, material flashes, wrecks, pooled trails and particles. Separate lifetimes deserve a focused check before extracting anything. [CombatHitFeedback](../Assets/_Project/Scripts/Visual/CombatHitFeedback.cs) | Trace `Track` and `Untrack` through respawn/rebuild operations. Profile only the confirmed growth points before changing the implementation. | Medium. Damage, kill, reset and destroy with counts and a comparison of visible results. | P1 / M |
+| **E01 · Tactical map is coupled to concrete mission components and a literal M04 scene name.** Its snapshot builder searches the same components across layout methods. The searches are on map build, so this is a composition problem. [Map snapshot](../Assets/_Project/Scripts/UI/TacticalMapView.cs#L125) · [Mission labels](../Assets/_Project/Scripts/UI/TacticalMapView.cs#L645) | Resolve each shared dependency once per build. Keep each mission's overlay and layering explicit. Add no universal map model. | Low–medium. Play Mode open/close in M01–M05 and compare navigation/Atlas annotation; visual layer verification for intentional map drawing changes. | P1 / S |
+| **F01 · Three airfield render profile scripts have identical bodies.** Normalizing namespaces gives one hash. Each separately subscribes to global render-pipeline/scene lifecycle and carries its own serialized type GUID. [Verdant](../Assets/VerdantAirfield/Rendering/AirfieldRenderProfile.cs) · [Arcade](../Assets/VerdantAirfieldArcade/Rendering/AirfieldRenderProfile.cs) · [Gremlin](../Assets/GremlinDispatch/Rendering/AirfieldRenderProfile.cs) | Establish whether these variants must ship independently. If sharing is appropriate, preserve their public component types and move only shared global ownership behind those types. | Medium. Check active/additive scene transitions in all three variants, with editor restore and serialized profile references. | P2 / M · DISCOVERED |
+| **F02 · Sandbox authoring mutates the canonical scene when switching modes.** Jackal/JDAM/Viper use distinct serialized setup and save policies. [Jackal](../Assets/_Project/Editor/JackalCombatAuthoring.cs) · [JDAM](../Assets/_Project/Editor/JdamSandboxAuthoring.cs) · [Viper](../Assets/_Project/Editor/ViperCombatAuthoring.cs) | Document exact authoring contracts and isolate validation/reuse that preserves the existing menus and save behavior. | Medium. Run menus against a disposable checkout, inspect exact serialized differences and compare failures. | P2 / M · DISCOVERED |
+
+### KEEP
+
+- `MissionPause` centrally owns runtime writes to timeScale and audio pause. `MissionRetry` publishes an accepted, scene-local signal for mission-owned retries, while FlightSession supplies the standalone fallback. Keep those different input ownerships unless tests justify a change.
+- `ScriptedTakeoff`, `ScriptedLanding` and `MissionFlightSafety` have independent consumers and explicit responsibilities. Missions own the failure, progression and handover timing. A generic campaign base class would hide that timing.
+- Keep independent weapon input and HUD-status contracts. Player and AI reuse input-agnostic weapon work, while the M05 display pulse participates in HUD status without inheriting combat behavior.
+- Keep the scopes of actual work explicit. Scene sequencing, theatre map geography, authored override values and accepted M05/Atlas behavior are control cases for the refactors.
