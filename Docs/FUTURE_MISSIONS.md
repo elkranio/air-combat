@@ -1,18 +1,17 @@
 # Trident Elite — parked mission concepts
 
-2026-12-05 | Original concept notes. Airshow is now the active M05 prototype; see [M05](MISSION_05.md) for the current plan. Transport escort remains parked. Preserve the concepts without expanding the current scope.
+2026-12-06 | Future concepts, not implementation commitments. M05 Airshow is active and specified in [MISSION_05](MISSION_05.md) (coastal show, map expansion, carrier, two service rendezvous). Do not duplicate its old concept here. The following missions remain unnumbered and parked.
 
-## Airshow (possible M05)
+## Long Way Home (working title; later campaign)
 
-**Player fantasy:** public demonstration to boost civilian morale, interrupted by an unexpected attack. Begin in a genuinely peaceful show, not a disguised combat mission from the first second.
+**Player fantasy:** a familiar flight sortie turns into survival and a return home on the ground, using the same map with a completely different perspective. One self-contained mission, not a mandatory captivity arc or forced defeat after a successful dogfight.
 
-- Fly a demonstration routine using the existing arcade flight vocabulary: boost, slow maneuvering, direction changes and slalom. Holographic gates or markers are a candidate for readable challenges; do not assume loops, rolls or other new flight axes are needed. Prototype whether the existing controls can support a fun routine before committing to a course.
-- Temporary exhibition loadout: RMB emits colored smoke in the faction's colors; crowd cheers for successful displays. LMB uses a harmless exhibition launcher with a similar game feel to the early unused Gauss weapon. Exact visual prop (harpoon or alternative) TBD. Moving balloons burst into confetti. No combat effects during the show.
-- Balloon challenge is the optional objective, encountered **before** the primary combat objective. Player may miss, leave balloons or fail the time/accuracy criterion and still progress normally. Choose time, accuracy or both after testing; exact targets and thresholds TBD. No mandatory perfect show.
-- At an authored event, an enemy attack interrupts the show. The player approaches the previously discussed large friendly airborne service transport from behind, with an assisted entry sequence conceptually like the runway landing interaction. Inside, replace the show loadout with the combat loadout. An authored drop/release animation lets Lynx fall away and recover to normal playable flight altitude, then normal controls resume.
-- Primary objective: defeat the attacking enemy group. Show score and combat outcome remain independent. Aircraft, attack composition, landing/debrief policy and timing TBD. No permanent AI wingmen required.
+- Fly a restricted air corridor deep into Dominion territory around fictional defense zones. Complete a deliberately simple first objective far from home. Then an authored mechanical fault starts on the return leg: smoke/fire and loss of power. Possible sabotage/spy on the friendly base is a story option, not decided. No unavoidable enemy win that invalidates a successful combat performance.
+- Keep player agency until an emergency ejection if feasible. Radio support from the crew; failure cues and exact ejection interaction TBD. Parachute/landing near an abandoned civilian vehicle. Aircraft lost in the story, not a normal mission retry or extra life.
+- Switch to a simple unarmed arcade vehicle controller and lower camera. Return across the same terrain along a different route, using roads/off-road shortcuts, bumps/jumps, obstacles, dust and readable staged fictional aerial-threat events. Air-only exclusion zones do not apply to the vehicle. Do not implement a full driving sim, realistic weapon evasion or a ground-combat system. The point is vulnerability and variety, not a new game genre.
+- Reach the friendly base. Emotional welcome from the Trident girls (flowers, relief, tears, character humor); possible later sabotage reveal. Keep it one exceptional episode; no permanent vehicle mode. Placement, route, length, failure/reset and exact story cause remain open. After the midpoint was a suggestion, not a locked mission number.
 
-**Suggested prototypes, not commitments:** (1) small gate course and noncombat balloon scoring; (2) colored smoke/confetti/crowd feedback; (3) transport rendezvous, assisted docking and drop-out as an isolated visual test; (4) phased mission lifecycle and combat. Reuse airborne service platform elsewhere if the interaction feels good. Prefer a brief show and a clear interruption over a long compulsory tutorial on retries.
+**Possible prototypes:** a basic vehicle on existing terrain with camera and readable authored obstacles; ejection/transition; short return challenge; only then a full two-phase mission. No development during M05.
 
 ## Transport escort (mission number TBD)
 
@@ -27,4 +26,4 @@
 
 ## Shared design opportunities
 
-Airshow introduces unusual uses for existing controls, a peaceful-to-combat contrast and the reusable airborne service transport. Escort introduces a defensive secondary slot and a priority-switching rhythm. Airshow M05 is active; escort remains unnumbered and parked. Shared transport identity is not locked.
+M05 introduces a reusable airborne service platform and phase-dependent map extents. Long Way Home changes perspective and control mode within one map. Escort introduces a defensive secondary slot and priority switching; it is a separate idea, not a mandatory ground-vehicle escort. Shared transport identity is not locked.

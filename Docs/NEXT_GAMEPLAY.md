@@ -18,7 +18,7 @@ See [M04](MISSION_04.md). BOMB03, Barracuda 3.5 s and Jackal behavior accepted; 
 
 ## M05 — Airshow (active)
 
-See [M05](MISSION_05.md). Create the separate free-flight lab, expose the real flight commands, record/replay and generate short reference-flight courses, then test manual play before building show scenery. GAMEPAD01 remains required but does not gate this prototype. No permanent AI wingmen.
+See [M05](MISSION_05.md). Flight lab, Staircase, corrected corridor scoring, exhibition and visual variants implemented; AS01 grandstand accepted. Next AS02 minimal venue blockout and AIRSHOW06C combined balance, then isolated map expansion/service transport/carrier studies. GAMEPAD01 remains required but does not gate this prototype. No permanent AI wingmen. [Future missions](FUTURE_MISSIONS.md): Long Way Home and transport escort are parked, not next atoms.
 
 ## Optional base training — future
 

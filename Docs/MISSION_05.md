@@ -1,51 +1,39 @@
 # M05 — Airshow
 
-2026-12-05 | Active content prototype. M04 gameplay baseline accepted; its finishing pass is deferred. This is a new noncombat flight experiment, not yet a playable campaign mission. Preserve existing flight tuning and authored M01–M04 scenes.
+2026-12-06 | Active prototype, possible first-act finale. M04 gameplay frozen. The show sandbox is implemented; coastal geography, map expansion, service transport and carrier battle are **design only**. Preserve shared flight tuning and M01–M04 authored scenes.
 
-## Player experience
+## Current show baseline and next work
 
-A peaceful public demonstration of Trident's aircraft combining precision flying and balloon targets in one short timed routine. An unexpected attack interrupts the show; the player rendezvouses with the proposed airborne service transport, changes to combat loadout, drops back into flight and fights the attacking group. Do not begin combat implementation until the novel show interactions feel good. See the [original concept](FUTURE_MISSIONS.md).
+A genuinely peaceful public display for civilian morale, on a protected coast. Precision flying and balloon shooting share one adjusted time: actual time, accelerated outside the corridor, minus balloon credits. One Trident girl challenges the player to beat her record (optional binary result, no medals). The show continues whatever the result. Aim for 30–45 s of dense linked maneuvers; boost should offer useful time savings with a fuel tradeoff, without requiring new flight axes. Record holder, threshold and final tuning are undecided.
 
-The pilot routine should take roughly 30–45 s, with little empty straight flight. Use the actual arcade flight modes: cruise, boost, ordinary yaw, wider boosted turns, sharp powered maneuver turns, precision yaw and a shared finite fuel tank. Interesting linked actions and readable asymmetrical turns matter more than long travel or an artificially tight fuel budget. No new flight axes. A single adjusted time replaces points: normal elapsed time, accelerated while outside the corridor, minus time bonuses for balloons in AIRSHOW06B. One of the Trident girls challenges the player to beat her record; the optional objective is binary (record beaten or not), not gold/silver/bronze. Exact record, character and balance are deliberately undecided until the combined routine is tested. The show continues regardless of result. Keep it brief so combat retries do not become tedious.
+- **Accepted:** AIRSHOW01–03 lab, AIRSHOW05 Staircase (03), AIRSHOW06A/FIX spatial progress, x3 outside time/red feedback. Five reference candidates and results remain useful; see [Codex report](AIRSHOW05.md). AIRSHOW06B exhibition is implemented; explicit combined manual balance verification remains pending.
+- **Visual:** virtual corridor is the preferred direction. Keep the next few sections only, fade passed sections, red on outside. Ribbon Vector (07C) is a provisional favorite from screenshot comparison, not a final decision. Beacons also liked by user. Retain all seven modes until tested in motion over scenery.
+- **AS01 accepted:** [reusable grandstand and animated instanced crowd](AIRSHOW_STAND01.md) good enough from local screenshot. Performance of several stands not yet measured. Defer art and crowd-reaction polish.
 
-Candidate visual course: physical inflatable pylons, floating gate pairs and chevrons, with minimal projected guides where needed. A simple holographic corridor is a fallback, not the final art direction. Use a recorded feasible reference flight as the centreline; vary human clearance and reaction time after manual tests. Bot quality is not proof of human fun.
-
-AS01 parallel art study: [grandstand and instanced animated crowd](AIRSHOW_STAND01.md). Review one module in the existing sandbox before laying out the venue; independent of the selected corridor style.
-
-## Execution order
-
-| Atom | Deliverable / gate |
+| Next | Deliverable |
 | --- | --- |
-| AIRSHOW01 | Dedicated flat free-flight sandbox; current Lynx, camera and flight resource behavior, no weapon input or enemies. Repeatable reset. AIRSHOW01-CAMERA correction user-confirmed. |
-| AIRSHOW02 | Implemented input-source seam and F4 programmatic demo; User confirms sandbox demo works; M01–M04 input regression still pending. |
-| AIRSHOW03 | Implemented manual recording, exact step replay, generated command JSON, fast and headless batch runs. User reports local smoke test good enough to proceed; explicit batch/parity metrics not supplied. |
-| AIRSHOW04 | Reference-derived course preview manually tested. User reports deadline-based progress continuing incorrectly after leaving the course; replaced in AIRSHOW06A. |
-| AIRSHOW05 | Codex evaluated five candidates; see [report](AIRSHOW05.md). User chooses **03-staircase** for further work. Keep other candidates for experiments. |
-| AIRSHOW06A | Spatial-only progress and continuous outside-time penalty, red corridor/HUD accepted by user. FIX removes chained recovery skips; user reports the jump appears fixed. |
-| AIRSHOW06B | Combined Staircase and eight balloon targets; exhibition railgun (first pass hitscan), cooldown, short aim line, hit feedback and time bonus. Implemented; local review pending. |
-| AIRSHOW06C | Tune combined time challenge, useful boost opportunities and the character's optional record. No medals. Not implemented. |
-| AIRSHOW07 | Four corridor presentation prototypes in the existing Staircase sandbox. Compare them with the original during the same flight. Manual selection pending. |
-| AIRSHOW07B | Ribbon Lite with sparser chevrons and a shared translucent surface across joins. Ribbon remains available for manual comparison. |
-| AIRSHOW07C | Ribbon Vector, a separate art pass with a dark translucent lane, a bright rim and amber approach markers. |
-| Later | Colored Trident smoke, polished balloons/confetti, physical show markers, scenery and crowd, service transport rendezvous/docking/drop, combat phase and final mission lifecycle. |
+| AS02 | Minimal venue blockout in existing sandbox: several AS01 stands, tents/flags/fencing, static aircraft display, colored smoke experiment; keep scenery readable beneath the course. No final art. |
+| AIRSHOW06C | Playtest combined Staircase/balloons; tune visual choice, speed incentives, fuel, sight/cooldown and one character record. Do not change global flight tuning. |
+| Later isolated studies | Expanded map/boundary/Tab phase; airborne service platform assisted docking/drop and loadout switch; modular assault carrier/elevator and staged launches; small escort ship and finite combat encounters. Order can be refined after show acceptance. |
+| Integration | Assemble a new campaign M05 scene and phased controller, outcome/retry, dialogue and final art. No premature full mission or boss simulation. |
 
-GAMEPAD01 remains required, but no longer blocks M05 prototype work. The free-flight lab is a possible analog-control test bed. No controller changes in AIRSHOW01.
+## Planned campaign flow — coastal Airshow / Assault Carrier
 
-## AIRSHOW01 local installation
+1. **Show:** small coastal airfield/venue and flight area, defended in the fiction by coastal air defenses. Peaceful start; exhibition kit (LMB railgun, proposed RMB colored faction smoke), cheering crowd. Optional record result independent of the rest of the mission.
+2. **Interruption:** authored cinematic reveal of a large Dominion assault carrier offshore and a fictional barrage that disables coastal defense. Expand the accessible area and Tab map to reveal the sea and new contacts. Prefer one pre-authored larger terrain with two mission bounds/map extents; no runtime terrain rebuilding or loading interruption. Initially hide the combat encounters; activate by mission phase. Test actual map framing, culling, pause and retry; no architecture implementation yet.
+3. **First rendezvous:** approach a friendly airborne service transport; assisted docking/entry, swap exhibition kit to AC01 + AAM, release/drop and return to normal flight. Reusable interaction, not a forced companion flight.
+4. **Dogfight:** two or three finite waves of carrier fighters. The carrier has a real visible deck elevator: platform lowers into a shallow modeled hangar opening, next group rolls onto it, elevator rises, aircraft launch sequentially. This is an authored game animation and encounter cue, not a simulation of naval operations. Give time to defeat each wave, with possible overlap if slow; no infinite spawns. Reuse existing fighter behavior or a distinct deck aircraft visual; exact counts, cadence and threat balance TBD.
+5. **Escalation:** final stage brings smaller escort vessels (possibly a less universal Barracuda relative) and visibly deployable fictional carrier launch modules. Slow cruise-missile game actors head toward a friendly objective near the venue; player can intercept with existing arcade weapons. Reuse established interception gameplay. Keep pressure readable; exact objective, groups, threat timings and failure rules are not decided.
+6. **Second rendezvous:** revisit the service transport and replace AAM with the accepted unguided BOMB03-style secondary, retain AC01. Prefer the already accepted bomb feel over the old JDAM proposal. Exact loadout/health rules TBD.
+7. **Counterattack:** fight the ship/escort encounter, disable a small number of visibly distinct functional game modules. Each disables a corresponding scripted game ability and changes presentation (smoke/fire etc.). Carrier survives, aborts the operation and retreats offshore, leaving a memorable visual; it can recur later. No full hull HP boss, repair simulation or sinking required. Exact modules and victory condition TBD.
 
-1. Apply the patch and let Unity compile.
-2. In Edit Mode select `Air Combat > Sandbox > Airshow`. The command creates `Assets/_Project/Scenes/AirshowSandbox.unity` once, or opens the existing scene. It prompts to save modified scenes before switching. It does not touch other scene files, prefabs, materials or build settings.
-3. Play. The field is a 4000 x 4000 flat mesh with a low-contrast 100-unit reference grid (major line every 500); Lynx starts airborne at (0, 78, -1000) heading +Z. This is a scale/velocity cue, not a race course. Camera and light are existing prefabs. AIRSHOW01-CAMERA seeds the camera 244 units above the airborne player (authored Y=322), preventing near-plane clipping when the normal camera lead shifts with heading. Existing saved sandbox is patched in place; shared camera behavior is unchanged. Normal W/S/A/D/Shift controls and fuel, LMB/RMB inactive; no tactical map or boundary failure in this free-flight lab. R returns to the start, resets bank, cruise speed and fuel; H is the existing FlightSession debug toggle.
-4. Check camera, speed, all turn modes, fuel depletion/recharge, repeated R while maneuvering, and disabled weapon input. Open another scene and use the menu again; saved edits to AirshowSandbox must be retained. No M01–M04 changes.
-5. Commit the generated scene and its `.meta` alongside the patch after local verification.
+Treat the carrier, elevator, launch/retraction and retreat as stylized fictional game actors. Do not model real-world strike or defensive tactics. Aim for a substantial but approachable first-act climax, not a difficulty spike. A 6–8 minute full sortie was an initial assistant suggestion only; time budget, wave sizes, restart policy and objective failure are subject to tests. No permanent AI wingmen. Keep earlier mission baselines frozen.
 
-## AIRSHOW02 — programmatic pilot
+## Sandbox and flight lab
 
-`FlightInput` is an immutable intent sample: signed steer (-1..1), boost, maneuver, precision and the existing editor-only triple-speed request. `IFlightInputSource.Read(float deltaTime)` supplies one sample per unpaused, enabled `FlightController.Update`; `SetInputSource(source)` installs a runtime source, `SetInputSource(null)` restores keyboard. No extra movement tick, simulated key press, new serialized fields, prefab changes or tuning changes. Maneuver overrides boost as before, the existing motor and fuel consume the same commands, and the keyboard adapter retains focus and W/S/A/D/Shift/Space behavior. Programmatic sources do not require keyboard focus; mission pause still gates sampling and movement. A caller owns its source lifetime; the sandbox clears it on R. Triple-speed still requires the existing Editor cheat, disabled in this lab.
+Open existing `Assets/_Project/Scenes/AirshowSandbox.unity` via `Air Combat > Sandbox > Airshow`. Do not regenerate. 4000 x 4000 flat field, 100-unit grid, airborne spawn (0,78,-1000), +Z heading. Camera authored Y322 gives 244 clearance (AIRSHOW01-CAMERA). R restores pose, bank, cruise and fuel; H debug toggle. Normal W/S/A/D/Shift. F4 short scripted demo/manual; F5–F8 lab controls below; F9/F10 course, F11 clear, F12 compare styles. Shift+F8 reference with course/balloons. Exhibition LMB only while matching Staircase is active. No campaign boundary or tactical map yet. GAMEPAD01 is required but deferred; sandbox can be used for analog tests.
 
-Local test: open the existing AirshowSandbox, Play and verify manual flight. R restores the initial pose, speed, bank and fuel. F4 starts a short ~6 s demonstration from the current state (boost, maneuver left, cruise, maneuver right, precision turn); keyboard flight commands no longer drive the aircraft during the demo. F4 again returns to manual input; the demo also returns to manual automatically at completion. R cancels the demo and resets. The top-left HUD identifies KEYBOARD / DEMO PILOT / SCRIPT. This is a command-path smoke test, not a scored routine or deterministic replay. Regression M01–M04: normal W takeoff, held W handover, S priority, A/D cancellation, Shift, Space cheat, focus, pause, R and landing.
-
-For Codex, write a C# implementation of `IFlightInputSource` (e.g. return `new FlightInput(-1f, maneuver: true)` for a left maneuver) and install it on the active `FlightController`. Do not drive Transform directly or tick the motor/fuel separately. AIRSHOW02 demo user-confirmed. AIRSHOW03 adds the recorded command format and explicit step clock described below. No course scoring, exhibition smoke or balloons yet.
+`FlightInput` (signed steer, boost, maneuver, precision, editor triple-speed request) is intent; `IFlightInputSource.Read(dt)` supplies one sample per enabled unpaused Update. `FlightController.SetInputSource(source)` selects the source; null restores keyboard. S priority, focus, pause and ordinary motor/fuel rules unchanged. No direct Transform driving or separate simulation equations. F4 demo ~6 s and returns to keyboard at completion; R clears source. Preserve M01–M04 input regression (W handover, S priority, A/D, Shift, Space cheat, pause/focus/R/landing).
 
 ## AIRSHOW03 — recorded and generated flight runs
 
@@ -147,7 +135,7 @@ Local gate: F9 Staircase, inspect the first balloon at the turn exit, verify a s
 
 В Unity 6000.6.10f1 с D3D11 воспроизведение прошло 93/93 ворот за 40,0451 с с нулевым временем вне коридора. Экспорт геометрии совпал побайтно с исходным курсом, телеметрия совпала с прогоном до изменений. При смене режимов проверены положение самолёта и камеры, номер ворот, фактическое и скорректированное время и состояние выставки. Отдельное отклонение показало красный цвет и рост скорректированного времени. Вызов штатного сброса очистил время, прогресс и признак выхода из курса.
 
-Ручной выбор остаётся открытым. На длинном развороте часть следующих секций может уйти за край кадра при штатном движении камеры. Стенки C видны тоньше, если проекция камеры совпадает с их плоскостью. На тесных дугах стыки разметки показывают общую форму маршрута, а HUD остаётся ориентиром для штрафа и текущих ворот.
+Ограничения: на длинном развороте часть следующих секций может уйти за край кадра при штатном движении камеры. Стенки C видны тоньше, если проекция камеры совпадает с их плоскостью. На тесных дугах стыки разметки показывают общую форму маршрута, а HUD остаётся ориентиром для штрафа и текущих ворот.
 
 ### AIRSHOW07B — Ribbon Lite
 
@@ -164,8 +152,6 @@ Local gate: F9 Staircase, inspect the first balloon at the turn exit, verify a s
 
 Отдельный вариант на той же непрерывной поверхности, что у Ribbon Lite. Кромка показывает силуэт поворота, внутренний пунктир даёт ощущение направления, а парные указатели оставляют свободной линию прицела. На прямых указатели реже. Короткий янтарный акцент перед текущими воротами отделяет их от следующих. При выезде лента становится красной. Сохраняются штатные окно видимости и затухание пройденных участков.
 
-В Unity проверены смена направления, выход на B5, длинный разворот и красная индикация. Эталон Staircase прошёл 93/93 ворот за 40,0451 с без штрафа. Геометрия и телеметрия совпали с AIRSHOW07B. Ручная оценка стиля остаётся открытой. [Кадры с игровой камеры](AIRSHOW07/ribbon-vector.png)
+В Unity проверены смена направления, выход на B5, длинный разворот и красная индикация. Эталон Staircase прошёл 93/93 ворот за 40,0451 с без штрафа. Геометрия и телеметрия совпали с AIRSHOW07B. [Кадры с игровой камеры](AIRSHOW07/ribbon-vector.png)
 
-## Next: AIRSHOW06C
-
-After combined manual playtests, tune corridor/penalty, balloon bonus, opportunities for boost with fuel reservation, and one character's record target. Beating the record is the optional binary result; losing it must not block the rest of the mission. No gold/silver/bronze tiers. Character identity, record time and exact challenge thresholds are not chosen. A fast projectile remains an option if the first-pass hitscan feels too easy or visually wrong. Final mission/dialogue, colored smoke and polished art are deferred.
+Ribbon Vector — предварительный фаворит по скриншотам; пользователь также предпочитал Beacons. Не удалять варианты и не тратить время на дальнейшие итерации в пустом поле. Следующий тест — AS02, фон из простых объектов и трибун, затем AIRSHOW06C. Окончательный выбор только в движении. Быстрый снаряд вместо hitscan остаётся возможным, если первый проход окажется слишком лёгким или визуально неудачным.
