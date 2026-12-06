@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "coordinateSpace": "Unity world X/Y/Z",
+  "layout": "M05 AS08a",
+  "notes": "Times are reference diagnostics only. For smallYawCorrection, aimFrom/aimTo allow up to 11 degrees of heading correction; estimatedImpactAt assumes the corrected ray. revealAfterGates is the number of ordered gates completed, to be used in AS08b, not an active timer.",
+  "targets": [
+    {
+      "id": "B1",
+      "position": {
+        "x": 158.495,
+        "y": 78,
+        "z": -967.617
+      },
+      "aimMode": "reference",
+      "aimFrom": 1.353,
+      "fireAt": 1.486,
+      "aimTo": 1.944,
+      "heading": 95.53,
+      "rangeAtFire": 135.18,
+      "minReferenceClearance": 33.27,
+      "pilotPositionAtFire": {
+        "x": 24.527,
+        "y": 78,
+        "z": -949.56
+      },
+      "revealAfterGates": 0,
+      "referenceFireGate": 3,
+      "estimatedImpactAt": 1.8,
+      "nominalYawOffset": 2.15
+    },
+    {
+      "id": "B2",
+      "position": {
+        "x": 205.495,
+        "y": 78,
+        "z": -832.956
+      },
+      "aimMode": "reference",
+      "aimFrom": 5.284,
+      "fireAt": 5.817,
+      "aimTo": 6.351,
+      "heading": 345.22,
+      "rangeAtFire": 110.38,
+      "minReferenceClearance": 32.23,
+      "pilotPositionAtFire": {
+        "x": 237.164,
+        "y": 78,
+        "z": -938.699
+      },
+      "revealAfterGates": 5,
+      "referenceFireGate": 13,
+      "estimatedImpactAt": 6.065,
+      "nominalYawOffset": -1.86
+    },
+    {
+      "id": "B3",
+      "position": {
+        "x": 215.53,
+        "y": 78,
+        "z": -760.494
+      },
+      "aimMode": "smallYawCorrection",
+      "aimFrom": 10.218,
+      "fireAt": 10.749,
+      "aimTo": 11.32,
+      "heading": 249.54,
+      "rangeAtFire": 106.83,
+      "minReferenceClearance": 32.41,
+      "pilotPositionAtFire": {
+        "x": 315.617,
+        "y": 78,
+        "z": -723.149
+      },
+      "revealAfterGates": 17,
+      "referenceFireGate": 24,
+      "estimatedImpactAt": 10.984,
+      "nominalYawOffset": -6.24
+    },
+    {
+      "id": "B4",
+      "position": {
+        "x": 280.165,
+        "y": 78,
+        "z": -598.413
+      },
+      "aimMode": "smallYawCorrection",
+      "aimFrom": 15.687,
+      "fireAt": 16.142,
+      "aimTo": 16.621,
+      "heading": 124.73,
+      "rangeAtFire": 101.84,
+      "minReferenceClearance": 34.11,
+      "pilotPositionAtFire": {
+        "x": 196.465,
+        "y": 78,
+        "z": -540.396
+      },
+      "revealAfterGates": 30,
+      "referenceFireGate": 37,
+      "estimatedImpactAt": 16.365,
+      "nominalYawOffset": 6.12
+    },
+    {
+      "id": "B5",
+      "position": {
+        "x": 190.031,
+        "y": 78,
+        "z": -377.137
+      },
+      "aimMode": "reference",
+      "aimFrom": 21.166,
+      "fireAt": 21.674,
+      "aimTo": 22.181,
+      "heading": 272.92,
+      "rangeAtFire": 110.69,
+      "minReferenceClearance": 33.81,
+      "pilotPositionAtFire": {
+        "x": 300.71,
+        "y": 78,
+        "z": -378.374
+      },
+      "revealAfterGates": 42,
+      "referenceFireGate": 49,
+      "estimatedImpactAt": 21.924,
+      "nominalYawOffset": -2.24
+    },
+    {
+      "id": "B6",
+      "position": {
+        "x": 142.286,
+        "y": 78,
+        "z": -234.074
+      },
+      "aimMode": "smallYawCorrection",
+      "aimFrom": 26.057,
+      "fireAt": 26.552,
+      "aimTo": 27.064,
+      "heading": 49.41,
+      "rangeAtFire": 104.71,
+      "minReferenceClearance": 34.43,
+      "pilotPositionAtFire": {
+        "x": 62.77,
+        "y": 78,
+        "z": -302.204
+      },
+      "revealAfterGates": 54,
+      "referenceFireGate": 61,
+      "estimatedImpactAt": 26.782,
+      "nominalYawOffset": 6.2
+    },
+    {
+      "id": "B7",
+      "position": {
+        "x": -16.606,
+        "y": 78,
+        "z": -252.502
+      },
+      "aimMode": "smallYawCorrection",
+      "aimFrom": 31.127,
+      "fireAt": 31.623,
+      "aimTo": 32.129,
+      "heading": 166.19,
+      "rangeAtFire": 103.3,
+      "minReferenceClearance": 34.35,
+      "pilotPositionAtFire": {
+        "x": -41.259,
+        "y": 78,
+        "z": -152.186
+      },
+      "revealAfterGates": 66,
+      "referenceFireGate": 73,
+      "estimatedImpactAt": 31.849,
+      "nominalYawOffset": -5.66
+    },
+    {
+      "id": "B8",
+      "position": {
+        "x": -158.604,
+        "y": 78,
+        "z": -139.24
+      },
+      "aimMode": "smallYawCorrection",
+      "aimFrom": 35.953,
+      "fireAt": 36.524,
+      "aimTo": 37.075,
+      "heading": 7.1,
+      "rangeAtFire": 105.81,
+      "minReferenceClearance": 33.88,
+      "pilotPositionAtFire": {
+        "x": -171.69,
+        "y": 78,
+        "z": -244.233
+      },
+      "revealAfterGates": 76,
+      "referenceFireGate": 84,
+      "estimatedImpactAt": 36.756,
+      "nominalYawOffset": 6.45
+    }
+  ]
+}

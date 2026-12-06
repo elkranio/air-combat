@@ -381,13 +381,13 @@ namespace AirCombat
                 qaCredit -= command.duration;
                 flight.StepManual(command.Input, command.duration);
                 if (!CheckSafety()) return;
-                // B1's unchanged reference shot travels about .23 s at 400u/s.
+                // AS08a: B1 is farther outside the corridor; flight takes about .31 s.
                 // Fire on the same reference sample and integrate its flight in
                 // the following manual steps, not by an instant score shortcut.
                 bool fire = qaProbe && !qaFired && course.ActualTime >= 1.478f;
                 if (fire) qaFired = true;
                 exhibition.TickFlight(command.duration, fire);
-                if (course.Complete || qaIndex >= qaSteps.Count || (qaProbe && course.ActualTime >= 1.8f))
+                if (course.Complete || qaIndex >= qaSteps.Count || (qaProbe && course.ActualTime >= 1.95f))
                 {
                     if (!qaProbe && !course.Complete)
                         Debug.LogError("AS03 QA: reference input ended before the final gate.", this);

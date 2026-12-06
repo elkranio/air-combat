@@ -129,7 +129,8 @@ namespace AirCombat
             // Read all sources before making new files. The gzip is imported
             // unchanged as a .bytes TextAsset; no 1.9 MB JSON in this patch.
             string project = Path.GetDirectoryName(Application.dataPath);
-            var sourceNames = new[] { "reference.result.json.gz", "reference.json", "balloons.json" };
+            // The mission layout is separate; keep the original lab balloons.json unchanged.
+            var sourceNames = new[] { "reference.result.json.gz", "reference.json", "mission05-balloons.json" };
             var targetNames = new[] { "StaircaseTelemetry.bytes", "StaircaseCommands.bytes", "StaircaseBalloons.bytes" };
             var bytes = sourceNames.Select(n => File.ReadAllBytes(Path.Combine(project, Reference, n))).ToArray();
             for (int i = 0; i < targetNames.Length; i++)
