@@ -258,7 +258,7 @@ namespace AirCombat
             flight.Visual.gameObject.SetActive(true);
             flight.Visual.localRotation = visualRest;
             if (flames) flames.SetManeuverFlames(false);
-            fuel.enabled = false; fuel.enabled = true;
+            fuel.RestoreForRetry();
             flight.PrepareCruiseHandover();
             if (health) health.ResetHealth();
             takeoff.ResetTimer();
@@ -470,7 +470,7 @@ namespace AirCombat
             qaIndex = 0; qaCredit = 0; qaProbe = probe; qaFired = false;
             flight.transform.SetPositionAndRotation(courseStart.position, courseStart.rotation);
             flight.Visual.localRotation = visualRest;
-            fuel.enabled = false; fuel.enabled = true;
+            fuel.RestoreForRetry();
             exhibition.Restart();
             EnterApproach();
             flight.SetManualDrive(true);

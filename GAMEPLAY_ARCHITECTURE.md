@@ -26,7 +26,7 @@ M01/CombatSandbox in Build Settings, M02/M03 editor-only. FlightSession (-80) bi
 
 ## Aircraft, weapons and enemies
 
-- `JetAssembly` / `JetChassis` configured visual and sockets; `FlightController` + `AircraftMotor` player movement, `Afterburner` shared resource, `AfterburnerVfx` presentation. `CombatAircraftFlight` takes enemy pilot commands. No legacy player Q/E break turn.
+- `JetAssembly` / `JetChassis` configure visuals and sockets. `FlightController` + `AircraftMotor` own player movement. `Afterburner` owns the shared fuel state and its explicit `RestoreForRetry` transition. `AfterburnerVfx` handles presentation. `CombatAircraftFlight` takes enemy pilot commands. No legacy player Q/E break turn.
 - `PlayerWeaponTrigger` dispatches independent `ITriggeredWeapon` slots; `IWeaponHudStatus` reports readiness. `AutocannonWeapon` uses `AutocannonPreset`, `AutocannonEmitter`, `BallisticProjectile`; `ArcadeMissileLauncher`, `TargetDesignation`, `WeaponLock`, `TargetingCursor`, `MissileProjectile` implement AAM; `ArcadeNursLauncher`, `NursProjectile`, `NursImpactMarker` implement ground salvos. No legacy WeaponController/TargetLock.
 - `ArcadeFighterUnit` owns Tiger flight/health/weapon/pilot binding, `ArcadeFighterPilot` owns individual decisions. `EnemyMissileStressTest` owns hostile AAM launch scheduling, warning and live radar contacts (historical name). IN02 adds manual two-shot salvo alongside unchanged Tiger cooldown policy.
 - `InterceptorPassTrial` provides single-aircraft phase/motion, damage, launch props and explicit contact registration; `InterceptorPairTrial` is used by M03. Uses the IN01 visual-only prefab, not a Tiger pilot. Keep airfield logistics separate from the current combat-pass trial until integrated.

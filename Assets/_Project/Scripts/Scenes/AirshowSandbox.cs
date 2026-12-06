@@ -277,8 +277,7 @@ namespace AirCombat
             weapons.enabled = false;
             flight.Visual.localRotation = visualRest;
             flight.PrepareCruiseHandover();
-            fuel.enabled = false;
-            fuel.enabled = true;
+            fuel.RestoreForRetry();
             flight.enabled = true;
             course?.Restart();
             courseVisuals?.Reset();

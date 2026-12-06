@@ -22,7 +22,15 @@ namespace AirCombat
         private bool wasHeld;
         private MissionCheats cheats;
 
-        private void OnEnable()
+        private void OnEnable() => RestoreResource();
+
+        internal void RestoreForRetry()
+        {
+            if (isActiveAndEnabled) RestoreResource();
+            else enabled = true; // OnEnable restores the tank when the aircraft becomes active.
+        }
+
+        private void RestoreResource()
         {
             cheats = GetComponent<MissionCheats>();
             charge = Mathf.Max(0.01f, capacitySeconds);

@@ -314,7 +314,7 @@ namespace AirCombat
                 if (!escort.Spawn())
                 { phase = Phase.Failed; failure = "ESCORT UNAVAILABLE"; return; }
             }
-            boost.enabled = false; boost.enabled = true;
+            boost.RestoreForRetry();
             flames?.SetManeuverFlames(false);
             aircraft.SetPositionAndRotation(runwayPosition, runwayRotation);
             visual.localRotation = visualRest;

@@ -122,7 +122,7 @@ namespace AirCombat
             trigger.enabled = false;
             foreach (var gun in player.GetComponentsInChildren<AutocannonWeapon>()) gun.ResetContinuous(Time.time);
             health.ResetHealth();
-            boost.enabled = false; boost.enabled = true;
+            boost.RestoreForRetry();
             if (launch) launch.RestartLaunch();
             else { flight.enabled = true; flight.PrepareCruiseHandover(); trigger.enabled = true; }
             shots = hits = destroyed = 0;

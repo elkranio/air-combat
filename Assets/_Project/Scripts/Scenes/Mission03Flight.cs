@@ -233,7 +233,7 @@ namespace AirCombat
             foreach (var gun in aircraft.GetComponentsInChildren<AutocannonWeapon>())
                 gun.ResetContinuous(Time.time);
             feedback.ResetEffects(); health.ResetHealth();
-            boost.enabled = false; boost.enabled = true;
+            boost.RestoreForRetry();
             visual.gameObject.SetActive(true);
             flames.SetManeuverFlames(false);
             aircraft.SetPositionAndRotation(spawn, spawnRotation); visual.localRotation = visualRest;

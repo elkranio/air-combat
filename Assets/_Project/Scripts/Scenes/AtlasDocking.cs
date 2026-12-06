@@ -208,7 +208,7 @@ namespace AirCombat
             ResetRouteState();
             flight.Visual.localRotation = visualRest;
             flight.SetInputSource(null); flight.SetManualDrive(false);
-            fuel.enabled = false; fuel.enabled = true;
+            fuel.RestoreForRetry();
             health.ResetHealth();
             flight.PrepareCruiseHandover(); flight.enabled = true;
             weapons.enabled = false;

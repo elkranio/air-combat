@@ -470,8 +470,7 @@ namespace AirCombat
             if (missionHud != null) missionHud.gameObject.SetActive(false);
             aircraft.GetComponent<PlayerHitPoints>()?.ResetHealth();
             // A repeat sortie starts with a full tank, as a fresh mission does.
-            boost.enabled = false;
-            boost.enabled = true;
+            boost.RestoreForRetry();
             aircraft.SetPositionAndRotation(runwayPosition, runwayRotation);
             visual.localRotation = visualRest;
             State = Phase.Ready;
