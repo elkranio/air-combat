@@ -13,11 +13,51 @@ Bring the existing coastal airshow to a playable, understandable Good Enough sta
 | AS08a — Balloon placement | ACCEPTED | User accepted the new layout; keep all eight positions. Full regression remains in AS09. |
 | AS08b — Balloon appearance | REVIEW | Gate-progress unlock, 0.8 s inflation and matching live hit radius. Manual Unity review pending. |
 | AS09 — Full playthrough | PENDING | Verify briefing, both takeoff paths, approach, course, shots, penalties, result, retry, HUD/radar/map, pause, audio, cheats and noticeable hitches. Freeze the noncombat phase after acceptance. |
+| UX01 — Directed start | PLAY MODE PASS | Verify the alignment cue from a normal cockpit approach. |
+| UX02 — Gate recovery | PLAY MODE PASS | Fly the indicated return after missing an early and a late gate. |
+| UX03 — First balloon | PLAY MODE PASS | Sight and hit B1 on cruise and after a short W, including after a practice shot. |
+| UX04 — Time and result | PLAY MODE PASS | Read the live timer and explain the final result after hits and outside time. |
+| UX05 — Quick retry | PLAY MODE PASS | Press F6 before GO, during the show and after FINISH in the editor. Verify R still performs the usual retry. |
 
 Use `REVIEW` once an atom passes technical checks and is ready for manual play. Record feedback and keep working on the same atom until it is `ACCEPTED` or `SKIPPED`. Commit green only after user acceptance. Advance only when the user asks to move on. Keep the saved scene and existing QA controls available throughout the work.
 
 - **«Го след пункт плана»** accepts the technically verified atom and starts the next open one.
 - **«Допиливаем»** or specific feedback keeps the current atom in work.
+
+## UX01 and UX02 — Start and recovery
+
+UX01 uses a serialized 15° heading tolerance on `Mission05Airshow`. A crossing inside the entry gate with the wrong heading shows an alignment prompt and points back to the existing southern approach. Batch Play Mode verified ±14.5° acceptance, ±15.5°, 45° and reverse rejection, zero time and no GO for rejected crossings, a correct retry without reset and a single GO. F7 and F8 passed. Updated `Mission05Airshow.cs` and `AirshowCourse.cs`.
+
+UX02 uses the existing HUD screen marker, radar and Tab map. A real missed crossing triggers the setup target once the aircraft is at least 5 units past the gate and outside the corridor. The setup samples the incoming route 36 units before the active gate, with a tangent fallback if the route folds back. At 14 units on the inbound side the target switches to the gate. Crossing the active gate clears recovery. Batch Play Mode checked gates 1, 26, 82 and 93 with controlled approach positions, reverse crossing, boundary touch, hysteresis, shared target bindings and continued ability to fire. Manual rendering and ease of rejoining are pending. UX02 also updates `TacticalMapView.cs`.
+
+## UX03 — First balloon and practice shot
+
+The B1 center moved 15 units toward the reference shot origin to `(143.629, 78, -965.613)`. The minimum distance to the full reference centerline is 29.16 units, leaving 10.16 units between the full-size balloon and the effective corridor. The 15-, 20- and 25-unit variants all produced B1 hits in the cruise probe. The 15-unit variant offers the widest clearance of the three with the same measured aiming envelope.
+
+The 16:9 Play Mode camera projection put the selected B1 inside a 5% viewport inset at 80% scale by 0.99 s, compared with 1.09 s at the previous position. With the nose within 5° and center distance within 140 units, the cruise opportunity measured from 1.12 to 1.71 s. The scoring cruise pulse launched around 1.21 s. After 0.20 s of W, the probe hit with a settled shot around 1.46 s. A shot issued earlier in that W probe missed. These are geometry and projectile checks, and reaction time requires manual flight.
+
+GO clears pre-start pulse, feedback and cooldown before processing a new shot. Batch Play Mode confirmed immediate readiness, a fresh scoring launch and no carryover from the active practice pulse. F7 scored B1 and −2 s. F8 stayed at 93/93 in 40.0451 s. Updated `AirshowExhibition.cs`, the F7 comment in `Mission05Airshow.cs`, and the B1 entry in `mission05-balloons.json` and `StaircaseBalloons.bytes`.
+
+## UX04 — Time and result
+
+The existing HUD and Tab panel show actual time while flying, with a separate outside-time penalty, balloon bonus and OUT ×3 warning. At FINISH they promote the adjusted result and keep the three inputs visible. Batch Play Mode held the live clock above zero when F7's adjusted time was clamped, checked monotonic progression and matched the pre-UX04 scores of 24.3918 s on cruise and 22.5596 s with W and shots. The mixed-penalty finish gave 39.8256 + 2.4 − 14 = 28.2256 s. R reset all score components. Updated `Mission05Airshow.cs`, `AirshowCourse.cs`, `AirshowExhibition.cs` and `TacticalMapView.cs`.
+
+## UX05 — Quick retry in the editor
+
+F6 with Mission Cheats enabled starts an ordinary, aligned cruise approach 100 units before entry. At 70 units/s the player gets about 1.43 s before the gate. The same attempt reset used for R restores flight and camera, score, fuel, navigation, balloons and the exhibition weapon. The crossing still triggers GO. R keeps its existing runway or Skip Takeoff path. F6 is scoped to the M05 editor code in `Mission05Airshow.cs`.
+
+Batch Play Mode invoked the handlers directly. It reset from the runway, a live pre-GO practice pulse, an active show with a hit, outside time, recovery marker and spent fuel, from FINISH, and from running QA. Consecutive quick retries each produced a single normal GO with no carried-over state. Both settings of Skip Takeoff were exercised with the ordinary restart handler. Focused F6/R keystrokes are part of manual acceptance.
+
+## UX pass regression and manual acceptance
+
+The final isolated Unity 6000.6.10f1 batch run compiled the saved M05 and passed UX01–UX05. The ordinary scripted takeoff lasted 4.70 s. An input pilot took 7.78 s to align and cross GO and finished 93/93 in 38.4343 s with 0/8 and no penalty. F8 stayed at 40.0451 s with the same clean result. A switched W/S/LMB run finished with seven hits in 36.5596 s, yielding 22.5596 s. The deliberate mid-route detour with seven hits recovered and finished at 39.8256 s actual, 1.2000 s outside, and 28.2256 s adjusted. F7 confirmed B1 and −2 s. The local log is `Library/M05-UX-Review/UX-final.log`.
+
+The input pilot and direct handler checks establish technical behavior. Manual acceptance in the focused Game View still covers these scenarios.
+
+1. Disable Skip Takeoff, press W, and fly an angled entry and a correct retry. Check the alignment prompt and a single GO.
+2. Miss an early and a late gate by enough to cross the plane outside the permitted width. Use the screen marker, radar and Tab to return. Check an edge touch during an ordinary turn and fire LMB while the marker is active.
+3. Fire a practice pulse just before GO. Try B1 at cruise and after a short W, judge when it becomes readable, and finish once with 0/8 and again with hits and a penalty. Read the resulting breakdown.
+4. With Mission Cheats enabled, press F6 before GO, during active recovery, after FINISH, and twice in succession. Verify the approach and use R to confirm the normal reset. From a fresh approach, try F7 and F8.
 - **«Закрываем»** accepts the result and records the commit here.
 - **«Пропускаем»** marks the atom `SKIPPED` and advances to the next open one.
 

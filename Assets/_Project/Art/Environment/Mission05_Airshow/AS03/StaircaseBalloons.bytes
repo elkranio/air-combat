@@ -1,23 +1,23 @@
 {
   "version": 1,
   "coordinateSpace": "Unity world X/Y/Z",
-  "layout": "M05 AS08a",
+  "layout": "M05 AS08a / UX03",
   "notes": "Times are reference diagnostics only. For smallYawCorrection, aimFrom/aimTo allow up to 11 degrees of heading correction; estimatedImpactAt assumes the corrected ray. revealAfterGates is the number of ordered gates completed before appearance; zero means GO, not a time or proximity trigger.",
   "targets": [
     {
       "id": "B1",
       "position": {
-        "x": 158.495,
+        "x": 143.629,
         "y": 78,
-        "z": -967.617
+        "z": -965.613
       },
       "aimMode": "reference",
-      "aimFrom": 1.353,
+      "aimFrom": 1.079,
       "fireAt": 1.486,
-      "aimTo": 1.944,
+      "aimTo": 1.952,
       "heading": 95.53,
-      "rangeAtFire": 135.18,
-      "minReferenceClearance": 33.27,
+      "rangeAtFire": 120.18,
+      "minReferenceClearance": 29.16,
       "pilotPositionAtFire": {
         "x": 24.527,
         "y": 78,
@@ -25,7 +25,7 @@
       },
       "revealAfterGates": 1,
       "referenceFireGate": 3,
-      "estimatedImpactAt": 1.8,
+      "estimatedImpactAt": 1.76,
       "nominalYawOffset": 2.15
     },
     {

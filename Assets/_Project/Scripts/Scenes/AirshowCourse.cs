@@ -32,6 +32,7 @@ namespace AirCombat
         private readonly CourseData data;
         private readonly Gate[][] sections;
         private readonly bool waitForStart;
+        private readonly float entryHeadingDot;
         // Only the active gate can advance. A small near miss at that gate
         // is allowed (and still incurs outside time), never a future gate.
         private const float NearMissAllowance = 4f;
@@ -44,12 +45,15 @@ namespace AirCombat
         private Vector3 previous;
         private int next, hits, misses;
         private double elapsed, outsideElapsed, bonusSeconds;
-        private bool disposed;
+        private bool disposed, entryHeadingRejected;
         internal bool Started { get; private set; }
         internal bool Complete => next >= data.gates.Length;
         internal bool Outside { get; private set; }
+        internal bool MissedActiveGate { get; private set; }
         internal float ActualTime => (float)elapsed;
         internal float OutsideSeconds => (float)outsideElapsed;
+        internal float OutsidePenalty => (float)(outsideElapsed * (data.outsideTimeMultiplier - 1f));
+        internal float OutsideTimeMultiplier => data.outsideTimeMultiplier;
         internal float AdjustedTime => Mathf.Max(0f, (float)(elapsed + outsideElapsed * (data.outsideTimeMultiplier - 1f) - bonusSeconds));
         internal bool TryAwardTimeBonus(float seconds)
         {
@@ -72,10 +76,12 @@ namespace AirCombat
 
         internal AirshowCourse(FlightController controller, AirshowRunResult result,
             float halfWidth, float spacing, float edgeTolerance, float outsideTimeMultiplier,
-            Pose? referencePose = null, bool waitForStart = false, bool saveDiagnostics = true)
+            Pose? referencePose = null, bool waitForStart = false, bool saveDiagnostics = true,
+            float entryHeadingTolerance = 85f)
         {
             flight = controller;
             this.waitForStart = waitForStart;
+            entryHeadingDot = Mathf.Cos(Mathf.Clamp(entryHeadingTolerance, 1f, 85f) * Mathf.Deg2Rad);
             halfWidth = Mathf.Clamp(halfWidth, 4f, 35f);
             spacing = Mathf.Clamp(spacing, 12f, 80f);
             edgeTolerance = Mathf.Clamp(edgeTolerance, 0f, 4f);
@@ -156,7 +162,22 @@ namespace AirCombat
             elapsed = outsideElapsed = bonusSeconds = 0;
             Started = !waitForStart;
             Outside = false;
+            MissedActiveGate = false;
+            entryHeadingRejected = false;
             previous = flight.transform.position;
+        }
+
+        internal bool IsEntryHeadingAligned(Vector3 heading)
+        {
+            heading.y = 0f;
+            return Vector3.Dot(heading.normalized, sections[0][0].Forward) >= entryHeadingDot;
+        }
+
+        internal bool TakeEntryHeadingRejection()
+        {
+            bool rejected = entryHeadingRejected;
+            entryHeadingRejected = false;
+            return rejected;
         }
 
         private void OnStep(FlightInput input, float dt)
@@ -165,19 +186,27 @@ namespace AirCombat
             if (!Started)
             {
                 // Entrance is an extra arming plane, not a 94th gate. A
-                // forward crossing inside its finite width starts the clock.
+                // forward, aligned crossing inside its finite width starts the clock.
                 // Accept a step starting exactly on the plane as well (QA and
                 // exact frame-boundary crossings). Wrong-way/remote passes do not arm.
                 var gate = sections[0][0];
                 float a = Vector3.Dot(previous - gate.position, gate.Forward);
                 float b = Vector3.Dot(current - gate.position, gate.Forward);
-                if (dt <= 0f || a > 0f || b <= 0f || b <= a)
+                bool inbound = a <= 0f && b > 0f;
+                bool outbound = a >= 0f && b < 0f;
+                if (dt <= 0f || (!inbound && !outbound))
                 { previous = current; return; }
                 float fraction = Mathf.Clamp01(-a / (b - a));
                 Vector3 crossing = Vector3.Lerp(previous, current, fraction);
                 if (Mathf.Abs(Vector3.Dot(crossing - gate.position, gate.Right)) > EffectiveHalfWidth ||
                     Mathf.Abs(crossing.y - gate.position.y) > 1f || !InsideCorridor(crossing))
                 { previous = current; return; }
+                if (!inbound || !IsEntryHeadingAligned(flight.transform.forward))
+                {
+                    entryHeadingRejected = true;
+                    previous = current;
+                    return;
+                }
                 Started = true;
                 previous = crossing;
                 dt *= 1f - fraction;
@@ -203,10 +232,12 @@ namespace AirCombat
             return false;
         }
 
-        private bool CrossesActiveGate(Vector3 start, Vector3 end, out float fraction, out bool nearMiss)
+        private bool CrossesActiveGate(Vector3 start, Vector3 end, out float fraction, out bool nearMiss,
+            out bool crossedPlane)
         {
             var gate = data.gates[next];
             nearMiss = false;
+            crossedPlane = false;
             Vector3 f = gate.Forward;
             float a = Vector3.Dot(start - gate.position, f);
             float b = Vector3.Dot(end - gate.position, f);
@@ -214,6 +245,7 @@ namespace AirCombat
             // A finite forward crossing; remote or reverse plane crossings
             // cannot consume any gates. Epsilon admits the exact final sample.
             if (a >= 0f || b < -.001f || b <= a) return false;
+            crossedPlane = b >= 0f;
             fraction = Mathf.Clamp01(-a / (b - a));
             Vector3 p = Vector3.Lerp(start, end, fraction);
             float lateral = Mathf.Abs(Vector3.Dot(p - gate.position, gate.Right));
@@ -221,6 +253,28 @@ namespace AirCombat
             // A near miss consumes only this gate. Keep the final gate strict.
             nearMiss = next < data.gates.Length - 1 && lateral <= EffectiveHalfWidth + NearMissAllowance;
             return nearMiss;
+        }
+
+        internal Vector3 RecoveryApproach(float distance)
+        {
+            Gate gate = data.gates[next];
+            float station = gate.distance - distance;
+            Vector3 forward = gate.Forward;
+            for (int i = next; i >= 0; i--)
+            {
+                var section = sections[i];
+                for (int j = section.Length - 1; j > 0; j--)
+                {
+                    Gate a = section[j - 1], b = section[j];
+                    if (station < a.distance) continue;
+                    Vector3 point = Vector3.Lerp(a.position, b.position, Mathf.InverseLerp(a.distance, b.distance, station));
+                    // A tight turn can fold the earlier route behind the gate's exit.
+                    return Vector3.Dot(point - gate.position, forward) <= -15f
+                        ? point : gate.position - forward * distance;
+                }
+            }
+            Gate entry = sections[0][0];
+            return entry.position + entry.Forward * station;
         }
 
         private void Accumulate(Vector3 start, Vector3 end, float seconds)
@@ -243,8 +297,9 @@ namespace AirCombat
             {
                 Vector3 start = Vector3.Lerp(previous, current, (float)i / slices);
                 Vector3 end = Vector3.Lerp(previous, current, (float)(i + 1) / slices);
-                if (!CrossesActiveGate(start, end, out float fraction, out bool nearMiss))
+                if (!CrossesActiveGate(start, end, out float fraction, out bool nearMiss, out bool crossedPlane))
                 {
+                    if (live && crossedPlane) MissedActiveGate = true;
                     Accumulate(start, end, seconds);
                     continue;
                 }
@@ -253,6 +308,7 @@ namespace AirCombat
                 Accumulate(start, crossing, seconds * fraction);
                 if (nearMiss) misses++; else hits++;
                 next++;
+                MissedActiveGate = false;
                 // At most one gate per <=1-unit slice. No chain of expirations
                 // or same-position projections can eat the remaining course.
                 if (!Complete) Accumulate(crossing, end, seconds * (1f - fraction));

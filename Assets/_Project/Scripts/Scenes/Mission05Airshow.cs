@@ -32,18 +32,45 @@ namespace AirCombat
         internal AirshowCourse MapCourse => course;
         internal string MapPhase => phase.ToString().ToUpperInvariant();
         internal string MapBalloonStatus => exhibition?.Status ?? "BALLOONS 0/8";
-        internal Vector3? NavigationTarget => bound && isActiveAndEnabled && phase == Phase.Approach && !course.Started
+        internal string CourseTimeHeadline
+        {
+            get
+            {
+                if (course == null) return "COURSE | 0/93";
+                if (course.Complete) return $"FINISH | RESULT {course.AdjustedTime:F2}s";
+                string warning = course.Outside ? $"  OUT ×{course.OutsideTimeMultiplier:0.##}" : "";
+                return $"COURSE | {course.NextSection}/{course.SectionCount} | ACTUAL {course.ActualTime:F2}s{warning}";
+            }
+        }
+        internal string CourseTimeBreakdown
+        {
+            get
+            {
+                if (course == null) return "";
+                string penalty = $"PENALTY +{course.OutsidePenalty:F2}s (OUT {course.OutsideSeconds:F2}s)";
+                return course.Complete ? $"ACTUAL {course.ActualTime:F2}s | {penalty}" : penalty;
+            }
+        }
+        internal Vector3? ApproachNavigationTarget => bound && isActiveAndEnabled && phase == Phase.Approach && !course.Started
             ? (Vector3?)ApproachPoint : null;
+        internal Vector3? RecoveryNavigationTarget => bound && isActiveAndEnabled && phase == Phase.Show && recovery != Recovery.None
+            ? recoveryTarget : (Vector3?)null;
+        internal Vector3? NavigationTarget => ApproachNavigationTarget ?? RecoveryNavigationTarget;
         [SerializeField] private TextAsset referenceGzip, referenceCommands, balloonLayout;
+        [SerializeField, Range(1f, 85f)] private float entryHeadingTolerance = 15f;
         // Explicit asset dependencies for the shared runtime Shader.Find calls.
         [SerializeField] private Shader[] showShaders;
         private enum Phase { Ready, Takeoff, Approach, Show, Complete, Failed }
+        private enum Recovery { None, Setup, Gate }
         private Phase phase;
+        private Recovery recovery;
+        private Vector3 recoveryTarget;
         private const float Roll = 2.2f, Climb = 2.5f, Pitch = 18f;
         private const float BriefingSeconds = 7f, ApproachNoticeSeconds = 3.5f;
         private const float ApproachSetupDistance = 140f, ApproachSetupRadius = 42f;
+        private const float RecoverySetupDistance = 36f, RecoveryInboundDepth = 14f, RecoveryMissDepth = 5f;
         private bool approachAligned;
-        private float guidanceUntil;
+        private float guidanceUntil, entryRejectionUntil;
         private FlightController flight;
         private Afterburner fuel;
         private PlayerWeaponTrigger weapons;
@@ -65,6 +92,7 @@ namespace AirCombat
         private GUIStyle label;
         private bool bound;
 #if UNITY_EDITOR
+        private const float QuickRetryDistance = 100f;
         private List<AirshowCommand> qaSteps;
         private int qaIndex;
         private double qaCredit;
@@ -150,7 +178,8 @@ namespace AirCombat
             try
             {
                 course = new AirshowCourse(flight, ReadReference(), 12f, 28f, 1.5f, 3f,
-                    new Pose(courseStart.position, courseStart.rotation), waitForStart: true, saveDiagnostics: false);
+                    new Pose(courseStart.position, courseStart.rotation), waitForStart: true, saveDiagnostics: false,
+                    entryHeadingTolerance: entryHeadingTolerance);
                 if (course.SectionCount != 93) throw new InvalidDataException("AS03: expected 93 Staircase gates.");
                 visuals = new AirshowCourseVisuals(transform, course, AirshowCourseStyle.RibbonVector);
                 exhibition = AirshowExhibition.CreateFromJson(transform, flight, course, balloonLayout.text,
@@ -184,7 +213,9 @@ namespace AirCombat
             Restart();
         }
 
-        public void Restart()
+        public void Restart() => ResetAttempt(null);
+
+        private void ResetAttempt(Pose? airborneStart)
         {
             if (!bound) return;
 #if UNITY_EDITOR
@@ -195,6 +226,8 @@ namespace AirCombat
             failure = null;
             phase = Phase.Ready;
             approachAligned = false;
+            recovery = Recovery.None;
+            entryRejectionUntil = 0f;
             guidanceUntil = Time.time + BriefingSeconds;
             flight.enabled = false;
             flight.SetInputSource(null);
@@ -213,8 +246,14 @@ namespace AirCombat
             visuals.Reset(0f);
             exhibition.Restart();
             entry.Reset();
+            if (airborneStart.HasValue)
+            {
+                var pose = airborneStart.Value;
+                flight.transform.SetPositionAndRotation(pose.position, pose.rotation);
+                EnterApproach();
+            }
 #if UNITY_EDITOR
-            if (cheats && cheats.SkipTakeoff)
+            else if (cheats && cheats.SkipTakeoff)
             {
                 takeoff.PlaceAtEnd(flight.CruiseSpeed, Roll, Climb, CruiseAltitude);
                 EnterApproach();
@@ -240,6 +279,7 @@ namespace AirCombat
             // at its real end, never sweep from the runway across the show gate.
             course.Restart();
             phase = Phase.Approach;
+            entryRejectionUntil = 0f;
             if (safety.Begin(flight.transform.position, out Vector3 stop))
             { Fail(stop, "OPERATION AREA ABANDONED", false, true); return; }
             guidanceUntil = Time.time + ApproachNoticeSeconds;
@@ -257,6 +297,11 @@ namespace AirCombat
             // FlightSession.Update already handled R; do not launch or fire on
             // the reset frame, even if W/LMB are pressed simultaneously.
             if (focused && keys != null && keys.rKey.wasPressedThisFrame) return;
+#if UNITY_EDITOR
+            // M05-only debug shortcut. Keep R owned by FlightSession.
+            if (focused && keys != null && keys.f6Key.wasPressedThisFrame && cheats && cheats.isActiveAndEnabled)
+            { QuickRetry(); return; }
+#endif
             float dt = Time.deltaTime;
             if (phase == Phase.Failed || dt <= 0f) return;
 #if UNITY_EDITOR
@@ -300,11 +345,17 @@ namespace AirCombat
                 }
                 else
                 {
+                    if (course.TakeEntryHeadingRejection())
+                        entryRejectionUntil = Time.time + ApproachNoticeSeconds;
                     UpdateApproachNavigation();
                     entry.UpdateApproach(flight.transform.position, flight.transform.forward, dt);
                 }
             }
-            if (phase == Phase.Show) entry.UpdateShow(dt);
+            if (phase == Phase.Show)
+            {
+                UpdateRecoveryNavigation();
+                entry.UpdateShow(dt);
+            }
             visuals.Refresh(Time.unscaledDeltaTime, entry.Reveal);
             if (course.Complete)
             {
@@ -355,6 +406,11 @@ namespace AirCombat
         }
 
 #if UNITY_EDITOR
+        private void QuickRetry()
+        {
+            ResetAttempt(new Pose(courseStart.position - courseStart.forward * QuickRetryDistance, courseStart.rotation));
+        }
+
         // Explicit isolated QA entry, before course start. Never used by W launch
         // or manual approach. Start on the exact reference plane; the first
         // positive flight step must still satisfy the shared entry condition.
@@ -381,7 +437,7 @@ namespace AirCombat
                 qaCredit -= command.duration;
                 flight.StepManual(command.Input, command.duration);
                 if (!CheckSafety()) return;
-                // AS08a: B1 is farther outside the corridor; flight takes about .31 s.
+                // UX03: the B1 pulse takes about .27 s on the reference line.
                 // Fire on the same reference sample and integrate its flight in
                 // the following manual steps, not by an instant score shortcut.
                 bool fire = qaProbe && !qaFired && course.ActualTime >= 1.478f;
@@ -423,9 +479,9 @@ namespace AirCombat
                 Phase.Ready => "AIRSHOW / W TAKE OFF",
                 Phase.Takeoff => "AIRSHOW / TAKEOFF",
                 Phase.Approach => approachNotice ? "APPROACH THE COURSE" : "AIRSHOW / APPROACH",
-                Phase.Show => course.Status,
+                Phase.Show => CourseTimeHeadline,
                 Phase.Failed => failure + " / R RETRY",
-                _ => "AIRSHOW COMPLETE / " + course.Status
+                _ => CourseTimeHeadline
             };
             label.normal.textColor = course.Outside ? new Color(1f, .32f, .25f) : Color.white;
             GUI.Label(new Rect(22f, 16f, 490f, 24f), title, label);
@@ -444,20 +500,23 @@ namespace AirCombat
             if (phase == Phase.Approach)
             {
                 GUI.Label(new Rect(22f, 40f, 490f, 24f), ApproachGuidance(), label);
-                GUI.Label(new Rect(22f, 64f, 490f, 24f), "Time starts at the gate  |  Tab map", label);
+                string entryHelp = Time.time < entryRejectionUntil
+                    ? "ALIGN WITH THE START GATE  |  Tab map"
+                    : "Time starts at the gate  |  Tab map";
+                GUI.Label(new Rect(22f, 64f, 490f, 24f), entryHelp, label);
                 GUI.Label(new Rect(22f, 88f, 490f, 24f), "LMB practice shots  |  No time credit", label);
                 GUI.Label(new Rect(22f, 112f, 490f, 24f), "A/D steer  |  W boost  |  S tight turn  |  Shift precision", label);
                 return;
             }
-            string detail = phase == Phase.Show ? course.Guidance :
-                phase == Phase.Failed ? course.Status : phase == Phase.Complete ? "Exhibition finished — free flight" :
+            string detail = phase == Phase.Show ? ShowGuidance() :
+                phase == Phase.Failed ? CourseTimeHeadline : phase == Phase.Complete ? "Exhibition finished — free flight" :
                 "A/D steer | W boost | S tight | Shift precision";
             GUI.Label(new Rect(22f, 40f, 490f, 24f), detail, label);
-            string balloonStatus = course.Started ? exhibition.Status : "0/93 gates | 0/8 balloons";
+            string balloonStatus = MapBalloonStatus;
             if (phase == Phase.Show && !string.IsNullOrEmpty(exhibition.ShotFeedback))
                 balloonStatus += " | " + exhibition.ShotFeedback;
             GUI.Label(new Rect(22f, 64f, 490f, 24f), balloonStatus, label);
-            GUI.Label(new Rect(22f, 88f, 490f, 24f), $"Actual {course.ActualTime:F2}s | Outside {course.OutsideSeconds:F2}s", label);
+            GUI.Label(new Rect(22f, 88f, 490f, 24f), CourseTimeBreakdown, label);
             string retry = cheats && cheats.SkipTakeoff ? "R retry at takeoff end" : "R retry from runway";
             GUI.Label(new Rect(22f, 112f, 490f, 24f), retry + " | TAB map", label);
         }
@@ -488,7 +547,7 @@ namespace AirCombat
                 return;
             }
             // A pilot already lined up can fly straight in. The setup point is guidance only.
-            if (forward < .9f) return;
+            if (!course.IsEntryHeadingAligned(heading)) return;
             float crossingOffset = Vector3.Dot(fromEntry, courseStart.right) -
                 along * Vector3.Dot(heading, courseStart.right) / forward;
             approachAligned = Mathf.Abs(crossingOffset) <= course.HalfWidth;
@@ -496,10 +555,46 @@ namespace AirCombat
 
         private string ApproachGuidance()
         {
-            Vector3 aim = ApproachPoint - flight.transform.position;
+            string instruction = approachAligned ? "FLY NORTH THROUGH ENTRY" : "LINE UP SOUTH OF ENTRY";
+            return NavigationGuidance(ApproachPoint, instruction);
+        }
+
+        private void UpdateRecoveryNavigation()
+        {
+            if (!course.MissedActiveGate || course.Complete)
+            {
+                recovery = Recovery.None;
+                return;
+            }
+
+            var section = course.Section(course.NextSection);
+            var gate = section[section.Length - 1];
+            float depth = Vector3.Dot(flight.transform.position - gate.position, gate.Forward);
+            // The plane miss is latched by the course. Wait until the aircraft
+            // is clearly past it, and use separate thresholds for the return.
+            if (depth >= RecoveryMissDepth && (recovery != Recovery.None || course.Outside))
+                recovery = Recovery.Setup;
+            else if (recovery == Recovery.Setup && depth <= -RecoveryInboundDepth)
+                recovery = Recovery.Gate;
+
+            if (recovery == Recovery.Setup) recoveryTarget = course.RecoveryApproach(RecoverySetupDistance);
+            else if (recovery == Recovery.Gate) recoveryTarget = gate.position;
+        }
+
+        private string ShowGuidance()
+        {
+            if (recovery == Recovery.None) return course.Guidance;
+            string instruction = recovery == Recovery.Setup
+                ? $"SET UP FOR GATE {course.NextSection + 1}"
+                : $"REJOIN GATE {course.NextSection + 1}";
+            return NavigationGuidance(recoveryTarget, instruction);
+        }
+
+        private string NavigationGuidance(Vector3 target, string instruction)
+        {
+            Vector3 aim = target - flight.transform.position;
             aim.y = 0f;
             float angle = Vector3.SignedAngle(flight.transform.forward, aim, Vector3.up);
-            string instruction = approachAligned ? "FLY NORTH THROUGH ENTRY" : "LINE UP SOUTH OF ENTRY";
             string bearing = angle < -5f ? $"LEFT {Mathf.Abs(angle):F0}°" : angle > 5f ? $"RIGHT {angle:F0}°" : "AHEAD";
             return $"{instruction}  |  {aim.magnitude:F0}u  |  {bearing}";
         }

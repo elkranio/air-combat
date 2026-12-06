@@ -357,12 +357,27 @@ namespace AirCombat
                 if (course.Started && !course.Complete)
                 {
                     var section = course.Section(course.NextSection);
-                    Vector2 uv = map.WorldToUV(section[section.Length - 1].position);
+                    Vector3 gate = section[section.Length - 1].position;
+                    Vector3? recovery = show.RecoveryNavigationTarget;
+                    Vector2 uv = map.WorldToUV(gate);
                     if (Inside(uv))
                     {
                         Vector2 p = Point(rect, uv);
-                        Diamond(p, 7f, Gold);
-                        Text(new Rect(p.x+10,p.y-20,110,20), "NEXT GATE",12,Gold,true);
+                        bool rejoin = recovery.HasValue && recovery.Value == gate;
+                        Color ink = rejoin ? TargetMarkerHud.NavigationInk : Gold;
+                        Diamond(p, 7f, ink);
+                        Text(new Rect(p.x+10,p.y-20,110,20), rejoin ? "REJOIN GATE" : "NEXT GATE",12,ink,true);
+                    }
+                    if (recovery.HasValue && recovery.Value != gate)
+                    {
+                        Vector2 setup = map.WorldToUV(recovery.Value);
+                        if (Inside(setup))
+                        {
+                            Vector2 p = Point(rect, setup);
+                            Color ink = TargetMarkerHud.NavigationInk;
+                            Diamond(p, 6f, ink);
+                            Text(new Rect(p.x-120,p.y-10,110,20), "LINE UP HERE",12,ink,true,TextAnchor.MiddleRight);
+                        }
                     }
                 }
                 var last = course.Section(course.SectionCount - 1);
@@ -377,7 +392,7 @@ namespace AirCombat
             if (show.MapStart && Inside(map.WorldToUV(show.MapStart.position)))
             {
                 Vector2 p = Point(rect, show.MapStart);
-                Vector3? target = show.NavigationTarget;
+                Vector3? target = show.ApproachNavigationTarget;
                 bool entryIsTarget = target.HasValue && target.Value == show.MapStart.position;
                 Color entryInk = entryIsTarget ? TargetMarkerHud.NavigationInk : Gold;
                 if (target.HasValue && !entryIsTarget)
@@ -623,12 +638,11 @@ namespace AirCombat
             {
                 Solid(rect,new Color(.075f,.115f,.13f));
                 float left=rect.x+20, top=rect.y+15, width=rect.width-40;
-                var course = show.MapCourse;
                 Text(new Rect(left,top,width,30),"M05 / COASTAL AIRSHOW",20,Ink,true);
                 Text(new Rect(left,top+48,width,25),"STAIRCASE / " + show.MapPhase,16,Cyan,true);
-                Text(new Rect(left,top+82,width,25),course?.Status ?? "COURSE / 0/93",14,Ink);
+                Text(new Rect(left,top+82,width,25),show.CourseTimeHeadline,14,Ink);
                 Text(new Rect(left,top+112,width,25),show.MapBalloonStatus,14,Gold);
-                Text(new Rect(left,top+142,width,25),$"Actual {course?.ActualTime ?? 0f:F2}s / Outside {course?.OutsideSeconds ?? 0f:F2}s",14,Muted);
+                Text(new Rect(left,top+142,width,25),show.CourseTimeBreakdown,14,Muted);
                 Solid(new Rect(left,top+183,width,1),new Color(.23f,.34f,.35f));
                 Legend(left,top+209,Cyan,"Player / airfield / course");
                 Legend(left,top+244,Gold,"Show entry / next gate");

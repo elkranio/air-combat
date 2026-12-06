@@ -60,7 +60,7 @@ namespace AirCombat
         private const float InflateStartScale = .12f, InflatePeakScale = 1.08f;
         private float weaponTime, pulseTravel;
         private Vector3 pulseOrigin, pulseDirection;
-        private bool pulseActive, pulseCanScore, balloonsHidden;
+        private bool pulseActive, pulseCanScore, balloonsHidden, scoringStarted;
 
         public string HudName => "SHOW PULSE";
 
@@ -92,7 +92,7 @@ namespace AirCombat
             get
             {
                 if (usePulse)
-                    return $"BALLOONS {hits}/{targets.Length} | -{hits * bonus:F1}s" + (course.Complete ? " | FINISH" : "");
+                    return $"BALLOONS {hits}/{targets.Length} | BONUS −{hits * bonus:F1}s";
                 float remaining = Mathf.Max(0f, nextShotAt - course.ActualTime);
                 string rail = course.Complete ? "FINISH" : remaining > 0f ? $"RELOAD {remaining:F1}s" : "READY";
                 string recent = course.ActualTime < feedbackUntil ? " | " + feedback : "";
@@ -279,7 +279,7 @@ namespace AirCombat
             aim.enabled = beam.enabled = false;
             confetti.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
             weaponTime = pulseTravel = 0f;
-            pulseActive = pulseCanScore = balloonsHidden = false;
+            pulseActive = pulseCanScore = balloonsHidden = scoringStarted = false;
             if (pulseTrail) pulseTrail.enabled = false;
             if (speaker) speaker.Stop();
         }
@@ -392,6 +392,16 @@ namespace AirCombat
                 MissionPause.IsTacticalMapPausedFor(flight.gameObject.scene)) return;
             if (!root.activeSelf) root.SetActive(true);
             weaponTime += dt;
+            if (course.Started && !scoringStarted)
+            {
+                scoringStarted = true;
+                // GO starts a fresh scoring weapon cycle, even if a practice
+                // pulse was launched on the approach just before this step.
+                pulseActive = pulseCanScore = false;
+                pulseTravel = 0f;
+                nextShotAt = feedbackUntil = 0f;
+                feedback = "";
+            }
             if (course.Complete && !balloonsHidden)
             {
                 balloonsHidden = true;

@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**M05 UX pass.** UX01–UX05 passed isolated Unity Play Mode checks. GO requires an inbound crossing within ±15°. Missed gates get a shared screen/radar/Tab approach marker with a nominal 36-unit setup distance. B1 moved 15 units closer and GO resets the practice pulse and cooldown. The HUD and Tab show actual time in flight and the adjusted result at FINISH. Editor F6 with Mission Cheats enabled resets to aligned cruise 100 units before the gate. R, F7 and F8 passed. Manual acceptance remains open. [M05 polish plan](Docs/MISSION_05_POLISH.md)
+
 **SERVICE02 — assisted docking / REVIEW.** User accepted Atlas V1 as Good Enough; defer visual polish. Run `Air Combat > Sandbox > Atlas Docking (SERVICE02)` once to bind the existing AtlasSandbox. Moving Atlas at 45 u/s, ordered approach and .5 s alignment, predicted safe climb with fast/late pass rejection, automatic bay entry, belly release and handover at Y78. R resets via shared FlightSession; no real loadout change or M05 integration. [SERVICE02](Docs/SERVICE02.md). Airshow review/AS09 remains deferred.
 
 **M05 polish — Ribbon Vector restored.** Manual review found the AS06a style hard to read in turns. Unity verified the restored Ribbon Vector, the AS05b approach and GO cue, and the 93/93 reference run. Further visual polish is deferred. [M05 polish plan](Docs/MISSION_05_POLISH.md).

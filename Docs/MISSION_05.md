@@ -12,13 +12,20 @@ A genuinely peaceful public display for civilian morale, on a protected coast. P
 
 | Next | Deliverable |
 | --- | --- |
-| AS08b / AS09 | Review ordered-progress balloon appearance, then verify the full noncombat cycle. AS08a placement accepted. See [polish plan](MISSION_05_POLISH.md). Do not change global flight tuning. |
+| M05 UX / AS09 | Review the UX01–UX05 changes in a manual noncombat pass. The named checks and results are in the [polish plan](MISSION_05_POLISH.md). |
 | Later isolated studies | Expanded map/boundary/Tab phase; airborne service platform assisted docking/drop and loadout switch; modular assault carrier/elevator and staged launches; small escort ship and finite combat encounters. Order can be refined after show acceptance. |
 | Integration | Extend the saved M05 scene and phased controller with combat, outcome/retry, dialogue and final art. No premature full mission or boss simulation. |
 
 ## AS07 — exhibition weapon
 
 M05 uses a display pulse (temporary name SHOW PULSE), not the lab hitscan. The fixed-direction projectile travels at 400 units/s, with 135 range, 36 sight, 5.5 balloon radius, 2 s cooldown and -2 s per valid in-course hit. It can fire after takeoff and after FINISH without affecting the frozen score. The shared CombatHUD primary slot reads the exhibition's actual readiness through IWeaponHudStatus, with RMB EMPTY as in the single-primary combat setup; no combat input adapter is enabled. The lab remains unchanged. User accepted the effect and moved on to AS08a; full regression checks remain in AS09. See [polish plan](MISSION_05_POLISH.md).
+
+## UX01–UX05 — current play controls
+
+- Approach from the south and cross the entry within ±15° of its direction. After a rejected crossing, follow the approach marker back for another pass.
+- When a gate is missed, follow the recovery marker to the inbound side and then through the active gate. Tab shows the same target. OUT ×3 still indicates the outside-time rate.
+- GO clears any practice pulse and cooldown. The HUD highlights actual time in flight and the adjusted result after FINISH, with the penalty and balloon bonus shown separately.
+- F6 in the editor with Mission Cheats enabled begins a fresh attempt at cruise 100 units before entry. R uses the normal retry path. F7 and F8 remain editor QA controls. [Technical checks and manual acceptance](MISSION_05_POLISH.md)
 
 ## AS08a — M05 balloon placement
 
