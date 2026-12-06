@@ -11,6 +11,7 @@ namespace AirCombat
         [SerializeField] private Text weaponLabel;
         [SerializeField] private Image cooldownFill;
         private PlayerWeaponTrigger loadout;
+        private IWeaponHudStatus externalPrimary;
         private string lastName;
         private RectTransform secondaryRoot, statusBar;
         private Text secondaryLabel, ammoLabel;
@@ -19,20 +20,37 @@ namespace AirCombat
         private static readonly Color ReadyColor = new Color(.58f, .92f, .75f, 1f);
         private static readonly Color ReloadColor = new Color(1f, .73f, .30f, 1f);
 
-        public void Bind(PlayerWeaponTrigger source)
+        public void Bind(PlayerWeaponTrigger source) => SetSources(source, null);
+
+        // A mission-owned primary can expose the normal instruments without
+        // enabling the combat trigger or registering a second input adapter.
+        internal void BindPrimaryStatus(IWeaponHudStatus source) => SetSources(null, source);
+
+        private void SetSources(PlayerWeaponTrigger source, IWeaponHudStatus primary)
         {
             loadout = source;
+            externalPrimary = primary;
             lastName = null;
-            gameObject.SetActive(source != null);
-            if (source != null && source.UsesDualSlots) BuildDualLayout();
+            bool active = source != null || primary != null;
+            gameObject.SetActive(active);
+            if (active && (primary != null || source.UsesDualSlots)) BuildDualLayout();
+            if (secondaryRoot != null) secondaryRoot.gameObject.SetActive(active);
         }
 
         private void LateUpdate()
         {
-            if (loadout != null && loadout.UsesDualSlots)
+            if (externalPrimary != null || (loadout != null && loadout.UsesDualSlots))
             {
                 BuildDualLayout();
-                if (dualLayout) DrawDual();
+                if (dualLayout) DrawDual(externalPrimary ?? loadout.PrimaryHudStatus,
+                    loadout != null ? loadout.SecondaryHudStatus : null);
+                return;
+            }
+            // Also support switching a previously built two-slot HUD back
+            // to a single ordinary weapon without constructing another row.
+            if (dualLayout && loadout != null)
+            {
+                DrawDual(loadout.SelectedHudStatus, null);
                 return;
             }
             var current = loadout != null ? loadout.SelectedHudStatus : null;
@@ -122,15 +140,13 @@ namespace AirCombat
             rect.offsetMin = rect.offsetMax = Vector2.zero;
         }
 
-        private void DrawDual()
+        private void DrawDual(IWeaponHudStatus primary, IWeaponHudStatus secondary)
         {
             var canvasRect = statusBar.parent as RectTransform;
             float width = canvasRect != null ? Mathf.Min(760f, canvasRect.rect.width) : 760f;
             if (width <= 0f) width = 760f;
             statusBar.sizeDelta = new Vector2(width, 50f);
             float now = Time.time;
-            var primary = loadout.PrimaryHudStatus;
-            var secondary = loadout.SecondaryHudStatus;
             weaponLabel.text = "LMB  " + (primary != null ? primary.HudName : "EMPTY");
             float primaryReady = primary != null ? Mathf.Clamp01(primary.Readiness01(now)) : 0f;
             PaintFill(cooldownFill, primaryReady, primaryReady >= .999f ? ReadyColor : ReloadColor);

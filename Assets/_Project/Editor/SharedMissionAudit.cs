@@ -104,6 +104,36 @@ namespace AirCombat
                     Check(maps[0].AutoBakeMap, "Auto Bake Map disabled (may be intentional).");
                     Check(MissionAutoMap.TryResolve(scene, out var ground, out var runway, out _) && ground != null && (runway != null || MissionAutoMap.IsM04(scene)), "Unresolved map inputs.");
                 }
+                var shows = Find<Mission05Airshow>();
+                if (shows.Length != 0)
+                {
+                    Check(shows.Length == 1, "Expected one M05 lifecycle owner.");
+                    Check(Find<Camera>().Length == 1 && Find<AudioListener>().Length == 1 &&
+                        Find<ArcadeCameraFollow>().Length == 1, "M05: expected one shared camera/listener/follow.");
+                    if (shows.Length == 1 && session.Length == 1 && hud.Length == 1 &&
+                        player.Length == 1 && cameras.Length == 1)
+                    {
+                        var showData = new SerializedObject(shows[0]);
+                        var sessionData = new SerializedObject(session[0]);
+                        Check(shows[0].gameObject == session[0].gameObject &&
+                            showData.FindProperty("hud").objectReferenceValue == hud[0] &&
+                            sessionData.FindProperty("combatHud").objectReferenceValue == hud[0],
+                            "M05: encounter and session must share the same HUD.");
+                        Check(sessionData.FindProperty("player").objectReferenceValue == player[0].GetComponent<JetAssembly>() &&
+                            sessionData.FindProperty("cameraRig").objectReferenceValue == cameras[0],
+                            "M05: invalid shared player/camera binding.");
+                        Check(!sessionData.FindProperty("showCombatWeapons").boolValue,
+                            "M05: combat weapon HUD must be off during the exhibition.");
+                        if (maps.Length == 1)
+                        {
+                            Check(maps[0].gameObject == session[0].gameObject &&
+                                new SerializedObject(maps[0]).FindProperty("player").objectReferenceValue == player[0].transform,
+                                "M05: invalid shared tactical map binding.");
+                            Check(maps[0].GeographyData != null && maps[0].GeographyData.Geography != null &&
+                                maps[0].GeographyData.HasBakedTerrainSection, "M05: missing baked map/terrain data.");
+                        }
+                    }
+                }
                 if (cameras.Length == 1)
                 {
                     var follow = cameras[0].GetComponent<ArcadeCameraFollow>();

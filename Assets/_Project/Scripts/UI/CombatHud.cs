@@ -17,6 +17,11 @@ namespace AirCombat
 
         public TargetMarkerHud Marker => targetMarker;
 
+        internal void BindPrimaryWeaponStatus(IWeaponHudStatus source)
+        {
+            if (weaponDisplay != null) weaponDisplay.BindPrimaryStatus(source);
+        }
+
         internal void BindNavigationTarget(System.Func<Vector3?> target)
         {
             if (targetMarker != null) targetMarker.BindNavigationTarget(target, showOnScreen: true);

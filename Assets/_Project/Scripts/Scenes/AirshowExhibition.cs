@@ -8,7 +8,7 @@ namespace AirCombat
 {
     // AIRSHOW06B: an isolated fictional balloon-popping prop, not an equipped
     // combat weapon. Owns only the show targets, visuals and time credit.
-    internal sealed class AirshowExhibition : IDisposable
+    internal sealed class AirshowExhibition : IDisposable, IWeaponHudStatus
     {
         [Serializable]
         private sealed class Layout
@@ -57,6 +57,20 @@ namespace AirCombat
         private Vector3 pulseOrigin, pulseDirection;
         private bool pulseActive, pulseCanScore, balloonsHidden;
 
+        public string HudName => "SHOW PULSE";
+
+        // The exhibition owns the clock and the actual shot gate. The HUD
+        // samples that state; Time.time must not advance this cooldown.
+        public float Readiness01(float now)
+        {
+            if (disposed || !usePulse || !flight || !flight.isActiveAndEnabled ||
+                !aim || !aim.enabled) return 0f;
+            if (!pulseActive && weaponTime >= nextShotAt) return 1f;
+            return Mathf.Min(.998f, Mathf.Clamp01(1f - (nextShotAt - weaponTime) / cooldown));
+        }
+
+        internal string ShotFeedback => weaponTime < feedbackUntil ? feedback : "";
+
         internal string WeaponStatus
         {
             get
@@ -64,7 +78,7 @@ namespace AirCombat
                 float remaining = Mathf.Max(0f, nextShotAt - weaponTime);
                 string ready = remaining > 0f ? $"RELOAD {remaining:F1}s" : pulseActive ? "IN FLIGHT" : "READY";
                 string recent = pulseActive ? " | PULSE" : weaponTime < feedbackUntil ? " | " + feedback : "";
-                return $"GAUSS [LMB] | {ready}{recent}";
+                return $"{HudName} [LMB] | {ready}{recent}";
             }
         }
 
@@ -434,7 +448,7 @@ namespace AirCombat
                 float phase = 2f * Mathf.PI * (startHz * t + .5f * (endHz - startHz) * t * u);
                 samples[i] = envelope * (.53f * Mathf.Sin(phase) + .13f * Mathf.Sin(phase * 2f) + .18f * Mathf.Sin(phase * .5f));
             }
-            var clip = AudioClip.Create(impact ? "Airshow balloon pop" : "Airshow gauss pulse", samples.Length, 1, sampleRate, false);
+            var clip = AudioClip.Create(impact ? "Airshow balloon pop" : "Airshow pulse", samples.Length, 1, sampleRate, false);
             clip.SetData(samples, 0);
             return clip;
         }

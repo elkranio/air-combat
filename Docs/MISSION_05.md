@@ -7,14 +7,18 @@
 A genuinely peaceful public display for civilian morale, on a protected coast. Precision flying and balloon shooting share one adjusted time: actual time, accelerated outside the corridor, minus balloon credits. One Trident girl challenges the player to beat her record (optional binary result, no medals). The show continues whatever the result. Aim for 30–45 s of dense linked maneuvers; boost should offer useful time savings with a fuel tradeoff, without requiring new flight axes. Record holder, threshold and final tuning are undecided.
 
 - **Accepted:** AIRSHOW01–03 lab, AIRSHOW05 Staircase (03), AIRSHOW06A/FIX spatial progress, x3 outside time/red feedback. Five reference candidates and results remain useful; see [Codex report](AIRSHOW05.md). AIRSHOW06B exhibition is implemented; explicit combined manual balance verification remains pending.
-- **Visual:** virtual corridor is the preferred direction. Keep the next few sections only, fade passed sections, red on outside. Ribbon Vector (07C) is a provisional favorite from screenshot comparison, not a final decision. Beacons also liked by user. Retain all seven modes until tested in motion over scenery.
+- **Visual:** Ribbon Vector (07C) accepted as Good Enough in M05 after the airborne-style experiment. Keep the next few sections only, fade passed sections, red on outside. Preserve the lab comparison modes.
 - **AS01 accepted:** [reusable grandstand and animated instanced crowd](AIRSHOW_STAND01.md) good enough from local screenshot. Performance of several stands not yet measured. Defer art and crowd-reaction polish.
 
 | Next | Deliverable |
 | --- | --- |
-| AIRSHOW06C | Playtest combined Staircase/balloons; tune visual choice, speed incentives, fuel, sight/cooldown and one character record. Do not change global flight tuning. |
+| AS08a / AS08b / AS09 | After shared LMB HUD review, adjust balloon positions, stage their appearance, then verify the full noncombat cycle. See [polish plan](MISSION_05_POLISH.md). Do not change global flight tuning. |
 | Later isolated studies | Expanded map/boundary/Tab phase; airborne service platform assisted docking/drop and loadout switch; modular assault carrier/elevator and staged launches; small escort ship and finite combat encounters. Order can be refined after show acceptance. |
 | Integration | Extend the saved M05 scene and phased controller with combat, outcome/retry, dialogue and final art. No premature full mission or boss simulation. |
+
+## AS07 — exhibition weapon
+
+M05 uses a display pulse (temporary name SHOW PULSE), not the lab hitscan. The fixed-direction projectile travels at 400 units/s, with 135 range, 36 sight, 5.5 balloon radius, 2 s cooldown and -2 s per valid in-course hit. It can fire after takeoff and after FINISH without affecting the frozen score. The shared CombatHUD primary slot reads the exhibition's actual readiness through IWeaponHudStatus, with RMB EMPTY as in the single-primary combat setup; no combat input adapter is enabled. The lab remains unchanged. User accepted the effect; final shared HUD review and regression checks are pending. See [polish plan](MISSION_05_POLISH.md).
 
 ## AS04 — shared mission systems / Tab map
 

@@ -179,6 +179,7 @@ namespace AirCombat
                 hud.BindOperationBoundary(boundary);
                 TerrainCollisionWarning.Create(hud.transform, flight, view);
                 hud.BindNavigationTarget(() => NavigationTarget);
+                hud.BindPrimaryWeaponStatus(exhibition);
             }
             Restart();
         }
@@ -415,7 +416,7 @@ namespace AirCombat
             bool briefing = phase == Phase.Ready && Time.time < guidanceUntil;
             bool approachNotice = phase == Phase.Approach && Time.time < guidanceUntil;
             float height = phase == Phase.Approach ? 128f : briefing ? 104f :
-                phase == Phase.Ready || phase == Phase.Takeoff ? 56f : phase == Phase.Failed ? 128f : 152f;
+                phase == Phase.Ready || phase == Phase.Takeoff ? 56f : 128f;
             GUI.Box(new Rect(12f, 12f, 510f, height), GUIContent.none);
             string title = phase switch
             {
@@ -435,7 +436,7 @@ namespace AirCombat
                 {
                     GUI.Label(new Rect(22f, 40f, 490f, 24f), "Follow the cyan marker after takeoff.", label);
                     GUI.Label(new Rect(22f, 64f, 490f, 24f), "Enter from the south and fly through the gates.", label);
-                    GUI.Label(new Rect(22f, 88f, 490f, 24f), "LMB gauss after takeoff  |  Tab map", label);
+                    GUI.Label(new Rect(22f, 88f, 490f, 24f), "LMB show pulse after takeoff  |  Tab map", label);
                 }
                 else GUI.Label(new Rect(22f, 40f, 490f, 24f), "A/D steer  |  Tab map", label);
                 return;
@@ -444,7 +445,7 @@ namespace AirCombat
             {
                 GUI.Label(new Rect(22f, 40f, 490f, 24f), ApproachGuidance(), label);
                 GUI.Label(new Rect(22f, 64f, 490f, 24f), "Time starts at the gate  |  Tab map", label);
-                GUI.Label(new Rect(22f, 88f, 490f, 24f), exhibition.WeaponStatus + " | PRACTICE", label);
+                GUI.Label(new Rect(22f, 88f, 490f, 24f), "LMB practice shots  |  No time credit", label);
                 GUI.Label(new Rect(22f, 112f, 490f, 24f), "A/D steer  |  W boost  |  S tight turn  |  Shift precision", label);
                 return;
             }
@@ -452,16 +453,13 @@ namespace AirCombat
                 phase == Phase.Failed ? course.Status : phase == Phase.Complete ? "Exhibition finished — free flight" :
                 "A/D steer | W boost | S tight | Shift precision";
             GUI.Label(new Rect(22f, 40f, 490f, 24f), detail, label);
-            GUI.Label(new Rect(22f, 64f, 490f, 24f), course.Started ? exhibition.Status : "0/93 gates | 0/8 balloons", label);
+            string balloonStatus = course.Started ? exhibition.Status : "0/93 gates | 0/8 balloons";
+            if (phase == Phase.Show && !string.IsNullOrEmpty(exhibition.ShotFeedback))
+                balloonStatus += " | " + exhibition.ShotFeedback;
+            GUI.Label(new Rect(22f, 64f, 490f, 24f), balloonStatus, label);
             GUI.Label(new Rect(22f, 88f, 490f, 24f), $"Actual {course.ActualTime:F2}s | Outside {course.OutsideSeconds:F2}s", label);
             string retry = cheats && cheats.SkipTakeoff ? "R retry at takeoff end" : "R retry from runway";
-            if (phase == Phase.Failed)
-                GUI.Label(new Rect(22f, 112f, 490f, 24f), retry + " | TAB map", label);
-            else
-            {
-                GUI.Label(new Rect(22f, 112f, 490f, 24f), exhibition.WeaponStatus, label);
-                GUI.Label(new Rect(22f, 136f, 490f, 24f), retry + " | TAB map", label);
-            }
+            GUI.Label(new Rect(22f, 112f, 490f, 24f), retry + " | TAB map", label);
         }
 
         private Vector3 ApproachSetup => courseStart.position - courseStart.forward * ApproachSetupDistance;
@@ -524,7 +522,11 @@ namespace AirCombat
 
         private void OnDestroy()
         {
-            if (hud) hud.BindNavigationTarget(null);
+            if (hud)
+            {
+                hud.BindNavigationTarget(null);
+                hud.BindPrimaryWeaponStatus(null);
+            }
             boundary?.Dispose();
 #if UNITY_EDITOR
             StopQa();
