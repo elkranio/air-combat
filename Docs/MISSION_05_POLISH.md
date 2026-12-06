@@ -6,7 +6,7 @@ Bring the existing coastal airshow to a playable, understandable Good Enough sta
 | --- | --- | --- |
 | AS05a — Navigation and briefing | ACCEPTED | A first-time player knows where to fly and which side to approach from after either normal or skipped takeoff. |
 | AS05b — Visual approach and reveal | ACCEPTED | Light chevrons, a gradual reveal and a brief GO cue make the handoff into the course clear. A missed entry remains recoverable. |
-| AS06a — Airborne course style | REVIEW | Thin boundaries and directional cues read over land and sea. Retain the existing styles for comparison. Gate mechanics stay as authored. |
+| AS06a — Airborne course style | SKIPPED | Manual review found the holographic boundaries hard to read in turns. Retain the accepted Ribbon Vector for this pass. |
 | AS06b — Complex turns | PENDING | The player can read the direction and shape of steep turns, including the 270° turn. Verify AS06a first and add a general solution only if needed. |
 | AS07a — Exhibition weapon availability | PENDING | Aim, ready status and LMB work from flight handover through free flight after finish. Only in-course shots affect results. Keep current hitscan and effects. |
 | AS07b — Exhibition projectile | PENDING | A visible 400 units/s projectile with swept hits, current range, 2 s cooldown and −2 s credit feels responsive. Verify pause, retry and frozen result. |
@@ -45,8 +45,6 @@ The user passed the manual review. Implementation is in `50ab729`.
 
 ## AS06a
 
-M05 defaults to Holographic: thin translucent rails with a dark fringe, raised centerline chevrons, and small highlighted ticks at the active gate. The open center leaves the environment visible. Future and passed sections use the existing preview fades, and outside-corridor feedback still turns red. F12 in Unity Play Mode compares Holographic with Ribbon Vector at the same progress and visual fade. The selected style survives R in the current Play Mode session. AirshowSandbox keeps its existing comparison modes.
+The user found the holographic boundaries too hard to read in turns and chose Ribbon Vector as Good Enough for M05. The experiment is preserved in Git (`b0397bd`). The saved M05 again uses Ribbon Vector for the approach reveal and show. AirshowSandbox keeps its existing comparison modes. Further visual polish is deferred.
 
-Unity Play Mode verified style switching without a change in timing, progress, pose or preview opacity, checked red feedback outside the corridor and completed Staircase 93/93 in 40.0451 s with zero penalty. The AS05b approach and GO checks passed again. AirshowSandbox output matched the baseline byte-for-byte. The visual review included the coast and a temporary water backdrop in the isolated QA copy.
-
-Manual review: open M05, press Play, and use W to launch or F8 to run the reference in the Editor. Compare both styles with F12 while the corridor is visible. Check whether the rail contrast, centerline direction and distinction between active and preview sections hold up in motion.
+Unity Play Mode confirmed Ribbon Vector, the staged reveal, GO and a 93/93 reference run with zero penalty. The restored runtime and shader files match the accepted AS05b revision.

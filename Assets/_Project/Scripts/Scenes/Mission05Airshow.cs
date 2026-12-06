@@ -152,7 +152,7 @@ namespace AirCombat
                 course = new AirshowCourse(flight, ReadReference(), 12f, 28f, 1.5f, 3f,
                     new Pose(courseStart.position, courseStart.rotation), waitForStart: true, saveDiagnostics: false);
                 if (course.SectionCount != 93) throw new InvalidDataException("AS03: expected 93 Staircase gates.");
-                visuals = new AirshowCourseVisuals(transform, course, AirshowCourseStyle.Holographic);
+                visuals = new AirshowCourseVisuals(transform, course, AirshowCourseStyle.RibbonVector);
                 exhibition = AirshowExhibition.CreateFromJson(transform, flight, course, balloonLayout.text,
                     courseStart.position.y, 5.5f, 36f, 135f, 2f, 2f);
                 entry = new AirshowEntryPresentation(transform, courseStart, course.EffectiveHalfWidth);
@@ -258,7 +258,6 @@ namespace AirCombat
             float dt = Time.deltaTime;
             if (phase == Phase.Failed || dt <= 0f) return;
 #if UNITY_EDITOR
-            if (focused && keys != null && keys.f12Key.wasPressedThisFrame) ToggleCourseStyle();
             // Skip Takeoff enters Approach directly; keep both isolated QA
             // shortcuts accessible before the real start gate has been crossed.
             if (qaSteps == null && (phase == Phase.Ready || (phase == Phase.Approach && !course.Started)) &&
@@ -351,13 +350,6 @@ namespace AirCombat
         }
 
 #if UNITY_EDITOR
-        private void ToggleCourseStyle()
-        {
-            AirshowCourseStyle style = visuals.Style == AirshowCourseStyle.Holographic
-                ? AirshowCourseStyle.RibbonVector : AirshowCourseStyle.Holographic;
-            visuals.SetStyle(style, entry.Reveal);
-        }
-
         // Explicit isolated QA entry, before course start. Never used by W launch
         // or manual approach. Start on the exact reference plane; the first
         // positive flight step must still satisfy the shared entry condition.
@@ -455,12 +447,7 @@ namespace AirCombat
             GUI.Label(new Rect(22f, 64f, 490f, 24f), course.Started ? exhibition.Status : "0/93 gates | 0/8 balloons | LMB after entry", label);
             GUI.Label(new Rect(22f, 88f, 490f, 24f), $"Actual {course.ActualTime:F2}s | Outside {course.OutsideSeconds:F2}s", label);
             string retry = cheats && cheats.SkipTakeoff ? "R retry at takeoff end" : "R retry from runway";
-            string controls = retry + " | TAB map";
-#if UNITY_EDITOR
-            if (phase == Phase.Show) controls += visuals.Style == AirshowCourseStyle.Holographic
-                ? " | F12 Holographic" : " | F12 Ribbon Vector";
-#endif
-            GUI.Label(new Rect(22f, 112f, 490f, 24f), controls, label);
+            GUI.Label(new Rect(22f, 112f, 490f, 24f), retry + " | TAB map", label);
         }
 
         private Vector3 ApproachSetup => courseStart.position - courseStart.forward * ApproachSetupDistance;

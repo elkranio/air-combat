@@ -4,7 +4,7 @@
 
 ## Resume here
 
-**M05 polish — AS06a REVIEW.** Holographic rails and raised center chevrons are the default in M05. F12 compares with Ribbon Vector during Play Mode. Unity verified pose, score and fades during switching, red outside feedback, the 93/93 reference replay and the AS05b approach. Await manual acceptance. [M05 polish plan](Docs/MISSION_05_POLISH.md).
+**M05 polish — Ribbon Vector restored.** Manual review found the AS06a style hard to read in turns. Unity verified the restored Ribbon Vector, the AS05b approach and GO cue, and the 93/93 reference run. Further visual polish is deferred. [M05 polish plan](Docs/MISSION_05_POLISH.md).
 
 **AS04 shared mission systems:** the saved M05 scene already has the shared HUD, flight safety, enabled MissionCheats and the baked coastal Tab map. `AirCombat.Mission05AirshowLifecycleAuthoring.BindShared` is available for rebinding the existing scene. [M05](Docs/MISSION_05.md).
 

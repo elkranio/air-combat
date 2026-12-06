@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 
 namespace AirCombat
 {
-    internal enum AirshowCourseStyle { Original, Ribbon, Beacons, Energy, Aviation, RibbonLite, RibbonVector, Holographic }
+    internal enum AirshowCourseStyle { Original, Ribbon, Beacons, Energy, Aviation, RibbonLite, RibbonVector }
 
     // Reads the course's shared samples and status. Mesh/line lifetime and fades
     // belong to the view and cannot advance gates or change the clock.
@@ -39,8 +39,6 @@ namespace AirCombat
         private bool lastOutside;
         private float lastReveal;
 
-        internal AirshowCourseStyle Style => style;
-
         internal AirshowCourseVisuals(Transform owner, AirshowCourse course, AirshowCourseStyle style)
         {
             this.course = course;
@@ -73,24 +71,15 @@ namespace AirCombat
             SetStyle(style);
         }
 
-        internal void SetStyle(AirshowCourseStyle value, float reveal = 1f)
+        internal void SetStyle(AirshowCourseStyle value)
         {
-            bool useRibbon = UsesRibbonSurface(value);
-            bool keepPreview = useRibbon && UsesRibbonSurface(style) && lastNext >= 0;
+            bool useRibbon = value == AirshowCourseStyle.RibbonLite || value == AirshowCourseStyle.RibbonVector;
             if (useRibbon && ribbonLite == null)
                 ribbonLite = new AirshowRibbonLiteView(root.transform, course);
-            ribbonLite?.SetStyle(useRibbon, value);
+            ribbonLite?.SetVisible(useRibbon, value == AirshowCourseStyle.RibbonVector);
             style = value;
             original.SetActive(style == AirshowCourseStyle.Original);
-            if (keepPreview)
-            {
-                // Rebuild the glyphs while preserving each live section's fade for A/B.
-                foreach (var section in sections)
-                    if (section.index >= 0) builder.Build(section.mesh, course, section.index, style);
-                Refresh(0f, reveal);
-                return;
-            }
-            Reset(reveal);
+            Reset();
         }
 
         internal void Reset(float reveal = 1f)
@@ -118,7 +107,7 @@ namespace AirCombat
             else
             {
                 int end = Mathf.Min(course.SectionCount, next + PreviewCount);
-                bool useRibbon = UsesRibbonSurface(style);
+                bool useRibbon = style == AirshowCourseStyle.RibbonLite || style == AirshowCourseStyle.RibbonVector;
                 if (useRibbon) ribbonLite.BeginFrame(next, end);
                 if (next != lastNext)
                 {
@@ -157,10 +146,6 @@ namespace AirCombat
             lastOutside = course.Outside;
             lastReveal = reveal;
         }
-
-        private static bool UsesRibbonSurface(AirshowCourseStyle value) =>
-            value == AirshowCourseStyle.RibbonLite || value == AirshowCourseStyle.RibbonVector ||
-            value == AirshowCourseStyle.Holographic;
 
         private static float PreviewOpacity(int offset) => 1f - .15f * offset;
 

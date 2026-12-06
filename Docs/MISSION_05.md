@@ -41,7 +41,6 @@ Normal play: W on the runway starts the shared 2.2 s roll / 2.5 s climb to Y78. 
 
 QA in Editor Play Mode:
 
-- F12 compares the AS06a Holographic preview with Ribbon Vector at the current flight position and show progress.
 - W, wait through climb, approach the entrance from south, deliberately pass outside its width or in reverse, verify time remains zero. Turn back, cross forward, verify clock starts. Fly the course and try LMB. R during takeoff, approach, show and after finish; verify clean time, 0/93, 0/8, full fuel and runway pose.
 - R then F8 from Ready: isolated editor-only airborne QA, explicitly not the normal launch path. Replays committed commands with the real flight controller fixed steps, starts on the entrance plane, first positive step arms the course. No auto shooting. Expected 93/93, about 40.0451 s, outside 0, 0/8; result stable while flight continues. R returns to runway.
 - R then F7 from Ready: same isolated replay, fire ordinary exhibition shot at B1's reference aim time (1.478 s), log the result, release to manual at about 1.8 s. Expect 1/8 and -2 s credit; steer away from the active corridor until the HUD shows OUT x3 and outside time accrues, then turn back to the current gate. Verify no skipping, repeat R and confirm all eight targets restored. This is a separate shot/penalty QA scenario, not an automatic completion claim.
