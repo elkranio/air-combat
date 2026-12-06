@@ -6,7 +6,6 @@ using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
 
 namespace AirCombat
 {
@@ -62,8 +61,7 @@ namespace AirCombat
         private AirshowCourse course;
         private AirshowCourseVisuals visuals;
         private AirshowExhibition exhibition;
-        private GameObject entry;
-        private Material entryMaterial;
+        private AirshowEntryPresentation entry;
         private GUIStyle label;
         private bool bound;
 #if UNITY_EDITOR
@@ -157,7 +155,7 @@ namespace AirCombat
                 visuals = new AirshowCourseVisuals(transform, course, AirshowCourseStyle.RibbonVector);
                 exhibition = AirshowExhibition.CreateFromJson(transform, flight, course, balloonLayout.text,
                     courseStart.position.y, 5.5f, 36f, 135f, 2f, 2f);
-                BuildEntry();
+                entry = new AirshowEntryPresentation(transform, courseStart, course.EffectiveHalfWidth);
                 boundary = new MissionBoundaryGuard(transform, operationBounds, 250f, 100f);
                 safety = new MissionFlightSafety(boundary);
                 bound = true;
@@ -211,9 +209,9 @@ namespace AirCombat
             if (health) health.ResetHealth();
             takeoff.ResetTimer();
             course.Restart();
-            visuals.Reset();
+            visuals.Reset(0f);
             exhibition.Restart();
-            entry.SetActive(false);
+            entry.Reset();
 #if UNITY_EDITOR
             if (cheats && cheats.SkipTakeoff)
             {
@@ -245,7 +243,7 @@ namespace AirCombat
             { Fail(stop, "OPERATION AREA ABANDONED", false, true); return; }
             guidanceUntil = Time.time + ApproachNoticeSeconds;
             UpdateApproachNavigation();
-            entry.SetActive(true);
+            entry.UpdateApproach(flight.transform.position, flight.transform.forward, 0f);
             flight.enabled = true;
         }
 
@@ -291,12 +289,17 @@ namespace AirCombat
                 if (course.Started)
                 {
                     phase = Phase.Show;
-                    entry.SetActive(false);
+                    entry.BeginShow();
                     Debug.Log($"AS03: start crossed; course clock {course.ActualTime:F3}s (post-crossing fraction only).", this);
                 }
-                else UpdateApproachNavigation();
+                else
+                {
+                    UpdateApproachNavigation();
+                    entry.UpdateApproach(flight.transform.position, flight.transform.forward, dt);
+                }
             }
-            visuals.Refresh(Time.unscaledDeltaTime);
+            if (phase == Phase.Show) entry.UpdateShow(dt);
+            visuals.Refresh(Time.unscaledDeltaTime, entry.Reveal);
             var mouse = Mouse.current;
             exhibition.Tick(!wasQa && phase == Phase.Show && focused && mouse != null && mouse.leftButton.wasPressedThisFrame);
             if (course.Complete)
@@ -332,7 +335,9 @@ namespace AirCombat
             flight.enabled = false; weapons.enabled = false;
             fuel.Tick(false, 0f);
             if (flames) flames.SetManeuverFlames(false);
-            boundary.Clear(); entry.SetActive(false);
+            boundary.Clear();
+            entry.Reset();
+            visuals.Reset(0f);
             if (terrain)
             {
                 if (health.IsAlive) health.ApplyDamage(stop, health.Hp);
@@ -395,37 +400,10 @@ namespace AirCombat
         }
 #endif
 
-        private void BuildEntry()
-        {
-            var shader = Shader.Find("AirCombat/SandboxEffect");
-            if (!shader) throw new InvalidOperationException("AS03: missing entry shader.");
-            entryMaterial = new Material(shader) { name = "M05 / entry marker" };
-            entry = new GameObject("M05 / start gate");
-            entry.transform.SetParent(transform, false);
-            Vector3 p = courseStart.position, f = courseStart.forward, r = courseStart.right;
-            float width = course.EffectiveHalfWidth;
-            Line("Entrance", p - r * width, p + r * width);
-            Line("Left arrow", p - f * 15f - r * 5f, p - f * 4f);
-            Line("Right arrow", p - f * 15f + r * 5f, p - f * 4f);
-            entry.SetActive(false);
-        }
-
-        private void Line(string name, Vector3 a, Vector3 b)
-        {
-            var obj = new GameObject(name, typeof(LineRenderer));
-            obj.transform.SetParent(entry.transform, false);
-            var line = obj.GetComponent<LineRenderer>();
-            line.sharedMaterial = entryMaterial;
-            line.useWorldSpace = true; line.positionCount = 2;
-            line.SetPosition(0, a); line.SetPosition(1, b);
-            line.widthMultiplier = 1.3f;
-            line.startColor = line.endColor = new Color(1f, .73f, .17f, 1f);
-            line.shadowCastingMode = ShadowCastingMode.Off; line.receiveShadows = false;
-        }
-
         private void OnGUI()
         {
             if (!bound || Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            entry.DrawGo();
             if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = Color.white } };
             bool briefing = phase == Phase.Ready && Time.time < guidanceUntil;
             bool approachNotice = phase == Phase.Approach && Time.time < guidanceUntil;
@@ -519,14 +497,14 @@ namespace AirCombat
             exhibition?.Dispose(); exhibition = null;
             visuals?.Dispose(); visuals = null;
             course?.Dispose(); course = null;
-            if (entry) { entry.SetActive(false); Destroy(entry); }
-            if (entryMaterial) Destroy(entryMaterial);
+            entry?.Dispose(); entry = null;
         }
 
         private void OnDisable()
         {
             MissionPause.Release(this);
             boundary?.Clear();
+            entry?.Reset();
         }
 
         private void OnDestroy()

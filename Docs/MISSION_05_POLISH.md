@@ -5,7 +5,7 @@ Bring the existing coastal airshow to a playable, understandable Good Enough sta
 | Atom | Status | Manual acceptance |
 | --- | --- | --- |
 | AS05a — Navigation and briefing | ACCEPTED | A first-time player knows where to fly and which side to approach from after either normal or skipped takeoff. |
-| AS05b — Visual approach and reveal | PENDING | Light chevrons, a gradual reveal and a brief GO cue make the handoff into the course clear. A missed entry remains recoverable. |
+| AS05b — Visual approach and reveal | REVIEW | Light chevrons, a gradual reveal and a brief GO cue make the handoff into the course clear. A missed entry remains recoverable. |
 | AS06a — Airborne course style | PENDING | Thin boundaries and directional cues read over land and sea. Retain the existing styles for comparison. Gate mechanics stay as authored. |
 | AS06b — Complex turns | PENDING | The player can read the direction and shape of steep turns, including the 270° turn. Verify AS06a first and add a general solution only if needed. |
 | AS07a — Exhibition weapon availability | PENDING | Aim, ready status and LMB work from flight handover through free flight after finish. Only in-course shots affect results. Keep current hitscan and effects. |
@@ -29,6 +29,14 @@ The briefing lasts 7 s on the runway and the approach notification lasts 3.5 s a
 
 Unity Play Mode on 2026-12-06 verified both takeoff paths, cue timers, the shared screen/radar target and marker geometry, both Tab-map states and pause/resume, a missed pass, a direct entry, and retry. The M05 reference completed 93/93 in 40.0451 s with zero outside time. AirshowSandbox reference output matched the baseline byte-for-byte. The automated test called the production launch and map methods because the batch Game view has no keyboard focus.
 
-Manual review: open the saved M05 scene and press Play. The scene currently has Skip Takeoff enabled. Check the cyan marker in flight and on Tab, pass the entry on the wrong side and verify it leads you back south. Disable Skip Takeoff on the player instance for a separate check of the runway briefing and W launch.
+Manual review: open the saved M05 scene and press Play. Check the cyan marker in flight and on Tab, pass the entry on the wrong side and verify it leads you back south. Use the player instance's Skip Takeoff option to compare the airborne start with the runway briefing and W launch.
 
 The user passed the manual review. Implementation is in `2f0de11`.
+
+## AS05b
+
+Six translucent inbound chevrons lead to the gold start line. The Ribbon Vector preview stays hidden away from the inbound zone, then fades in from the first section toward the next sections as the aircraft approaches. A missed or reverse crossing does not arm the show. The preview fades out and returns on a fresh inbound pass. The existing directed crossing starts the clock, clears the chevrons and plays a 0.26 s rising chime with a 0.72 s GO notice. Tab pauses the cue and R clears it.
+
+Unity Play Mode verified normal and skipped handover, hidden and staged preview, off-center and reverse crossings, recovery, GO and audio playback, Tab pause/resume, and retry. The full M05 reference completed 93/93 in 40.0451 s with zero outside time. AirshowSandbox reference output matched the baseline byte-for-byte.
+
+Manual review: open M05 and fly the inbound line from the south. Check the chevrons, how the preview appears ahead, and the GO cue at the line. Miss once and turn back for a second approach. The saved scene starts on the runway.

@@ -37,6 +37,7 @@ namespace AirCombat
         private AirshowCourseStyle style;
         private int lastNext = -1;
         private bool lastOutside;
+        private float lastReveal;
 
         internal AirshowCourseVisuals(Transform owner, AirshowCourse course, AirshowCourseStyle style)
         {
@@ -81,16 +82,16 @@ namespace AirCombat
             Reset();
         }
 
-        internal void Reset()
+        internal void Reset(float reveal = 1f)
         {
             lastNext = -1;
             foreach (var section in sections) Hide(section);
-            Refresh(0f);
+            Refresh(0f, reveal);
         }
 
-        internal void Refresh(float dt)
+        internal void Refresh(float dt, float reveal = 1f)
         {
-            if (course.Complete)
+            if (course.Complete || reveal <= 0f)
             {
                 if (root.activeSelf) root.SetActive(false);
                 return;
@@ -100,7 +101,8 @@ namespace AirCombat
             if (style == AirshowCourseStyle.Original)
             {
                 if (next != lastNext) UpdateOriginal(next);
-                if (next != lastNext || lastOutside != course.Outside) ColorOriginal();
+                if (next != lastNext || lastOutside != course.Outside || lastReveal != reveal)
+                    ColorOriginal(reveal);
             }
             else
             {
@@ -130,8 +132,9 @@ namespace AirCombat
                     // at most .16s, and only its immediate predecessor can linger.
                     section.opacity = Mathf.MoveTowards(section.opacity, target, dt / (offset < 0 ? .16f : .30f));
                     if (offset < 0 && section.opacity <= 0f) { Hide(section); continue; }
-                    if (useRibbon) ribbonLite.SetOpacity(section.index, section.opacity);
-                    properties.SetFloat(Opacity, section.opacity);
+                    float opacity = section.opacity * RevealSection(reveal, offset);
+                    if (useRibbon) ribbonLite.SetOpacity(section.index, opacity);
+                    properties.SetFloat(Opacity, opacity);
                     properties.SetFloat(ActiveGate, offset == 0 ? 1f : 0f);
                     properties.SetFloat(Outside, course.Outside ? 1f : 0f);
                     properties.SetFloat(Energy, style == AirshowCourseStyle.Energy ? 1f : 0f);
@@ -141,9 +144,17 @@ namespace AirCombat
             }
             lastNext = next;
             lastOutside = course.Outside;
+            lastReveal = reveal;
         }
 
         private static float PreviewOpacity(int offset) => 1f - .15f * offset;
+
+        private static float RevealSection(float reveal, int offset)
+        {
+            // The first section starts immediately; more distant sections join in order.
+            float delay = .14f * Mathf.Max(0, offset);
+            return Mathf.SmoothStep(0f, 1f, (reveal - delay) / .42f);
+        }
 
         private static void Hide(SectionView section)
         {
@@ -197,14 +208,20 @@ namespace AirCombat
             right.SetPositions(rightPoints.ToArray());
         }
 
-        private void ColorOriginal()
+        private void ColorOriginal(float reveal)
         {
             Color active = course.Outside ? new Color(1f, .18f, .12f, 1f) : new Color(1f, .73f, .17f, 1f);
             Color upcoming = course.Outside ? new Color(1f, .22f, .16f, .55f) : new Color(.2f, .9f, 1f, .65f);
             for (int i = 0; i < markers.Length; i++)
-                markers[i].startColor = markers[i].endColor = i == 0 ? active : upcoming;
-            left.startColor = left.endColor = right.startColor = right.endColor = course.Outside
+            {
+                Color ink = i == 0 ? active : upcoming;
+                ink.a *= RevealSection(reveal, i);
+                markers[i].startColor = markers[i].endColor = ink;
+            }
+            Color rail = course.Outside
                 ? new Color(1f, .16f, .1f, .8f) : new Color(.2f, .9f, 1f, .42f);
+            rail.a *= reveal;
+            left.startColor = left.endColor = right.startColor = right.endColor = rail;
         }
 
         public void Dispose()
