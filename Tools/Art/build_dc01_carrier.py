@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DC01 V4 + DC02c stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
+"""DC01 V4 + DC02d stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
 Outputs deterministic native mesh source; no Blender or external asset dependency.
 """
 import json, math
@@ -309,30 +309,61 @@ aux.box(-49.7,-30,6.7,3.2,29.31,29.9,'Dark')
 for z in [11,18]:
     aux.box(-50,z,7,4.7,24.4,26.2,'HullDark','Equipment')
     aux.box(-50,z,5.7,1.1,26.2,26.8,'HullDark')
-# DC02c: compact fictional deck props. Fixed foundation follows the hull;
+# DC02d: compact fictional deck props. Fixed foundation follows the hull;
 # only the upper visual assembly is yawed. One square launcher pod with 4 cells.
 def disc(x,z,r,n=16):
     return [(x+r*math.cos(2*math.pi*i/n),z+r*math.sin(2*math.pi*i/n)) for i in range(n)]
 
-def cell_recess(p,x,z,w,l,y_top,depth,lip=.34):
-    # Raised armor frame around a recessed launch cell.
-    p.loft([(y_top,chamfer(x,z,w,l,.35)),(y_top+.34,chamfer(x,z,w,l,.35)),(y_top+.68,chamfer(x,z,w-.45,l-.45,.28))],['Armor','Hull'],'Panel','HullDark')
-    p.box(x,z,w-1.0,l-1.0,y_top-.85,y_top+.05,'Dark','DeckRecess')
-    p.box(x,z,w-1.55,l-1.55,y_top-.55,y_top-.1,'DeckRecess')
+def visual_inset(p,x,z):
+    # Shallow, solid-bottomed decorative panel; no modeled internals.
+    outer=rect(x,z,2.50,2.05)
+    inner=rect(x,z,2.04,1.59)
+    for i in range(4):
+        j=(i+1)%4
+        a,b=outer[i],outer[j]; c,d=inner[j],inner[i]
+        p.quad((a[0],6.25,a[1]),(d[0],5.92,d[1]),
+               (c[0],5.92,c[1]),(b[0],6.25,b[1]),'Armor')
+    p.cap(inner,5.92,'Dark')
+
+
+def pod_roof(p):
+    # Build the visible skin around the four decorative insets instead of
+    # placing solid capped shapes over an already capped roof.
+    rings=[(2.75,chamfer(0,-.3,8.6,8.4,.85)),
+           (5.0,chamfer(0,-.3,8.6,8.4,.85)),
+           (6.25,chamfer(0,.45,7.6,7.2,.68))]
+    for (y0,r0),(y1,r1),ink in zip(rings,rings[1:],['HullDark','Hull']):
+        for i in range(8):
+            j=(i+1)%8
+            a,b=r0[i],r0[j]; c,d=r1[j],r1[i]
+            p.quad((a[0],y0,a[1]),(d[0],y1,d[1]),
+                   (c[0],y1,c[1]),(b[0],y0,b[1]),ink)
+    p.cap(rings[0][1],rings[0][0],'HullDark',False)
+    outer=rings[-1][1]
+    # Match the outer octagon to a rectangular panel with coincident corner
+    # vertices. Degenerate corner triangles are skipped by Part.tri.
+    inner=chamfer(0,-.10,6.4,4.7,0)
+    for i in range(8):
+        j=(i+1)%8
+        a,b=outer[i],outer[j]; c,d=inner[j],inner[i]
+        p.quad((a[0],6.25,a[1]),(d[0],6.25,d[1]),
+               (c[0],6.25,c[1]),(b[0],6.25,b[1]),'DeckRaised')
+    xs=[-3.2,-2.85,-.35,.35,2.85,3.2]
+    zs=[-2.45,-2.20,-.15,.15,2.20,2.25]
+    for i,(x0,x1) in enumerate(zip(xs,xs[1:])):
+        for j,(z0,z1) in enumerate(zip(zs,zs[1:])):
+            if i in (1,3) and j in (1,3):
+                visual_inset(p,(x0+x1)/2,(z0+z1)/2)
+            else:
+                p.cap(rect((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0),6.25,'DeckRaised')
 
 def launcher_shell(p):
     # Turntable / lower body
     p.loft([(1.35,disc(0,0,5.2)),(2.0,disc(0,0,5.2)),(2.75,disc(0,0,4.7))],['Dark','Hull'],'Panel','HullDark')
     # Main square pod with a slightly directional roof.
-    p.loft([(2.75,chamfer(0,-.3,8.6,8.4,.85)),(5.0,chamfer(0,-.3,8.6,8.4,.85)),(6.25,chamfer(0,.45,7.6,7.2,.68))],['HullDark','Hull'],'DeckRaised','HullDark')
+    pod_roof(p)
     # Front cheek / chin to give the pod a readable forward face.
     p.loft([(3.2,chamfer(0,-3.45,6.5,1.85,.42)),(5.9,chamfer(0,-3.55,6.0,1.55,.35))],['HullDark'],'Panel','HullDark')
-    # Broad top plate where the four launch cells sit.
-    p.paint(chamfer(0,.95,6.7,5.7,.45),6.28,'DeckRaised')
-    # 2x2 launch cells.
-    for cz in [-.55,2.1]:
-        for cx in [-1.85,1.85]:
-            cell_recess(p,cx,cz,2.35,2.2,6.28,.85)
     # Small rear equipment blister for asymmetry.
     p.loft([(5.0,chamfer(0,3.3,3.6,1.9,.35)),(6.4,chamfer(0,3.35,3.2,1.6,.28))],['Armor'],'Panel','HullDark')
     # Offset sensor package on the port-rear quarter.
