@@ -22,6 +22,7 @@ Baseline `475633021d5b1882193fb006ca5e29993e181fd2` on `master`, working tree cl
 | ARCH01G | VERIFIED | `ARCH01G record regression and continuation` | All 19 Play Mode cases passed and Windows Player built with 0 errors |
 | ARCH01D02 | VERIFIED | `ARCH01D02 retire destroyed hit feedback targets` | External removal dropped four/five stale registrations to zero; normal damage/wreck/retry and all 19 cases passed |
 | ARCH01P01 | VERIFIED | `ARCH01P01 centralize Atlas flight handback` | Matched normal release, interruption in both scenes and mission-owned failure |
+| ARCH01G02 | VERIFIED | `ARCH01G02 record resumed regression` | 20 Play Mode cases and Windows Player build from `b58bbdd` |
 
 On resumption, read this file and HANDOFF, check `git status` and the commits since the last verified atom, and sync relevant changes to the isolated copy. Use `git log --oneline --grep='^ARCH'` to resolve commit subjects in this table.
 
@@ -118,7 +119,16 @@ The local `ArchDamageProbe.cs` beside `ArchSmoke.cs` ran three damage/kill/retry
 
 `P1-before.log` and `P1-after.log` pass all 19 Unity Play Mode cases. Added full ordinary capture/release checks plus mid-climb interruption in M05 and AtlasSandbox at the same positions, altitude 78 and cruise speed 70. After M05 failed in assisted climb, disabling Atlas left the aircraft in place with flight still disabled. The authored approach, ordinary takeoff, F6/F7/F8, Atlas map annotation, repeat docking and turn rejection still pass. No serialized files in the atom.
 
+### ARCH01G02 · Regression after the visual work
+
+The expanded Unity Play Mode suite passed 20 cases in `Library/ARCH01/G02-resumed-coverage.log`. `ArchLifecycleProbe.cs` in the disposable editor harness extends M02 and M04 coverage and adds OperationsSandbox:
+
+- M02 moved all six convoy slots, removed one Picket, and advanced the surviving slot without compacting the convoy. C1 and C2 dispatched at 49 s and 124 s. Both cargo kills reported optional success. Retry retired the old cargo sites and restored the convoy.
+- M04 dispatched the longest route first at 90 s. Killing a tank turned back its visible runner and disabled the target hitbox. The other tanks escaped. Retry restored all tanks and reset the runner state. Station F3 and diagnostic GUI remain manual.
+- OperationsSandbox launched the pair 2.500 s apart, paused and resumed damage presentation and sent the damaged aircraft to the repair bay. The other parked. Reset cleared both FX registrations. Keyboard focus and visual appearance remain manual.
+- The Windows Player build included the two enabled scenes, M01 and CombatSandbox. It completed with zero errors and 30 reported warnings in `G02-player.log`. The warnings are repeated build diagnostics for existing editor-only fields and the deprecated crowd drawing overload. No warning points at `CombatHitFeedback` or `AtlasDocking`. The executable was built and packaged. The 20 scenarios ran in the editor.
+
 ### Remaining queue
 
-1. **DISCOVERED.** Extend the runtime coverage of M04 station/diagnostics, M02 cargo/convoy and OperationsSandbox before attempting design changes.
-2. **DEFERRED.** Keep JDAM allocation work gated on profiling. Check render-profile ownership and installer preconditions before touching authoring or serialized links.
+1. **F02 · DISCOVERED.** Jackal validates its existing prefab and clamps the authored count, JDAM binds the three existing target assets and requires terrain, and Viper can create a missing projectile prefab and its art assets. All three save mode and their own bindings into CombatSandbox. Their exact serialized diffs and failure paths still need disposable editor runs before sharing the scene-authoring code.
+2. **DEFERRED.** Profile JDAM contact queries before changing allocation behavior. Establish render-profile ownership across additive scenes and variant packaging before modifying serialized links. Keep manual diagnostics and full sortie coverage separate from the batch probes.
