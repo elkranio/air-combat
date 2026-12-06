@@ -18,6 +18,7 @@ namespace AirCombat
         private const string ArtRoot = Root+"Art/Environment/DC11_Carriers";
         private const string PrefabA = Root+"Prefabs/Environment/DC11_A_NavalCarrier.prefab";
         private const string PrefabB = Root+"Prefabs/Environment/DC11_B_AssaultCarrier.prefab";
+        private const string PrefabA2 = Root+"Prefabs/Environment/DC11_A2_NavalCarrierRefined.prefab";
         private const string Baseline = Root+"Prefabs/Environment/DC01_Carrier.prefab";
         private const string VtolPath = Root+"Prefabs/Aircraft/DC07_B_Harrier.prefab";
         private const string GameCamera = Root+"Prefabs/Camera/ArcadeCameraRig.prefab";
@@ -55,6 +56,49 @@ namespace AirCombat
             Bake(naval,ArtRoot+"/A_Naval",PrefabA,shader);
             Bake(assault,ArtRoot+"/B_Assault",PrefabB,shader);
             AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("Air Combat/Sandbox/DC11b Bake and Install A2")]
+        public static void BakeRefinedFromMenu()
+        {
+            if (!EditorApplication.isPlayingOrWillChangePlaymode &&
+                EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) BakeRefinedAndInstall();
+        }
+
+        public static void BakeRefinedAndInstall()
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (!shader) throw new InvalidOperationException("DC11b: URP Lit is unavailable.");
+            var refined = DC11RefinedGeometry.Build(Require<GameObject>(Baseline));
+            Bake(refined, ArtRoot+"/A2_Refined", PrefabA2, shader);
+            var lamp = Require<Material>(ArtRoot+"/A2_Refined/Lamp.mat");
+            lamp.EnableKeyword("_EMISSION");
+            lamp.SetColor("_EmissionColor", new Color(.22f,.58f,.52f));
+            EditorUtility.SetDirty(lamp);
+            AssetDatabase.SaveAssets();
+
+            var scene = SceneManager.GetActiveScene();
+            if (scene.path != ScenePath) scene = EditorSceneManager.OpenScene(ScenePath);
+            var comparison = scene.GetRootGameObjects().Select(root => root.GetComponent<CarrierComparisonSandbox>()).Single(root => root);
+            var serialized = new SerializedObject(comparison);
+            var carriers = serialized.FindProperty("carriers");
+            if (carriers.arraySize == 4)
+            {
+                var installed = (Transform)carriers.GetArrayElementAtIndex(3).objectReferenceValue;
+                if (!installed || PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(installed) != PrefabA2)
+                    throw new InvalidOperationException("DC11b: fourth comparison slot is occupied.");
+                return;
+            }
+            if (carriers.arraySize != 3)
+                throw new InvalidOperationException("DC11b: comparison must contain the original three models.");
+            var naval = (Transform)carriers.GetArrayElementAtIndex(1).objectReferenceValue;
+            if (!naval) throw new InvalidOperationException("DC11b: original Naval Carrier is missing.");
+            var model = PlaceCarrier(PrefabA2, 3, scene, naval.rotation);
+            carriers.arraySize = 4;
+            carriers.GetArrayElementAtIndex(3).objectReferenceValue = model;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new IOException("DC11b comparison scene save failed.");
         }
 
         private static void Bake(DC11Geometry source,string folder,string prefab,Shader shader)
@@ -161,11 +205,11 @@ namespace AirCombat
             if(!EditorSceneManager.SaveScene(scene,ScenePath)) throw new IOException("DC11 comparison scene save failed.");
         }
 
-        private static Transform PlaceCarrier(string path,int index,Scene scene)
+        private static Transform PlaceCarrier(string path,int index,Scene scene,Quaternion? authoredRotation=null)
         {
             var model=(GameObject)PrefabUtility.InstantiatePrefab(Require<GameObject>(path),scene);
             // Same oblique yaw as the accepted flight preview, used in every shot.
-            model.transform.localRotation=Quaternion.Euler(0,20,0);
+            model.transform.rotation=authoredRotation ?? Quaternion.Euler(0,20,0);
             PrefabUtility.RecordPrefabInstancePropertyModifications(model.transform);
             var lift=model.transform.Find("GroupLift");
             var vtol=Require<GameObject>(VtolPath);

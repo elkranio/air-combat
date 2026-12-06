@@ -4,7 +4,7 @@
 
 ## Resume here
 
-**DC11 carrier alternatives / VISUAL REVIEW (2026-12-07).** Naval Carrier (A) and Dominion Assault Carrier (B) are baked as separate prefabs. In Unity open Air Combat → Sandbox → DC11 Carrier Comparison and enter Play Mode. Use 1/2/3 for Baseline/A/B, V for camera, C for lift close-up, F6 for lift and R for reset. Automated Play Mode verified all three lifts and six accepted Harrier VTOLs on each. Keep DC01 as Baseline pending user selection. [Art direction and six comparisons](Docs/DC11_CARRIER_ART_DIRECTION.md).
+**DC11b Naval Carrier Refined / VISUAL REVIEW (2026-12-07).** User selected A’s design direction. A2 adds the rotated six-cover bank at the stern, aft service block, detailed six-bay lift, port gallery and revised bridge. In Air Combat → Sandbox → DC11 Carrier Comparison, use 1/2/3/4 for Baseline/A/B/A2, V for views, C for lift close-up, F6 for lift and R for reset. The saved 74° ship yaw is preserved. Automated Unity Play Mode verified all four lifts and six accepted Harrier VTOLs on each. Keep DC01 as Baseline pending A2 approval. [DC11b and eight comparison sheets](Docs/DC01.md#dc11b--naval-carrier-refined-a2--visual-review) · [Original DC11 comparison](Docs/DC11_CARRIER_ART_DIRECTION.md).
 
 **ARCH01 / paused for visual work (2026-12-07).** Baseline `4756330`, verified refactoring revision `830bb4f`. Eight refactoring atoms are committed. ARCH01G passed 19 Play Mode cases and built Windows Player with 0 errors. Resume after the visual task by checking the intervening changes and running the affected baseline. Next investigation is D02, the lifetime of health registrations and wrecks in CombatHitFeedback. [Audit and continuation](Docs/ARCH01_CODE_QUALITY.md)
 

@@ -6,7 +6,7 @@ namespace AirCombat
     [DisallowMultipleComponent]
     public sealed class CarrierComparisonSandbox : MonoBehaviour
     {
-        internal enum View { Game, Top, Bow, Stern, Profile, Lift }
+        internal enum View { Game, Top, Bow, Stern, Profile, Lift, Detail }
 
         private const float LiftDuration = 2.2f;
 
@@ -14,12 +14,14 @@ namespace AirCombat
         [SerializeField] private Camera comparisonCamera;
         [SerializeField] private GameObject lynxReference;
 
-        private readonly Transform[] lifts = new Transform[3];
-        private readonly Vector3[] upper = new Vector3[3], lower = new Vector3[3];
-        private readonly float[] travel = new float[3];
-        private readonly bool[] raised = new bool[3];
-        private static readonly string[] Names = { "DC01 Baseline", "A / Naval Carrier", "B / Dominion Assault Carrier" };
-        private static readonly string[] Views = { "Game camera", "Top", "Bow quarter", "Stern quarter", "Profile", "Lift close-up" };
+        private Transform[] lifts;
+        private Vector3[] upper, lower;
+        private float[] travel;
+        private bool[] raised;
+        private static readonly string[] Names =
+            { "DC01 Baseline", "A / Naval Carrier", "B / Dominion Assault Carrier", "A2 / Naval Carrier Refined" };
+        private static readonly string[] Views =
+            { "Game camera", "Top", "Bow quarter", "Stern quarter", "Profile", "Lift close-up", "Deck close-up" };
         private int active;
         private View view;
         private bool ready;
@@ -37,16 +39,22 @@ namespace AirCombat
 
         private void Start()
         {
-            if (!comparisonCamera || carriers == null || carriers.Length != Names.Length)
+            if (!comparisonCamera || carriers == null || carriers.Length < 3 || carriers.Length > Names.Length)
             {
-                Debug.LogError("DC11 comparison requires three carriers and one camera.", this);
+                Debug.LogError("DC11 comparison requires three or four carriers and one camera.", this);
                 enabled = false;
                 return;
             }
+            lifts = new Transform[carriers.Length];
+            upper = new Vector3[carriers.Length];
+            lower = new Vector3[carriers.Length];
+            travel = new float[carriers.Length];
+            raised = new bool[carriers.Length];
             for (int i = 0; i < carriers.Length; i++)
             {
-                lifts[i] = carriers[i].Find("GroupLift");
-                var marker = carriers[i].Find("LiftLower");
+                var carrier = carriers[i];
+                lifts[i] = carrier ? carrier.Find("GroupLift") : null;
+                var marker = carrier ? carrier.Find("LiftLower") : null;
                 if (!lifts[i] || !marker || marker.parent != lifts[i].parent)
                 {
                     Debug.LogError($"DC11 comparison cannot find the lift for {Names[i]}.", this);
@@ -71,6 +79,7 @@ namespace AirCombat
                 if (keys.digit1Key.wasPressedThisFrame) Select(0);
                 else if (keys.digit2Key.wasPressedThisFrame) Select(1);
                 else if (keys.digit3Key.wasPressedThisFrame) Select(2);
+                else if (keys.digit4Key.wasPressedThisFrame && carriers.Length == 4) Select(3);
                 if (keys.vKey.wasPressedThisFrame) SetView((View)(((int)view + 1) % Views.Length));
                 if (keys.cKey.wasPressedThisFrame) SetView(view == View.Lift ? View.Game : View.Lift);
                 if (keys.f6Key.wasPressedThisFrame) ToggleLift();
@@ -106,10 +115,11 @@ namespace AirCombat
         {
             view = next;
             if (lynxReference) lynxReference.SetActive(view == View.Game);
-            CameraPose(comparisonCamera, view);
+            float authoredYaw = carriers[0].eulerAngles.y;
+            CameraPose(comparisonCamera, view, authoredYaw - 20f);
         }
 
-        internal static void CameraPose(Camera camera, View view)
+        internal static void CameraPose(Camera camera, View view, float yawOffset = 0f)
         {
             Vector3 focus;
             float pitch, yaw, size;
@@ -120,7 +130,13 @@ namespace AirCombat
                 case View.Stern:   pitch=29; yaw=59;  size=108; focus=new Vector3(0,21,0); break;
                 case View.Profile: pitch=11; yaw=110; size=109; focus=new Vector3(0,20,0); break;
                 case View.Lift:    pitch=61; yaw=32;  size=45;  focus=new Vector3(0,22,0); break;
+                case View.Detail:  pitch=40; yaw=50;  size=77;  focus=new Vector3(-5,25,-40); break;
                 default:           pitch=50; yaw=0;   size=80;  focus=new Vector3(0,43,-21); break;
+            }
+            if (view != View.Game)
+            {
+                yaw += yawOffset;
+                focus = Quaternion.AngleAxis(yawOffset, Vector3.up) * focus;
             }
             Quaternion rotation = Quaternion.Euler(pitch,yaw,0);
             camera.orthographic = true;
@@ -137,7 +153,7 @@ namespace AirCombat
             GUI.Box(new Rect(16,16,450,86), GUIContent.none);
             GUI.Label(new Rect(28,22,420,26), Names[active],title);
             GUI.Label(new Rect(28,49,420,19), $"{Views[(int)view]}   ·   Lift {travel[active]:P0}",help);
-            GUI.Label(new Rect(28,71,420,19), "1–3  model    V  camera    C  close-up    F6  lift    R  reset",help);
+            GUI.Label(new Rect(28,71,420,19), $"1–{carriers.Length}  model    V  camera    C  lift view    F6  lift    R  reset",help);
         }
     }
 }
