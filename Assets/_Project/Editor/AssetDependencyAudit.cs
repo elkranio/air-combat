@@ -14,8 +14,7 @@ namespace AirCombat
         [MenuItem("Air Combat/Tools/Audit unreferenced art assets")]
         private static void Audit()
         {
-            var all = AssetDatabase.GetAllAssetPaths()
-                .Where(p => p.StartsWith("Assets/", StringComparison.Ordinal) && !AssetDatabase.IsValidFolder(p)).ToArray();
+            var all = ImportedAssetPaths().ToArray();
             // Keep every scene and prefab, including disabled labs and assets not
             // yet instantiated. Resources can be loaded by name at runtime.
             var roots = all.Where(p => p.EndsWith(".unity", StringComparison.OrdinalIgnoreCase) ||
@@ -24,8 +23,7 @@ namespace AirCombat
                 p.StartsWith("Assets/_Project/Settings/", StringComparison.Ordinal) ||
                 p.EndsWith(".shader", StringComparison.OrdinalIgnoreCase) ||
                 p.EndsWith(".shadervariants", StringComparison.OrdinalIgnoreCase)).ToArray();
-            var used = new HashSet<string>(AssetDatabase.GetDependencies(roots, true), StringComparer.Ordinal);
-            foreach (string root in roots) used.Add(root);
+            var used = DependencyClosure(roots);
             var candidates = all.Where(p => (p.StartsWith("Assets/_Project/Art/", StringComparison.Ordinal) ||
                 p.StartsWith("Assets/_Project/Generated/", StringComparison.Ordinal) ||
                 p.StartsWith("Assets/ThirdParty/", StringComparison.Ordinal)) && !used.Contains(p))
@@ -45,9 +43,7 @@ namespace AirCombat
         [MenuItem("Air Combat/Tools/Audit scene reachability (CLEAN-03C)")]
         private static void AuditSceneReachability()
         {
-            var all = AssetDatabase.GetAllAssetPaths()
-                .Where(p => p.StartsWith("Assets/", StringComparison.Ordinal) &&
-                    !AssetDatabase.IsValidFolder(p)).OrderBy(p => p, StringComparer.Ordinal).ToArray();
+            var all = ImportedAssetPaths().OrderBy(p => p, StringComparer.Ordinal).ToArray();
             var prefabs = all.Where(p => p.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase)).ToArray();
             var roots = all.Where(p => !IsReviewScope(p) || IsProtected(p)).ToArray();
             var live = DependencyClosure(roots);
@@ -78,6 +74,9 @@ namespace AirCombat
             File.WriteAllLines(path, report);
             Debug.Log($"CLEAN-03C: {unusedPrefabs.Length} unreachable prefabs, {prefabOnly.Length} prefab-only assets, {orphan.Length} orphan candidates. Report: {path}. Nothing deleted.");
         }
+
+        private static IEnumerable<string> ImportedAssetPaths() => AssetDatabase.GetAllAssetPaths()
+            .Where(p => p.StartsWith("Assets/", StringComparison.Ordinal) && !AssetDatabase.IsValidFolder(p));
 
         private static bool IsReviewScope(string path) =>
             path.StartsWith("Assets/_Project/Art/", StringComparison.Ordinal) ||
