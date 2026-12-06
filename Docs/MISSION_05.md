@@ -12,7 +12,7 @@ A genuinely peaceful public display for civilian morale, on a protected coast. P
 
 | Next | Deliverable |
 | --- | --- |
-| AS08a / AS08b / AS09 | Review the new M05-only balloon positions, stage their ordered-progress appearance, then verify the full noncombat cycle. See [polish plan](MISSION_05_POLISH.md). Do not change global flight tuning. |
+| AS08b / AS09 | Review ordered-progress balloon appearance, then verify the full noncombat cycle. AS08a placement accepted. See [polish plan](MISSION_05_POLISH.md). Do not change global flight tuning. |
 | Later isolated studies | Expanded map/boundary/Tab phase; airborne service platform assisted docking/drop and loadout switch; modular assault carrier/elevator and staged launches; small escort ship and finite combat encounters. Order can be refined after show acceptance. |
 | Integration | Extend the saved M05 scene and phased controller with combat, outcome/retry, dialogue and final art. No premature full mission or boss simulation. |
 
@@ -22,7 +22,11 @@ M05 uses a display pulse (temporary name SHOW PULSE), not the lab hitscan. The f
 
 ## AS08a — M05 balloon placement
 
-The existing serialized `StaircaseBalloons.bytes` now matches the independent `mission05-balloons.json` source in the Staircase Tools folder. The original lab layout is untouched. All eight targets are 32–34.5 units from the whole reference centerline; three direct-reference shots and five small yaw corrections (~6 degrees). Geometry/aim windows and estimated projectile impacts are documented in the layout and [polish plan](MISSION_05_POLISH.md). `revealAfterGates` is preparatory metadata only; appearance is still static until AS08b. No timing, corridor, pulse or scene changes. F7 uses the same shot threshold but releases at 1.95 s to allow the farther B1 impact. Unity manual review pending.
+The existing serialized `StaircaseBalloons.bytes` now matches the independent `mission05-balloons.json` source in the Staircase Tools folder. The original lab layout is untouched. All eight targets are 32–34.5 units from the whole reference centerline; three direct-reference shots and five small yaw corrections (~6 degrees). Geometry/aim windows and estimated projectile impacts are documented in the layout and [polish plan](MISSION_05_POLISH.md). User accepted the placement. F7 uses the same shot threshold but releases at 1.95 s to allow the farther B1 impact.
+
+## AS08b — staged balloon appearance
+
+`revealAfterGates` now controls ordered progress: GO, then 5/17/30/42/54/66/76 completed gates. Hidden targets cannot be hit; revealed targets inflate from 12% to 108% and settle at full size in 0.8 s, with the hit radius matching the visual scale. Pausing freezes growth, R restores hidden state, and FINISH hides all balloons. Unpopped revealed targets remain available. No time-based or proximity-based unlock, no new scene binding, and no change to the lab. F7/F8 expectations remain unchanged. Manual review pending.
 
 ## AS04 — shared mission systems / Tab map
 

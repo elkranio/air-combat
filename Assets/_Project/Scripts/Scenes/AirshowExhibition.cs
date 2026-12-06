@@ -22,13 +22,16 @@ namespace AirCombat
         {
             public string id;
             public Vector3 position;
+            public int revealAfterGates;
         }
 
         private sealed class Target
         {
             internal GameObject visual;
             internal Vector3 position;
-            internal bool popped;
+            internal int revealAfterGates;
+            internal float inflationAge;
+            internal bool popped, revealed;
         }
 
         private readonly AirshowCourse course;
@@ -53,6 +56,8 @@ namespace AirCombat
         private readonly AudioSource speaker;
         private readonly AudioClip shotClip, popClip;
         private const float PulseSpeed = 400f;
+        private const float InflateDuration = .8f, InflatePeakTime = .56f;
+        private const float InflateStartScale = .12f, InflatePeakScale = 1.08f;
         private float weaponTime, pulseTravel;
         private Vector3 pulseOrigin, pulseDirection;
         private bool pulseActive, pulseCanScore, balloonsHidden;
@@ -117,6 +122,7 @@ namespace AirCombat
             if (layout == null || layout.version != 1 || layout.targets == null || layout.targets.Length != 8)
                 throw new InvalidDataException("AIRSHOW06B: expected the eight Staircase balloons.");
             var ids = new HashSet<string>();
+            int previousReveal = -1;
             foreach (var t in layout.targets)
             {
                 if (t == null || string.IsNullOrEmpty(t.id) || !ids.Add(t.id) ||
@@ -124,6 +130,12 @@ namespace AirCombat
                     !AirshowFlightRun.Finite(t.position.z) || Mathf.Abs(t.position.y - referenceAltitude) > .05f ||
                     Mathf.Abs(t.position.x) > 1950f || Mathf.Abs(t.position.z) > 1950f)
                     throw new InvalidDataException("AIRSHOW06B: invalid balloon layout.");
+                // Only M05 uses staged appearance. The old lab JSON need not
+                // contain reveal metadata. Reject missing/ambiguous M05 stages.
+                if (usePulse && ((previousReveal < 0 && t.revealAfterGates != 0) ||
+                    t.revealAfterGates <= previousReveal || t.revealAfterGates >= course.SectionCount))
+                    throw new InvalidDataException("AS08b: invalid reveal gate for " + t.id);
+                previousReveal = t.revealAfterGates;
             }
             return new AirshowExhibition(owner, flight, course, layout.targets, radius, aimLength, range, cooldown, bonus, usePulse);
         }
@@ -167,7 +179,8 @@ namespace AirCombat
                         new Vector3(this.radius * 2f, this.radius * 2f, this.radius * 2f), balloonMaterials[i % 3]);
                     MakeSphere(obj.transform, "Knot", Vector3.down * (this.radius + .5f),
                         new Vector3(1.6f, 1.6f, 1.6f), balloonMaterials[i % 3]);
-                    targets[i] = new Target { position = spec.position, visual = obj };
+                    targets[i] = new Target { position = spec.position, visual = obj,
+                        revealAfterGates = spec.revealAfterGates };
                 }
                 aim = MakeLine("Exhibition sight", .30f);
                 beam = MakeLine("Exhibition shot", usePulse ? 1.35f : .95f);
@@ -252,7 +265,14 @@ namespace AirCombat
         {
             if (disposed) return;
             root.SetActive(true);
-            foreach (var t in targets) { t.popped = false; t.visual.SetActive(true); }
+            foreach (var t in targets)
+            {
+                t.popped = false;
+                t.revealed = !usePulse;
+                t.inflationAge = 0f;
+                t.visual.transform.localScale = Vector3.one * (usePulse ? InflateStartScale : 1f);
+                t.visual.SetActive(t.revealed);
+            }
             hits = 0;
             nextShotAt = beamUntil = feedbackUntil = 0f;
             feedback = "";
@@ -262,6 +282,43 @@ namespace AirCombat
             pulseActive = pulseCanScore = balloonsHidden = false;
             if (pulseTrail) pulseTrail.enabled = false;
             if (speaker) speaker.Stop();
+        }
+
+        // Appearance is triggered only by ordered course progress. Animation
+        // uses the same paused simulation delta as the pulse, not course time
+        // or world proximity. Missed targets remain available once revealed.
+        private void UpdateBalloonAppearance(float dt)
+        {
+            if (!course.Started || course.Complete) return;
+            foreach (var t in targets)
+            {
+                if (t.popped) continue;
+                if (!t.revealed)
+                {
+                    if (course.NextSection < t.revealAfterGates) continue;
+                    t.revealed = true;
+                    t.inflationAge = 0f;
+                    t.visual.transform.localScale = Vector3.one * InflateStartScale;
+                    t.visual.SetActive(true);
+                    continue; // Do not backdate the animation before unlock.
+                }
+                if (t.inflationAge >= InflateDuration) continue;
+                t.inflationAge = Mathf.Min(InflateDuration, t.inflationAge + dt);
+                float scale;
+                if (t.inflationAge < InflatePeakTime)
+                {
+                    float u = t.inflationAge / InflatePeakTime;
+                    float remaining = 1f - u;
+                    scale = Mathf.Lerp(InflateStartScale, InflatePeakScale,
+                        1f - remaining * remaining * remaining);
+                }
+                else
+                {
+                    float u = (t.inflationAge - InflatePeakTime) / (InflateDuration - InflatePeakTime);
+                    scale = Mathf.SmoothStep(InflatePeakScale, 1f, u);
+                }
+                t.visual.transform.localScale = Vector3.one * scale;
+            }
         }
 
         // True sphere intersection along the actual yaw-aligned sight. No
@@ -341,7 +398,11 @@ namespace AirCombat
                 pulseCanScore = false;
                 foreach (var t in targets) t.visual.SetActive(false);
             }
+            // Sweep against the radius displayed at the start of this step.
+            // Unlock/grow afterward, so a hidden balloon cannot intercept a
+            // pulse retroactively on the step that crosses its reveal gate.
             if (pulseActive) AdvancePulse(dt);
+            UpdateBalloonAppearance(dt);
 
             Vector3 direction = Vector3.ProjectOnPlane(flight.transform.forward, Vector3.up).normalized;
             Vector3 origin = flight.transform.position + direction * NoseOffset;
@@ -380,7 +441,9 @@ namespace AirCombat
             if (pulseCanScore && course.Started && !course.Complete)
                 foreach (var t in targets)
                 {
-                    if (t.popped || !RaySphere(from, pulseDirection, t.position, radius, step, out float distance)) continue;
+                    if (t.popped || !t.revealed) continue;
+                    float liveRadius = radius * t.visual.transform.localScale.x;
+                    if (!RaySphere(from, pulseDirection, t.position, liveRadius, step, out float distance)) continue;
                     if (hit == null || distance < end) { hit = t; end = distance; }
                 }
             pulseTravel = Mathf.Min(range, pulseTravel + end);

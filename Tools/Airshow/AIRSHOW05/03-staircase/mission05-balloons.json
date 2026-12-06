@@ -2,7 +2,7 @@
   "version": 1,
   "coordinateSpace": "Unity world X/Y/Z",
   "layout": "M05 AS08a",
-  "notes": "Times are reference diagnostics only. For smallYawCorrection, aimFrom/aimTo allow up to 11 degrees of heading correction; estimatedImpactAt assumes the corrected ray. revealAfterGates is the number of ordered gates completed, to be used in AS08b, not an active timer.",
+  "notes": "Times are reference diagnostics only. For smallYawCorrection, aimFrom/aimTo allow up to 11 degrees of heading correction; estimatedImpactAt assumes the corrected ray. revealAfterGates is the number of ordered gates completed before appearance; zero means GO, not a time or proximity trigger.",
   "targets": [
     {
       "id": "B1",
