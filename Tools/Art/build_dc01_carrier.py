@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DC01 V3 stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
+"""DC01 V4 stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
 Outputs deterministic native mesh source; no Blender or external asset dependency.
 """
 import json, math
@@ -165,15 +165,19 @@ for sign in [-1,1]:
     if sign<0:cheek.reverse()
     bow.prism(cheek,25,26.8,'HullDark','Panel')
     # A sequence of narrower cross braces gives the sides a smaller scale.
-    for z in [59,68,77,86]:
+    for z in [59,85]:
         x=sign*(19 if z<80 else 17)
         bow.box(x,z,8 if z<80 else 5.5,1.3,26.8,27.7,'Hull','Armor')
-    grille(bow,sign*19,71,7,17,26.82,7)
+    # Continuous tapered raised shoulder cap, following the host's taper.
+    shoulder=[(sign*16,60),(sign*22,62),(sign*23,76),(sign*18,88),(sign*15,86),(sign*15.3,71)]
+    if sign<0:shoulder.reverse()
+    bow.prism(shoulder,26.81,27.75,'HullDark','DeckRecess')
+    for z in [66,72,78]:bow.box(sign*19,z,4.0,1.0,27.75,28.35,'Hull','Armor')
     bow.box(sign*15.3,54,1.1,7,26.82,27.7,'Red')
 # Central spine divided into equipment groups, not a featureless slab.
-grille(bow,0,66,13,22,29.03,9)
-grille(bow,0,88,11,15,29.03,6)
-for z in [51.8,79.7,99.5]:bow.box(0,z,10 if z<95 else 7,1.4,29.02,30.1,'Armor','Equipment')
+# One long central grille, broken by transverse structural bulkheads.
+grille(bow,0,75,10.2,43.0,29.03,16)
+for z in [51.8,75.2,99.5]:bow.box(0,z,10 if z<95 else 7,1.4,29.02,30.1,'Armor','Equipment')
 # Small faction accents rather than a giant chevron taking the entire foredeck.
 for z in [119,122]:
     bow.paint([(-6,z-1.6),(0,z+.3),(0,z+1.5),(-6,z-.4)],22.035,'Red')
@@ -184,26 +188,43 @@ for sign in [-1,1]:
         # Avoid the existing forward placeholder footprint on the starboard side.
         if sign>0 and z>=77:continue
         panel_bank(bow,sign*x,z,4.4,8,22.052,1,3)
-# Recessed walkways and stepped service galleries separate the large upper volumes.
+# Long asymmetric service decks form the carrier's structural shoulders.
+# Starboard ends aft of the island (Z23.5) with a genuine maintenance gap.
+# Port continues under the existing machinery island; no second decorative pedestal.
 for sign in [-1,1]:
     gallery=Part('Gallery_Port' if sign<0 else 'Gallery_Starboard')
     x=sign*49.7
-    for z,l in [(-23,32),(13,30)]:
-        gallery.loft([(22,chamfer(x,z,16, l,4)),(23.5,chamfer(x,z,16,l,4)),(24.4,chamfer(x,z,13,l-3,3))],['HullDark','Armor'],'DeckRaised','HullDark')
-    gallery.paint(rect(sign*57,-4,1.0,65),22.035,'Mark')
-    # Segmented service bays, clearly smaller than the main assemblies.
-    for z in [-34,-25,4,14,23]:
-        if sign<0 and -23<=z<=4:continue # auxiliary housing is here
-        if sign>0 and z>=23:continue # island starts above this gallery
-        panel_bank(gallery,x,z,9,6.6,24.425,2,2)
-        gallery.box(x-sign*4.8,z,1.25,4,24.42,25.9,'Hull','Equipment')
-    # Keep a continuous outer walking strip and visible guard pieces.
-    for z in [-25,3,23]:rail(gallery,sign*58.2,z,12,22.03)
-    # Small cable housings in the open inner aisle, clear of the lift collar.
-    for z in [-29,-15,1,17]:
-        gallery.box(sign*37.0,z,3.8,8.2,22,23.05,'HullDark','Panel')
-        gallery.box(sign*37.0,z-2.8,3.2,.7,23.05,23.65,'Equipment')
-    # Wide sloped structural bands, outboard of the walkways.
+    aft=-39; fore=28 if sign<0 else 20
+    def shoulder(inboard,outboard,aft,fore,cut):
+        q=[(inboard+cut,aft),(outboard-2,aft),(outboard,aft+5),
+           (outboard,fore-4),(outboard-3,fore),(inboard+cut,fore),
+           (inboard,fore-cut),(inboard,aft+cut)]
+        q=[(sign*u,z) for u,z in q]
+        return q if sign>0 else list(reversed(q))
+    gallery.loft([(22,shoulder(40,57.5,aft,fore,5)),
+                  (23.3,shoulder(40,57.5,aft,fore,5)),
+                  (24.4,shoulder(42,56.2,aft+1,fore-1,4))],
+                  ['HullDark','Hull'],'DeckRaised','HullDark')
+    # Long contrasting rim and divided technical bays share one structure.
+    gallery.paint(rect(sign*54.8,(aft+fore)/2,1.0,fore-aft-12),24.43,'Trim')
+    gallery.paint(rect(sign*43.2,(aft+fore)/2,.65,fore-aft-14),24.43,'Dark')
+    for z in ([-33,14,22] if sign<0 else [-30,-14,2,13]):
+        # Avoid equipment on port; choose actual clear floor on each side.
+        if sign<0 and z in [14,22]:continue
+        panel_bank(gallery,x,z,8.0,7.0,24.455,2,2)
+        gallery.box(x-sign*4.8,z,1.25,4,24.4,25.9,'Hull','Equipment')
+    # Continuous low cable/service spine outside lift frame, split by access hatches.
+    gallery.loft([(22,chamfer(sign*37.0,-9,4.2,58,1.0)),
+                  (23.05,chamfer(sign*37.0,-9,3.8,56,.8))],['HullDark'],'Panel','HullDark')
+    for z in [-32,-18,-4,10]:
+        gallery.box(sign*37.0,z,2.9,5.4,23.05,23.38,'DeckRecess','Equipment')
+        gallery.box(sign*37.0,z-2.8,3.1,.55,23.38,23.72,'Equipment')
+    # Explicit dark gangway from the starboard maintenance platform to the island.
+    if sign>0:
+        gallery.paint(rect(48,21.9,8,2.9),22.055,'DeckRecess')
+        for gx in [44.3,51.7]:gallery.paint(rect(gx,21.9,.35,2.9),22.08,'Mark')
+    gallery.paint(rect(sign*58.0,-4,1.0,65),22.035,'Mark')
+    for z in [-25,3,17]:rail(gallery,sign*58.6,z,10,22.03)
     for z in [-57,53]:gallery.paint(rect(sign*53,z,3.2,9),22.04,'Red')
 # Rear six symbolic cell lids in a recessed dark visual block.
 frame=Part('Cell_Bank')
@@ -338,12 +359,21 @@ for sign in [-1,1]:
         for dz in [-3,0,3]:trim.paint(rect(sign*35.2,z+dz,1.1,.65),22.071,'Hazard')
 for z in [-46.7,36.7]:
     for x in [-18,-9,9,18]:trim.box(x,z,3.8,2.4,24.0,24.7,'HullDark','Equipment')
+# Faction shoulder markings: long swept red strokes echo bow direction.
+# They lie in the exposed bow/stern corners, not on other raised assemblies.
+for sign in [-1,1]:
+    for z0,z1 in [(-116,-104),(104,114)]:
+        q=[(sign*33,z0),(sign*36,z0+2),(sign*39,z1-2),(sign*36,z1)] if z0<0 else [(sign*23,z0),(sign*26,z0),(sign*20,z1),(sign*17,z1)]
+        if sign<0:q.reverse()
+        # cap() expects CCW; ensure the paint faces up.
+        if sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(q,q[1:]+q[:1]))<0:q.reverse()
+        trim.paint(q,22.06,'Red')
 # Distinct transom: two structural housings and recessed-looking exhaust/utility slots.
 stern=Part('Stern_Detail')
 for x in [-20,20]:
-    stern.loft([(5.5,chamfer(x,-119,22,12,3)),(10,chamfer(x,-121,24,10,3)),(15.6,chamfer(x,-121,24,10,3)),(18.2,chamfer(x,-119,20,10,3))],['HullDark','Hull','Armor'],'DeckRaised','HullDark')
-    stern.box(x,-126.16,16,.4,10.9,14.4,'Dark')
-    stern.box(x,-126.4,12,.3,12.15,13,'Armor')
+    stern.loft([(5.5,chamfer(x,-119,22,12,3)),(10,chamfer(x,-121.35,24,10,3)),(15.6,chamfer(x,-121.35,24,10,3)),(18.2,chamfer(x,-119,20,10,3))],['HullDark','Hull','Armor'],'DeckRaised','HullDark')
+    stern.box(x,-126.52,16,.38,10.9,14.4,'Dark')
+    stern.box(x,-126.76,12,.28,12.15,13,'Armor')
 if __name__=='__main__':
     dst=Path(__file__).resolve().parents[2]/'Assets/_Project/Editor/Carrier01/DC01Geometry.json'
     data={'palette':[{'name':k,'rgb':list(v)} for k,v in PALETTE.items()], 'assemblies':[a.data() for a in assemblies], 'sockets':sockets}
