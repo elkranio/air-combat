@@ -26,6 +26,9 @@ namespace AirCombat
         private AirshowCourseVisuals courseVisuals;
         private AirshowCourseStyle courseStyle;
         private AirshowExhibition exhibition;
+        [Header("Review environment")]
+        [SerializeField] private bool showPracticeGrid = true;
+        [SerializeField] private bool useScratchCandidate = true;
         [Header("AIRSHOW06A course build (next F9/F10)")]
         [SerializeField, Range(4f, 35f)] private float courseHalfWidth = 12f;
         [SerializeField, Range(12f, 80f)] private float courseGateSpacing = 28f;
@@ -41,7 +44,7 @@ namespace AirCombat
         private Quaternion spawnRotation;
         private ArcadeCameraFollow follow;
         public bool LabReady { get; private set; }
-        private static string CandidatePath => File.Exists(AirshowFlightRun.Resolve("candidate.json"))
+        private string CandidatePath => useScratchCandidate && File.Exists(AirshowFlightRun.Resolve("candidate.json"))
             ? AirshowFlightRun.Resolve("candidate.json")
             : Path.Combine(Path.GetDirectoryName(Application.dataPath), "Tools", "Airshow", "AIRSHOW05", "03-staircase", "reference.json");
 
@@ -100,7 +103,7 @@ namespace AirCombat
         private void Start()
         {
             Restart();
-            BuildGrid();
+            if (showPracticeGrid) BuildGrid();
             LabReady = lab != null;
         }
 

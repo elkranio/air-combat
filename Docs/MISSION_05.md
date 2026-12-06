@@ -1,6 +1,6 @@
 # M05 — Airshow
 
-2026-12-06 | Active prototype, possible first-act finale. M04 gameplay frozen. The show sandbox is implemented; coastal geography, map expansion, service transport and carrier battle are **design only**. Preserve shared flight tuning and M01–M04 authored scenes.
+2026-12-06 | Active prototype, possible first-act finale. M04 gameplay frozen. AS02 adds the saved coastal `Mission05_Airshow` scene alongside the show sandbox. Map expansion, service transport and carrier battle are **design only**. Preserve shared flight tuning and M01–M04 authored scenes.
 
 ## Current show baseline and next work
 
@@ -12,10 +12,27 @@ A genuinely peaceful public display for civilian morale, on a protected coast. P
 
 | Next | Deliverable |
 | --- | --- |
-| AS02 | Minimal venue blockout in existing sandbox: several AS01 stands, tents/flags/fencing, static aircraft display, colored smoke experiment; keep scenery readable beneath the course. No final art. |
+| AS03 | Connect the existing takeoff sequence, approach to the Staircase start and show phases. |
 | AIRSHOW06C | Playtest combined Staircase/balloons; tune visual choice, speed incentives, fuel, sight/cooldown and one character record. Do not change global flight tuning. |
 | Later isolated studies | Expanded map/boundary/Tab phase; airborne service platform assisted docking/drop and loadout switch; modular assault carrier/elevator and staged launches; small escort ship and finite combat encounters. Order can be refined after show acceptance. |
-| Integration | Assemble a new campaign M05 scene and phased controller, outcome/retry, dialogue and final art. No premature full mission or boss simulation. |
+| Integration | Extend the saved M05 scene and phased controller with combat, outcome/retry, dialogue and final art. No premature full mission or boss simulation. |
+
+## AS02 — separate coastal scene
+
+Open the saved scene from **Air Combat > Mission > M05 Airshow (AS02)** in Edit Mode. The create-only authoring method is also available from Git Bash at the repository root with the Editor closed (`UNITY` is the actual Unity.exe path):
+
+```bash
+mkdir -p Library
+"$UNITY" -batchmode -nographics -quit -projectPath "$PWD" \
+  -executeMethod AirCombat.Mission05AirshowAuthoring.Create \
+  -logFile "$PWD/Library/as02-authoring.log"
+```
+
+This synchronous method copies the saved AirshowSandbox into `Assets/_Project/Scenes/Mission05_Airshow.unity`, replaces its flat field with a continuous coastal ground/bed and WATER09-derived sea, and saves only the new scene and M05 art under `Assets/_Project/Art/Environment/Mission05_Airshow/`. Subsequent invocations open the saved M05 unchanged; no regeneration, no source-scene, shared prefab/material, render-settings or Build Settings writes. Missing source assets or existing orphan M05 paths cause an error rather than overwriting them. Commit the new scene, generated art, and their metas after local review.
+
+The preview preserves the lab's airborne Lynx pose `(0,78,-1000)`, heading +Z, shared flight/camera/lighting, and existing course/balloon behavior. Only M05 disables the practice grid and selects the committed Staircase for F7/F8/F9. The original lab retains scratch-candidate selection and grid. The lab's diagnostic output files under `Library/AirshowRuns/` remain shared scratch files. Play the new scene, F9 manual or Shift+F8 reference, F12 compare, R retry. On 2026-12-06 the Unity Play Mode reference replay with Ribbon Vector completed 93/93 gates in 40.05 s with zero outside time. Eight targets loaded and six AS01 instances initialized 1,267 spectators. The flight-camera capture shows the corridor clear of the venue geometry at entry. Full manual flight, shooting balance and crowd profiling remain to be checked.
+
+The existing Airfield_B used in M03 is placed with a 45-degree runway heading at XZ centre `(-430,-1430)`, with its authored pavement height, aligned toward the show start. `M05 / friendly runway center` and `M05 / takeoff spawn` are scene-only children of the airfield; `M05 / Phase anchors/Staircase start (airborne)` preserves the reference pose. AS03 can bind the existing scripted launch to those anchors; AS02 intentionally starts airborne and has no mission phase machine. Keep takeoff and course reset origins distinct when integrating. The coast is east of the show, with water geometry to X6000; current lab extent remains unchanged and no expanded map or combat actors are enabled. Six AS01 prefabs have independent seeds; tents and fencing use shared materials, flags/planters, static Kestrels/Lynx, Mantis hardware, cargo and low CL06 outcrops reuse existing geometry without gameplay components. Colored smoke, final environment art, spectator reaction/performance polish, and mission lifecycle remain deferred.
 
 ## Planned campaign flow — coastal Airshow / Assault Carrier
 
