@@ -4,7 +4,7 @@
 
 ## Resume here
 
-**ARCH01 / active.** ARCH00 pinned baseline `4756330`. ARCH01A01 shares cannon-round cleanup, ARCH01B01 makes fuel restore explicit, and ARCH01C01 shares replay timing for M05 QA and AirshowSandbox. All 19 Play Mode cases matched before and after. Fast and variable-frame Staircase telemetry match byte for byte. Next is TacticalMap snapshot binding. [Audit and continuation](Docs/ARCH01_CODE_QUALITY.md)
+**ARCH01 / active.** ARCH00 pinned baseline `4756330`. ARCH01A01 shares cannon-round cleanup, ARCH01B01 makes fuel restore explicit, ARCH01C01 shares replay timing, and ARCH01E01 resolves TacticalMap's repeated mission sources once per snapshot. All 19 Play Mode cases matched. Staircase telemetry and the five Tab map layout/content digests are unchanged. Next is the shared source inventory for the read-only editor audits. [Audit and continuation](Docs/ARCH01_CODE_QUALITY.md)
 
 **M05 noncombat gameplay / ACCEPTED (Good Enough).** Freeze Staircase geometry, scoring, eight balloons, Ribbon Vector, SHOW PULSE and shared flight tuning. UX01–UX05 passed isolated Unity Play Mode checks and user accepted the gameplay pass. GO requires inbound ±15°; missed gates get a screen/radar/Tab recovery target (nominal 36-unit setup); B1 moved 15 units closer; GO clears practice pulse/cooldown; actual time during flight, adjusted result at FINISH. User noted displaced recovery guides before accepting the baseline; no subsequent guide fix is claimed. AS09 remains a regression checklist, not a blocking design task. Visual/audio/crowd polish deferred. [M05 polish](Docs/MISSION_05_POLISH.md) · [independent UX review](Docs/M05_AIRSHOW_UX_REVIEW.md).
 

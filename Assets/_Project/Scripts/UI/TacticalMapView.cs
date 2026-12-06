@@ -39,10 +39,25 @@ namespace AirCombat
         private Vector2 mapRight, mapUp;
         private float mapScale;
         private bool cameraUp;
-        private MissionBoundaryGuard operationBoundary;
-        private Mission02RouteTrial routeTrial;
         private readonly List<RadarDetection> airContacts = new List<RadarDetection>();
-        private ObjectiveProgress primaryProgress;
+
+        private readonly struct MissionSources
+        {
+            public readonly Mission02RouteTrial Convoy;
+            public readonly Mission03Flight Interception;
+            public readonly Mission05Airshow Airshow;
+            public readonly M04Scramble Scramble;
+            public readonly M04BastionDefense Bastion;
+
+            public MissionSources(TacticalMapView view)
+            {
+                Convoy = view.GetComponent<Mission02RouteTrial>();
+                Interception = view.GetComponent<Mission03Flight>();
+                Airshow = view.GetComponent<Mission05Airshow>();
+                Scramble = view.GetComponent<M04Scramble>();
+                Bastion = view.GetComponent<M04BastionDefense>();
+            }
+        }
         private static readonly Color Ink = new Color(.80f,.89f,.87f);
         private static readonly Color Muted = new Color(.53f,.66f,.65f);
         private static readonly Color Cyan = new Color(.48f,.92f,.94f);
@@ -125,8 +140,8 @@ namespace AirCombat
         private void BuildCanvas()
         {
             DisposeCanvas();
-            routeTrial = GetComponent<Mission02RouteTrial>();
-            operationBoundary = ResolveOperationBoundary();
+            var sources = new MissionSources(this);
+            var operationBoundary = ResolveOperationBoundary(sources, out var primaryProgress);
             buildStage = "font and textures";
             EnsureGraphics();
             buildStage = "canvas root";
@@ -160,12 +175,12 @@ namespace AirCombat
             var panel = CreateRect("Geography and markers", area);
             panel.gameObject.AddComponent<RectMask2D>();
             drawParent = panel;
-            DrawGeography(new Rect(0,0,area.width,area.height));
-            DrawOperationBoundary(new Rect(0,0,area.width,area.height));
-            DrawMap(new Rect(0,0,area.width,area.height));
+            DrawGeography(new Rect(0,0,area.width,area.height), sources);
+            DrawOperationBoundary(new Rect(0,0,area.width,area.height), operationBoundary);
+            DrawMap(new Rect(0,0,area.width,area.height), sources);
             drawParent = frame;
             buildStage = "mission data and footer";
-            DrawMissionData(new Rect(718,90,374,618));
+            DrawMissionData(new Rect(718,90,374,618), sources, primaryProgress, operationBoundary != null);
             Text(new Rect(28,721,660,26), (cameraUp ? "CAMERA UP" : "NORTH UP")+"   /   CRUISE Y"+map.SectionAltitude.ToString("0")+"   /   "+map.WorldBounds.width.ToString("0")+" × "+map.WorldBounds.height.ToString("0"), 14, Muted);
             Text(new Rect(718,721,374,26), "[ TAB ] CLOSE MAP", 18, Cyan, true, TextAnchor.MiddleRight);
         }
@@ -216,7 +231,7 @@ namespace AirCombat
         private Vector2 Point(Rect rect, Transform t) => Point(rect,map.WorldToUV(t.position));
         private static bool Inside(Vector2 uv) => uv.x >= 0f && uv.x <= 1f && uv.y >= 0f && uv.y <= 1f;
 
-        private void DrawGeography(Rect area)
+        private void DrawGeography(Rect area, MissionSources sources)
         {
             Camera camera = ResolveCamera();
             cameraUp = camera != null;
@@ -243,7 +258,7 @@ namespace AirCombat
                 float r=sam.Radius*mapScale;
                 DrawClippedRing(new Rect(p.x-r,p.y-r,r*2,r*2),w,h,Red);
             }
-            var mission03 = GetComponent<Mission03Flight>();
+            var mission03 = sources.Interception;
             if (mission03 != null) for (int i = 0; i < mission03.FriendlySiteCount; i++)
             {
                 var site = mission03.FriendlySiteAt(i);
@@ -254,7 +269,7 @@ namespace AirCombat
                 float r = radius*mapScale;
                 DrawClippedRing(new Rect(p.x-r,p.y-r,r*2,r*2),w,h,Cyan);
             }
-            var scramble = GetComponent<M04Scramble>();
+            var scramble = sources.Scramble;
             if (scramble != null && scramble.ZoneRadius > 0f)
             {
                 Vector2 uv = map.WorldToUV(scramble.ZoneCenter);
@@ -269,7 +284,7 @@ namespace AirCombat
                     DrawClippedRing(new Rect(p2.x-r2,p2.y-r2,2*r2,2*r2),w,h,Gold);
                 }
             }
-            var defense = GetComponent<M04BastionDefense>();
+            var defense = sources.Bastion;
             if (defense != null) foreach (var site in defense.Sites)
             {
                 if (!site || !site.IsRadarVisible) continue;
@@ -293,14 +308,12 @@ namespace AirCombat
                 clipped.width/full.width,clipped.height/full.height);
         }
 
-        private MissionBoundaryGuard ResolveOperationBoundary()
+        private MissionBoundaryGuard ResolveOperationBoundary(MissionSources sources, out ObjectiveProgress primaryProgress)
         {
             primaryProgress = default;
-            if (routeTrial != null) return routeTrial.Boundary;
-            var mission03 = GetComponent<Mission03Flight>();
-            if (mission03 != null) return mission03.Boundary;
-            var mission05 = GetComponent<Mission05Airshow>();
-            if (mission05 != null) return mission05.Boundary;
+            if (sources.Convoy != null) return sources.Convoy.Boundary;
+            if (sources.Interception != null) return sources.Interception.Boundary;
+            if (sources.Airshow != null) return sources.Airshow.Boundary;
             foreach (var root in gameObject.scene.GetRootGameObjects())
                 foreach (var launch in root.GetComponentsInChildren<Mission01LaunchSequence>())
                     if (launch.isActiveAndEnabled && launch.Boundary != null)
@@ -311,7 +324,7 @@ namespace AirCombat
             return null;
         }
 
-        private void DrawOperationBoundary(Rect area)
+        private void DrawOperationBoundary(Rect area, MissionBoundaryGuard operationBoundary)
         {
             if (operationBoundary == null) return;
             Rect outer = operationBoundary.Bounds;
@@ -417,10 +430,10 @@ namespace AirCombat
             }
         }
 
-        private void DrawMap(Rect rect)
+        private void DrawMap(Rect rect, MissionSources sources)
         {
-            if (routeTrial != null) DrawRouteTrial(rect);
-            var mission05 = GetComponent<Mission05Airshow>();
+            if (sources.Convoy != null) DrawRouteTrial(rect, sources.Convoy);
+            var mission05 = sources.Airshow;
             if (mission05 != null)
             {
                 DrawAirshowRoute(rect, mission05);
@@ -435,7 +448,7 @@ namespace AirCombat
                     Text(new Rect(p.x+12f,p.y-10f,90f,20f),"ATLAS",12,Ink,true);
                 }
             }
-            var mission03 = GetComponent<Mission03Flight>();
+            var mission03 = sources.Interception;
             if (mission03 != null && mission03.PowerComplex != null)
             {
                 Vector3 center = Vector3.zero;
@@ -502,7 +515,7 @@ namespace AirCombat
                 var target = optionalTarget.GetComponent<IObjectiveTarget>();
                 if (target == null || ObjectiveStatusText.IsActive(target.ObjectiveState)) Diamond(Point(rect,optionalTarget),7,Gold);
             }
-            var scramble = GetComponent<M04Scramble>();
+            var scramble = sources.Scramble;
             if (scramble != null)
             {
                 Vector2 zone = Point(rect,map.WorldToUV(scramble.ZoneCenter));
@@ -522,7 +535,7 @@ namespace AirCombat
                     Text(new Rect(p.x+12,p.y-10,132,20),"ENEMY AIRFIELD",12,Red,true);
                 }
             }
-            var defense = GetComponent<M04BastionDefense>();
+            var defense = sources.Bastion;
             if (defense != null) foreach (var site in defense.Sites)
             {
                 if (!site || !site.IsRadarVisible || !Inside(map.WorldToUV(site.RadarPosition))) continue;
@@ -542,7 +555,7 @@ namespace AirCombat
                     Solid(new Rect(tankPoint.x-2,tankPoint.y-2,4,4),Gold);
                 }
             }
-            if (GetComponent<Mission03Flight>() != null || scramble != null) DrawAirContacts(rect);
+            if (mission03 != null || scramble != null) DrawAirContacts(rect);
             Vector2 uv=map.WorldToUV(player.position);
             Vector2 pos=Point(rect,new Vector2(Mathf.Clamp(uv.x,.025f,.975f),Mathf.Clamp(uv.y,.025f,.975f)));
             Vector3 heading=player.forward;
@@ -577,7 +590,7 @@ namespace AirCombat
             }
         }
 
-        private void DrawRouteTrial(Rect rect)
+        private void DrawRouteTrial(Rect rect, Mission02RouteTrial routeTrial)
         {
             // Use the authored world-space guide geometry, even if G hides it in flight.
             if (routeTrial.RouteGuide != null)
@@ -622,7 +635,7 @@ namespace AirCombat
             }
         }
 
-        private void DrawRouteData(Rect rect)
+        private void DrawRouteData(Rect rect, Mission02RouteTrial routeTrial)
         {
             Solid(rect,new Color(.075f,.115f,.13f));
             float x=rect.x+20, w=rect.width-40, y=rect.y+15;
@@ -643,10 +656,11 @@ namespace AirCombat
             Text(new Rect(x,y+460,w,25),"Map pauses flight and timing.",14,Muted);
         }
 
-        private void DrawMissionData(Rect rect)
+        private void DrawMissionData(Rect rect, MissionSources sources, ObjectiveProgress primaryProgress,
+            bool hasOperationBoundary)
         {
-            if (routeTrial != null) { DrawRouteData(rect); return; }
-            var show = GetComponent<Mission05Airshow>();
+            if (sources.Convoy != null) { DrawRouteData(rect, sources.Convoy); return; }
+            var show = sources.Airshow;
             if (show != null)
             {
                 Solid(rect,new Color(.075f,.115f,.13f));
@@ -679,12 +693,12 @@ namespace AirCombat
                 Legend(left,top+191,new Color32(112,132,98,255),"Land");
                 Legend(left,top+226,new Color32(75,120,139,255),"Water");
                 Legend(left,top+261,Gold,"Rail bridge");
-                if (GetComponent<M04Scramble>() != null)
+                if (sources.Scramble != null)
                 {
                     Legend(left,top+296,Gold,"Patrol / scramble zone");
                     Legend(left,top+331,Red,"Enemy airfield / aircraft");
                 }
-                var defense = GetComponent<M04BastionDefense>();
+                var defense = sources.Bastion;
                 if (defense != null)
                 {
                     Legend(left,top+366,Red,"Bastion / live SAM coverage");
@@ -693,7 +707,7 @@ namespace AirCombat
                 Text(new Rect(left,top+445,width,25),"Map pauses flight and timing.",14,Muted);
                 return;
             }
-            if (GetComponent<Mission03Flight>() != null)
+            if (sources.Interception != null)
             {
                 Solid(rect,new Color(.075f,.115f,.13f));
                 float left=rect.x+20, top=rect.y+15, width=rect.width-40;
@@ -733,7 +747,7 @@ namespace AirCombat
             Legend(x,y+381,Gold,"Optional target marker");
             Legend(x,y+414,Cyan,"Player / airfield");
             float footer = 454f;
-            if (operationBoundary != null)
+            if (hasOperationBoundary)
             {
                 Legend(x,y+447,RadarHud.BoundaryInk,"Operation boundary");
                 footer = 487f;

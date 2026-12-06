@@ -9,10 +9,11 @@ Baseline `475633021d5b1882193fb006ca5e29993e181fd2` on `master`, working tree cl
 | ARCH00 | VERIFIED | `86e9e71` | Inventory of 199 owned C# files, current docs and a baseline Play Mode run |
 | ARCH01A01 | VERIFIED | `b749244` | Matched all 19 baseline cases and the additive-scene ownership traces |
 | ARCH01B01 | VERIFIED | `944ec71` | Fuel, recharge and activation state matched in production reset paths and lifecycle tests |
-| ARCH01C01 | VERIFIED | `ARCH01C01 share airshow replay cursor` | Identical replay telemetry for fast and variable-frame paths and unchanged M05 QA |
-| ARCH01E01 | READY | — | Repeated mission lookups inside one map snapshot build |
+| ARCH01C01 | VERIFIED | `4d3a400` | Identical replay telemetry for fast and variable-frame paths and unchanged M05 QA |
+| ARCH01E01 | VERIFIED | `ARCH01E01 scope tactical map sources to snapshot` | Identical Tab map layout and content digests for all five missions |
+| ARCH01F01 | READY | — | Duplicate imported-path inventory and closure in the two read-only editor audits |
 
-Next atom is ARCH01E01. The current atom is recorded by its Git subject until its hash exists. Use `git log --oneline --grep='^ARCH'` to resolve it.
+Next atom is ARCH01F01. The current atom is recorded by its Git subject until its hash exists. Use `git log --oneline --grep='^ARCH'` to resolve it.
 
 ## Coverage
 
@@ -63,3 +64,7 @@ Handlers and controlled flight steps bypass focus-dependent input. Cover actual 
 ### ARCH01C01 · Shared replay cursor
 
 `AirshowReplayCursor` owns the expanded command cursor and fractional time budget for AirshowSandbox and M05. Consumers still own the flight step, safety, sample recording, scoring and termination. Batch Play Mode matched all 19 cases in `B01-after.log` and `C01-after.log`. Fast and variable-frame Staircase telemetry remained byte-identical across the change. F7 still popped B1 before returning to manual flight. F8 kept 93/93, 0/8, zero outside time and 40.0451 s, then enabled Atlas capture.
+
+### ARCH01E01 · Tactical map sources
+
+The map resolves repeated mission component lookups once for each canvas build. Boundary and objective progress live in the build that uses them. Concrete military geography and labels, draw order and the M04 scene-name branch keep their existing behavior. Layout tree, sibling order, coordinates, text, textures and colors produced identical hashes in all five saved maps. Tab pause, release and the Atlas annotation checks also passed. See `E01-before.log` and `E01-after.log`. The atom touches only `TacticalMapView.cs` and documentation.
