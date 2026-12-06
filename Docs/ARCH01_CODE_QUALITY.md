@@ -8,10 +8,11 @@ Baseline `475633021d5b1882193fb006ca5e29993e181fd2` on `master`, working tree cl
 |---|---|---|---|
 | ARCH00 | VERIFIED | `86e9e71` | Inventory of 199 owned C# files, current docs and a baseline Play Mode run |
 | ARCH01A01 | VERIFIED | `b749244` | Matched all 19 baseline cases and the additive-scene ownership traces |
-| ARCH01B01 | VERIFIED | `ARCH01B01 make Afterburner retry restore explicit` | Fuel, recharge and activation state matched in production reset paths and lifecycle tests |
-| ARCH01C01 | READY | — | Repeated replay index and fractional time budget in M05 QA and AirshowSandbox |
+| ARCH01B01 | VERIFIED | `944ec71` | Fuel, recharge and activation state matched in production reset paths and lifecycle tests |
+| ARCH01C01 | VERIFIED | `ARCH01C01 share airshow replay cursor` | Identical replay telemetry for fast and variable-frame paths and unchanged M05 QA |
+| ARCH01E01 | READY | — | Repeated mission lookups inside one map snapshot build |
 
-Next atom is ARCH01C01. The current atom is recorded by its Git subject until its hash exists. Use `git log --oneline --grep='^ARCH'` to resolve it.
+Next atom is ARCH01E01. The current atom is recorded by its Git subject until its hash exists. Use `git log --oneline --grep='^ARCH'` to resolve it.
 
 ## Coverage
 
@@ -58,3 +59,7 @@ Handlers and controlled flight steps bypass focus-dependent input. Cover actual 
 ### ARCH01B01 · Fuel reset
 
 `Afterburner.RestoreForRetry` is the explicit path used by M01–M05, AtlasSandbox and AirshowSandbox, including M05 QA. Active components fill the tank in place. A disabled component uses the normal activation path. An inactive aircraft keeps its depleted value until activation, as before. Both `B01-before.log` and `B01-after.log` pass all 19 cases. The probe checks held W/S, pending recharge delay, a disabled component, an inactive GameObject and reactivation, plus actual stage resets. The cloned AirshowSandbox fast and variable-frame replay also produced identical telemetry, SHA-256 `2B582D69…99FB36`, as the upcoming C01 baseline.
+
+### ARCH01C01 · Shared replay cursor
+
+`AirshowReplayCursor` owns the expanded command cursor and fractional time budget for AirshowSandbox and M05. Consumers still own the flight step, safety, sample recording, scoring and termination. Batch Play Mode matched all 19 cases in `B01-after.log` and `C01-after.log`. Fast and variable-frame Staircase telemetry remained byte-identical across the change. F7 still popped B1 before returning to manual flight. F8 kept 93/93, 0/8, zero outside time and 40.0451 s, then enabled Atlas capture.

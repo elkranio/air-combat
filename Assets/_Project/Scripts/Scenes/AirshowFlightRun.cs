@@ -67,6 +67,35 @@ namespace AirCombat
         internal static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
     }
 
+    // Both replay consumers read the same expanded commands and frame budget.
+    // They still own what happens during a step and when the flight is released.
+    internal sealed class AirshowReplayCursor
+    {
+        private readonly List<AirshowCommand> steps;
+        private int index;
+        private double credit;
+
+        internal AirshowReplayCursor(List<AirshowCommand> steps) => this.steps = steps;
+
+        internal bool Finished => index >= steps.Count;
+
+        internal void AddFrameTime(float dt) => credit += Math.Max(0, dt);
+
+        internal bool TryTakeDue(out AirshowCommand step)
+        {
+            if (!Finished && credit + 1e-8 >= steps[index].duration)
+            {
+                step = TakeNext();
+                credit -= step.duration;
+                return true;
+            }
+            step = default;
+            return false;
+        }
+
+        internal AirshowCommand TakeNext() => steps[index++];
+    }
+
     [Serializable]
     public struct AirshowCommand
     {

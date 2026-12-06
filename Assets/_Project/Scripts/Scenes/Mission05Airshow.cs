@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Security.Cryptography;
@@ -103,9 +102,7 @@ namespace AirCombat
         private bool bound;
 #if UNITY_EDITOR
         private const float QuickRetryDistance = 100f;
-        private List<AirshowCommand> qaSteps;
-        private int qaIndex;
-        private double qaCredit;
+        private AirshowReplayCursor qaReplay;
         private bool qaProbe, qaFired;
 #endif
         public string DebugStatus => course == null ? "M05 / UNBOUND" : $"M05 / {phase} | {course.Status}";
@@ -342,7 +339,7 @@ namespace AirCombat
 #if UNITY_EDITOR
             // Skip Takeoff enters Approach directly; keep both isolated QA
             // shortcuts accessible before the real start gate has been crossed.
-            if (qaSteps == null && (phase == Phase.Ready || (phase == Phase.Approach && !course.Started)) &&
+            if (qaReplay == null && (phase == Phase.Ready || (phase == Phase.Approach && !course.Started)) &&
                 focused && keys != null && (keys.f7Key.wasPressedThisFrame || keys.f8Key.wasPressedThisFrame))
             { BeginQa(keys.f7Key.wasPressedThisFrame); return; }
 #endif
@@ -357,7 +354,7 @@ namespace AirCombat
                 return; // no extra flight displacement on the handover frame
             }
 #if UNITY_EDITOR
-            bool wasQa = qaSteps != null;
+            bool wasQa = qaReplay != null;
             if (wasQa) TickQa(dt);
 #else
             const bool wasQa = false;
@@ -466,8 +463,9 @@ namespace AirCombat
         // positive flight step must still satisfy the shared entry condition.
         private void BeginQa(bool probe)
         {
-            qaSteps = JsonUtility.FromJson<AirshowFlightRun>(referenceCommands.text).Expand();
-            qaIndex = 0; qaCredit = 0; qaProbe = probe; qaFired = false;
+            var steps = JsonUtility.FromJson<AirshowFlightRun>(referenceCommands.text).Expand();
+            qaReplay = new AirshowReplayCursor(steps);
+            qaProbe = probe; qaFired = false;
             flight.transform.SetPositionAndRotation(courseStart.position, courseStart.rotation);
             flight.Visual.localRotation = visualRest;
             fuel.RestoreForRetry();
@@ -480,11 +478,10 @@ namespace AirCombat
 
         private void TickQa(float dt)
         {
-            qaCredit += Math.Max(0, dt);
-            while (qaSteps != null && qaIndex < qaSteps.Count && qaCredit + 1e-8 >= qaSteps[qaIndex].duration)
+            if (qaReplay == null) return;
+            qaReplay.AddFrameTime(dt);
+            while (qaReplay != null && qaReplay.TryTakeDue(out var command))
             {
-                var command = qaSteps[qaIndex++];
-                qaCredit -= command.duration;
                 flight.StepManual(command.Input, command.duration);
                 if (!CheckSafety()) return;
                 // UX03: the B1 pulse takes about .27 s on the reference line.
@@ -493,7 +490,7 @@ namespace AirCombat
                 bool fire = qaProbe && !qaFired && course.ActualTime >= 1.478f;
                 if (fire) qaFired = true;
                 exhibition.TickFlight(command.duration, fire);
-                if (course.Complete || qaIndex >= qaSteps.Count || (qaProbe && course.ActualTime >= 1.95f))
+                if (course.Complete || qaReplay.Finished || (qaProbe && course.ActualTime >= 1.95f))
                 {
                     if (!qaProbe && !course.Complete)
                         Debug.LogError("AS03 QA: reference input ended before the final gate.", this);
@@ -509,7 +506,7 @@ namespace AirCombat
 
         private void StopQa()
         {
-            qaSteps = null; qaIndex = 0; qaCredit = 0; qaProbe = qaFired = false;
+            qaReplay = null; qaProbe = qaFired = false;
             if (flight) flight.SetManualDrive(false);
         }
 #endif

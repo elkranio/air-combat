@@ -12,9 +12,8 @@ namespace AirCombat
         private readonly Afterburner fuel;
         private readonly List<AirshowCommand> recorded = new List<AirshowCommand>();
         private readonly List<AirshowSample> samples = new List<AirshowSample>();
-        private List<AirshowCommand> replay;
-        private int index;
-        private double time, credit;
+        private AirshowReplayCursor replay;
+        private double time;
         private string output, inputHash;
         private AirshowRunResult expected;
         internal bool Recording { get; private set; }
@@ -29,7 +28,7 @@ namespace AirCombat
 
         private void BeginSamples()
         {
-            time = credit = 0; index = 0; samples.Clear();
+            time = 0; samples.Clear();
             samples.Add(new AirshowSample(flight, fuel, 0f));
         }
         internal void BeginRecording()
@@ -61,30 +60,27 @@ namespace AirCombat
         }
         internal void BeginReplay(List<AirshowCommand> steps, string resultPath, string hash, AirshowRunResult reference)
         {
-            Cancel(); BeginSamples(); replay = steps; output = resultPath; inputHash = hash; expected = reference != null && reference.inputHash == hash ? reference : null;
+            Cancel(); BeginSamples(); replay = new AirshowReplayCursor(steps);
+            output = resultPath; inputHash = hash; expected = reference != null && reference.inputHash == hash ? reference : null;
             flight.SetManualDrive(true); Status = "REPLAY";
         }
         internal void Tick(float dt)
         {
             if (replay == null) return;
-            credit += Math.Max(0, dt);
-            while (replay != null && credit + 1e-8 >= replay[index].duration)
-            {
-                credit -= replay[index].duration;
-                Step();
-            }
+            replay.AddFrameTime(dt);
+            while (replay != null && replay.TryTakeDue(out var command))
+                Step(command);
         }
-        private void Step()
+        private void Step(AirshowCommand command)
         {
-            var command = replay[index++];
             flight.StepManual(command.Input, command.duration);
             time += command.duration;
             samples.Add(new AirshowSample(flight, fuel, (float)time));
-            if (index >= replay.Count) Finish();
+            if (replay.Finished) Finish();
         }
         internal void RunFast()
         {
-            while (replay != null) Step();
+            while (replay != null) Step(replay.TakeNext());
         }
         private void Finish()
         {
@@ -114,7 +110,7 @@ namespace AirCombat
         internal void Cancel()
         {
             Recording = false; replay = null; Holding = false; expected = null;
-            flight.SetManualDrive(false); Status = "READY"; time = credit = 0;
+            flight.SetManualDrive(false); Status = "READY"; time = 0;
         }
         internal void Dispose() { Cancel(); flight.FlightStepped -= OnStep; }
     }
