@@ -88,6 +88,71 @@ namespace AirCombat
             Debug.Log("SERVICE01: Atlas sandbox created. Play: fly around; F6 rear doors, F7 belly doors, R retry. Static visual only.", service);
         }
 
+        [MenuItem("Air Combat/Sandbox/Atlas Docking (SERVICE02)")]
+        public static void BindDocking()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode ||
+                !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath))
+                throw new InvalidOperationException("SERVICE02: create the SERVICE01 sandbox first.");
+            var scene = SceneManager.GetActiveScene();
+            if (scene.path != ScenePath) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var roots = scene.GetRootGameObjects();
+            var sessions = new List<FlightSession>();
+            var previews = new List<AtlasPreview>();
+            foreach (var root in roots)
+            {
+                sessions.AddRange(root.GetComponentsInChildren<FlightSession>(true));
+                previews.AddRange(root.GetComponentsInChildren<AtlasPreview>(true));
+            }
+            if (sessions.Count != 1 || previews.Count != 1)
+                throw new InvalidOperationException("SERVICE02: expected one shared session and one visual preview.");
+            var session = sessions[0];
+            var existing = session.GetComponent<AtlasDocking>();
+            if (existing)
+            {
+                Selection.activeGameObject = session.gameObject;
+                Debug.Log("SERVICE02: already bound; preserved authored scene and tuning.", existing);
+                return;
+            }
+            var data = new SerializedObject(session);
+            var player = data.FindProperty("player").objectReferenceValue as JetAssembly;
+            var rig = data.FindProperty("cameraRig").objectReferenceValue as CombatCameraRig;
+            GameObject service = null;
+            foreach (var root in roots)
+                if (PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(root) == Prefab)
+                {
+                    if (service) throw new InvalidOperationException("SERVICE02: more than one Atlas.");
+                    service = root;
+                }
+            if (!player || !rig || !service || session.GetComponent<IFlightSessionEncounter>() != null)
+                throw new InvalidOperationException("SERVICE02: missing shared scene references or existing encounter.");
+            var mouth = service.transform.Find("RearMouth");
+            if (!mouth || !service.transform.Find("Berth") || !service.transform.Find("DropExit"))
+                throw new InvalidOperationException("SERVICE02: missing Atlas sockets.");
+            // Start aligned just outside the corridor for immediate repeatable
+            // testing. Preserve flight altitude and original camera clearance.
+            Vector3 spawn = mouth.position - service.transform.forward * 122f;
+            spawn.y = player.transform.position.y;
+            Vector3 offset = spawn - player.transform.position;
+            Undo.RecordObject(player.transform, "SERVICE02 approach spawn");
+            Undo.RecordObject(rig.transform, "SERVICE02 camera spawn");
+            Undo.RecordObject(previews[0], "SERVICE02 suspend visual controls");
+            player.transform.SetPositionAndRotation(spawn, service.transform.rotation);
+            rig.transform.position += offset;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(player.transform);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(rig.transform);
+            previews[0].enabled = false;
+            var docking = Undo.AddComponent<AtlasDocking>(session.gameObject);
+            docking.Configure(service.transform);
+            EditorUtility.SetDirty(docking);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+                throw new InvalidOperationException("SERVICE02: sandbox save failed.");
+            Selection.activeGameObject = session.gameObject;
+            Debug.Log("SERVICE02: docking bound in place. Play; fly along the guide, R retry. Inspect AtlasDocking for tuning.", docking);
+        }
+
         [MenuItem("Air Combat/Sandbox/Rebuild Atlas model (SERVICE01)")]
         private static void RebuildFromMenu()
         {

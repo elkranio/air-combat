@@ -4,7 +4,7 @@
 
 ## Resume here
 
-**SERVICE01 — Atlas visual review.** First model pass: reusable twin-boom, four-engine service transport, hollow bay, independent rear and belly doors. Open `Air Combat > Sandbox > Atlas (SERVICE01)`; F6/F7 toggle doors, R resets. No M05 integration or docking code yet. [SERVICE01](Docs/SERVICE01.md). Airshow review/AS09 deferred while the service aircraft is developed.
+**SERVICE02 — assisted docking / REVIEW.** User accepted Atlas V1 as Good Enough; defer visual polish. Run `Air Combat > Sandbox > Atlas Docking (SERVICE02)` once to bind the existing AtlasSandbox. Moving Atlas at 45 u/s, ordered approach and .5 s alignment, predicted safe climb with fast/late pass rejection, automatic bay entry, belly release and handover at Y78. R resets via shared FlightSession; no real loadout change or M05 integration. [SERVICE02](Docs/SERVICE02.md). Airshow review/AS09 remains deferred.
 
 **M05 polish — Ribbon Vector restored.** Manual review found the AS06a style hard to read in turns. Unity verified the restored Ribbon Vector, the AS05b approach and GO cue, and the 93/93 reference run. Further visual polish is deferred. [M05 polish plan](Docs/MISSION_05_POLISH.md).
 

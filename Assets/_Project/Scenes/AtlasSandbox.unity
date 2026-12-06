@@ -143,7 +143,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 167617334}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7e7a9a6b64c441938a6e189a83d9c4f6, type: 3}
   m_Name: 
@@ -185,7 +185,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1939388830250070157, guid: 371922c97e367a140876da6ab486cf44, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -55
+      value: -141.05
       objectReference: {fileID: 0}
     - target: {fileID: 1939388830250070157, guid: 371922c97e367a140876da6ab486cf44, type: 3}
       propertyPath: m_LocalRotation.w
@@ -353,6 +353,7 @@ GameObject:
   m_Component:
   - component: {fileID: 700034738}
   - component: {fileID: 700034737}
+  - component: {fileID: 700034739}
   m_Layer: 0
   m_Name: Atlas / flight session
   m_TagString: Untagged
@@ -394,6 +395,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &700034739
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700034736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d0ffc16503b4593a0c4589dcb2a820c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.AtlasDocking
+  atlas: {fileID: 729344612}
+  atlasSpeed: 45
+  nearDistance: 60
+  farDistance: 110
+  lateralTolerance: 5
+  headingTolerance: 15
+  holdSeconds: 0.5
+  minimumClimbSeconds: 1.4
+  reserveDistance: 8
+  maxClosingSpeed: 60
+  entrySeconds: 1.65
+  serviceSeconds: 1.5
+  dropSeconds: 1.15
+  departureSeconds: 2.2
+  departureLead: 36
+--- !u!4 &729344612 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+  m_PrefabInstance: {fileID: 1360256125}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &957929131
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -420,7 +453,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8444738831885795403, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -55
+      value: -141.05
       objectReference: {fileID: 0}
     - target: {fileID: 8444738831885795403, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: m_LocalRotation.w
