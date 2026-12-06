@@ -320,27 +320,14 @@ namespace AirCombat
                     interceptionLateralSpread, mothAttackMode, mothDemoSite, mothVisualPrefab);
             if (interceptorMode)
             {
-                foreach (var root in gameObject.scene.GetRootGameObjects())
-                {
-                    if (root.name.StartsWith("IN01 / ")) root.SetActive(false);
-                    foreach (var gun in root.GetComponentsInChildren<MantisGun>(true)) gun.gameObject.SetActive(false);
-                    foreach (var warden in root.GetComponentsInChildren<WardenCombat>(true)) warden.gameObject.SetActive(false);
-                    foreach (var sam in root.GetComponentsInChildren<SurfaceToAirLauncher>(true)) sam.gameObject.SetActive(false);
-                }
+                HideAuthoredTrials(hideBastionVisual: false, hideTigerVisual: false);
                 interceptor = new InterceptorPairTrial(transform, interceptorPrefab, player.transform,
                     radar, missileLauncher, missileStress, hitFeedback, interceptorPass, boundary,
                     interceptorWingmanEnabled, interceptorWingmanDelay, interceptorWingmanLateralOffset);
             }
             if (viperMode || jackalMode || jdamMode)
             {
-                foreach (var root in gameObject.scene.GetRootGameObjects())
-                {
-                    if (root.name.StartsWith("IN01 / ") || root.name.StartsWith("SAM02 / ") ||
-                        root.name.StartsWith("D1 / EF-01 Tiger")) root.SetActive(false);
-                    foreach (var gun in root.GetComponentsInChildren<MantisGun>(true)) gun.gameObject.SetActive(false);
-                    foreach (var warden in root.GetComponentsInChildren<WardenCombat>(true)) warden.gameObject.SetActive(false);
-                    foreach (var sam in root.GetComponentsInChildren<SurfaceToAirLauncher>(true)) sam.gameObject.SetActive(false);
-                }
+                HideAuthoredTrials(hideBastionVisual: true, hideTigerVisual: true);
                 if (viperMode) viper = new ViperCombat(transform, viperPrefab, viperRocketPrefab, playerHealth, playerFlight,
                     radar, missileLauncher, hitFeedback, viperSettings, boundary);
                 else if (jackalMode) jackal = new JackalCombat(transform, jackalPrefab, playerHealth, radar, missileLauncher, hitFeedback, jackalSettings, boundary);
@@ -350,16 +337,22 @@ namespace AirCombat
             bound = true;
         }
 
-        private bool BindMothDemoSite()
+        private void HideAuthoredTrials(bool hideBastionVisual, bool hideTigerVisual)
         {
             foreach (var root in gameObject.scene.GetRootGameObjects())
             {
-                if (root.name.StartsWith("IN01 / ") || root.name.StartsWith("SAM02 / ") ||
-                    root.name.StartsWith("D1 / EF-01 Tiger")) root.SetActive(false);
+                string rootName = root.name;
+                if (rootName.StartsWith("IN01 / ") || (hideBastionVisual && rootName.StartsWith("SAM02 / ")) ||
+                    (hideTigerVisual && rootName.StartsWith("D1 / EF-01 Tiger"))) root.SetActive(false);
                 foreach (var gun in root.GetComponentsInChildren<MantisGun>(true)) gun.gameObject.SetActive(false);
                 foreach (var warden in root.GetComponentsInChildren<WardenCombat>(true)) warden.gameObject.SetActive(false);
                 foreach (var sam in root.GetComponentsInChildren<SurfaceToAirLauncher>(true)) sam.gameObject.SetActive(false);
             }
+        }
+
+        private bool BindMothDemoSite()
+        {
+            HideAuthoredTrials(hideBastionVisual: true, hideTigerVisual: true);
             // Reuse the proven flat PG07 test area and a single protected prop.
             Vector3 position = new Vector3(-290f, 0f, -100f);
             position.y = convoyTerrain.SampleHeight(position) + convoyTerrain.transform.position.y;
@@ -377,14 +370,7 @@ namespace AirCombat
 
         private bool BindDestructionTrial()
         {
-            foreach (var root in gameObject.scene.GetRootGameObjects())
-            {
-                if (root.name.StartsWith("IN01 / ") || root.name.StartsWith("SAM02 / ") ||
-                    root.name.StartsWith("D1 / EF-01 Tiger")) root.SetActive(false);
-                foreach (var gun in root.GetComponentsInChildren<MantisGun>(true)) gun.gameObject.SetActive(false);
-                foreach (var warden in root.GetComponentsInChildren<WardenCombat>(true)) warden.gameObject.SetActive(false);
-                foreach (var sam in root.GetComponentsInChildren<SurfaceToAirLauncher>(true)) sam.gameObject.SetActive(false);
-            }
+            HideAuthoredTrials(hideBastionVisual: true, hideTigerVisual: true);
             // PG07C: keep the original approach target and stagger two more behind it.
             // Identical footprints let us compare the fires without changing the art.
             Vector3 origin = new Vector3(-290f, 0f, -100f);
@@ -437,14 +423,7 @@ namespace AirCombat
         private bool BindBastionTrial()
         {
             // Isolate the live SAM trial without changing authored scene assets.
-            foreach (var root in gameObject.scene.GetRootGameObjects())
-            {
-                if (root.name.StartsWith("SAM02 / ") || root.name.StartsWith("IN01 / "))
-                    root.SetActive(false);
-                foreach (var gun in root.GetComponentsInChildren<MantisGun>(true)) gun.gameObject.SetActive(false);
-                foreach (var warden in root.GetComponentsInChildren<WardenCombat>(true)) warden.gameObject.SetActive(false);
-                foreach (var sam in root.GetComponentsInChildren<SurfaceToAirLauncher>(true)) sam.gameObject.SetActive(false);
-            }
+            HideAuthoredTrials(hideBastionVisual: true, hideTigerVisual: false);
             Vector3 center = new Vector3(-220f, 0f, 0f);
             // Six independent sites flank a notional north-south airfield.
             // Keep the one-site baseline available in the Inspector.

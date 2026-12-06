@@ -13,10 +13,11 @@ Baseline `475633021d5b1882193fb006ca5e29993e181fd2` on `master`, working tree cl
 | ARCH01E01 | VERIFIED | `a979492` | Identical Tab map layout and content digests for all five missions |
 | ARCH01F01 | VERIFIED | `05a2835` | Both editor audit reports matched byte for byte |
 | ARCH01D01 | VERIFIED | `9035ec0` | Both rockets hit once for 3 HP and retained identical sampled motion and renderer state |
-| ARCH01B02 | VERIFIED | `ARCH01B02 share sandbox start restoration` | All 12 mode-specific reset signatures retain their authored poses, readiness, loadout and fuel behavior |
-| ARCH01C02 | READY | — | Five copies of the sandbox isolation sweep, including explicit variations in named visual roots |
+| ARCH01B02 | VERIFIED | `93dd532` | All 12 mode-specific reset signatures retain their authored poses, readiness, loadout and fuel behavior |
+| ARCH01C02 | VERIFIED | `ARCH01C02 share sandbox trial isolation` | All 12 mode actor fingerprints matched at startup and after reset |
+| ARCH01G | IN PROGRESS | — | Final runtime and player-build verification |
 
-Next atom is ARCH01C02. The current atom is recorded by its Git subject until its hash exists. Use `git log --oneline --grep='^ARCH'` to resolve it.
+Next is the final ARCH01G verification. The current atom is recorded by its Git subject until its hash exists. Use `git log --oneline --grep='^ARCH'` to resolve it.
 
 ## Coverage
 
@@ -87,3 +88,7 @@ The two dependency audit menus share the imported-path query and a common depend
 ### ARCH01B02 · CombatSandbox start restoration
 
 `PrepareTrialStart` preserves height, sets the trial pose and restores cruise and fuel together in the seven modes that already did all three. The other five retain their depleted-fuel behavior. Mode-specific reset order and camera snap stay at their existing locations. All 12 mode signatures matched for final position, yaw, speed, fuel, readiness and armed slots. The 19-case suite and rocket traces also matched. See `D01-after.log` and `B02-after.log`.
+
+### ARCH01C02 · CombatSandbox trial isolation
+
+`HideAuthoredTrials` replaces five copies of the same sweep. Each mode explicitly keeps its original mask for Bastion and Tiger visual roots. The Interceptor root and authored Mantis, Warden and SAM components are handled in the same order as before. All 12 activation fingerprints matched at startup and after the retry probe. Existing slots, fuel, poses, map and replay traces also matched. See `C02-before.log` and `C02-after.log`.
