@@ -4,6 +4,8 @@
 
 Baseline `475633021d5b1882193fb006ca5e29993e181fd2` on `master`, working tree clean at the start. Unity 6000.6.10f1 with URP. The saved M05 starts in the editor-only Skip Airshow rendezvous with Atlas. The first audit used the accepted scene files from that revision.
 
+**Checkpoint — 2026-12-07.** ARCH01 is paused for the visual task. The first refactoring batch ends at `830bb4f`. The workspace had advanced to `ae7d5fc` with independent carrier/VTOL work when this checkpoint was recorded. The regression and Windows build below cover the refactoring revision. Recheck the new baseline after the visual task.
+
 | Atom | Status | Local commit | Evidence |
 |---|---|---|---|
 | ARCH00 | VERIFIED | `86e9e71` | Inventory of 199 owned C# files, current docs and a baseline Play Mode run |
@@ -14,10 +16,10 @@ Baseline `475633021d5b1882193fb006ca5e29993e181fd2` on `master`, working tree cl
 | ARCH01F01 | VERIFIED | `05a2835` | Both editor audit reports matched byte for byte |
 | ARCH01D01 | VERIFIED | `9035ec0` | Both rockets hit once for 3 HP and retained identical sampled motion and renderer state |
 | ARCH01B02 | VERIFIED | `93dd532` | All 12 mode-specific reset signatures retain their authored poses, readiness, loadout and fuel behavior |
-| ARCH01C02 | VERIFIED | `ARCH01C02 share sandbox trial isolation` | All 12 mode actor fingerprints matched at startup and after reset |
-| ARCH01G | IN PROGRESS | — | Final runtime and player-build verification |
+| ARCH01C02 | VERIFIED | `830bb4f` | All 12 mode actor fingerprints matched at startup and after reset |
+| ARCH01G | VERIFIED | `ARCH01G record regression and continuation` | All 19 Play Mode cases passed and Windows Player built with 0 errors |
 
-Next is the final ARCH01G verification. The current atom is recorded by its Git subject until its hash exists. Use `git log --oneline --grep='^ARCH'` to resolve it.
+On resumption, read this file and HANDOFF, check `git status` and the commits after `830bb4f`, and sync only the relevant changes to the isolated copy. Re-run the affected baseline scenarios against the latest visual work. The next refactoring investigation is D02 below. Use `git log --oneline --grep='^ARCH'` to resolve the checkpoint commit.
 
 ## Coverage
 
@@ -33,7 +35,7 @@ Tracked baseline inventory includes 189 project files and 10 auxiliary airfield 
 
 Initial documentation read included HANDOFF, Gameplay Architecture, Gameplay Combat, current mission and service baselines and shared settings. Baseline `Library/ARCH01/baseline.log` reports 19 passing cases in batch Play Mode. It covers M01–M04 boot, retry/handover handlers and round ownership, M05 ordinary 4.70 s takeoff and F6/F7/F8 handlers with 40.0451 s baseline score, saved Skip Airshow with Atlas capture and release, Tab pause/restore and live Atlas annotation, AtlasSandbox two docking cycles with resets and two turn rejection cases, all 12 CombatSandbox mode boots/resets and AirshowSandbox reset. Scene loads use the committed map with Auto Bake disabled only inside the disposable copy. The harness is local at `Library/AS05a-Review/Project/Assets/_Project/Editor/ArchSmoke.cs`. Launch Unity via `-batchmode -nographics -projectPath <test copy> -executeMethod AirCombat.ArchSmoke.Run -logFile <log>`.
 
-Handlers and controlled flight steps bypass focus-dependent input. Cover actual keys, full combat wins, subjective presentation, generated audio playback and the release build separately. Batch QA demonstrates the scenario states listed, not those broader outcomes. No gameplay bugs are classified as architecture fixes.
+Handlers and controlled flight steps bypass focus-dependent input. Focused keys, full combat wins, subjective presentation and generated audio playback remain manual coverage. The Windows build is recorded separately below. Existing gameplay findings remain outside the refactor.
 
 ## Findings and queue
 
@@ -92,3 +94,16 @@ The two dependency audit menus share the imported-path query and a common depend
 ### ARCH01C02 · CombatSandbox trial isolation
 
 `HideAuthoredTrials` replaces five copies of the same sweep. Each mode explicitly keeps its original mask for Bastion and Tiger visual roots. The Interceptor root and authored Mantis, Warden and SAM components are handled in the same order as before. All 12 activation fingerprints matched at startup and after the retry probe. Existing slots, fuel, poses, map and replay traces also matched. See `C02-before.log` and `C02-after.log`.
+
+### ARCH01G · Regression checkpoint
+
+- `Library/ARCH01/G-final.log` records 19 passing Play Mode cases. M01–M04 cover binding, retry and scoped round cleanup. The 12 CombatSandbox modes cover startup, actor isolation and retry. Both cold-launch projectiles retain the verified renderer and impact traces.
+- In M05, F6 reached normal GO, F7 popped B1 and a controlled miss followed by recovery took gate 5. The mixed result was 2.4520 s actual, 0.3333 s outside and 1.1187 s adjusted. F8 kept 93/93, zero outside time, 0/8 and 40.0451 s. Skip Airshow, the Atlas marker in Tab and normal handback passed. AtlasSandbox completed a second docking in the same attempt and rejected a late straight and a turn.
+- The Windows Player built from the two enabled scenes, M01 and CombatSandbox, with 0 errors and 16 warnings. Warnings include editor-only values that are unused in Player and the deprecated crowd drawing overload. The build was compiled and packaged. Running the resulting executable remains separate coverage. See `Library/ARCH01/G-player.log`.
+- The refactoring commits through `830bb4f` contain C#, one new script meta and documentation. The build copy matched that revision for the changed code, metadata and the saved M05 scene. Subsequent visual commits carry their own scene and asset changes.
+
+### Queue after the visual task
+
+1. **D02 · DISCOVERED.** Measure `CombatHitFeedback` tracked health and wreck counts through repeated spawn, kill and R in Dogfight and Jackal, then trace any entry that survives its actor. Proceed with a lifecycle change if a specific failing ownership boundary is reproduced.
+2. **P1 · DISCOVERED.** Review M05 phase ownership after the visual changes, especially the boundary between show completion, Atlas assistance and mission control. Keep the saved Skip Airshow and F6/F7/F8 paths in the regression.
+3. **DEFERRED.** Finish runtime coverage of M04 diagnostics, cargo/convoy and OperationsSandbox. Keep JDAM allocation work gated on profiling. Check render-profile ownership and installer preconditions before touching authoring or serialized links.
