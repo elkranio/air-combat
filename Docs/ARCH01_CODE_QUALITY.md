@@ -1,10 +1,10 @@
 # ARCH01 — Code quality and architecture
 
-## Baseline and continuation
+## Baseline and verified changes
 
 Baseline `475633021d5b1882193fb006ca5e29993e181fd2` on `master`, working tree clean at the start. Unity 6000.6.10f1 with URP. The saved M05 starts in the editor-only Skip Airshow rendezvous with Atlas. The first audit used the accepted scene files from that revision.
 
-**Checkpoint — 2026-12-07.** ARCH01 is paused for the visual task. The first refactoring batch ends at `830bb4f`. The workspace had advanced to `ae7d5fc` with independent carrier/VTOL work when this checkpoint was recorded. The regression and Windows build below cover the refactoring revision. Recheck the new baseline after the visual task.
+The first refactoring batch ended at `830bb4f` before independent carrier/VTOL work. The initial regression and Windows build below cover that revision.
 
 **Resumption — 2026-12-07.** Working baseline `799ed38`. The intervening runtime additions are carrier comparison/preview code. The only serialized M01–M05 change is M05's `skipAirshow` switching from on to off. The refreshed disposable harness verifies the saved approach with Skip Takeoff enabled, then explicitly exercises Skip Airshow and full takeoff. The resumed baseline and D02 each passed all 19 Play Mode cases. See `D02-before-confirmed.log` and `D02-after.log`.
 
@@ -24,24 +24,27 @@ Baseline `475633021d5b1882193fb006ca5e29993e181fd2` on `master`, working tree cl
 | ARCH01P01 | VERIFIED | `ARCH01P01 centralize Atlas flight handback` | Matched normal release, interruption in both scenes and mission-owned failure |
 | ARCH01G02 | VERIFIED | `ARCH01G02 record resumed regression` | 20 Play Mode cases and Windows Player build from `b58bbdd` |
 | ARCH01F02 | VERIFIED | `ARCH01F02 verify sandbox authoring contracts` | Three saved-scene menu checks, repeated saves and duplicate-encounter rejection |
+| Finalization infrastructure | VERIFIED | `c30c142` | Versioned isolated runner, 20 retained scenarios, lifecycle and authoring probes, new radar/landing, JDAM and render profile probes |
 
-On resumption, read this file and HANDOFF, check `git status` and the commits since the last verified atom, and sync relevant changes to the isolated copy. Use `git log --oneline --grep='^ARCH'` to resolve commit subjects in this table.
+Run the complete suite from Git Bash on Windows. The [runner documentation](../Tools/Unity/Regression/README.md) covers Unity selection, artifacts and keeping the disposable project for diagnosis.
+
+```bash
+bash Tools/Unity/Regression/run.sh --build-player
+```
 
 ## Coverage
 
 Tracked baseline inventory includes 189 project files and 10 auxiliary airfield variant/authoring files. Excluded six imported water/shader tools under `Assets/ThirdParty` and package contents. Every owned file was included in inventory and source-pattern scans for lifecycles, object allocation/disposal, serialization boundaries and API shape. The local Roslyn pass used both editor and player conditionals and indexed 1,769 method, constructor and local-function declarations with zero parse errors. Local reports are `Library/ARCH01/source-inventory.csv`, `source-methods.csv` and `exact-method-bodies.txt`. Targeted review and runtime coverage are recorded below.
 
-| Area | Files | Review status |
+| Area | Baseline files | Final audit and automated coverage |
 |---|---:|---|
-| Scenes and encounter controllers | 44 | Read ownership, reset, pause and handover paths in M01–M05, Atlas and Sandbox. Continue with M04 diagnostics, cargo and convoy internals. |
-| Aircraft, Flight, Camera | 19 | Read FlightSession consumers, fuel and movement boundaries, safety and camera retry ownership. Continue with radar terrain and landing internals. |
-| Combat, Enemy, Weapons, Targeting | 70 | Read player slots, ballistic rounds, missile ownership and existing contracts. Continue tracing enemy-policy and projectile internals individually. |
-| UI, Visual, Environment, ArtLab | 39 | Read map build/teardown, HUD/engine bindings and damage FX ownership. Continue with individual effect lifetimes and shared render setup. |
-| Editor and external airfield variants | 27 | Checked all batch/menu entry points, authoring write sites and variant provenance. Continue with safety contracts of individual installers. |
+| Scenes and encounter controllers | 44 | Reviewed M01–M05, Atlas and Sandbox reset, pause and handover. Traced crew preview ownership and CM02 camera/inset restoration on reset or disable. M04 station uses the sortie clock and owns its three actor sequences. M02 cargo owns dispatch per site and convoy uses shared progress with stable slots. Controlled probes exercise station dispatch, runner abort, tank escape, cargo dispatch/outcome and convoy attrition and retry. |
+| Aircraft, Flight, Camera | 19 | Traced FlightSession, fuel, safety, camera retry, radar cache registration and assisted landing. Radar coverage includes the closed slice, projectile scene scope, embedded start and disable/reactivation. Landing coverage includes heading rejection, interrupted dwell, reacquisition and rollout. Production camera/flight behavior is covered by the existing resets and Atlas handback. |
+| Combat, Enemy, Weapons, Targeting | 70 | Traced enemy lifecycle in M01 reconnaissance, Interceptor, Viper, Jackal, Warden and SAM, and projectile ownership in the player launchers, cold launch and JDAM. Boot/reset covers all 12 sandbox modes. The suite also exercises normal Dogfight/Jackal kills, external Jackal teardown, independent wrecks and real M04 JDAM contact. Full enemy attack sequences and every weapon interaction remain manual. |
+| UI, Visual, Environment, ArtLab | 39 | Traced map canvas and pause teardown, HUD/engine ownership and disposal of air-target, wreck, cargo and ground-crash effects. The persistent OperationsSandbox actors each own a damage pool. The paired takeoff, damaged repair return, healthy parking, pause and retry are covered. ArtLab remains a static visual study and visual output remains a manual check. |
+| Editor and external airfield variants | 27 | Reviewed source write and rollback points for the mission, carrier and sandbox menus. Executed read-only dependency/shared mission audits and the three CombatSandbox installers on saved copies, including repeated saves and rejection. Tested the three actual airfield scenes for standalone and additive pipeline ownership. Full asset authoring rebuilds remain unverified. |
 
-Initial documentation read included HANDOFF, Gameplay Architecture, Gameplay Combat, current mission and service baselines and shared settings. Baseline `Library/ARCH01/baseline.log` reports 19 passing cases in batch Play Mode. It covers M01–M04 boot, retry/handover handlers and round ownership, M05 ordinary 4.70 s takeoff and F6/F7/F8 handlers with 40.0451 s baseline score, saved Skip Airshow with Atlas capture and release, Tab pause/restore and live Atlas annotation, AtlasSandbox two docking cycles with resets and two turn rejection cases, all 12 CombatSandbox mode boots/resets and AirshowSandbox reset. Scene loads use the committed map with Auto Bake disabled only inside the disposable copy. The harness is local at `Library/AS05a-Review/Project/Assets/_Project/Editor/ArchSmoke.cs`. Launch Unity via `-batchmode -nographics -projectPath <test copy> -executeMethod AirCombat.ArchSmoke.Run -logFile <log>`.
-
-Handlers and controlled flight steps bypass focus-dependent input. Focused keys, full combat wins, subjective presentation and generated audio playback remain manual coverage. The Windows build is recorded separately below. Existing gameplay findings remain outside the refactor.
+The initial 19 scenarios are recorded in `Library/ARCH01/baseline.log`. The versioned suite retains them and the OperationsSandbox case. It uses committed maps with Auto Bake disabled only in memory in the disposable project. Current automated coverage and open manual checks are listed in the [runner documentation](../Tools/Unity/Regression/README.md).
 
 ## Findings and queue
 
@@ -54,9 +57,9 @@ Handlers and controlled flight steps bypass focus-dependent input. Focused keys,
 | **C02 · CombatSandbox mode selection scattered across bind, reset, update and cleanup.** Adding a mode requires matching multiple decision sites and preserving the explicit enum IDs. [CombatSandbox](../Assets/_Project/Scripts/Scenes/CombatSandboxEncounter.cs) | Start with one mode family and one repeated decision after mapping serialized overrides. Preserve existing per-mode prerequisites and stop conditions. | Medium. All 12 mode-specific boot/reset probes, weapon availability and focused tests of the changed modes. | P1 / M |
 | **D01 · Duplicated cold-launch renderer setup.** Mantis and ship rockets independently create the same body, five line renderers and trail. Their flight and collision code has different policy. [Mantis](../Assets/_Project/Scripts/Weapons/MantisVerticalRocket.cs#L30) · [Ship](../Assets/_Project/Scripts/Weapons/ShipVerticalRocket.cs#L44) | Share presentation construction at launch. Keep the two controllers' phase and collision behavior. | Low. Compare renderer hierarchy, flags and sampled motion at the same steps before and after. | P2 / S · VERIFIED |
 | **D02 · Destroyed actors retained by damage FX.** Standard encounter teardown untracks before destruction. Direct removal of a Jackal actor left a destroyed health component as a managed dictionary key. [CombatHitFeedback](../Assets/_Project/Scripts/Visual/CombatHitFeedback.cs) | Retire destroyed health keys on the existing FX update and through explicit untrack. Restore any surviving renderer and leave wreck lifetime independent. | Medium. Repeated damage, kill, retry, deactivate/reactivate and external destroy in Play Mode. | P1 / M · VERIFIED |
-| **D03 · JDAM uses an allocating contact query in its active sweep.** `Physics.RaycastAll` preserves visibility of every candidate while checking both targets and terrain. A fixed-size non-alloc buffer could silently drop the closest eligible collision. [JDAM sweep](../Assets/_Project/Scripts/Weapons/JdamProjectile.cs#L252) | Measure allocation and timing in the actual ship trial before considering a buffer with a saturation fallback. | Medium. Compare the first hit for overlapping and high-density geometry. | P2 / M · DEFERRED |
+| **D03 · JDAM contact allocations.** The contact query inspects every physics candidate alongside cached rock geometry and ignores unrelated colliders. [JDAM sweep](../Assets/_Project/Scripts/Weapons/JdamProjectile.cs#L252) | Keep the full query. The sampled M04 release had one allocation event including impact. | The probe retained the ship behind 128 ignored colliders. Fixed-size truncation would need a saturation path. | KEEP |
 | **E01 · Tactical map is coupled to concrete mission components and a literal M04 scene name.** Its snapshot builder searches the same components across layout methods. The searches are on map build, so this is a composition problem. [Map snapshot](../Assets/_Project/Scripts/UI/TacticalMapView.cs#L125) · [Mission labels](../Assets/_Project/Scripts/UI/TacticalMapView.cs#L645) | Resolve each shared dependency once per build. Keep each mission's overlay and layering explicit. Add no universal map model. | Low–medium. Play Mode open/close in M01–M05 and compare navigation/Atlas annotation; visual layer verification for intentional map drawing changes. | P1 / S |
-| **F01 · Three airfield render profile scripts have identical bodies.** Normalizing namespaces gives one hash. Each separately subscribes to global render-pipeline/scene lifecycle and carries its own serialized type GUID. [Verdant](../Assets/VerdantAirfield/Rendering/AirfieldRenderProfile.cs) · [Arcade](../Assets/VerdantAirfieldArcade/Rendering/AirfieldRenderProfile.cs) · [Gremlin](../Assets/GremlinDispatch/Rendering/AirfieldRenderProfile.cs) | Establish whether these variants must ship independently. If sharing is appropriate, preserve their public component types and move only shared global ownership behind those types. | Medium. Check active/additive scene transitions in all three variants, with editor restore and serialized profile references. | P2 / M · DISCOVERED |
+| **Render-profile ownership.** The three package scenes use equivalent logic under separate namespaces, assembly definitions and serialized references. [Verdant](../Assets/VerdantAirfield/Rendering/AirfieldRenderProfile.cs) · [Arcade](../Assets/VerdantAirfieldArcade/Rendering/AirfieldRenderProfile.cs) · [Gremlin](../Assets/GremlinDispatch/Rendering/AirfieldRenderProfile.cs) | Keep the separate assemblies and the existing standalone-only override rule. | Tested the three actual profiles, additive active-scene changes, disabling, unload and return to the editor. | KEEP |
 | **F02 · Sandbox authoring mutates the canonical scene when switching modes.** Jackal/JDAM/Viper use distinct serialized setup and save policies. [Jackal](../Assets/_Project/Editor/JackalCombatAuthoring.cs) · [JDAM](../Assets/_Project/Editor/JdamSandboxAuthoring.cs) · [Viper](../Assets/_Project/Editor/ViperCombatAuthoring.cs) | Verify the persisted behavior and retain the separate installers. | Medium. Ran all three in the disposable editor and compared exact saved diffs and rejection paths. | P2 / M · VERIFIED |
 | **F03 · Repeated imported-path query and dependency closure.** Both read-only dependency audits use the same path inventory and closure rule but expressed it twice. [AssetDependencyAudit](../Assets/_Project/Editor/AssetDependencyAudit.cs) | Share those operations while keeping distinct root policies, sort order and reports. | Low. Compare both reports byte for byte against the same asset database. | P2 / S · VERIFIED in F01 |
 
@@ -112,7 +115,7 @@ The two dependency audit menus share the imported-path query and a common depend
 
 The existing FX update retires destroyed Unity health references after enumerating registrations. Explicit untrack also accepts destroyed managed references and restores any surviving renderer's previous property block. Temporarily inactive targets stay registered. Existing normal kill paths still publish the hit, create one wreck with the original hull and remove the aircraft registration. Retry clears wrecks and restores the original registered counts.
 
-The local `ArchDamageProbe.cs` beside `ArchSmoke.cs` ran three damage/kill/retry cycles per mode, with 10 copied hull renderers in Dogfight and 32 in Jackal. The wrecks dropped 1.2333 units over four 1/30 s steps. Dogfight spawns have randomized headings; the Jackal traces matched. External removal left four stale registrations in Dogfight and five in Jackal at the baseline and zero in both after the fix. Includes direct Jackal actor removal, explicit untrack after destruction and a renderer that survives destruction of its health owner. All 19 scenario cases passed, including authored M05 approach, debug rendezvous, F6/F7/F8, 40.0451 s replay and Atlas docking. Set `TRIDENT_ARCH01_D02_EXPECT_CLEANUP=true` when running the disposable post-fix harness.
+`ArchDamageProbe.cs` ran three damage/kill/retry cycles per mode, with 10 copied hull renderers in Dogfight and 32 in Jackal. The wrecks dropped 1.2333 units over four 1/30 s steps. Dogfight spawns have randomized headings. The Jackal traces matched. External removal left four stale registrations in Dogfight and five in Jackal at the baseline and zero in both after the fix. Includes direct Jackal actor removal, explicit untrack after destruction and a renderer that survives destruction of its health owner. The versioned suite expects zero stale registrations.
 
 ### ARCH01P01 · M05 and Atlas flight ownership
 
@@ -135,7 +138,40 @@ The local `ArchAuthoringProbe.Run` invoked Jackal, JDAM and Viper against the sa
 
 The current scene already has the required references and is set to JDAM (11). Jackal changed the mode to 10 and Viper to 9. On the first save Unity also serialized the existing `showCombatWeapons: 1` default and removed the obsolete `requireManeuver` field for all three menus. See `F02-menu-diffs.log` and the three `F02-*.unity` snapshots under `Library/ARCH01`. The original worktree and disposable baseline scene hashes match after the probes. The Viper missing-projectile creation and rollback path was reviewed in source. Asset generation was outside these menu checks.
 
-### Remaining queue
+## Final verification
 
-1. **D03 · DEFERRED.** Profile JDAM contact queries in the actual ship trial before changing allocation behavior.
-2. **Render profiles · DISCOVERED.** Establish ownership across additive scenes and variant packaging before modifying serialized links. Manual diagnostics and full sorties remain separate from the batch probes.
+The full Git Bash command ran on clean `master` at `c30c142b38473613e3b7ec0637bda6a6086dbb36` under Unity 6000.6.10f1. The runner exited successfully and removed its temporary project. Logs and build output are under `Library/Regression/arch01.75twjNNK/results`.
+
+- **Play Mode:** all 20 cases passed. M05 retained its 4.7000 s takeoff and 40.0451 s F8 score. The final run also exercised D02, Atlas interruption and failure, terrain, landing and the JDAM probes.
+- **Editor:** dependency and reachability reports, five shared mission audits and all three authoring contracts passed. The two existing M01 authored-state warnings remained. The duplicate-encounter probes intentionally logged one rejection per menu.
+- **Rendering:** actual Verdant, Arcade and Gremlin scenes passed standalone and additive transitions, disable/unload and editor settings restoration.
+- **Windows:** both enabled scenes, M01 and CombatSandbox, built with 0 errors and 16 reported warnings. The warnings include the existing crowd drawing deprecation and editor-only fields unused by the Player.
+- Unity's Search startup reported an internal indexing exception on the disposable project. The Play Mode, editor, render and build stages each reached their success markers. The finalization diff contains tools and documentation only. Original scenes, assets and project settings match `e581c8f`.
+
+## Decisions to retain
+
+### D03 · JDAM allocations
+
+The batch Editor probe used the M04 ship trial's normal target and ground geometry. The real projectile step hit the selected hull on the sampled release in 41 ticks at 30 Hz, with one `GC.Alloc` event including impact. The suite also sampled the production contact query directly, with the recorder scoped to the current thread and checked against a byte-array allocation. Unity's event counts and the net Mono heap readings are listed separately. [Unity allocation profiling](https://docs.unity3d.com/6000.0/Documentation/Manual/performance-track-garbage-collection.html)
+
+| Sample | GC.Alloc events / 128 queries | Net managed heap growth in sample | CPU time per query over 4,096 calls |
+|---|---:|---:|---:|
+| Empty segment | 0 | 0 B | 0.42 μs |
+| Authored ship contact | 128 | 12,288 B | 1.06 μs |
+| Synthetic dense segment | 128 | 1,048,576 B | 46.03 μs |
+
+The dense segment put 128 ignored colliders before the ship. The sweep received 129 physics candidates and chose the authored target. The heap deltas describe a sampled change in memory in use. The event counts establish the allocations even when heap growth rounds to zero. The timing is a headless Editor sample and includes the production rules for cached rocks and scene-local physics contacts.
+
+**KEEP.** The sampled normal release allocates at contact, with no measured event on empty segments. Bounded query results can discard an eligible hit before scene and layer-specific filtering. Revisit only if a development build on the target hardware shows sustained pressure in a representative dense encounter.
+
+### Render-profile ownership
+
+Each airfield variant has a scene-local type, render-pipeline asset and rendering assembly with automatic referencing disabled. The staging tool derives both variants from Verdant with package-local namespaces and editor/rendering files. Sharing a runtime type would add a dependency and require a serialized migration across those independently staged folders. [Variant staging](../Tools/AirfieldVariants/Stage-AirfieldVariants.ps1)
+
+**KEEP.** The three authored airfield scenes applied their own override when loaded alone. Adding another variant gave the override back to the host quality level, including when the additive variant became active. Unloading the original scene activated the remaining standalone profile. Disabling or unloading the profile returned the incoming quality override. Exiting Play Mode restored the editor setting. No changes were justified for the three scene-local implementations.
+
+## Deferred and unverified
+
+- **DEFERRED.** Concurrent combat and ArtLab render owners need an explicit policy if additive gameplay is introduced. In a separate disposable reproduction, disabling the first of two combat rigs that shared a pipeline restored the host override while the second rig was active. Disabling Combat before ArtLab then caused ArtLab to restore the retired combat pipeline at release. The experiments combine actual project pipelines, but the reviewed gameplay has no additive combat/ArtLab load path. Keep the current standalone lighting behavior. To reproduce, enable two instances of `CombatLightingRig.prefab` in different loaded scenes and disable the older one. For the other case, enable one combat rig, then an `ArtLabStaticViews` with `ArtLab_URP.asset`, and disable Combat before ArtLab. Evidence is in `Library/Regression/arch01.oTKRpjI9/results/render-mixed-owners.log`.
+- **DEFERRED.** Profile input-dependent encounter timing and performance in a development Player if follow-up changes require it. Keep the existing authored scene values, layouts and accepted play behavior as the comparison baseline.
+- **Manual / unverified.** Full sortie outcomes, focused keyboard and mouse controls, M04 F3 and CM02 diagnostic framing, subjective visual and audio output, fresh Viper projectile bake and its rollback, variant export/import as independent packages, and running the built Windows executable.
