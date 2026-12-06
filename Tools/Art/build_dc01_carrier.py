@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DC01 V4 + DC02d stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
+"""DC01 V4 + DC02d + DC04a stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
 Outputs deterministic native mesh source; no Blender or external asset dependency.
 """
 import json, math
@@ -226,32 +226,32 @@ for sign in [-1,1]:
     gallery.paint(rect(sign*58.0,-4,1.0,65),22.035,'Mark')
     for z in [-25,3,17]:rail(gallery,sign*58.6,z,10,22.03)
     for z in [-57,53]:gallery.paint(rect(sign*53,z,3.2,9),22.04,'Red')
-# Rear six symbolic cell lids in a recessed dark visual block.
+# DC04a: six small, closed fictional deck hatch props on a low shared panel.
+# Visual only: no internal shaft, functional hardware or launch behaviour.
 frame=Part('Cell_Bank')
-frame.loft([(22,chamfer(0,-85,61,72,5)),(23,chamfer(0,-85,59,71,5)),(24,chamfer(0,-85,51,70,4))],['HullDark','Armor'],'Dark','HullDark')
-for x in [-27.5,27.5]:
-    frame.loft([(23,chamfer(x,-85,5,62,2)),(25,chamfer(x,-85,4,59,1.6))],['Hull'],'DeckRaised','HullDark')
-    for z in [-111,-85,-60]:frame.paint(rect(x,z,2.6,3),25.03,'Red')
-for z in [-96.5,-73.5]:frame.box(0,z,43,1.1,24,24.55,'HullDark','Armor')
+frame.loft([(22,chamfer(0,-85,35,54,4)),(22.40,chamfer(0,-85,35,54,4)),
+            (22.68,chamfer(0,-85,33.8,52.8,3.6))],['HullDark','Armor'],'DeckRaised','HullDark')
+# Low-contrast deck seams and restrained Dominion identifiers.
 for sign in [-1,1]:
-    for z in [-108,-85,-62]:
-        frame.box(sign*27.3,z,3.2,10,25.01,25.9,'Hull','Equipment')
-        frame.box(sign*27.3,z-3.1,2.1,1,25.9,26.2,'Dark')
-    for z in [-100,-76]:rail(frame,sign*31.7,z,12,22.04)
-for z in [-120,-50.5]:
-    panel_bank(frame,0,z,27,3,22.045,6,1)
-for i,(x,z) in enumerate([(x,z) for z in [-108,-85,-62] for x in [-12,12]],1):
-    lid=Part(f'Cell_{i:02d}',(x,24,z))
-    lid.bevel(x,z,20,19,24,25.8,2.4,'Hull','Panel')
-    lid.paint(rect(x,z,1.05,14.4),25.83,'Dark')
-    for sign in [-1,1]:
-        lid.paint(rect(x+sign*4.4,z,6.4,12.6),25.83,'DeckRaised')
-        lid.box(x+sign*7.3,z,1.15,10.6,25.81,26.25,'HullDark','Equipment')
-        for dz in [-6.0,6.0]:lid.box(x+sign*4.3,z+dz,3.1,1.15,25.84,26.35,'Hull','Armor')
-    lid.paint(rect(x,z-7.5,12.5,.9),25.85,'Red')
-    # Contrasting inspection markings, separated from the deck panels.
-    for j in range(3):lid.paint(rect(x-5.3+j*1.6,z+3.3,.7,2.1),25.86,'Mark')
-    sock(f'CellVisual_{i:02d}',(x,25.9,z))
+    frame.paint(rect(sign*15.25,-85,.65,43),22.705,'Mark')
+    for z in [-102,-85,-68]:
+        frame.paint(rect(sign*15.25,z,1.05,3.4),22.73,'Red')
+for z in [-93.5,-76.5]:
+    frame.paint(rect(0,z,26,.42),22.705,'DeckRecess')
+for i,(x,z) in enumerate([(x,z) for z in [-102,-85,-68] for x in [-8,8]],1):
+    # Contrasting octagonal collar surrounding a separate closed visual cap.
+    # These are graphic deck details, not modeled launch mechanisms.
+    frame.loft([(22.68,chamfer(x,z,12.6,12.6,2.4)),(23.05,chamfer(x,z,12.6,12.6,2.4)),
+                (23.40,chamfer(x,z,11.8,11.8,2.0))],['HullDark','Armor'],'Dark','HullDark')
+    lid=Part(f'Cell_{i:02d}',(x,23.40,z))
+    lid.loft([(23.40,chamfer(x,z,9.5,9.5,2.0)),(23.85,chamfer(x,z,9.5,9.5,2.0)),
+              (24.40,chamfer(x,z,8.4,8.4,1.65))],['HullDark','Armor'],'Panel','HullDark')
+    # Large dark center and a simple colored visual bar read at flight altitude.
+    lid.paint(chamfer(x,z,6.6,6.6,1.3),24.43,'DeckRecess')
+    lid.paint(rect(x,z-2.25,4.7,.85),24.46,'Red')
+    for dx in [-1.25,1.25]:
+        lid.paint(rect(x+dx,z+1.9,.65,1.0),24.46,'Mark')
+    sock(f'CellVisual_{i:02d}',(x,24.4,z))
 # Island V3: multi-level industrial structure, not another oversized cap.
 # Original named part and origin retained; all details remain a single mesh.
 island=Part('Island',(44,22,46))
