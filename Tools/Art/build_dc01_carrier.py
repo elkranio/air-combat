@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DC01 V4 stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
+"""DC01 V4 + DC02 stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
 Outputs deterministic native mesh source; no Blender or external asset dependency.
 """
 import json, math
@@ -309,20 +309,61 @@ aux.box(-49.7,-30,6.7,3.2,29.31,29.9,'Dark')
 for z in [11,18]:
     aux.box(-50,z,7,4.7,24.4,26.2,'HullDark','Equipment')
     aux.box(-50,z,5.7,1.1,26.2,26.8,'HullDark')
-# Independent fictional defense-module silhouettes; no weapon/collision behavior.
-for i,(x,z) in enumerate([(-44,51),(44,-71),(-44,-71),(36,94)],1):
-    p=Part(f'DefenseModule_{i:02d}',(x,22,z))
-    p.loft([(20.3,chamfer(x,z,20,22,5)),(22,chamfer(x,z,25,26,5)),(24,chamfer(x,z,25,26,5)),(25.5,chamfer(x,z,22,23,4))],['HullDark','Hull','Armor'],'DeckRaised','HullDark')
-    # Rectangular stepped machinery silhouette, with broad recessed visual bands.
-    p.loft([(25.5,chamfer(x,z,16.5,19,1.5)),(28,chamfer(x,z,16.5,19,1.5)),(30.8,chamfer(x,z+.6,14.5,17,1.5))],['HullDark','Hull'],'DeckRecess','HullDark')
-    for dx in [-4.3,4.3]:
-        p.loft([(30.8,chamfer(x+dx,z+.6,6.2,13.8,.7)),(32.4,chamfer(x+dx,z+1,6.2,13.4,.7)),(33.4,chamfer(x+dx,z+1.4,5.2,12.2,.7))],['HullDark','Armor'],'Panel','HullDark')
-        for dz in [-3.6,0,3.6]:p.paint(rect(x+dx,z+1.4+dz,4.2,.8),33.43,'HullDark')
-        p.paint(rect(x+dx,z+6.6,4.2,.75),33.44,'Red')
-    p.box(x,z-4.1,2.3,4,30.8,32.0,'HullDark','Glass')
-    for dx in [-8.7,8.7]:
-        p.box(x+dx,z,2.2,12,25.5,26.7,'HullDark','Equipment')
-        for dz in [-4,0,4]:p.box(x+dx,z+dz,2.3,.8,26.7,27.3,'Hull','Armor')
+# DC02: compact, readable fictional defense props. The paired raised pods and
+# dark optical head give the silhouette a direction; no simulated mechanics.
+def disc(x,z,r,n=16):
+    return [(x+r*math.cos(2*math.pi*i/n),z+r*math.sin(2*math.pi*i/n)) for i in range(n)]
+
+def display_pod(p,x):
+    # Stylized closed display cylinder, angled upward. Color bands belong to
+    # one continuous exterior mesh, with a dark end cap (no modeled internals).
+    angle=math.radians(38)
+    sy,cz=math.sin(angle),math.cos(angle)
+    def ring(t,r):
+        return [(x+r*math.cos(2*math.pi*k/12),
+                 5.2+t*sy+r*math.sin(2*math.pi*k/12)*cz,
+                 -4.4+t*cz-r*math.sin(2*math.pi*k/12)*sy) for k in range(12)]
+    profiles=[(0,1.10),(.45,1.40),(1.2,1.40),(1.45,1.23),
+              (7.5,1.23),(7.7,1.39),(8.35,1.39),(8.55,1.12)]
+    rings=[ring(t,r) for t,r in profiles]
+    for a,b,ink in zip(rings,rings[1:],['HullDark','Dark','Armor','Equipment','Armor','Red','HullDark']):
+        for k in range(12):
+            j=(k+1)%12;p.quad(a[k],a[j],b[j],b[k],ink)
+    for k in range(1,11):
+        p.tri(rings[0][0],rings[0][k+1],rings[0][k],'HullDark')
+        p.tri(rings[-1][0],rings[-1][k],rings[-1][k+1],'Dark')
+
+for i,(x,z) in enumerate([(-44,51),(44,-71),(-44,-71),(38.5,94.5)],1):
+    p=Part(f'DefenseModule_{i:02d}')
+    # Recessed-looking low rectangular foundation, rather than a stack of
+    # octagonal plinths. All coordinates here are local to the deck socket.
+    p.loft([(-.18,chamfer(0,0,13.8,16.0,1.8)),(.7,chamfer(0,0,13.8,16.0,1.8)),
+            (1.35,chamfer(0,0,12.6,14.8,1.3))],['HullDark','Hull'],'DeckRecess','HullDark')
+    p.loft([(1.35,disc(0,0,5.25)),(2.0,disc(0,0,5.25)),
+            (2.65,disc(0,0,4.75))],['Dark','Hull'],'Panel','HullDark')
+    # Dark center volume and two sculpted side brackets. No visible generic
+    # blank roof: the long cylindrical forms are the primary visual read.
+    p.loft([(2.65,chamfer(0,-.8,6.4,8.0,1.1)),(4.5,chamfer(0,-.8,6.4,8.0,1.1)),
+            (5.5,chamfer(0,-.1,5.2,6.8,.85))],['HullDark','Hull'],'DeckRecess','HullDark')
+    for s in [-1,1]:
+        p.loft([(2.65,chamfer(s*3.4,-1.25,2.4,6.4,.6)),(4.3,chamfer(s*3.4,-1.1,2.4,6.0,.6)),
+                (6.0,chamfer(s*3.4,-.6,1.9,3.8,.45))],['Hull','Armor'],'HullDark','HullDark')
+        p.box(s*4.4,-.8,.55,2.2,3.2,4.2,'Dark')
+    # Four clearly separated light-colored visual pods, arranged as two pairs.
+    for dx in [-4.65,-1.65,1.65,4.65]:display_pod(p,dx)
+    # Small elevated sensor head with a broad tinted face, and a short neck.
+    p.box(0,-4.7,1.8,2.0,4.1,7.15,'HullDark','Armor')
+    p.loft([(7.15,chamfer(0,-4.7,3.9,3.0,.55)),(9.2,chamfer(0,-4.7,3.9,3.0,.55)),
+            (9.6,chamfer(0,-4.7,3.5,2.6,.45))],['Hull','Armor'],'Panel','HullDark')
+    p.box(0,-3.15,3.1,.22,7.65,8.85,'Glass')
+    p.box(0,-4.7,.45,.65,9.6,10.05,'Light')
+    # Restrained red tabs on the foundation tie it to the Dominion palette.
+    for dx in [-5.2,5.2]:p.paint(rect(dx,-6.2,1.1,1.15),1.38,'Red')
+    # Rotate only the local mesh; keep the existing scene/prefab pivot and
+    # visual socket naming contract. Bow module moves slightly to clear its neighbor.
+    yaw=math.radians(-35 if i==4 else (15 if x>0 else -15));co,si=math.cos(yaw),math.sin(yaw)
+    p.v=[(round(v[0]*co+v[2]*si,5),v[1],round(-v[0]*si+v[2]*co,5)) for v in p.v]
+    p.pivot=(x,22,z)
     sock(f'DefenseVisual_{i:02d}',(x,33,z))
 # Sculpted outboard galleries and inset broad structural ribbing. Main envelope retained.
 side=Part('Hull_Detail')
