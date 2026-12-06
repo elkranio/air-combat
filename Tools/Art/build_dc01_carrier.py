@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DC01 V4 + DC02d + DC04b + DC05 stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
+"""DC01 V4 + DC02d + DC04b + DC05 + DC06 stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
 Outputs deterministic native mesh source; no Blender or external asset dependency.
 """
 import json, math
@@ -264,49 +264,51 @@ for i,(x,z) in enumerate([(x,z) for z in [-102,-85,-68] for x in [-8,8]],1):
     for dx in [-2.7,2.7]:
         lid.paint(rect(x+dx,z+3.1,.65,1.2),26.81,'Mark')
     sock(f'CellVisual_{i:02d}',(x,26.75,z))
-# Island V3: multi-level industrial structure, not another oversized cap.
-# Original named part and origin retained; all details remain a single mesh.
+# DC06: stepped architectural command island. One static exterior art mesh.
+# Preserve the original footprint envelope and origin; no scene or runtime edits.
 island=Part('Island',(44,22,46))
-base=chamfer(44,47,25,47,4)
-island.loft([(22,base),(25,base),(30,chamfer(44,47,23,44,3)),(31.3,chamfer(44,47,22,43,3))],['HullDark','Hull','Armor'],'DeckRecess','HullDark')
-# Narrower central spine, with a large forward bridge over a dark window band.
-island.loft([(31.3,chamfer(44,51,17,33,3)),(35,chamfer(44,51,17,33,3)),(36.2,chamfer(44,52,19,32,3))],['Hull','Armor'],'Panel','HullDark')
-bridge=[(-9,-7),(9,-7),(12,-4),(12,6),(8,10),(-8,10),(-12,6),(-12,-4)]
-bp=[(44+x,59+z) for x,z in bridge]
-# A real continuous window belt between two angled overhangs.
-island.loft([(36.2,chamfer(44,59,20,17,3)),(38,bp),(41.0,bp),(42.5,chamfer(44,59,21,18,3)),(43.6,chamfer(44,59,19,16,2.5))],['HullDark','Glass','HullDark','Armor'],'DeckRaised','HullDark')
-# Mullions along the outward sides, forward-facing windows and corner facets.
-for x in [32,56]:
-    for z in [56.2,59.7,63.2]:island.box(x,z,.6,.7,38,41.08,'HullDark','Armor')
-for x in [38,42,46,50]:island.box(x,69.12,.65,.52,38,41.08,'HullDark','Armor')
-# Extended lower command galleries and distinct small roof volumes.
-for x in [34.4,53.8]:
-    island.box(x,43,2.2,15,31.3,33.2,'HullDark','Panel')
-    for z in [38.5,43,47.5]:island.box(x,z,1.5,2.2,33.2,34,'Equipment')
-    rail(island,x,43,12,33.2)
-# Aft exhaust trunks and a contrasting machinery deck.
-for x in [39.2,48.8]:
-    island.loft([(31.3,chamfer(x,35,7.8,12.2,1.7)),(42,chamfer(x,36,7.2,10.5,1.5)),(43,chamfer(x,36,7.2,10.5,1.5))],['Hull','HullDark'],'Dark','HullDark')
-    grille(island,x,36,5.6,8.4,43.04,5)
-    island.box(x,30.0,5.5,.8,36,37.4,'Red')
-# High, asymmetrical communications mast and panel arrays.
-island.loft([(42.5,chamfer(44,48,8.8,10.6,1.9)),(48.5,chamfer(44,48,7.1,8.2,1.4)),(51,chamfer(44,48,5,6.4,1))],['HullDark','Hull'],'Armor','HullDark')
-island.box(44,48,1.8,2,51,63,'HullDark')
-island.box(44,48,14,1.4,54.1,55.2,'Armor','Equipment')
-island.box(44,48,1.5,11,57.4,58.4,'Hull','Armor')
-# Angular panel silhouettes, not generic blobs.
-island.loft([(55,chamfer(44,48,12.4,3.7,1)),(58.5,chamfer(44,48.7,10.5,2.1,.7))],['DeckRecess'],'Equipment','HullDark')
-for x in [39.5,42.5,45.5,48.5]:island.box(x,50.0,.38,.45,55.1,57.2,'Trim')
-for x,z,hi in [(38,48,59.3),(50,48,59.3),(45,42.5,57.8),(44,48,64.6)]:
-    island.box(x,z,.64,.64,hi-3.2,hi,'Equipment')
-    island.box(x,z,.94,.94,hi,hi+.65,'Light')
-# Staggered visible machinery doors, louvers, and service ports around island foot.
-for sign in [-1,1]:
-    x=44+sign*11.7
-    for z in [31.5,38,45,51.5,58,64]:
-        island.box(x,z,.72,3.8,25.1,28.6,'HullDark','Panel')
-        island.box(x+sign*.4,z,.46,2.7,26.0,27.0,'Dark')
-    for z in [34.5,47.5,60.5]:island.box(x+sign*.25,z,.55,.72,25,30.1,'Armor')
+island.loft([(22,chamfer(44,47,25,47,4)),(24.2,chamfer(44,47,25,47,4)),
+             (26.5,chamfer(44,47,23,44,3.4)),(30,chamfer(44.5,47,21,42,3))],
+            ['HullDark','Armor','Hull'],'DeckRecess','HullDark')
+# Tall continuous command mass, with a swept rear shoulder and dark setback.
+island.loft([(30,chamfer(44.5,50,21,35,3)),(33,chamfer(44.5,50,21,35,3)),
+             (39,chamfer(45,53,18,29,3)),(40.2,chamfer(45,54,18,28,2.5))],
+            ['HullDark','Hull','Armor'],'DeckRaised','HullDark')
+# Broad wraparound dark glazing, framed by an angular overhanging canopy.
+bridge=chamfer(44.5,57,23,25,4)
+island.loft([(40.2,chamfer(44.5,56,18,22,3)),(41.8,bridge),
+             (47.4,bridge),(48.5,chamfer(44.5,57,24,26,4)),
+             (50.2,chamfer(44.5,57,21,23,3.2))],
+            ['HullDark','Glass','HullDark','Armor'],'DeckRaised','HullDark')
+# Thick window divisions remain legible at the normal flight camera scale.
+for x in [33,56]:
+    for z in [51,57,63]:island.box(x,z,.44,.74,41.8,47.4,'HullDark')
+for z in [44.5,69.5]:
+    for x in [40,44.5,49]:island.box(x,z,.74,.44,41.8,47.4,'HullDark')
+# Single integrated aft service volume, replacing the twin chimneys.
+island.loft([(30,chamfer(44.5,34.8,19,16,2.6)),(36,chamfer(44.5,34.8,19,16,2.6)),
+             (42,chamfer(46,37,15,14,2.3)),(43.4,chamfer(46,37,13,12,1.8))],
+            ['Hull','HullDark','Armor'],'Panel','HullDark')
+grille(island,46,34.8,9,5.7,43.45,4)
+island.paint(rect(46,39,9,1),43.43,'Red')
+# An offset upper tower and a broad dark-faced decorative crest.
+island.loft([(50.2,chamfer(47,54.5,10,12,2)),(56,chamfer(47,54,9,10,1.6)),
+             (59,chamfer(47.8,53,6.5,7.4,1.1))],['Hull','Armor'],'DeckRaised','HullDark')
+island.loft([(59,chamfer(47.8,53,5,5,1)),(63,chamfer(47.8,53,4,4,0.8))],
+            ['HullDark'],'Panel','HullDark')
+island.loft([(60.8,chamfer(47.8,53.2,14,4.2,.9)),(64.4,chamfer(47.8,53.2,13,3.6,.7)),
+             (65.5,chamfer(47.8,53.2,11,3,0.6))],['DeckRecess','Armor'],'Equipment','HullDark')
+for x in [43.3,47.8,52.3]:island.box(x,55.1,.55,.22,61.35,63.7,'Trim')
+island.box(47.8,53.2,1,1,65.5,66.4,'Light')
+# Large readable fascia details, not a field of tiny pipes.
+for z in [33,42,52,61]:
+    island.box(55.45,z,.45,3.2,26.3,28.2,'HullDark','Panel')
+    island.box(55.71,z,.18,2.3,26.8,27.6,'Dark')
+for z in [34,43,52,61]:
+    island.box(32.9,z,.55,2.7,26.2,27.6,'HullDark','Panel')
+# Faction graphic accents on the upper roof and aft deck.
+island.paint(rect(38,57,1.15,10.5),50.23,'Red')
+island.paint(rect(44.5,66,8,.75),50.23,'Mark')
 # Port machinery island: a long ribbed service structure and compact plant, not a single box.
 aux=Part('Auxiliary')
 aux.loft([(24.4,chamfer(-45,-8,19,30,3)),(26.4,chamfer(-45,-8,19,30,3)),(28,chamfer(-45,-8,17,28,2))],['HullDark','Hull'],'DeckRecess','HullDark')
