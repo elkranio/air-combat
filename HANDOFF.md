@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**SERVICE01 — Atlas visual review.** First model pass: reusable twin-boom, four-engine service transport, hollow bay, independent rear and belly doors. Open `Air Combat > Sandbox > Atlas (SERVICE01)`; F6/F7 toggle doors, R resets. No M05 integration or docking code yet. [SERVICE01](Docs/SERVICE01.md). Airshow review/AS09 deferred while the service aircraft is developed.
+
 **M05 polish — Ribbon Vector restored.** Manual review found the AS06a style hard to read in turns. Unity verified the restored Ribbon Vector, the AS05b approach and GO cue, and the 93/93 reference run. Further visual polish is deferred. [M05 polish plan](Docs/MISSION_05_POLISH.md).
 
 **AS04 shared mission systems:** the saved M05 scene already has the shared HUD, flight safety, enabled MissionCheats and the baked coastal Tab map. `AirCombat.Mission05AirshowLifecycleAuthoring.BindShared` is available for rebinding the existing scene. [M05](Docs/MISSION_05.md).
