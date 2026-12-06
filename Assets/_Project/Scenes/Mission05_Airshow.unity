@@ -3825,6 +3825,108 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 202594959}
   m_Mesh: {fileID: -2432090755550338912, guid: 04824072c95c508469c5d570a5fba03f, type: 3}
+--- !u!1001 &208102691
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1300
+      objectReference: {fileID: 0}
+    - target: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 92
+      objectReference: {fileID: 0}
+    - target: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1200
+      objectReference: {fileID: 0}
+    - target: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1521030302305255037, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+      propertyPath: m_Name
+      value: M05 / AT01 Atlas
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1521030302305255037, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 208102694}
+  m_SourcePrefab: {fileID: 100100000, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+--- !u!1 &208102692 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1521030302305255037, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+  m_PrefabInstance: {fileID: 208102691}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &208102693 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
+  m_PrefabInstance: {fileID: 208102691}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &208102694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 208102692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d0ffc16503b4593a0c4589dcb2a820c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.AtlasDocking
+  atlas: {fileID: 208102693}
+  straightLength: 2400
+  crossStraightLength: 2240
+  turnRadius: 180
+  turnBankDegrees: 9
+  turnReserveSeconds: 0.75
+  atlasSpeed: 45
+  nearDistance: 60
+  farDistance: 110
+  lateralTolerance: 5
+  headingTolerance: 15
+  holdSeconds: 0.5
+  minimumClimbSeconds: 1.4
+  reserveDistance: 8
+  maxClosingSpeed: 60
+  entrySeconds: 1.65
+  serviceSeconds: 1.5
+  dropSeconds: 1.15
+  departureSeconds: 2.2
+  departureLead: 36
 --- !u!1 &216379189
 GameObject:
   m_ObjectHideFlags: 0
@@ -20887,6 +20989,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCombat.Mission05Airshow
   takeoffSpawn: {fileID: 608644772}
   courseStart: {fileID: 1416814828}
+  atlasService: {fileID: 208102694}
+  skipAirshow: 1
   hud: {fileID: 380364275}
   mapGround: {fileID: 1085180513}
   mapWater: {fileID: 1568769406}
@@ -20900,6 +21004,7 @@ MonoBehaviour:
   referenceGzip: {fileID: 4900000, guid: 458d85b42c69dce4baa26e48f1dd8d13, type: 3}
   referenceCommands: {fileID: 4900000, guid: 5db78c7a2c0cb704d95cf09da014c186, type: 3}
   balloonLayout: {fileID: 4900000, guid: fb132c0f74a27bf418f81a9f215a90cd, type: 3}
+  entryHeadingTolerance: 15
   showShaders:
   - {fileID: 4800000, guid: d994875cc8a50d5478836a920a038c5b, type: 3}
   - {fileID: 4800000, guid: 23391c8a9a374c8987d4d32f11940911, type: 3}
@@ -33671,3 +33776,4 @@ SceneRoots:
   - {fileID: 1004872021}
   - {fileID: 1966903497}
   - {fileID: 380364274}
+  - {fileID: 208102691}

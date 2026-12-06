@@ -16,6 +16,14 @@ namespace AirCombat
     public sealed class Mission05Airshow : MonoBehaviour, IFlightSessionEncounter, IPlayerEngineAudioContext
     {
         [SerializeField] private Transform takeoffSpawn, courseStart;
+        [Header("M05 / Atlas rendezvous")]
+        [SerializeField] private AtlasDocking atlasService;
+#if UNITY_EDITOR
+        [Tooltip("Editor only: Play/R start after the show, aligned behind Atlas. F6 still retries the actual show.")]
+        [SerializeField] private bool skipAirshow;
+#endif
+        private bool debugShowSkipped;
+        internal Transform MapAtlas => atlasService ? atlasService.MapAircraft : null;
         [Header("Shared mission systems")]
         [SerializeField] private CombatHud hud;
         [SerializeField] private Renderer mapGround;
@@ -31,12 +39,13 @@ namespace AirCombat
         internal MissionBoundaryGuard Boundary => boundary;
         internal AirshowCourse MapCourse => course;
         internal string MapPhase => phase.ToString().ToUpperInvariant();
-        internal string MapBalloonStatus => exhibition?.Status ?? "BALLOONS 0/8";
+        internal string MapBalloonStatus => debugShowSkipped ? "NOT SCORED (DEBUG)" : (exhibition?.Status ?? "BALLOONS 0/8");
         internal string CourseTimeHeadline
         {
             get
             {
                 if (course == null) return "COURSE | 0/93";
+                if (debugShowSkipped) return "AIRSHOW SKIPPED (DEBUG)";
                 if (course.Complete) return $"FINISH | RESULT {course.AdjustedTime:F2}s";
                 string warning = course.Outside ? $"  OUT ×{course.OutsideTimeMultiplier:0.##}" : "";
                 return $"COURSE | {course.NextSection}/{course.SectionCount} | ACTUAL {course.ActualTime:F2}s{warning}";
@@ -46,7 +55,7 @@ namespace AirCombat
         {
             get
             {
-                if (course == null) return "";
+                if (course == null || debugShowSkipped) return "";
                 string penalty = $"PENALTY +{course.OutsidePenalty:F2}s (OUT {course.OutsideSeconds:F2}s)";
                 return course.Complete ? $"ACTUAL {course.ActualTime:F2}s | {penalty}" : penalty;
             }
@@ -55,7 +64,8 @@ namespace AirCombat
             ? (Vector3?)ApproachPoint : null;
         internal Vector3? RecoveryNavigationTarget => bound && isActiveAndEnabled && phase == Phase.Show && recovery != Recovery.None
             ? recoveryTarget : (Vector3?)null;
-        internal Vector3? NavigationTarget => ApproachNavigationTarget ?? RecoveryNavigationTarget;
+        internal Vector3? NavigationTarget => ApproachNavigationTarget ?? RecoveryNavigationTarget ??
+            (phase == Phase.Complete && atlasService ? atlasService.MissionNavigationTarget : null);
         [SerializeField] private TextAsset referenceGzip, referenceCommands, balloonLayout;
         [SerializeField, Range(1f, 85f)] private float entryHeadingTolerance = 15f;
         // Explicit asset dependencies for the shared runtime Shader.Find calls.
@@ -105,10 +115,17 @@ namespace AirCombat
             Phase.Ready => PlayerEnginePhase.Ready,
             Phase.Takeoff => PlayerEnginePhase.Takeoff,
             Phase.Failed => PlayerEnginePhase.Silent,
+            Phase.Complete when atlasService && atlasService.MissionEngineSilent => PlayerEnginePhase.Silent,
             _ => PlayerEnginePhase.Flight
         };
 
 #if UNITY_EDITOR
+        public void ConfigureAtlasForAuthoring(AtlasDocking service)
+        {
+            atlasService = service;
+            skipAirshow = true; // First installation is a dedicated rendezvous test.
+        }
+
         public void ConfigureSharedForAuthoring(CombatHud display, Renderer ground, MeshFilter water, Transform runway)
         {
             hud = display; mapGround = ground; mapWater = water; mapRunway = runway;
@@ -187,6 +204,8 @@ namespace AirCombat
                 entry = new AirshowEntryPresentation(transform, courseStart, course.EffectiveHalfWidth);
                 boundary = new MissionBoundaryGuard(transform, operationBounds, 250f, 100f);
                 safety = new MissionFlightSafety(boundary);
+                if (atlasService)
+                    atlasService.BindMission(aircraft, camera, radar, playerHealth, halfExtent, CruiseAltitude);
                 bound = true;
             }
             catch
@@ -224,6 +243,7 @@ namespace AirCombat
             MissionPause.Release(this);
             boundary.Clear();
             failure = null;
+            debugShowSkipped = false;
             phase = Phase.Ready;
             approachAligned = false;
             recovery = Recovery.None;
@@ -246,6 +266,8 @@ namespace AirCombat
             visuals.Reset(0f);
             exhibition.Restart();
             entry.Reset();
+            if (hud) hud.BindPrimaryWeaponStatus(exhibition);
+            if (atlasService) atlasService.ResetMission();
             if (airborneStart.HasValue)
             {
                 var pose = airborneStart.Value;
@@ -253,6 +275,19 @@ namespace AirCombat
                 EnterApproach();
             }
 #if UNITY_EDITOR
+            else if (skipAirshow && atlasService)
+            {
+                var pose = atlasService.DebugApproachPose();
+                flight.transform.SetPositionAndRotation(pose.position, pose.rotation);
+                EnterApproach();
+                if (phase != Phase.Failed)
+                {
+                    debugShowSkipped = true;
+                    course.MarkCompleteForDebug();
+                    phase = Phase.Complete;
+                    BeginPostShowService();
+                }
+            }
             else if (cheats && cheats.SkipTakeoff)
             {
                 takeoff.PlaceAtEnd(flight.CruiseSpeed, Roll, Climb, CruiseAltitude);
@@ -330,6 +365,7 @@ namespace AirCombat
             // Free flight after the result is still subject to the same
             // operation boundary. The completed score itself never changes.
             if (phase == Phase.Failed || (!wasQa && !CheckSafety())) return;
+            if (phase == Phase.Complete && atlasService) return;
             var mouse = Mouse.current;
             // QA advances the same projectile in each fixed replay step; never
             // advance it again by the outer frame delta or accept manual LMB.
@@ -365,7 +401,19 @@ namespace AirCombat
                 StopQa();
 #endif
                 Debug.Log($"AS03 COMPLETE: {course.Status} | actual {course.ActualTime:F4}s | outside {course.OutsideSeconds:F4}s | {exhibition.Status}", this);
+                BeginPostShowService();
             }
+        }
+
+        private void BeginPostShowService()
+        {
+            if (!atlasService) return;
+            recovery = Recovery.None;
+            entry.Reset();
+            visuals.Reset(0f);
+            exhibition.SuspendFlightWeapon();
+            if (hud) hud.BindPrimaryWeaponStatus(null);
+            atlasService.EnableMissionCapture();
         }
 
         private bool CheckSafety()
@@ -385,6 +433,7 @@ namespace AirCombat
         {
             flight.transform.position = stop;
             phase = Phase.Failed; failure = reason;
+            if (atlasService) atlasService.HaltMission();
 #if UNITY_EDITOR
             StopQa();
 #endif
@@ -510,7 +559,8 @@ namespace AirCombat
                 return;
             }
             string detail = phase == Phase.Show ? ShowGuidance() :
-                phase == Phase.Failed ? CourseTimeHeadline : phase == Phase.Complete ? "Exhibition finished — free flight" :
+                phase == Phase.Failed ? CourseTimeHeadline : phase == Phase.Complete
+                    ? (atlasService ? atlasService.MissionStatus : "Exhibition finished — free flight") :
                 "A/D steer | W boost | S tight | Shift precision";
             GUI.Label(new Rect(22f, 40f, 490f, 24f), detail, label);
             string balloonStatus = MapBalloonStatus;
@@ -518,7 +568,8 @@ namespace AirCombat
                 balloonStatus += " | " + exhibition.ShotFeedback;
             GUI.Label(new Rect(22f, 64f, 490f, 24f), balloonStatus, label);
             GUI.Label(new Rect(22f, 88f, 490f, 24f), CourseTimeBreakdown, label);
-            string retry = cheats && cheats.SkipTakeoff ? "R retry at takeoff end" : "R retry from runway";
+            string retry = debugShowSkipped ? "R retry rendezvous | F6 retry show" :
+                cheats && cheats.SkipTakeoff ? "R retry at takeoff end" : "R retry from runway";
             GUI.Label(new Rect(22f, 112f, 490f, 24f), retry + " | TAB map", label);
         }
 
@@ -610,6 +661,7 @@ namespace AirCombat
 
         private void OnDisable()
         {
+            if (atlasService) atlasService.HaltMission();
             MissionPause.Release(this);
             boundary?.Clear();
             entry?.Reset();

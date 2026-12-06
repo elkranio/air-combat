@@ -167,6 +167,16 @@ namespace AirCombat
             previous = flight.transform.position;
         }
 
+#if UNITY_EDITOR
+        // Explicit M05 rendezvous test only: no recorded or awarded score.
+        internal void MarkCompleteForDebug()
+        {
+            Restart();
+            Started = true;
+            next = hits = data.gates.Length;
+        }
+#endif
+
         internal bool IsEntryHeadingAligned(Vector3 heading)
         {
             heading.y = 0f;

@@ -6,15 +6,16 @@ using UnityEngine.InputSystem;
 
 namespace AirCombat
 {
-    // SERVICE03 sandbox owner. The moving-frame path is independent of the
-    // aircraft motor; the latter owns all free flight, including missed passes.
+    // SERVICE03/04: shared airborne service controller. FlightSession owns the
+    // sandbox lifecycle; M05 owns mission lifecycle and only enables capture after FINISH.
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(90)] // after FlightController.Update, before camera LateUpdate
     public sealed class AtlasDocking : MonoBehaviour, IFlightSessionEncounter, IPlayerEngineAudioContext
     {
         [SerializeField] private Transform atlas;
-        [Header("Holding pattern (short sandbox route)")]
+        [Header("Holding pattern (cross leg = 0 for sandbox stadium)")]
         [SerializeField, Min(100f)] private float straightLength = 630f;
+        [SerializeField, Min(0f)] private float crossStraightLength;
         [SerializeField, Min(40f)] private float turnRadius = 72f;
         [SerializeField, Range(0f, 20f)] private float turnBankDegrees = 9f;
         [SerializeField, Min(.25f)] private float turnReserveSeconds = .75f;
@@ -54,6 +55,27 @@ namespace AirCombat
         private AtlasHoldingPattern holding;
         private float routeDistance;
         private int completedCycles;
+        private bool missionManaged, missionCaptureEnabled, missionHalted;
+        private float missionCruiseAltitude;
+        internal Transform MapAircraft => bound ? atlas : null;
+        internal bool MissionEngineSilent => ownsFlight && phase == Phase.Service;
+        internal string MissionStatus => missionHalted ? "ATLAS / UNAVAILABLE" :
+            !missionCaptureEnabled ? "ATLAS / HOLDING" : "ATLAS / " + reason;
+        internal Vector3? MissionNavigationTarget
+        {
+            get
+            {
+                if (!bound || !missionCaptureEnabled || missionHalted || ownsFlight) return null;
+                Vector3 p = RouteWindowOpen && phase == Phase.Approach
+                    ? rearMouth.position - atlas.forward * (farDistance + 12f) : atlas.position;
+                p.y = cruiseAltitude;
+                // The visible corridor is the close-range guide; avoid layering a
+                // second target symbol over it. The Tab contact remains visible.
+                if (RouteWindowOpen && phase == Phase.Approach &&
+                    (flight.transform.position - p).sqrMagnitude < 110f * 110f) return null;
+                return p;
+            }
+        }
 #if UNITY_EDITOR
         private ArcadeCameraFollow debugCamera;
 #endif
@@ -68,8 +90,61 @@ namespace AirCombat
             (nearDistance - MouthClearance) / 32f));
 
         public void Configure(Transform serviceAircraft) => atlas = serviceAircraft;
+
+        // Scene authoring only: keep the original short stadium in AtlasSandbox.
+        public void ConfigureMissionRoute(Transform serviceAircraft, float longLeg, float crossLeg, float radius)
+        {
+            atlas = serviceAircraft;
+            straightLength = longLeg; crossStraightLength = crossLeg; turnRadius = radius;
+        }
+
+        internal void BindMission(JetAssembly aircraft, Camera camera, AircraftRadar radar,
+            PlayerHitPoints playerHealth, float halfExtent, float altitude)
+        {
+            missionManaged = true;
+            missionCruiseAltitude = altitude;
+            Bind(aircraft, camera, radar, playerHealth, halfExtent);
+        }
+
+        internal void ResetMission()
+        {
+            if (!bound || !missionManaged) return;
+            missionCaptureEnabled = false; missionHalted = false;
+            ResetRouteState();
+            SetDoors(0f, 0f);
+            UpdateGuides(false);
+        }
+
+        internal void EnableMissionCapture()
+        {
+            if (!bound || !missionManaged || missionHalted || missionCaptureEnabled) return;
+            missionCaptureEnabled = true;
+            aligned = 0f; wasEligible = false;
+            previousPlayer = flight.transform.position;
+            SetDoors(1f, 0f);
+            UpdateGuides(false);
+        }
+
+        internal void HaltMission()
+        {
+            if (!bound || !missionManaged) return;
+            // Mission failure/reset owns the player, never re-enable its motor here.
+            missionHalted = true; missionCaptureEnabled = false; ownsFlight = false;
+            aligned = 0f; wasEligible = false;
+            UpdateGuides(false);
+        }
+
+#if UNITY_EDITOR
+        internal Pose DebugApproachPose()
+        {
+            Vector3 p = rearMouth.position - atlas.forward * (farDistance + 12f);
+            p.y = cruiseAltitude;
+            return new Pose(p, atlas.rotation);
+        }
+#endif
         public string DebugStatus => $"ATLAS / {phase.ToString().ToUpperInvariant()} | {reason}";
-        public FlightController EngineAudioFlight => flight;
+        // M05 remains the single engine-audio context for its aircraft.
+        public FlightController EngineAudioFlight => missionManaged ? null : flight;
         public PlayerEnginePhase EngineAudioPhase => !bound || !isActiveAndEnabled ? PlayerEnginePhase.Silent :
             phase == Phase.Service ? PlayerEnginePhase.Silent : PlayerEnginePhase.Flight;
 
@@ -95,11 +170,11 @@ namespace AirCombat
                 Mathf.Abs(dropExit.localPosition.z - berth.localPosition.z) > .01f)
                 throw new System.InvalidOperationException("SERVICE02: expected level, unit-scale Atlas and aligned sockets.");
             atlasSpawn = atlas.position; atlasRotation = atlas.rotation;
-            holding = new AtlasHoldingPattern(straightLength, turnRadius);
+            holding = new AtlasHoldingPattern(straightLength, turnRadius, crossStraightLength);
 #if UNITY_EDITOR
             debugCamera = camera ? camera.GetComponent<ArcadeCameraFollow>() : null;
 #endif
-            cruiseAltitude = flight.transform.position.y;
+            cruiseAltitude = missionManaged ? missionCruiseAltitude : flight.transform.position.y;
             if (dropExit.position.y <= cruiseAltitude + 2.5f || berth.position.y <= cruiseAltitude)
                 throw new System.InvalidOperationException("SERVICE02: Atlas must be above the ordinary flight plane.");
             visualRest = flight.Visual.localRotation;
@@ -110,27 +185,33 @@ namespace AirCombat
         {
             if (!bound) { enabled = false; return; }
             BuildGuides();
-            Restart();
+            if (missionManaged) UpdateGuides(false);
+            else Restart();
         }
 
-        public void Restart()
+        private void ResetRouteState()
         {
-            if (!bound) return;
             routeDistance = 0f; completedCycles = 0;
             ApplyRoutePose();
             phase = Phase.Approach; aligned = elapsed = 0f; wasEligible = false;
             reason = "APPROACH FROM ASTERN";
             ownsFlight = false;
+            previousPlayer = flight.transform.position;
+            currentAft = rearMouth.localPosition.z - atlas.InverseTransformPoint(previousPlayer).z;
+            currentHeading = currentClosing = 0f;
+            resetFrame = Time.frameCount;
+        }
+
+        public void Restart()
+        {
+            if (!bound || missionManaged) return;
+            ResetRouteState();
             flight.Visual.localRotation = visualRest;
             flight.SetInputSource(null); flight.SetManualDrive(false);
             fuel.enabled = false; fuel.enabled = true;
             health.ResetHealth();
             flight.PrepareCruiseHandover(); flight.enabled = true;
             weapons.enabled = false;
-            previousPlayer = flight.transform.position;
-            currentAft = rearMouth.localPosition.z - atlas.InverseTransformPoint(previousPlayer).z;
-            currentHeading = currentClosing = 0f;
-            resetFrame = Time.frameCount;
             SetDoors(1f, 0f); UpdateGuides(false);
         }
         public void SetAltitude(float altitude) { } // fixed flight plane in this lab
@@ -181,7 +262,7 @@ namespace AirCombat
 
         private void LateUpdate()
         {
-            if (!bound || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            if (!bound || missionHalted || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
             float dt = Time.deltaTime;
             if (dt <= 0f || resetFrame == Time.frameCount)
             {
@@ -189,12 +270,17 @@ namespace AirCombat
                 return;
             }
 #if UNITY_EDITOR
-            if (TryDebugRouteJump()) return;
+            if (!missionManaged && TryDebugRouteJump()) return;
 #endif
             // Sample by travelled distance, not accumulated world position. The
             // loop closes exactly, even after many laps and a variable frame rate.
             routeDistance = Mathf.Repeat(routeDistance + atlasSpeed * dt, holding.Length);
             ApplyRoutePose();
+            if (missionManaged && !missionCaptureEnabled)
+            {
+                previousPlayer = flight.transform.position;
+                return; // Hold continuously, but never acquire player before FINISH.
+            }
             Vector3 localVelocity = atlas.InverseTransformDirection((flight.transform.position - previousPlayer) / dt);
             localVelocity.z -= atlasSpeed;
             if (phase == Phase.Approach)
@@ -384,7 +470,8 @@ namespace AirCombat
         private void UpdateGuides(bool valid)
         {
             if (guides == null) return;
-            bool show = phase == Phase.Approach && RouteWindowOpen;
+            bool show = phase == Phase.Approach && RouteWindowOpen &&
+                (!missionManaged || (missionCaptureEnabled && !missionHalted));
             guideMaterial.SetColor("_BaseColor", valid ? new Color(.40f, 1f, .52f) : new Color(.20f, .73f, .90f));
             foreach (var line in guides) line.enabled = show;
             if (!show) return;
@@ -404,7 +491,7 @@ namespace AirCombat
         }
         private void OnGUI()
         {
-            if (!bound || Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            if (!bound || missionManaged || Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
             GUI.Box(new Rect(12, 12, 510, 136), GUIContent.none);
             GUI.Label(new Rect(22, 16, 460, 24), "AT01 ATLAS / " + phase.ToString().ToUpperInvariant());
             GUI.Label(new Rect(22, 40, 460, 24), reason);
@@ -431,28 +518,36 @@ namespace AirCombat
         private void OnDestroy() { if (guideMaterial) Destroy(guideMaterial); }
     }
 
-    // Distance-parameterized stadium in the authored Atlas spawn frame.
-    // Two tangent semicircles, two straight legs; no path assets or waypoints.
+    // Distance-parameterized closed route in the authored Atlas spawn frame.
+    // Stadium for crossLeg=0; four straight legs and tangent quarter turns otherwise.
     internal sealed class AtlasHoldingPattern
     {
         internal float Leg { get; }
         internal float Radius { get; }
+        internal float CrossLeg { get; }
         internal float Arc => Mathf.PI * Radius;
-        internal float Length => 2f * (Leg + Arc);
+        internal float Length => 2f * (Leg + CrossLeg + Arc);
 
-        internal AtlasHoldingPattern(float leg, float radius)
+        internal AtlasHoldingPattern(float leg, float radius, float crossLeg = 0f)
         {
             Leg = Mathf.Max(100f, leg); Radius = Mathf.Max(40f, radius);
+            CrossLeg = crossLeg > 0f ? Mathf.Max(100f, crossLeg) : 0f;
         }
 
         internal bool IsTurning(float distance)
         {
+            if (CrossLeg > 0f) return StraightRemaining(distance) <= 0f;
             float s = Mathf.Repeat(distance, Length);
             return (s >= Leg && s < Leg + Arc) || s >= 2f * Leg + Arc;
         }
 
         internal float StraightRemaining(float distance)
         {
+            if (CrossLeg > 0f)
+            {
+                SampleRectangle(distance, out _, out _, out _, out float remaining);
+                return remaining;
+            }
             float s = Mathf.Repeat(distance, Length);
             if (s < Leg) return Leg - s;
             if (s >= Leg + Arc && s < 2f * Leg + Arc) return 2f * Leg + Arc - s;
@@ -461,6 +556,11 @@ namespace AirCombat
 
         internal void Sample(float distance, out Vector3 offset, out float yaw, out float bank01)
         {
+            if (CrossLeg > 0f)
+            {
+                SampleRectangle(distance, out offset, out yaw, out bank01, out _);
+                return;
+            }
             float s = Mathf.Repeat(distance, Length);
             bank01 = 0f;
             if (s < Leg)
@@ -480,6 +580,39 @@ namespace AirCombat
             float b = (s - 2f * Leg - Arc) / Radius;
             offset = new Vector3(Radius * (1f + Mathf.Cos(b)), 0f, -Radius * Mathf.Sin(b));
             yaw = 180f + b * Mathf.Rad2Deg; bank01 = Mathf.Sin(b);
+        }
+
+        private void SampleRectangle(float distance, out Vector3 offset, out float yaw,
+            out float bank01, out float straightRemaining)
+        {
+            float s = Mathf.Repeat(distance, Length);
+            float quarter = Arc * .5f;
+            Vector3 start = Vector3.zero;
+            for (int i = 0; i < 4; i++)
+            {
+                float leg = (i & 1) == 0 ? Leg : CrossLeg;
+                // Exact cardinal vectors avoid accumulation around the seam.
+                Vector3 forward = i == 0 ? Vector3.forward : i == 1 ? Vector3.right :
+                    i == 2 ? Vector3.back : Vector3.left;
+                Vector3 right = new Vector3(forward.z, 0f, -forward.x);
+                if (s < leg)
+                {
+                    offset = start + forward * s; yaw = i * 90f; bank01 = 0f;
+                    straightRemaining = leg - s; return;
+                }
+                start += forward * leg; s -= leg;
+                if (s < quarter)
+                {
+                    float a = s / Radius;
+                    offset = start + forward * (Radius * Mathf.Sin(a)) +
+                        right * (Radius * (1f - Mathf.Cos(a)));
+                    yaw = i * 90f + a * Mathf.Rad2Deg;
+                    bank01 = Mathf.Sin(2f * a); straightRemaining = 0f; return;
+                }
+                start += (forward + right) * Radius; s -= quarter;
+            }
+            // Floating-point remainder at the loop seam only.
+            offset = Vector3.zero; yaw = bank01 = 0f; straightRemaining = Leg;
         }
     }
 

@@ -421,7 +421,20 @@ namespace AirCombat
         {
             if (routeTrial != null) DrawRouteTrial(rect);
             var mission05 = GetComponent<Mission05Airshow>();
-            if (mission05 != null) DrawAirshowRoute(rect, mission05);
+            if (mission05 != null)
+            {
+                DrawAirshowRoute(rect, mission05);
+                var atlas = mission05.MapAtlas;
+                if (atlas && Inside(map.WorldToUV(atlas.position)))
+                {
+                    Vector2 p = Point(rect, atlas);
+                    Vector3 atlasHeading = atlas.forward;
+                    Vector2 direction = Display(new Vector2(atlasHeading.x, atlasHeading.z));
+                    float yaw = Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg;
+                    Rotate(Texture(new Rect(p.x-9f,p.y-9f,18f,18f),arrow,Ink),p,-yaw);
+                    Text(new Rect(p.x+12f,p.y-10f,90f,20f),"ATLAS",12,Ink,true);
+                }
+            }
             var mission03 = GetComponent<Mission03Flight>();
             if (mission03 != null && mission03.PowerComplex != null)
             {
