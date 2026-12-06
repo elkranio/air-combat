@@ -519,6 +519,14 @@ namespace AirCombat
 
         private void Start() { Restart(); }
 
+        private void PrepareTrialStart(Vector3 position, Quaternion rotation)
+        {
+            position.y = player.transform.position.y;
+            player.transform.SetPositionAndRotation(position, rotation);
+            playerFlight.PrepareCruiseHandover();
+            playerBoost.RestoreForRetry();
+        }
+
         public void Restart()
         {
             if (!bound) return;
@@ -549,19 +557,14 @@ namespace AirCombat
                 foreach (var trial in destructionTrials)
                     if (trial != null) trial.ResetTarget();
                 Vector3 start = destructionTrials[0].transform.position + Vector3.back * 300f;
-                start.y = player.transform.position.y;
-                player.transform.SetPositionAndRotation(start, Quaternion.identity);
-                playerFlight.PrepareCruiseHandover();
-                playerBoost.enabled = false; playerBoost.enabled = true;
+                PrepareTrialStart(start, Quaternion.identity);
                 encounterReady = true;
                 view.GetComponent<ArcadeCameraFollow>()?.SnapToAircraft();
                 return;
             }
             if (bastionMode)
             {
-                player.transform.SetPositionAndRotation(new Vector3(-220f, player.transform.position.y, -650f), Quaternion.identity);
-                playerFlight.PrepareCruiseHandover();
-                playerBoost.enabled = false; playerBoost.enabled = true;
+                PrepareTrialStart(new Vector3(-220f, 0f, -650f), Quaternion.identity);
                 foreach (var site in bastions)
                 {
                     if (site == null) continue;
@@ -575,37 +578,28 @@ namespace AirCombat
             if (jdamMode)
             {
                 var start = JdamSandboxTrial.Origin + Vector3.back * 140f;
-                start.y = player.transform.position.y;
-                player.transform.SetPositionAndRotation(start, Quaternion.identity);
-                playerFlight.PrepareCruiseHandover();
-                playerBoost.enabled = false; playerBoost.enabled = true;
+                PrepareTrialStart(start, Quaternion.identity);
                 encounterReady = jdamTrial != null && jdamTrial.Restart();
                 view.GetComponent<ArcadeCameraFollow>()?.SnapToAircraft();
                 return;
             }
             if (jackalMode)
             {
-                player.transform.SetPositionAndRotation(new Vector3(0f, player.transform.position.y, -300f), Quaternion.identity);
-                playerFlight.PrepareCruiseHandover();
-                playerBoost.enabled = false; playerBoost.enabled = true;
+                PrepareTrialStart(new Vector3(0f, 0f, -300f), Quaternion.identity);
                 encounterReady = jackal != null && jackal.Restart(jackalCount);
                 view.GetComponent<ArcadeCameraFollow>()?.SnapToAircraft();
                 return;
             }
             if (viperMode)
             {
-                player.transform.SetPositionAndRotation(new Vector3(0f, player.transform.position.y, -300f), Quaternion.identity);
-                playerFlight.PrepareCruiseHandover();
-                playerBoost.enabled = false; playerBoost.enabled = true;
+                PrepareTrialStart(new Vector3(0f, 0f, -300f), Quaternion.identity);
                 encounterReady = viper != null && viper.Restart();
                 view.GetComponent<ArcadeCameraFollow>()?.SnapToAircraft();
                 return;
             }
             if (interceptorMode)
             {
-                player.transform.SetPositionAndRotation(new Vector3(0f, player.transform.position.y, -400f), Quaternion.Euler(0f, 90f, 0f));
-                playerFlight.PrepareCruiseHandover();
-                playerBoost.enabled = false; playerBoost.enabled = true;
+                PrepareTrialStart(new Vector3(0f, 0f, -400f), Quaternion.Euler(0f, 90f, 0f));
                 encounterReady = interceptor != null && interceptor.Restart();
                 view.GetComponent<ArcadeCameraFollow>()?.SnapToAircraft();
                 return;
@@ -644,10 +638,7 @@ namespace AirCombat
                     if (mothDemoSite == null) return;
                     mothDemoSite.ResetTarget();
                     Vector3 start = mothDemoSite.transform.position + new Vector3(-250f, 0f, 0f);
-                    start.y = player.transform.position.y;
-                    player.transform.SetPositionAndRotation(start, Quaternion.Euler(0f, 90f, 0f));
-                    playerFlight.PrepareCruiseHandover();
-                    playerBoost.enabled = false; playerBoost.enabled = true;
+                    PrepareTrialStart(start, Quaternion.Euler(0f, 90f, 0f));
                     view.GetComponent<ArcadeCameraFollow>()?.SnapToAircraft();
                 }
                 interception?.Restart(player.transform.position, boundary, Time.time);

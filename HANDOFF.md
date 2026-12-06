@@ -4,7 +4,7 @@
 
 ## Resume here
 
-**ARCH01 / active.** ARCH00 pinned baseline `4756330`. Verified atoms now cover cannon cleanup, fuel restore, replay timing, TacticalMap snapshots, read-only editor inventory and the common cold-launch render setup. All 19 Play Mode cases matched, including exact Mantis and ship rocket traces. Next is CombatSandbox's repeated trial-start restore. [Audit and continuation](Docs/ARCH01_CODE_QUALITY.md)
+**ARCH01 / active.** ARCH00 pinned baseline `4756330`. Verified atoms now cover cannon cleanup, fuel restore, replay timing, TacticalMap snapshots, read-only editor inventory, cold-launch render setup and CombatSandbox trial-start restoration. All 19 Play Mode cases matched, including the 12 mode reset signatures and both rocket traces. Next is CombatSandbox's repeated isolation of existing trial actors. [Audit and continuation](Docs/ARCH01_CODE_QUALITY.md)
 
 **M05 noncombat gameplay / ACCEPTED (Good Enough).** Freeze Staircase geometry, scoring, eight balloons, Ribbon Vector, SHOW PULSE and shared flight tuning. UX01–UX05 passed isolated Unity Play Mode checks and user accepted the gameplay pass. GO requires inbound ±15°; missed gates get a screen/radar/Tab recovery target (nominal 36-unit setup); B1 moved 15 units closer; GO clears practice pulse/cooldown; actual time during flight, adjusted result at FINISH. User noted displaced recovery guides before accepting the baseline; no subsequent guide fix is claimed. AS09 remains a regression checklist, not a blocking design task. Visual/audio/crowd polish deferred. [M05 polish](Docs/MISSION_05_POLISH.md) · [independent UX review](Docs/M05_AIRSHOW_UX_REVIEW.md).
 
