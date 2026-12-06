@@ -21,6 +21,7 @@ Baseline `475633021d5b1882193fb006ca5e29993e181fd2` on `master`, working tree cl
 | ARCH01C02 | VERIFIED | `830bb4f` | All 12 mode actor fingerprints matched at startup and after reset |
 | ARCH01G | VERIFIED | `ARCH01G record regression and continuation` | All 19 Play Mode cases passed and Windows Player built with 0 errors |
 | ARCH01D02 | VERIFIED | `ARCH01D02 retire destroyed hit feedback targets` | External removal dropped four/five stale registrations to zero; normal damage/wreck/retry and all 19 cases passed |
+| ARCH01P01 | VERIFIED | `ARCH01P01 centralize Atlas flight handback` | Matched normal release, interruption in both scenes and mission-owned failure |
 
 On resumption, read this file and HANDOFF, check `git status` and the commits since the last verified atom, and sync relevant changes to the isolated copy. Use `git log --oneline --grep='^ARCH'` to resolve commit subjects in this table.
 
@@ -111,7 +112,13 @@ The existing FX update retires destroyed Unity health references after enumerati
 
 The local `ArchDamageProbe.cs` beside `ArchSmoke.cs` ran three damage/kill/retry cycles per mode, with 10 copied hull renderers in Dogfight and 32 in Jackal. The wrecks dropped 1.2333 units over four 1/30 s steps. Dogfight spawns have randomized headings; the Jackal traces matched. External removal left four stale registrations in Dogfight and five in Jackal at the baseline and zero in both after the fix. Includes direct Jackal actor removal, explicit untrack after destruction and a renderer that survives destruction of its health owner. All 19 scenario cases passed, including authored M05 approach, debug rendezvous, F6/F7/F8, 40.0451 s replay and Atlas docking. Set `TRIDENT_ARCH01_D02_EXPECT_CLEANUP=true` when running the disposable post-fix harness.
 
+### ARCH01P01 · M05 and Atlas flight ownership
+
+`AtlasDocking.ReturnFlightControl` restores the visual pose, cruise motor, ownership flag and flight controller in one operation. Normal departure keeps its computed release pose. Disabling Atlas during assistance still flattens the aircraft to cruise altitude and aligns it with the original Atlas heading before handback. M05 failure still halts Atlas without returning control to a failed aircraft. M05 owns the show phase and score. Atlas owns guided capture, service and departure after M05 opens capture.
+
+`P1-before.log` and `P1-after.log` pass all 19 Unity Play Mode cases. Added full ordinary capture/release checks plus mid-climb interruption in M05 and AtlasSandbox at the same positions, altitude 78 and cruise speed 70. After M05 failed in assisted climb, disabling Atlas left the aircraft in place with flight still disabled. The authored approach, ordinary takeoff, F6/F7/F8, Atlas map annotation, repeat docking and turn rejection still pass. No serialized files in the atom.
+
 ### Remaining queue
 
-1. **P1 · DISCOVERED.** Review M05 phase ownership, especially the boundary between show completion, Atlas assistance and mission control. Keep the saved approach, explicitly enabled Skip Airshow and F6/F7/F8 paths in the regression.
-2. **DEFERRED.** Finish runtime coverage of M04 diagnostics, cargo/convoy and OperationsSandbox. Keep JDAM allocation work gated on profiling. Check render-profile ownership and installer preconditions before touching authoring or serialized links.
+1. **DISCOVERED.** Extend the runtime coverage of M04 station/diagnostics, M02 cargo/convoy and OperationsSandbox before attempting design changes.
+2. **DEFERRED.** Keep JDAM allocation work gated on profiling. Check render-profile ownership and installer preconditions before touching authoring or serialized links.

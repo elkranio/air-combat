@@ -428,13 +428,19 @@ namespace AirCombat
                     case Phase.Drop: phase = Phase.Depart; reason = "DEPARTING"; break;
                     case Phase.Depart:
                         phase = Phase.Complete; completedCycles++; reason = "FLIGHT CONTROL RESTORED";
-                        flight.Visual.localRotation = visualRest;
-                        flight.PrepareCruiseHandover();
-                        ownsFlight = false; flight.enabled = true;
+                        ReturnFlightControl();
                         Debug.Log("SERVICE02 COMPLETE: normal flight plane and cruise motor restored.", this);
                         break;
                 }
             }
+        }
+
+        private void ReturnFlightControl()
+        {
+            flight.Visual.localRotation = visualRest;
+            flight.PrepareCruiseHandover();
+            ownsFlight = false;
+            flight.enabled = true;
         }
 
         private static float Smooth(float u) { u = Mathf.Clamp01(u); return u*u*(3f-2f*u); }
@@ -510,9 +516,7 @@ namespace AirCombat
             {
                 Vector3 p = flight.transform.position; p.y = cruiseAltitude;
                 flight.transform.SetPositionAndRotation(p, atlasRotation);
-                flight.Visual.localRotation = visualRest;
-                flight.PrepareCruiseHandover(); flight.enabled = true;
-                ownsFlight = false;
+                ReturnFlightControl();
             }
         }
         private void OnDestroy() { if (guideMaterial) Destroy(guideMaterial); }
