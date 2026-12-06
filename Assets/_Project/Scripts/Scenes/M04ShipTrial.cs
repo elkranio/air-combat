@@ -238,12 +238,7 @@ namespace AirCombat
             feedback.EmitInterceptionBurst(boat.transform.position + Vector3.up * 3f, boat.transform.forward);
         }
 
-        private void ClearPlayerRounds()
-        {
-            if (!player) return;
-            foreach (var round in FindObjectsByType<BallisticProjectile>())
-                if (round.IsOwnedBy(player.transform)) { round.gameObject.SetActive(false); Destroy(round.gameObject); }
-        }
+        private void ClearPlayerRounds() => BallisticProjectile.ClearOwned(player ? player.transform : null);
         private void ClearBoats()
         {
             if (boatRoot) { boatRoot.SetActive(false); Destroy(boatRoot); }

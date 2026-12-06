@@ -536,7 +536,7 @@ namespace AirCombat
             if (playerTrigger != null) playerTrigger.enabled = false;
             foreach (var gun in player.GetComponentsInChildren<AutocannonWeapon>())
                 gun.ResetContinuous(Time.time);
-            ClearRounds(player.transform);
+            BallisticProjectile.ClearOwned(player.transform);
             RemoveAllFighters();
             encounterReady = false;
             playerHealth.ResetHealth();
@@ -620,7 +620,7 @@ namespace AirCombat
                 {
                     var warden = wardens[i];
                     if (warden == null) continue;
-                    ClearRounds(warden.transform);
+                    BallisticProjectile.ClearOwned(warden.transform);
                     warden.ResetCombat(Time.time, false, i == 0 ? escortAlphaAcquireDelay : escortBravoAcquireDelay);
                     PlaceEscort(i);
                 }
@@ -631,7 +631,7 @@ namespace AirCombat
                 foreach (var warden in wardens)
                 {
                     if (warden == null) continue;
-                    ClearRounds(warden.transform);
+                    BallisticProjectile.ClearOwned(warden.transform);
                     warden.ResetCombat(Time.time);
                 }
                 encounterReady = wardens.Count > 0;
@@ -758,12 +758,12 @@ namespace AirCombat
                     hitFeedback.SpawnWreck(playerHealth, playerFlight != null ? playerFlight.CurrentSpeed : 70f);
                 if (playerFlight != null) playerFlight.enabled = false;
                 playerBoost?.Tick(false, 0f);
-                ClearRounds(player.transform);
+                BallisticProjectile.ClearOwned(player.transform);
                 interception?.Clear();
                 foreach (var warden in wardens)
                 {
                     if (warden == null) continue;
-                    ClearRounds(warden.transform);
+                    BallisticProjectile.ClearOwned(warden.transform);
                     warden.StopCombat();
                 }
                 for (int i = fighters.Count - 1; i >= 0; i--)
@@ -805,7 +805,7 @@ namespace AirCombat
                     if (warden.Alive) PlaceEscort(i);
                     else if (warden.gameObject.activeSelf)
                     {
-                        ClearRounds(warden.transform);
+                        BallisticProjectile.ClearOwned(warden.transform);
                         warden.HideDestroyed(escortWorldSpeeds[i]);
                     }
                 }
@@ -822,7 +822,7 @@ namespace AirCombat
                     if (warden.Alive) anyAlive = true;
                     else if (warden.gameObject.activeSelf)
                     {
-                        ClearRounds(warden.transform);
+                        BallisticProjectile.ClearOwned(warden.transform);
                         warden.HideDestroyed();
                     }
                 }
@@ -924,17 +924,6 @@ namespace AirCombat
                 wardenMode ? "WARDENS DOWN — R TO RESTART" : "TIGERS DOWN — R TO RESTART", resultStyle);
         }
 
-        private static void ClearRounds(Transform owner)
-        {
-            if (owner == null) return;
-            foreach (var round in FindObjectsByType<BallisticProjectile>())
-            {
-                if (!round.IsOwnedBy(owner)) continue;
-                round.gameObject.SetActive(false);
-                Destroy(round.gameObject);
-            }
-        }
-
         public void SetAltitude(float y)
         {
             interception?.SetAltitude(y);
@@ -972,7 +961,7 @@ namespace AirCombat
             if (fighter.Root != null)
             {
                 fighter.Unit.Stop(Time.time);
-                ClearRounds(fighter.Root.transform);
+                BallisticProjectile.ClearOwned(fighter.Root.transform);
                 fighter.Root.SetActive(false);
                 Destroy(fighter.Root);
             }
@@ -1069,7 +1058,7 @@ namespace AirCombat
             {
                 if (warden == null) continue;
                 warden.StopCombat();
-                ClearRounds(warden.transform);
+                BallisticProjectile.ClearOwned(warden.transform);
                 if (radar != null) radar.Unregister(warden.Contact);
                 if (hitFeedback != null) hitFeedback.Untrack(warden.Health);
                 if (convoyMode)

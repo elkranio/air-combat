@@ -6,11 +6,11 @@ Baseline `475633021d5b1882193fb006ca5e29993e181fd2` on `master`, working tree cl
 
 | Atom | Status | Local commit | Evidence |
 |---|---|---|---|
-| ARCH00 | VERIFIED | See Git subject `ARCH00 inventory and baseline` | Inventory of 199 owned C# files, current docs and a baseline Play Mode run |
-| ARCH01A01 | READY | — | Same cannon-round disposal in M02/M03/M04 and CombatSandbox, with two distinct search scopes |
+| ARCH00 | VERIFIED | `86e9e71` | Inventory of 199 owned C# files, current docs and a baseline Play Mode run |
+| ARCH01A01 | VERIFIED | `ARCH01A01 share owned cannon round cleanup` | Matched all 19 baseline cases and the additive-scene ownership traces |
 | ARCH01B01 | READY | — | Campaign and lab code reset fuel by cycling a component lifecycle |
 
-Next atom is ARCH01A01. Commit identifiers are recorded by subject, which remains usable across an amended or rebased local history. Use `git log --oneline --grep='^ARCH'` to resolve the current hashes.
+Next atom is ARCH01B01. The current atom is recorded by its Git subject until its hash exists. Use `git log --oneline --grep='^ARCH'` to resolve it.
 
 ## Coverage
 
@@ -47,3 +47,9 @@ Handlers and controlled flight steps bypass focus-dependent input. Cover actual 
 - `ScriptedTakeoff`, `ScriptedLanding` and `MissionFlightSafety` have independent consumers and explicit responsibilities. Missions own the failure, progression and handover timing. A generic campaign base class would hide that timing.
 - Keep independent weapon input and HUD-status contracts. Player and AI reuse input-agnostic weapon work, while the M05 display pulse participates in HUD status without inheriting combat behavior.
 - Keep the scopes of actual work explicit. Scene sequencing, theatre map geography, authored override values and accepted M05/Atlas behavior are control cases for the refactors.
+
+## Completed atoms
+
+### ARCH01A01 · Cannon-round cleanup
+
+`BallisticProjectile.ClearOwned` now performs the common immediate deactivation and deferred destruction. M02 and M03 pass the original mission scene, while the shared Warden escort, M04 and CombatSandbox keep the owner-only search. M01 retains its component-only shutdown. Unity 6000.6.10f1 batch Play Mode matched all 19 cases and the exact `ARCH rounds` signatures in `A01-scope-before.log` and `A01-after.log`. The tests cover the same owner in an additive scene, an unrelated owner, M02's Warden rounds and M01 disabling its own round without hiding the object that frame. No serialized files in the atom.

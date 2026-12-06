@@ -4,7 +4,7 @@
 
 ## Resume here
 
-**ARCH01 / active.** ARCH00 pinned baseline `4756330` and ran isolated Unity Play Mode on M01–M05, AtlasSandbox, AirshowSandbox and all 12 CombatSandbox modes. The audit queue, results and remaining coverage are in [ARCH01](Docs/ARCH01_CODE_QUALITY.md). First atom is shared cannon-round cleanup with distinct scene scopes. Continue with small local commits and behavior comparisons.
+**ARCH01 / active.** ARCH00 pinned baseline `4756330`. ARCH01A01 shares cannon-round cleanup while preserving each caller's scene scope and M01's component-only shutdown. Isolated Unity Play Mode matched M01–M05, AtlasSandbox, AirshowSandbox and all 12 CombatSandbox modes before and after the change. Next is the explicit Afterburner retry reset. [Audit and continuation](Docs/ARCH01_CODE_QUALITY.md)
 
 **M05 noncombat gameplay / ACCEPTED (Good Enough).** Freeze Staircase geometry, scoring, eight balloons, Ribbon Vector, SHOW PULSE and shared flight tuning. UX01–UX05 passed isolated Unity Play Mode checks and user accepted the gameplay pass. GO requires inbound ±15°; missed gates get a screen/radar/Tab recovery target (nominal 36-unit setup); B1 moved 15 units closer; GO clears practice pulse/cooldown; actual time during flight, adjusted result at FINISH. User noted displaced recovery guides before accepting the baseline; no subsequent guide fix is claimed. AS09 remains a regression checklist, not a blocking design task. Visual/audio/crowd polish deferred. [M05 polish](Docs/MISSION_05_POLISH.md) · [independent UX review](Docs/M05_AIRSHOW_UX_REVIEW.md).
 

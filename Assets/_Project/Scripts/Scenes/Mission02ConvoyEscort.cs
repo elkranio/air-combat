@@ -112,7 +112,7 @@ namespace AirCombat
                 if (unit.Alive) Place(i, dt);
                 else if (unit.gameObject.activeSelf)
                 {
-                    ClearRounds(unit.transform);
+                    BallisticProjectile.ClearOwned(unit.transform);
                     radar.Unregister(unit.Contact);
                     aam?.Unregister(unit.Health);
                     unit.HideDestroyed(worldSpeed[i]);
@@ -181,17 +181,11 @@ namespace AirCombat
         }
 
 
-        private static void ClearRounds(Transform source)
-        {
-            foreach (var round in Object.FindObjectsByType<BallisticProjectile>())
-                if (round.IsOwnedBy(source)) { round.gameObject.SetActive(false); Object.Destroy(round.gameObject); }
-        }
-
         internal void Stop()
         {
             ready = false;
             foreach (var unit in units)
-                if (unit != null) { unit.StopCombat(); ClearRounds(unit.transform); }
+                if (unit != null) { unit.StopCombat(); BallisticProjectile.ClearOwned(unit.transform); }
         }
 
         internal void Dispose()

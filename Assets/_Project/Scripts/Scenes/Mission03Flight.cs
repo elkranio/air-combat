@@ -229,7 +229,7 @@ namespace AirCombat
             MissionPause.Release(this);
             boundary.Clear(); landing.Clear();
             flight.enabled = false; trigger.enabled = false; cursor.enabled = false;
-            missiles.ResetMagazine(); ClearRounds();
+            missiles.ResetMagazine(); BallisticProjectile.ClearOwned(aircraft, gameObject.scene);
             foreach (var gun in aircraft.GetComponentsInChildren<AutocannonWeapon>())
                 gun.ResetContinuous(Time.time);
             feedback.ResetEffects(); health.ResetHealth();
@@ -434,7 +434,7 @@ namespace AirCombat
             if (interceptorThreats != null) interceptorThreats.StopTest();
             flight.enabled = false; trigger.enabled = false; cursor.enabled = false;
             boost.enabled = false; flames.SetManeuverFlames(false);
-            missiles.CancelMissiles(); ClearRounds();
+            missiles.CancelMissiles(); BallisticProjectile.ClearOwned(aircraft, gameObject.scene);
             hud.gameObject.SetActive(false);
         }
 
@@ -450,13 +450,6 @@ namespace AirCombat
             }
             else if (!health.IsAlive) feedback.SpawnWreck(health, flight.CurrentSpeed);
             if (edge) MissionPause.TryAcquire(this, MissionPause.Reason.BoundaryFailure);
-        }
-
-        private void ClearRounds()
-        {
-            foreach (var round in FindObjectsByType<BallisticProjectile>())
-                if (round.gameObject.scene == gameObject.scene && round.IsOwnedBy(aircraft))
-                { round.gameObject.SetActive(false); Destroy(round.gameObject); }
         }
 
         public void SetAltitude(float altitude) { } // Campaign altitude is authored.

@@ -254,7 +254,7 @@ namespace AirCombat
             flight.enabled = false; trigger.enabled = false;
             nurs.ResetMagazine();
             foreach (var gun in aircraft.GetComponentsInChildren<AutocannonWeapon>()) gun.ResetContinuous(Time.time);
-            ClearRounds();
+            BallisticProjectile.ClearOwned(aircraft, gameObject.scene);
             hitFeedback.ResetEffects();
             cargoEvacuation?.Clear();
             // Reset scene-owned targets; cache only active authored warehouses for the sortie.
@@ -555,7 +555,7 @@ namespace AirCombat
         private void StopCombat()
         {
             flight.enabled = false; boost.enabled = false; trigger.enabled = false;
-            nurs?.ResetMagazine(); ClearRounds();
+            nurs?.ResetMagazine(); BallisticProjectile.ClearOwned(aircraft, gameObject.scene);
             escort?.Stop();
             convoy?.StopSam();
             flames?.SetManeuverFlames(false);
@@ -651,14 +651,6 @@ namespace AirCombat
             if (screen.z <= 0f || screen.x < 24f || screen.x > Screen.width - 24f ||
                 screen.y < 24f || screen.y > Screen.height - 24f) return;
             GUI.Label(new Rect(screen.x - 25f, Screen.height - screen.y - 15f, 50f, 30f), label, pointStyle);
-        }
-
-        private void ClearRounds()
-        {
-            if (aircraft == null) return;
-            foreach (var round in FindObjectsByType<BallisticProjectile>())
-                if (round.gameObject.scene == gameObject.scene && round.IsOwnedBy(aircraft))
-                { round.gameObject.SetActive(false); Destroy(round.gameObject); }
         }
 
         private void OnDisable()

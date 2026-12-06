@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace AirCombat
 {
@@ -33,6 +34,17 @@ namespace AirCombat
         }
 
         public bool IsOwnedBy(Transform source) => source != null && owner == source;
+
+        internal static void ClearOwned(Transform source, Scene? scene = null)
+        {
+            if (source == null) return;
+            foreach (var round in FindObjectsByType<BallisticProjectile>())
+            {
+                if (!round.IsOwnedBy(source) || (scene.HasValue && round.gameObject.scene != scene.Value)) continue;
+                round.gameObject.SetActive(false);
+                Destroy(round.gameObject);
+            }
+        }
 
         private bool IsFriendly(DamageableTarget candidate)
         {
