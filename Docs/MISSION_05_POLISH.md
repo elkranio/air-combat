@@ -10,14 +10,16 @@ Bring the existing coastal airshow to a playable, understandable Good Enough sta
 | AS06b — Complex turns | ACCEPTED | User chose the restored Ribbon Vector as Good Enough; no further turn-visual changes in this pass. |
 | AS07a — Exhibition weapon availability | ACCEPTED | User advanced to AS08a after the shared HUD patch applied; full regression remains in AS09. |
 | AS07b — Exhibition projectile | ACCEPTED | User accepted the pulse effect as Good Enough; preserve travel, cooldown and visuals. Regression checks remain in AS09. |
-| AS08a — Balloon placement | ACCEPTED | User accepted the new layout; keep all eight positions. Full regression remains in AS09. |
-| AS08b — Balloon appearance | REVIEW | Gate-progress unlock, 0.8 s inflation and matching live hit radius. Manual Unity review pending. |
-| AS09 — Full playthrough | PENDING | Verify briefing, both takeoff paths, approach, course, shots, penalties, result, retry, HUD/radar/map, pause, audio, cheats and noticeable hitches. Freeze the noncombat phase after acceptance. |
-| UX01 — Directed start | PLAY MODE PASS | Verify the alignment cue from a normal cockpit approach. |
-| UX02 — Gate recovery | PLAY MODE PASS | Fly the indicated return after missing an early and a late gate. |
-| UX03 — First balloon | PLAY MODE PASS | Sight and hit B1 on cruise and after a short W, including after a practice shot. |
-| UX04 — Time and result | PLAY MODE PASS | Read the live timer and explain the final result after hits and outside time. |
-| UX05 — Quick retry | PLAY MODE PASS | Press F6 before GO, during the show and after FINISH in the editor. Verify R still performs the usual retry. |
+| AS08a — Balloon placement | ACCEPTED | Keep eight targets; UX03 subsequently moved B1 only. |
+| AS08b — Balloon appearance | ACCEPTED WITH SHOW BASELINE | Keep gate-progress unlock and 0.8 s inflation. |
+| AS09 — Full playthrough | REGRESSION CHECKLIST | Retain checks below; user accepted the overall gameplay as Good Enough, not a claim that every manual scenario was run. |
+| UX01 — Directed start | ACCEPTED / PLAY MODE PASS | Keep alignment cue and ±15° GO. |
+| UX02 — Gate recovery | ACCEPTED / PLAY MODE PASS | Keep recovery mechanism; user reported displaced guides before overall acceptance. No fix claimed. |
+| UX03 — First balloon | ACCEPTED / PLAY MODE PASS | Keep revised B1 and GO reset. |
+| UX04 — Time and result | ACCEPTED / PLAY MODE PASS | Keep actual time and separate result. |
+| UX05 — Quick retry | ACCEPTED / PLAY MODE PASS | Keep F6. SERVICE04 adds independent Skip Airshow on M05. |
+
+**Closure (2026-12-06):** the user accepted the airshow gameplay as Good Enough and moved on to Atlas. Do not reopen course geometry, scoring, target count or additional mechanics without new user direction. Visual/audio polish is deferred. The saved M05 now includes SERVICE04 and starts with editor Skip Airshow ON; turn it off for ordinary show regression. F6 still starts the actual show. Post-FINISH behavior now suspends the show pulse and enables Atlas rendezvous. Older atom notes below are historical, not instructions to reapply or reopen accepted work.
 
 Use `REVIEW` once an atom passes technical checks and is ready for manual play. Record feedback and keep working on the same atom until it is `ACCEPTED` or `SKIPPED`. Commit green only after user acceptance. Advance only when the user asks to move on. Keep the saved scene and existing QA controls available throughout the work.
 
@@ -54,7 +56,7 @@ Batch Play Mode invoked the handlers directly. It reset from the runway, a live 
 
 The final isolated Unity 6000.6.10f1 batch run compiled the saved M05 and passed UX01–UX05. The ordinary scripted takeoff lasted 4.70 s. An input pilot took 7.78 s to align and cross GO and finished 93/93 in 38.4343 s with 0/8 and no penalty. F8 stayed at 40.0451 s with the same clean result. A switched W/S/LMB run finished with seven hits in 36.5596 s, yielding 22.5596 s. The deliberate mid-route detour with seven hits recovered and finished at 39.8256 s actual, 1.2000 s outside, and 28.2256 s adjusted. F7 confirmed B1 and −2 s. The local log is `Library/M05-UX-Review/UX-final.log`.
 
-The input pilot and direct handler checks establish technical behavior. Manual acceptance in the focused Game View still covers these scenarios.
+The input pilot and direct handler checks establish technical behavior before SERVICE04. The user accepted the overall gameplay; retain the following manual scenarios for regression, not as a new acceptance blocker. Disable Skip Airshow for these checks.
 
 1. Disable Skip Takeoff, press W, and fly an angled entry and a correct retry. Check the alignment prompt and a single GO.
 2. Miss an early and a late gate by enough to cross the plane outside the permitted width. Use the screen marker, radar and Tab to return. Check an edge touch during an ordinary turn and fire LMB while the marker is active.
