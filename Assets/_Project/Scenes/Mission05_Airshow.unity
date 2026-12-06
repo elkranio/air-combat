@@ -6280,6 +6280,114 @@ Transform:
   m_Children: []
   m_Father: {fileID: 722175420}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &380364274
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2816180994480941013, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_Name
+      value: CombatHUD
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5764071564821117952, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+--- !u!114 &380364275 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7019446878115230724, guid: 5522210661e69224e8dbad436a8a1b7b, type: 3}
+  m_PrefabInstance: {fileID: 380364274}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73b68a4bc1ef4a78af234ac8be6b7b33, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.CombatHud
 --- !u!1 &382564188
 GameObject:
   m_ObjectHideFlags: 0
@@ -13691,7 +13799,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 611595460606994884, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 611595460606994884, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: skipTakeoff
@@ -13761,6 +13869,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18963f9f886843e0a94c3cf73b7be846, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AirCombat.JetAssembly
+--- !u!4 &803166833 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8444738831885795403, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
+  m_PrefabInstance: {fileID: 803166831}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &805706956
 GameObject:
   m_ObjectHideFlags: 0
@@ -20718,6 +20831,7 @@ GameObject:
   - component: {fileID: 1291848314}
   - component: {fileID: 1291848312}
   - component: {fileID: 1291848315}
+  - component: {fileID: 1291848316}
   m_Layer: 0
   m_Name: Airshow / flight session
   m_TagString: Untagged
@@ -20739,7 +20853,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCombat.FlightSession
   player: {fileID: 803166832}
   cameraRig: {fileID: 693223525}
-  combatHud: {fileID: 0}
+  combatHud: {fileID: 380364275}
+  showCombatWeapons: 0
   airContacts: []
   resetHalfExtent: 2000
   altitudeComparison: 0
@@ -20772,6 +20887,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirCombat.Mission05Airshow
   takeoffSpawn: {fileID: 608644772}
   courseStart: {fileID: 1416814828}
+  hud: {fileID: 380364275}
+  mapGround: {fileID: 1085180513}
+  mapWater: {fileID: 1568769406}
+  mapRunway: {fileID: 1399992443}
+  operationBounds:
+    serializedVersion: 2
+    x: -2000
+    y: -2000
+    width: 4000
+    height: 4000
   referenceGzip: {fileID: 4900000, guid: 458d85b42c69dce4baa26e48f1dd8d13, type: 3}
   referenceCommands: {fileID: 4900000, guid: 5db78c7a2c0cb704d95cf09da014c186, type: 3}
   balloonLayout: {fileID: 4900000, guid: fb132c0f74a27bf418f81a9f215a90cd, type: 3}
@@ -20780,6 +20905,25 @@ MonoBehaviour:
   - {fileID: 4800000, guid: 23391c8a9a374c8987d4d32f11940911, type: 3}
   - {fileID: 4800000, guid: c91b030a6f03416096b8f05afd916994, type: 3}
   - {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+--- !u!114 &1291848316
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1291848311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adac87d0a39d4f2a804571afa67058f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.TacticalMapView
+  map: {fileID: 11400000, guid: 5f024c1ff9df7664cb79caebf6be5e08, type: 2}
+  autoBakeMap: 1
+  player: {fileID: 803166833}
+  missionTitle: COASTAL AIRSHOW
+  plannedSam: []
+  recon: []
+  optionalTarget: {fileID: 0}
 --- !u!1 &1296093170
 GameObject:
   m_ObjectHideFlags: 0
@@ -33526,3 +33670,4 @@ SceneRoots:
   - {fileID: 1317036308}
   - {fileID: 1004872021}
   - {fileID: 1966903497}
+  - {fileID: 380364274}

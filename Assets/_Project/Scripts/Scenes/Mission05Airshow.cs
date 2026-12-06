@@ -17,10 +17,26 @@ namespace AirCombat
     public sealed class Mission05Airshow : MonoBehaviour, IFlightSessionEncounter, IPlayerEngineAudioContext
     {
         [SerializeField] private Transform takeoffSpawn, courseStart;
+        [Header("Shared mission systems")]
+        [SerializeField] private CombatHud hud;
+        [SerializeField] private Renderer mapGround;
+        [SerializeField] private MeshFilter mapWater;
+        [SerializeField] private Transform mapRunway;
+        [SerializeField] private Rect operationBounds = new Rect(-2000f, -2000f, 4000f, 4000f);
+        public Renderer MapGround => mapGround;
+        public MeshFilter MapWater => mapWater;
+        public Transform MapRunway => mapRunway;
+        public Transform MapStart => courseStart;
+        public Rect OperationBounds => operationBounds;
+        public float CruiseAltitude => courseStart ? courseStart.position.y : 78f;
+        internal MissionBoundaryGuard Boundary => boundary;
+        internal AirshowCourse MapCourse => course;
+        internal string MapPhase => phase.ToString().ToUpperInvariant();
+        internal string MapBalloonStatus => exhibition?.Status ?? "BALLOONS 0/8";
         [SerializeField] private TextAsset referenceGzip, referenceCommands, balloonLayout;
         // Explicit asset dependencies for the shared runtime Shader.Find calls.
         [SerializeField] private Shader[] showShaders;
-        private enum Phase { Ready, Takeoff, Approach, Show, Complete }
+        private enum Phase { Ready, Takeoff, Approach, Show, Complete, Failed }
         private Phase phase;
         private const float Roll = 2.2f, Climb = 2.5f, Pitch = 18f;
         private FlightController flight;
@@ -29,6 +45,12 @@ namespace AirCombat
         private AfterburnerVfx flames;
         private ArcadeCameraFollow follow;
         private PlayerHitPoints health;
+        private MissionCheats cheats;
+        private MissionBoundaryGuard boundary;
+        private MissionFlightSafety safety;
+        private CombatHitFeedback feedback;
+        private string failure;
+        private Camera view;
         private Quaternion visualRest;
         private ScriptedTakeoff takeoff;
         private AirshowCourse course;
@@ -50,10 +72,16 @@ namespace AirCombat
         {
             Phase.Ready => PlayerEnginePhase.Ready,
             Phase.Takeoff => PlayerEnginePhase.Takeoff,
+            Phase.Failed => PlayerEnginePhase.Silent,
             _ => PlayerEnginePhase.Flight
         };
 
 #if UNITY_EDITOR
+        public void ConfigureSharedForAuthoring(CombatHud display, Renderer ground, MeshFilter water, Transform runway)
+        {
+            hud = display; mapGround = ground; mapWater = water; mapRunway = runway;
+        }
+
         public void ConfigureForAuthoring(Transform spawn, Transform start, TextAsset telemetry,
             TextAsset commands, TextAsset balloons, Shader[] shaders)
         {
@@ -96,6 +124,7 @@ namespace AirCombat
             fuel = aircraft.GetComponent<Afterburner>();
             weapons = aircraft.GetComponent<PlayerWeaponTrigger>();
             health = playerHealth;
+            view = camera;
             follow = camera.GetComponent<ArcadeCameraFollow>();
             if (!flight || !flight.Visual || !fuel || !weapons || !takeoffSpawn || !courseStart || !follow)
                 throw new InvalidOperationException("AS03: incomplete flight/session binding.");
@@ -107,8 +136,9 @@ namespace AirCombat
                 throw new InvalidOperationException("AS03: Staircase start anchor moved.");
             flight.enabled = false;
             weapons.enabled = false;
-            var cheats = aircraft.GetComponent<MissionCheats>();
-            if (cheats) cheats.enabled = false;
+            // The common cheat component is enabled on the saved player instance.
+            // Its flags are editor-only; combat remains disabled independently.
+            cheats = aircraft.GetComponent<MissionCheats>();
             visualRest = flight.Visual.localRotation;
             flames = flight.Visual.GetComponent<AfterburnerVfx>();
             takeoff = new ScriptedTakeoff(flight.transform, flight.Visual, takeoffSpawn.position,
@@ -122,6 +152,8 @@ namespace AirCombat
                 exhibition = AirshowExhibition.CreateFromJson(transform, flight, course, balloonLayout.text,
                     courseStart.position.y, 5.5f, 36f, 135f, 2f, 2f);
                 BuildEntry();
+                boundary = new MissionBoundaryGuard(transform, operationBounds, 250f, 100f);
+                safety = new MissionFlightSafety(boundary);
                 bound = true;
             }
             catch
@@ -131,7 +163,22 @@ namespace AirCombat
             }
         }
 
-        private void Start() { if (bound) Restart(); }
+        private void Start()
+        {
+            if (!bound) return;
+            feedback = GetComponent<CombatHitFeedback>();
+            if (!feedback) feedback = gameObject.AddComponent<CombatHitFeedback>();
+            feedback.Bind(view, mapGround ? mapGround.GetComponent<MeshFilter>() : null);
+            feedback.Track(health, true);
+            if (hud)
+            {
+                hud.BindOperationBoundary(boundary);
+                TerrainCollisionWarning.Create(hud.transform, flight, view);
+                if (hud.Marker != null) hud.Marker.BindNavigationTarget(() =>
+                    phase == Phase.Approach ? (Vector3?)ApproachPoint() : null);
+            }
+            Restart();
+        }
 
         public void Restart()
         {
@@ -139,12 +186,17 @@ namespace AirCombat
 #if UNITY_EDITOR
             StopQa();
 #endif
+            MissionPause.Release(this);
+            boundary.Clear();
+            failure = null;
             phase = Phase.Ready;
             flight.enabled = false;
             flight.SetInputSource(null);
             flight.SetManualDrive(false);
             weapons.enabled = false;
             flight.transform.SetPositionAndRotation(takeoffSpawn.position, takeoffSpawn.rotation);
+            feedback?.ResetEffects();
+            flight.Visual.gameObject.SetActive(true);
             flight.Visual.localRotation = visualRest;
             if (flames) flames.SetManeuverFlames(false);
             fuel.enabled = false; fuel.enabled = true;
@@ -155,6 +207,13 @@ namespace AirCombat
             visuals.Reset();
             exhibition.Restart();
             entry.SetActive(false);
+#if UNITY_EDITOR
+            if (cheats && cheats.SkipTakeoff)
+            {
+                takeoff.PlaceAtEnd(flight.CruiseSpeed, Roll, Climb, CruiseAltitude);
+                EnterApproach();
+            }
+#endif
             follow.SnapToAircraft();
         }
 
@@ -175,6 +234,8 @@ namespace AirCombat
             // at its real end, never sweep from the runway across the show gate.
             course.Restart();
             phase = Phase.Approach;
+            if (safety.Begin(flight.transform.position, out Vector3 stop))
+            { Fail(stop, "OPERATION AREA ABANDONED", false, true); return; }
             entry.SetActive(true);
             flight.enabled = true;
         }
@@ -188,12 +249,16 @@ namespace AirCombat
             // the reset frame, even if W/LMB are pressed simultaneously.
             if (focused && keys != null && keys.rKey.wasPressedThisFrame) return;
             float dt = Time.deltaTime;
+            if (phase == Phase.Failed || dt <= 0f) return;
+#if UNITY_EDITOR
+            // Skip Takeoff enters Approach directly; keep both isolated QA
+            // shortcuts accessible before the real start gate has been crossed.
+            if (qaSteps == null && (phase == Phase.Ready || (phase == Phase.Approach && !course.Started)) &&
+                focused && keys != null && (keys.f7Key.wasPressedThisFrame || keys.f8Key.wasPressedThisFrame))
+            { BeginQa(keys.f7Key.wasPressedThisFrame); return; }
+#endif
             if (phase == Phase.Ready)
             {
-#if UNITY_EDITOR
-                if (focused && keys != null && (keys.f7Key.wasPressedThisFrame || keys.f8Key.wasPressedThisFrame))
-                { BeginQa(keys.f7Key.wasPressedThisFrame); return; }
-#endif
                 if (focused && keys != null && keys.wKey.wasPressedThisFrame) BeginTakeoff();
                 return;
             }
@@ -202,13 +267,16 @@ namespace AirCombat
                 if (takeoff.Tick(dt, flight.CruiseSpeed, Roll, Climb, courseStart.position.y, Pitch)) EnterApproach();
                 return; // no extra flight displacement on the handover frame
             }
-            if (phase == Phase.Complete) return;
 #if UNITY_EDITOR
             bool wasQa = qaSteps != null;
             if (wasQa) TickQa(dt);
 #else
             const bool wasQa = false;
 #endif
+            // Free flight after the result is still subject to the same
+            // operation boundary. The completed score itself never changes.
+            if (phase == Phase.Failed || (!wasQa && !CheckSafety())) return;
+            if (phase == Phase.Complete) return;
             if (phase == Phase.Approach && course.Started)
             {
                 phase = Phase.Show;
@@ -228,8 +296,43 @@ namespace AirCombat
             }
         }
 
+        private bool CheckSafety()
+        {
+            if (!health.IsAlive)
+            { Fail(flight.transform.position, "AIRCRAFT LOST", false, false); return false; }
+            var result = safety.Check(gameObject.scene, flight.transform.position,
+                !cheats || !cheats.NoClip, 3.5f, out Vector3 stop);
+            if (result == MissionFlightSafety.Result.TerrainImpact)
+            { Fail(stop, "TERRAIN IMPACT", true, false); return false; }
+            if (result == MissionFlightSafety.Result.BoundaryExit)
+            { Fail(stop, "OPERATION AREA ABANDONED", false, true); return false; }
+            return true;
+        }
+
+        private void Fail(Vector3 stop, string reason, bool terrain, bool edge)
+        {
+            flight.transform.position = stop;
+            phase = Phase.Failed; failure = reason;
 #if UNITY_EDITOR
-        // Explicit isolated QA entry, only from Ready. Never used by W launch
+            StopQa();
+#endif
+            flight.enabled = false; weapons.enabled = false;
+            fuel.Tick(false, 0f);
+            if (flames) flames.SetManeuverFlames(false);
+            boundary.Clear(); entry.SetActive(false);
+            if (terrain)
+            {
+                if (health.IsAlive) health.ApplyDamage(stop, health.Hp);
+                flight.Visual.gameObject.SetActive(false);
+                feedback?.EmitTerrainCrash(stop);
+            }
+            else if (!health.IsAlive) feedback?.SpawnWreck(health, flight.CurrentSpeed);
+            if (edge) MissionPause.TryAcquire(this, MissionPause.Reason.BoundaryFailure);
+            Debug.Log("AS04: " + reason, this);
+        }
+
+#if UNITY_EDITOR
+        // Explicit isolated QA entry, before course start. Never used by W launch
         // or manual approach. Start on the exact reference plane; the first
         // positive flight step must still satisfy the shared entry condition.
         private void BeginQa(bool probe)
@@ -253,6 +356,7 @@ namespace AirCombat
                 var command = qaSteps[qaIndex++];
                 qaCredit -= command.duration;
                 flight.StepManual(command.Input, command.duration);
+                if (!CheckSafety()) return;
                 // B1's committed aim window is 1.048..1.944; use its 1.478s
                 // reference fire point. This calls the ordinary ray-sphere shot.
                 if (qaProbe && !qaFired && course.ActualTime >= 1.478f)
@@ -317,26 +421,32 @@ namespace AirCombat
                 Phase.Takeoff => "AIRSHOW / TAKEOFF",
                 Phase.Approach => "AIRSHOW / APPROACH START — TIME 0.00s",
                 Phase.Show => course.Status,
+                Phase.Failed => failure + " / R RETRY",
                 _ => "AIRSHOW COMPLETE / " + course.Status
             };
             label.normal.textColor = course.Outside ? new Color(1f, .32f, .25f) : Color.white;
             GUI.Label(new Rect(22f, 16f, 490f, 24f), title, label);
             label.normal.textColor = Color.white;
             string detail = phase == Phase.Approach ? ApproachGuidance() : phase == Phase.Show ? course.Guidance :
-                phase == Phase.Complete ? "Exhibition finished — free flight" : "A/D steer | W boost | S tight | Shift precision";
+                phase == Phase.Failed ? course.Status : phase == Phase.Complete ? "Exhibition finished — free flight" :
+                "A/D steer | W boost | S tight | Shift precision";
             GUI.Label(new Rect(22f, 40f, 490f, 24f), detail, label);
-            GUI.Label(new Rect(22f, 64f, 490f, 24f), phase == Phase.Show || phase == Phase.Complete ? exhibition.Status : "0/93 gates | 0/8 balloons | LMB after entry", label);
+            GUI.Label(new Rect(22f, 64f, 490f, 24f), course.Started ? exhibition.Status : "0/93 gates | 0/8 balloons | LMB after entry", label);
             GUI.Label(new Rect(22f, 88f, 490f, 24f), $"Actual {course.ActualTime:F2}s | Outside {course.OutsideSeconds:F2}s", label);
-            GUI.Label(new Rect(22f, 112f, 490f, 24f), "R retry from runway", label);
+            string retry = cheats && cheats.SkipTakeoff ? "R retry at takeoff end" : "R retry from runway";
+            GUI.Label(new Rect(22f, 112f, 490f, 24f), retry + " | TAB map", label);
         }
+
+        private bool BeyondEntry => Vector3.Dot(flight.transform.position - courseStart.position, courseStart.forward) >= 0f;
+
+        // A missed entrance is recoverable: guide back to a south-side setup
+        // point before the forward crossing. HUD and text use the same point.
+        private Vector3 ApproachPoint() => courseStart.position - (BeyondEntry ? courseStart.forward * 100f : Vector3.zero);
 
         private string ApproachGuidance()
         {
-            Vector3 delta = courseStart.position - flight.transform.position; delta.y = 0f;
-            bool beyond = Vector3.Dot(-delta, courseStart.forward) >= 0f;
-            // A missed entrance is recoverable: guide back to a south-side
-            // setup point, then approach the start in its forward direction.
-            Vector3 aim = beyond ? delta - courseStart.forward * 100f : delta;
+            bool beyond = BeyondEntry;
+            Vector3 aim = ApproachPoint() - flight.transform.position; aim.y = 0f;
             float angle = Vector3.SignedAngle(flight.transform.forward, aim, Vector3.up);
             return $"{(beyond ? "TURN BACK" : "ENTRY +Z")} | {aim.magnitude:F0}u | {(angle < -5f ? "LEFT" : angle > 5f ? "RIGHT" : "AHEAD")} {Mathf.Abs(angle):F0} deg";
         }
@@ -350,8 +460,16 @@ namespace AirCombat
             if (entryMaterial) Destroy(entryMaterial);
         }
 
+        private void OnDisable()
+        {
+            MissionPause.Release(this);
+            boundary?.Clear();
+        }
+
         private void OnDestroy()
         {
+            if (hud && hud.Marker != null) hud.Marker.BindNavigationTarget(null);
+            boundary?.Dispose();
 #if UNITY_EDITOR
             StopQa();
 #endif

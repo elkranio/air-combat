@@ -299,6 +299,8 @@ namespace AirCombat
             if (routeTrial != null) return routeTrial.Boundary;
             var mission03 = GetComponent<Mission03Flight>();
             if (mission03 != null) return mission03.Boundary;
+            var mission05 = GetComponent<Mission05Airshow>();
+            if (mission05 != null) return mission05.Boundary;
             foreach (var root in gameObject.scene.GetRootGameObjects())
                 foreach (var launch in root.GetComponentsInChildren<Mission01LaunchSequence>())
                     if (launch.isActiveAndEnabled && launch.Boundary != null)
@@ -338,9 +340,53 @@ namespace AirCombat
             Vertical(bounds.xMin); Vertical(bounds.xMax);
         }
 
+        private void DrawAirshowRoute(Rect rect, Mission05Airshow show)
+        {
+            var course = show.MapCourse;
+            if (course != null)
+            {
+                for (int i = 0; i < course.SectionCount; i++)
+                {
+                    var section = course.Section(i);
+                    Vector2 a = map.WorldToUV(section[0].position);
+                    Vector2 b = map.WorldToUV(section[section.Length - 1].position);
+                    if (!Inside(a) || !Inside(b)) continue;
+                    Color tint = i < course.NextSection ? Muted : Cyan;
+                    Stroke(Point(rect, a), Point(rect, b), 2f, tint);
+                }
+                if (course.Started && !course.Complete)
+                {
+                    var section = course.Section(course.NextSection);
+                    Vector2 uv = map.WorldToUV(section[section.Length - 1].position);
+                    if (Inside(uv))
+                    {
+                        Vector2 p = Point(rect, uv);
+                        Diamond(p, 7f, Gold);
+                        Text(new Rect(p.x+10,p.y-20,110,20), "NEXT GATE",12,Gold,true);
+                    }
+                }
+                var last = course.Section(course.SectionCount - 1);
+                Vector2 end = map.WorldToUV(last[last.Length - 1].position);
+                if (Inside(end))
+                {
+                    Vector2 p = Point(rect, end);
+                    Diamond(p, 5f, Ink);
+                    Text(new Rect(p.x+9,p.y-11,90,20), "FINISH",12,Ink,true);
+                }
+            }
+            if (show.MapStart && Inside(map.WorldToUV(show.MapStart.position)))
+            {
+                Vector2 p = Point(rect, show.MapStart);
+                Diamond(p, 7f, Gold);
+                Text(new Rect(p.x+10,p.y-20,130,20), "SHOW ENTRY",12,Gold,true);
+            }
+        }
+
         private void DrawMap(Rect rect)
         {
             if (routeTrial != null) DrawRouteTrial(rect);
+            var mission05 = GetComponent<Mission05Airshow>();
+            if (mission05 != null) DrawAirshowRoute(rect, mission05);
             var mission03 = GetComponent<Mission03Flight>();
             if (mission03 != null && mission03.PowerComplex != null)
             {
@@ -552,6 +598,27 @@ namespace AirCombat
         private void DrawMissionData(Rect rect)
         {
             if (routeTrial != null) { DrawRouteData(rect); return; }
+            var show = GetComponent<Mission05Airshow>();
+            if (show != null)
+            {
+                Solid(rect,new Color(.075f,.115f,.13f));
+                float left=rect.x+20, top=rect.y+15, width=rect.width-40;
+                var course = show.MapCourse;
+                Text(new Rect(left,top,width,30),"M05 / COASTAL AIRSHOW",20,Ink,true);
+                Text(new Rect(left,top+48,width,25),"STAIRCASE / " + show.MapPhase,16,Cyan,true);
+                Text(new Rect(left,top+82,width,25),course?.Status ?? "COURSE / 0/93",14,Ink);
+                Text(new Rect(left,top+112,width,25),show.MapBalloonStatus,14,Gold);
+                Text(new Rect(left,top+142,width,25),$"Actual {course?.ActualTime ?? 0f:F2}s / Outside {course?.OutsideSeconds ?? 0f:F2}s",14,Muted);
+                Solid(new Rect(left,top+183,width,1),new Color(.23f,.34f,.35f));
+                Legend(left,top+209,Cyan,"Player / airfield / course");
+                Legend(left,top+244,Gold,"Show entry / next gate");
+                Legend(left,top+279,Muted,"Passed route");
+                Legend(left,top+314,new Color32(112,132,98,255),"Land");
+                Legend(left,top+349,new Color32(75,120,139,255),"Water");
+                Legend(left,top+384,RadarHud.BoundaryInk,"Operation boundary");
+                Text(new Rect(left,top+432,width,25),"Map pauses flight and timing.",14,Muted);
+                return;
+            }
             if (gameObject.scene.name == "Mission04_BridgeOperation")
             {
                 Solid(rect,new Color(.075f,.115f,.13f));

@@ -24,6 +24,77 @@ namespace AirCombat
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) Bind();
         }
 
+        [MenuItem("Air Combat/Mission/M05 Bind shared systems and map (AS04)")]
+        private static void SharedFromMenu()
+        {
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) BindShared();
+        }
+
+        // AS04 migration: existing saved M05 only. No AS02 regeneration, no
+        // telemetry import, no player/camera pose writes, no shared asset edits.
+        public static void BindShared()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("AS04: exit Play Mode.");
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (SceneManager.GetSceneAt(i).isDirty) throw new InvalidOperationException("AS04: save or discard dirty scenes first.");
+            if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath))
+                throw new InvalidOperationException("AS04: saved AS03 scene missing.");
+            var scene = SceneManager.GetActiveScene().path == ScenePath && SceneManager.sceneCount == 1
+                ? SceneManager.GetActiveScene() : EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var roots = scene.GetRootGameObjects();
+            var session = roots.SelectMany(r => r.GetComponentsInChildren<FlightSession>(true)).Single();
+            var mission = session.GetComponent<Mission05Airshow>();
+            var player = roots.Single(r => r.name == "PlayerLynx_Combat");
+            var flight = player.GetComponent<FlightController>();
+            var trigger = player.GetComponent<PlayerWeaponTrigger>();
+            var cheats = player.GetComponent<MissionCheats>();
+            var groundRoot = roots.Single(r => r.name == "M05 / Coast and sea").transform;
+            // The authored names contain literal slashes, not hierarchy paths.
+            var ground = groundRoot.Cast<Transform>().SingleOrDefault(t => t.name == "M05 / Ground")?.GetComponent<Renderer>();
+            var water = groundRoot.Cast<Transform>().SingleOrDefault(t => t.name == "M05 / Water surface")?.GetComponent<MeshFilter>();
+            var runway = roots.SelectMany(r => r.GetComponentsInChildren<Transform>(true))
+                .Single(t => t.name == "M05 / friendly runway center");
+            const string hudPath = "Assets/_Project/Prefabs/UI/CombatHUD.prefab";
+            var hudPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(hudPath);
+            var missing = new[]
+            {
+                !mission ? "Mission05Airshow" : null,
+                !flight ? "FlightController" : null,
+                !trigger ? "PlayerWeaponTrigger" : null,
+                !cheats ? "MissionCheats" : null,
+                !ground ? "M05 / Ground Renderer" : null,
+                !water ? "M05 / Water surface MeshFilter" :
+                    !water.sharedMesh ? "M05 water mesh" :
+                    !water.sharedMesh.isReadable ? "M05 water mesh not readable" : null,
+                !hudPrefab ? hudPath : !hudPrefab.GetComponent<CombatHud>() ? "CombatHud on prefab" : null
+            }.Where(s => s != null).ToArray();
+            if (missing.Length != 0)
+                throw new InvalidOperationException("AS04: missing or invalid inputs: " + string.Join(", ", missing));
+            var hud = roots.SelectMany(r => r.GetComponentsInChildren<CombatHud>(true)).SingleOrDefault();
+            var map = roots.SelectMany(r => r.GetComponentsInChildren<TacticalMapView>(true)).SingleOrDefault();
+            if (map && map.gameObject != session.gameObject)
+                throw new InvalidOperationException("AS04: existing TacticalMapView is not on the mission/session root.");
+            if (hud && PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(hud.gameObject) != hudPath)
+                throw new InvalidOperationException("AS04: existing HUD is not the shared prefab.");
+            if (!hud) hud = ((GameObject)PrefabUtility.InstantiatePrefab(hudPrefab, scene)).GetComponent<CombatHud>();
+            hud.gameObject.SetActive(true);
+            // Do not change any individual cheat values, including Skip Takeoff.
+            cheats.enabled = true;
+            flight.enabled = false; trigger.enabled = false;
+            foreach (var obj in new Object[] { cheats, flight, trigger })
+                PrefabUtility.RecordPrefabInstancePropertyModifications(obj);
+            session.ConfigureHud(hud, Array.Empty<RadarAirContact>(), showWeapons: false);
+            mission.ConfigureSharedForAuthoring(hud, ground, water, runway);
+            if (!map) map = session.gameObject.AddComponent<TacticalMapView>();
+            map.ConfigureForAuthoring(map.GeographyData, player.transform, Array.Empty<TacticalMapView.PlannedSam>(),
+                Array.Empty<Transform>(), null, "COASTAL AIRSHOW");
+            EditorSceneManager.MarkSceneDirty(scene);
+            MissionAutoMap.Refresh(map, true);
+            if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new InvalidOperationException("AS04: scene save failed.");
+            Selection.activeGameObject = session.gameObject;
+            Debug.Log("AS04: shared HUD/cheats and baked Tab map bound. Commit M05 and its generated MissionMaps asset/meta.");
+        }
+
         public static void Bind()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("AS03: exit Play Mode.");
@@ -93,7 +164,7 @@ namespace AirCombat
             rig.transform.position = spawn.position + Vector3.up * 244f;
             flight.enabled = false;
             trigger.enabled = false;
-            cheats.enabled = false;
+            cheats.enabled = true;
             foreach (var obj in new Object[] { player.transform, rig.transform, flight, trigger, cheats })
                 PrefabUtility.RecordPrefabInstancePropertyModifications(obj);
             EditorSceneManager.MarkSceneDirty(scene);

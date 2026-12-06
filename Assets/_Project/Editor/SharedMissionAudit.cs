@@ -45,7 +45,7 @@ namespace AirCombat
                 (IsShared(player.FirstOrDefault(), "Prefabs/Aircraft/PlayerLynx_Combat.prefab") ||
                  (sandbox && IsShared(player.FirstOrDefault(), "Prefabs/Aircraft/PlayerKestrel_Combat.prefab"))),
                 "Expected one shared player aircraft with MissionCheats.");
-            void CheckPlayer(GameObject aircraft, string label)
+            void CheckPlayer(GameObject aircraft, string label, bool exhibition = false)
             {
                 if (aircraft == null) { Check(false, label + ": missing player root."); return; }
                 var flight = aircraft.GetComponent<FlightController>();
@@ -56,16 +56,17 @@ namespace AirCombat
                 var team = aircraft.GetComponent<AircraftTeam>();
                 var cheats = aircraft.GetComponent<MissionCheats>();
                 Check(jet != null && jet.IsConfigured, label + ": missing configured chassis.");
-                Check(flight != null && flight.enabled && boost != null && boost.enabled,
-                    label + ": missing or disabled flight/boost.");
+                Check(flight != null && flight.enabled == !exhibition && boost != null && boost.enabled,
+                    label + ": incorrect authored flight/boost state.");
                 Check(flight != null && flight.Visual != null && flight.Visual.GetComponent<AfterburnerVfx>() != null,
                     label + ": missing afterburner VFX.");
                 Check(cheats != null && cheats.enabled, label + ": missing or disabled MissionCheats.");
                 Check(aircraft.GetComponent<PlayerHitPoints>() != null && aircraft.GetComponent<AircraftRadar>() != null &&
                     team != null && team.Side == AircraftSide.Player, label + ": incomplete health/radar/team.");
-                Check(trigger != null && trigger.enabled && aircraft.GetComponentsInChildren<AutocannonWeapon>(true)
-                    .Any(g => g.Preset != null && g.enabled && g.gameObject.activeSelf),
-                    label + ": missing active primary weapon or trigger.");
+                Check(trigger != null && (exhibition ? !trigger.enabled : trigger.enabled &&
+                    aircraft.GetComponentsInChildren<AutocannonWeapon>(true)
+                    .Any(g => g.Preset != null && g.enabled && g.gameObject.activeSelf)),
+                    label + ": incorrect combat trigger/primary weapon state.");
                 var mixProfile = mix != null ? new SerializedObject(mix).FindProperty("profile").objectReferenceValue as MissionEngineAudioProfile : null;
                 Check(mix != null && mix.enabled && mixProfile != null &&
                     AssetDatabase.GetAssetPath(mixProfile) == Root + "Settings/Lynx_EngineAudio.asset" &&
@@ -73,7 +74,7 @@ namespace AirCombat
             }
             foreach (string model in new[] { "PlayerLynx_Combat", "PlayerKestrel_Combat" })
                 CheckPlayer(AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Prefabs/Aircraft/" + model + ".prefab"), model);
-            if (player.Length == 1) CheckPlayer(player[0].gameObject, "Scene player");
+            if (player.Length == 1) CheckPlayer(player[0].gameObject, "Scene player", Find<Mission05Airshow>().Length == 1);
             Check(audio.Length == 1 && player.Length == 1 && audio[0].gameObject == player[0].gameObject,
                 "Expected exactly one engine mixer on the player root, not on the mission.");
             if (!sandbox)

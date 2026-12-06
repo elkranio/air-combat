@@ -12,6 +12,7 @@ namespace AirCombat
         [SerializeField] private JetAssembly player;
         [SerializeField] private CombatCameraRig cameraRig;
         [SerializeField] private CombatHud combatHud;
+        [SerializeField] private bool showCombatWeapons = true;
         [SerializeField] private RadarAirContact[] airContacts;
         [SerializeField, Min(100f)] private float resetHalfExtent = 850f;
         [SerializeField] private bool altitudeComparison; // E1c only, disabled in other scenes.
@@ -38,10 +39,11 @@ namespace AirCombat
 
         // Editor authoring links the scene to the reusable HUD and known aircraft.
         // No scene references are serialized into the CombatHUD prefab.
-        public void ConfigureHud(CombatHud hud, RadarAirContact[] contacts)
+        public void ConfigureHud(CombatHud hud, RadarAirContact[] contacts, bool showWeapons = true)
         {
             combatHud = hud;
             airContacts = contacts;
+            showCombatWeapons = showWeapons;
         }
 
         private void Awake()
@@ -87,7 +89,7 @@ namespace AirCombat
                     encounter.Bind(player, cameraRig.ViewCamera, radar, health, resetHalfExtent);
                 if (combatHud != null)
                     combatHud.Bind(cameraRig.ViewCamera, boost, health, radar,
-                        player.GetComponent<PlayerWeaponTrigger>());
+                        showCombatWeapons ? player.GetComponent<PlayerWeaponTrigger>() : null);
             }
         }
 
@@ -150,7 +152,8 @@ namespace AirCombat
 
         private void OnGUI()
         {
-            if (!showLegend || Event.current.type != EventType.Repaint || flight == null) return;
+            if (!showLegend || Event.current.type != EventType.Repaint || flight == null ||
+                MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
             if (label == null)
                 label = new GUIStyle(GUI.skin.label)
                 {

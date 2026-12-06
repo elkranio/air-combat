@@ -145,8 +145,18 @@ namespace AirCombat
             if (routeTrial != null) world = routeTrial.OperationBounds;
             if (mission03 != null) world = mission03.OperationBounds;
             bool m04 = MissionAutoMap.IsM04(scene);
+            var mission05 = scene.GetRootGameObjects().SelectMany(g =>
+                g.GetComponentsInChildren<Mission05Airshow>(true)).SingleOrDefault();
             MeshFilter water = null;
-            if (m04)
+            if (mission05 != null)
+            {
+                world = mission05.OperationBounds;
+                altitude = mission05.CruiseAltitude;
+                water = mission05.MapWater;
+                if (water == null || water.gameObject.scene != scene || water.sharedMesh == null || !water.sharedMesh.isReadable)
+                    throw new InvalidOperationException("M05 map bake: missing readable coastal water mesh.");
+            }
+            else if (m04)
             {
                 // LAYOUT02 playable footprint excludes the decorative 250-unit surround.
                 world = new Rect(-2000f, -1400f, 4000f, 2800f);
@@ -162,7 +172,7 @@ namespace AirCombat
                 Debug.LogWarning("Map bake: no marked solids cross the requested altitude.");
             int width = Mathf.Max(1, Mathf.RoundToInt(Resolution * world.width / Mathf.Max(world.width, world.height)));
             int height = Mathf.Max(1, Mathf.RoundToInt(Resolution * world.height / Mathf.Max(world.width, world.height)));
-            var pixels = Raster(world, width, height, edges, fill, mission03 != null || m04, water);
+            var pixels = Raster(world, width, height, edges, fill, mission03 != null || m04 || mission05 != null, water);
             EnsureFolder(OutputFolder);
             string path = AssetPath(scene);
             var existing = AssetDatabase.LoadMainAssetAtPath(path);

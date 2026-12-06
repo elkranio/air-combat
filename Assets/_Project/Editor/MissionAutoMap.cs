@@ -55,6 +55,12 @@ namespace AirCombat
         {
             ground = null; runway = null; altitude = 78f;
             var roots = scene.GetRootGameObjects();
+            var m05 = roots.SelectMany(r => r.GetComponentsInChildren<Mission05Airshow>(true)).SingleOrDefault();
+            if (m05 != null)
+            {
+                ground = m05.MapGround; runway = m05.MapRunway; altitude = m05.CruiseAltitude;
+                return true;
+            }
             if (IsM04(scene))
             {
                 var environment = roots.SingleOrDefault(r => r.name == "M04 Environment");
