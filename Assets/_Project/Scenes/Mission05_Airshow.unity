@@ -20990,7 +20990,7 @@ MonoBehaviour:
   takeoffSpawn: {fileID: 608644772}
   courseStart: {fileID: 1416814828}
   atlasService: {fileID: 208102694}
-  skipAirshow: 1
+  skipAirshow: 0
   hud: {fileID: 380364275}
   mapGround: {fileID: 1085180513}
   mapWater: {fileID: 1568769406}
