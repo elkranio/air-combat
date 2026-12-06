@@ -1,17 +1,25 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+#if UNITY_EDITOR
+using UnityEngine.InputSystem;
+#endif
 
 namespace AirCombat
 {
-    // SERVICE02 sandbox owner. The moving-frame path is independent of the
+    // SERVICE03 sandbox owner. The moving-frame path is independent of the
     // aircraft motor; the latter owns all free flight, including missed passes.
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(90)] // after FlightController.Update, before camera LateUpdate
     public sealed class AtlasDocking : MonoBehaviour, IFlightSessionEncounter, IPlayerEngineAudioContext
     {
         [SerializeField] private Transform atlas;
-        [Header("Capture (relative to rear mouth)")]
+        [Header("Holding pattern (short sandbox route)")]
+        [SerializeField, Min(100f)] private float straightLength = 630f;
+        [SerializeField, Min(40f)] private float turnRadius = 72f;
+        [SerializeField, Range(0f, 20f)] private float turnBankDegrees = 9f;
+        [SerializeField, Min(.25f)] private float turnReserveSeconds = .75f;
         [SerializeField, Min(1f)] private float atlasSpeed = 45f;
+        [Header("Capture (relative to rear mouth)")]
         [SerializeField, Min(12f)] private float nearDistance = 60f;
         [SerializeField, Min(13f)] private float farDistance = 110f;
         [SerializeField, Min(1f)] private float lateralTolerance = 5f;
@@ -43,6 +51,21 @@ namespace AirCombat
         private Material guideMaterial;
         private LineRenderer[] guides;
         private float currentAft, currentHeading, currentClosing;
+        private AtlasHoldingPattern holding;
+        private float routeDistance;
+        private int completedCycles;
+#if UNITY_EDITOR
+        private ArcadeCameraFollow debugCamera;
+#endif
+
+        private float AssistedSeconds(float climb) => climb + entrySeconds + serviceSeconds + dropSeconds + departureSeconds;
+        private float TurnReserve => Mathf.Max(turnReserveSeconds, Time.maximumDeltaTime + .1f);
+        private float StraightSecondsLeft => holding.StraightRemaining(routeDistance) / atlasSpeed;
+        private bool HasStraightTime(float climb) => StraightSecondsLeft >= AssistedSeconds(climb) + TurnReserve;
+        // Hide the corridor once even the shortest admissible climb cannot fit.
+        // The exact candidate duration is checked separately before capture.
+        private bool RouteWindowOpen => HasStraightTime(Mathf.Max(minimumClimbSeconds,
+            (nearDistance - MouthClearance) / 32f));
 
         public void Configure(Transform serviceAircraft) => atlas = serviceAircraft;
         public string DebugStatus => $"ATLAS / {phase.ToString().ToUpperInvariant()} | {reason}";
@@ -72,6 +95,10 @@ namespace AirCombat
                 Mathf.Abs(dropExit.localPosition.z - berth.localPosition.z) > .01f)
                 throw new System.InvalidOperationException("SERVICE02: expected level, unit-scale Atlas and aligned sockets.");
             atlasSpawn = atlas.position; atlasRotation = atlas.rotation;
+            holding = new AtlasHoldingPattern(straightLength, turnRadius);
+#if UNITY_EDITOR
+            debugCamera = camera ? camera.GetComponent<ArcadeCameraFollow>() : null;
+#endif
             cruiseAltitude = flight.transform.position.y;
             if (dropExit.position.y <= cruiseAltitude + 2.5f || berth.position.y <= cruiseAltitude)
                 throw new System.InvalidOperationException("SERVICE02: Atlas must be above the ordinary flight plane.");
@@ -89,7 +116,8 @@ namespace AirCombat
         public void Restart()
         {
             if (!bound) return;
-            atlas.SetPositionAndRotation(atlasSpawn, atlasRotation);
+            routeDistance = 0f; completedCycles = 0;
+            ApplyRoutePose();
             phase = Phase.Approach; aligned = elapsed = 0f; wasEligible = false;
             reason = "APPROACH FROM ASTERN";
             ownsFlight = false;
@@ -107,6 +135,50 @@ namespace AirCombat
         }
         public void SetAltitude(float altitude) { } // fixed flight plane in this lab
 
+        private void ApplyRoutePose()
+        {
+            holding.Sample(routeDistance, out Vector3 offset, out float yaw, out float bank01);
+            // Straight legs are exactly level; the turn bank is continuous at both ends.
+            atlas.SetPositionAndRotation(atlasSpawn + atlasRotation * offset,
+                atlasRotation * Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(0f, 0f, -turnBankDegrees * bank01));
+        }
+
+#if UNITY_EDITOR
+        // Explicit sandbox test jumps only. R still belongs to FlightSession.
+        private bool TryDebugRouteJump()
+        {
+            var keys = Keyboard.current;
+            if (!Application.isFocused || keys == null) return false;
+            float distance, aft;
+            if (keys.f6Key.wasPressedThisFrame)
+            {
+                distance = Mathf.Max(0f, holding.Leg - 6f * atlasSpeed); aft = 90f;
+            }
+            else if (keys.f7Key.wasPressedThisFrame)
+            {
+                distance = holding.Leg + holding.Arc * .5f; aft = 90f;
+            }
+            else if (keys.f8Key.wasPressedThisFrame)
+            {
+                distance = holding.Leg + holding.Arc; aft = 122f;
+            }
+            else return false;
+            Restart();
+            routeDistance = distance; ApplyRoutePose();
+            Vector3 direction = Vector3.ProjectOnPlane(atlas.forward, Vector3.up).normalized;
+            Vector3 position = rearMouth.position - direction * aft;
+            position.y = cruiseAltitude;
+            flight.transform.SetPositionAndRotation(position, Quaternion.LookRotation(direction, Vector3.up));
+            previousPlayer = position;
+            currentAft = aft; currentHeading = currentClosing = 0f;
+            reason = holding.IsTurning(routeDistance) ? "ATLAS TURNING / WAIT FOR STRAIGHT" :
+                RouteWindowOpen ? "APPROACH FROM ASTERN" : "TURN AHEAD / DOCKING CLOSED";
+            UpdateGuides(false);
+            if (debugCamera) debugCamera.SnapToAircraft();
+            return true;
+        }
+#endif
+
         private void LateUpdate()
         {
             if (!bound || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
@@ -116,9 +188,15 @@ namespace AirCombat
                 previousPlayer = flight.transform.position;
                 return;
             }
+#if UNITY_EDITOR
+            if (TryDebugRouteJump()) return;
+#endif
+            // Sample by travelled distance, not accumulated world position. The
+            // loop closes exactly, even after many laps and a variable frame rate.
+            routeDistance = Mathf.Repeat(routeDistance + atlasSpeed * dt, holding.Length);
+            ApplyRoutePose();
             Vector3 localVelocity = atlas.InverseTransformDirection((flight.transform.position - previousPlayer) / dt);
             localVelocity.z -= atlasSpeed;
-            atlas.position += atlas.forward * (atlasSpeed * dt);
             if (phase == Phase.Approach)
             {
                 EvaluateCapture(localVelocity, dt);
@@ -127,7 +205,15 @@ namespace AirCombat
             else if (phase == Phase.Complete)
             {
                 elapsed += dt;
-                SetDoors(0f, 1f - Smooth(elapsed / .6f));
+                SetDoors(Smooth((elapsed - .6f) / .6f), 1f - Smooth(elapsed / .6f));
+                // The lab is repeatable without resetting the moving aircraft.
+                // Close the belly first, then reopen the rear for the next pass.
+                if (elapsed >= 1.2f)
+                {
+                    phase = Phase.Approach; aligned = elapsed = 0f; wasEligible = false;
+                    reason = "APPROACH FROM ASTERN";
+                    UpdateGuides(false);
+                }
             }
             else
             {
@@ -145,7 +231,11 @@ namespace AirCombat
             currentClosing = velocity.z;
             // No movement authority until ALL gates and a complete trajectory
             // have passed. A fast pass under the bay remains normal free flight.
-            if (currentAft < nearDistance || currentAft > farDistance)
+            if (holding.IsTurning(routeDistance))
+                reason = "ATLAS TURNING / WAIT FOR STRAIGHT";
+            else if (!RouteWindowOpen)
+                reason = "TURN AHEAD / DOCKING CLOSED";
+            else if (currentAft < nearDistance || currentAft > farDistance)
                 reason = currentAft < nearDistance ? "TOO CLOSE / GO AROUND" : "APPROACH FROM ASTERN";
             else if (Mathf.Abs(local.x - rearMouth.localPosition.x) > lateralTolerance || currentHeading > headingTolerance)
                 reason = "ALIGN WITH CORRIDOR";
@@ -155,6 +245,8 @@ namespace AirCombat
                 reason = "CLOSE ON ATLAS";
             else if (!TryPlan(local, velocity, out float duration))
                 reason = "INSUFFICIENT CLIMB ROOM / SLOW DOWN";
+            else if (!HasStraightTime(duration))
+                reason = "TURN AHEAD / INSUFFICIENT STRAIGHT TIME";
             else
             {
                 // Do not count the part of a frame before entering the corridor.
@@ -193,7 +285,7 @@ namespace AirCombat
             phase = Phase.Climb; elapsed = 0f;
             reason = "ASSISTED APPROACH";
             UpdateGuides(false);
-            Debug.Log($"SERVICE02 CAPTURE: aft={currentAft:F1}, closing={currentClosing:F1}, heading={currentHeading:F1}, climb={duration:F2}s", this);
+            Debug.Log($"SERVICE03 CAPTURE: aft={currentAft:F1}, closing={currentClosing:F1}, heading={currentHeading:F1}, climb={duration:F2}s, straight left={StraightSecondsLeft:F2}s, required={AssistedSeconds(duration) + TurnReserve:F2}s", this);
         }
 
         private void TickAssisted(float dt)
@@ -249,7 +341,7 @@ namespace AirCombat
                     case Phase.Service: phase = Phase.Drop; reason = "BELLY RELEASE"; SetDoors(0f, 1f); break;
                     case Phase.Drop: phase = Phase.Depart; reason = "DEPARTING"; break;
                     case Phase.Depart:
-                        phase = Phase.Complete; reason = "FLIGHT CONTROL RESTORED / R RETRY";
+                        phase = Phase.Complete; completedCycles++; reason = "FLIGHT CONTROL RESTORED";
                         flight.Visual.localRotation = visualRest;
                         flight.PrepareCruiseHandover();
                         ownsFlight = false; flight.enabled = true;
@@ -292,7 +384,7 @@ namespace AirCombat
         private void UpdateGuides(bool valid)
         {
             if (guides == null) return;
-            bool show = phase == Phase.Approach;
+            bool show = phase == Phase.Approach && RouteWindowOpen;
             guideMaterial.SetColor("_BaseColor", valid ? new Color(.40f, 1f, .52f) : new Color(.20f, .73f, .90f));
             foreach (var line in guides) line.enabled = show;
             if (!show) return;
@@ -313,11 +405,16 @@ namespace AirCombat
         private void OnGUI()
         {
             if (!bound || Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
-            GUI.Box(new Rect(12, 12, 480, 88), GUIContent.none);
+            GUI.Box(new Rect(12, 12, 510, 136), GUIContent.none);
             GUI.Label(new Rect(22, 16, 460, 24), "AT01 ATLAS / " + phase.ToString().ToUpperInvariant());
             GUI.Label(new Rect(22, 40, 460, 24), reason);
             string info = phase == Phase.Approach ? $"AFT {currentAft:F0} | HDG {currentHeading:F0}° | CLOSE {currentClosing:F0} | LOCK {aligned / Mathf.Max(.01f, holdSeconds):P0}" : "R retry / no weapon swap in SERVICE02";
-            GUI.Label(new Rect(22, 64, 460, 24), info);
+            GUI.Label(new Rect(22, 64, 490, 24), info);
+            string leg = holding.IsTurning(routeDistance) ? "TURN" : $"STRAIGHT LEFT {StraightSecondsLeft:F1}s";
+            GUI.Label(new Rect(22, 88, 490, 24), $"{leg} | CYCLES {completedCycles} | LOOP {holding.Length / atlasSpeed:F1}s");
+#if UNITY_EDITOR
+            GUI.Label(new Rect(22, 112, 490, 24), "F6 late straight | F7 turn | F8 next straight | R reset");
+#endif
         }
         private void OnDisable()
         {
@@ -332,6 +429,58 @@ namespace AirCombat
             }
         }
         private void OnDestroy() { if (guideMaterial) Destroy(guideMaterial); }
+    }
+
+    // Distance-parameterized stadium in the authored Atlas spawn frame.
+    // Two tangent semicircles, two straight legs; no path assets or waypoints.
+    internal sealed class AtlasHoldingPattern
+    {
+        internal float Leg { get; }
+        internal float Radius { get; }
+        internal float Arc => Mathf.PI * Radius;
+        internal float Length => 2f * (Leg + Arc);
+
+        internal AtlasHoldingPattern(float leg, float radius)
+        {
+            Leg = Mathf.Max(100f, leg); Radius = Mathf.Max(40f, radius);
+        }
+
+        internal bool IsTurning(float distance)
+        {
+            float s = Mathf.Repeat(distance, Length);
+            return (s >= Leg && s < Leg + Arc) || s >= 2f * Leg + Arc;
+        }
+
+        internal float StraightRemaining(float distance)
+        {
+            float s = Mathf.Repeat(distance, Length);
+            if (s < Leg) return Leg - s;
+            if (s >= Leg + Arc && s < 2f * Leg + Arc) return 2f * Leg + Arc - s;
+            return 0f;
+        }
+
+        internal void Sample(float distance, out Vector3 offset, out float yaw, out float bank01)
+        {
+            float s = Mathf.Repeat(distance, Length);
+            bank01 = 0f;
+            if (s < Leg)
+            {
+                offset = new Vector3(0f, 0f, s); yaw = 0f; return;
+            }
+            if (s < Leg + Arc)
+            {
+                float a = (s - Leg) / Radius;
+                offset = new Vector3(Radius * (1f - Mathf.Cos(a)), 0f, Leg + Radius * Mathf.Sin(a));
+                yaw = a * Mathf.Rad2Deg; bank01 = Mathf.Sin(a); return;
+            }
+            if (s < 2f * Leg + Arc)
+            {
+                offset = new Vector3(2f * Radius, 0f, 2f * Leg + Arc - s); yaw = 180f; return;
+            }
+            float b = (s - 2f * Leg - Arc) / Radius;
+            offset = new Vector3(Radius * (1f + Mathf.Cos(b)), 0f, -Radius * Mathf.Sin(b));
+            yaw = 180f + b * Mathf.Rad2Deg; bank01 = Mathf.Sin(b);
+        }
     }
 
     internal static class AtlasDockingPath
