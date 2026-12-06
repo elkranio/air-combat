@@ -66,7 +66,15 @@ namespace AirCombat
             string reference = Path.Combine(folder, "reference.json");
             if (!File.Exists(reference) || AirshowFlightRun.Fingerprint(reference) != inputHash) return null;
             string layoutPath = Path.Combine(folder, "balloons.json");
-            var layout = JsonUtility.FromJson<Layout>(File.ReadAllText(layoutPath));
+            return CreateFromJson(owner, flight, course, File.ReadAllText(layoutPath), flight.transform.position.y,
+                radius, aimLength, range, cooldown, bonus);
+        }
+
+        // M05 has a serialized layout and an explicit airborne reference altitude.
+        internal static AirshowExhibition CreateFromJson(Transform owner, FlightController flight, AirshowCourse course,
+            string json, float referenceAltitude, float radius, float aimLength, float range, float cooldown, float bonus)
+        {
+            var layout = JsonUtility.FromJson<Layout>(json);
             if (layout == null || layout.version != 1 || layout.targets == null || layout.targets.Length != 8)
                 throw new InvalidDataException("AIRSHOW06B: expected the eight Staircase balloons.");
             var ids = new HashSet<string>();
@@ -74,7 +82,7 @@ namespace AirCombat
             {
                 if (t == null || string.IsNullOrEmpty(t.id) || !ids.Add(t.id) ||
                     !AirshowFlightRun.Finite(t.position.x) || !AirshowFlightRun.Finite(t.position.y) ||
-                    !AirshowFlightRun.Finite(t.position.z) || Mathf.Abs(t.position.y - flight.transform.position.y) > .05f ||
+                    !AirshowFlightRun.Finite(t.position.z) || Mathf.Abs(t.position.y - referenceAltitude) > .05f ||
                     Mathf.Abs(t.position.x) > 1950f || Mathf.Abs(t.position.z) > 1950f)
                     throw new InvalidDataException("AIRSHOW06B: invalid balloon layout.");
             }
@@ -217,6 +225,11 @@ namespace AirCombat
             if (course.Complete)
             {
                 if (root.activeSelf) root.SetActive(false);
+                return;
+            }
+            if (!course.Started)
+            {
+                aim.enabled = beam.enabled = false;
                 return;
             }
             float now = course.ActualTime;

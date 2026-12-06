@@ -31,6 +31,7 @@ namespace AirCombat
         private readonly FlightController flight;
         private readonly CourseData data;
         private readonly Gate[][] sections;
+        private readonly bool waitForStart;
         // Only the active gate can advance. A small near miss at that gate
         // is allowed (and still incurs outside time), never a future gate.
         private const float NearMissAllowance = 4f;
@@ -44,6 +45,7 @@ namespace AirCombat
         private int next, hits, misses;
         private double elapsed, outsideElapsed, bonusSeconds;
         private bool disposed;
+        internal bool Started { get; private set; }
         internal bool Complete => next >= data.gates.Length;
         internal bool Outside { get; private set; }
         internal float ActualTime => (float)elapsed;
@@ -51,7 +53,7 @@ namespace AirCombat
         internal float AdjustedTime => Mathf.Max(0f, (float)(elapsed + outsideElapsed * (data.outsideTimeMultiplier - 1f) - bonusSeconds));
         internal bool TryAwardTimeBonus(float seconds)
         {
-            if (Complete || disposed || !AirshowFlightRun.Finite(seconds) || seconds < 0f) return false;
+            if (!Started || Complete || disposed || !AirshowFlightRun.Finite(seconds) || seconds < 0f) return false;
             bonusSeconds += seconds;
             return true;
         }
@@ -69,9 +71,11 @@ namespace AirCombat
         }
 
         internal AirshowCourse(FlightController controller, AirshowRunResult result,
-            float halfWidth, float spacing, float edgeTolerance, float outsideTimeMultiplier)
+            float halfWidth, float spacing, float edgeTolerance, float outsideTimeMultiplier,
+            Pose? referencePose = null, bool waitForStart = false, bool saveDiagnostics = true)
         {
             flight = controller;
+            this.waitForStart = waitForStart;
             halfWidth = Mathf.Clamp(halfWidth, 4f, 35f);
             spacing = Mathf.Clamp(spacing, 12f, 80f);
             edgeTolerance = Mathf.Clamp(edgeTolerance, 0f, 4f);
@@ -80,8 +84,9 @@ namespace AirCombat
                 result.samples.Length > 100001 || !AirshowFlightRun.Finite(result.duration) || result.duration <= 0f || result.duration > 120.01f)
                 throw new InvalidDataException("AIRSHOW04: invalid reference samples.");
             var samples = result.samples;
-            if (Vector3.Distance(samples[0].position, flight.transform.position) > .05f ||
-                Mathf.Abs(Mathf.DeltaAngle(samples[0].yaw, flight.transform.eulerAngles.y)) > .05f)
+            var pose = referencePose ?? new Pose(flight.transform.position, flight.transform.rotation);
+            if (Vector3.Distance(samples[0].position, pose.position) > .05f ||
+                Mathf.Abs(Mathf.DeltaAngle(samples[0].yaw, pose.rotation.eulerAngles.y)) > .05f)
                 throw new InvalidDataException("AIRSHOW04: reference does not start at the current spawn.");
             var distances = new float[samples.Length];
             for (int i = 0; i < samples.Length; i++)
@@ -139,7 +144,7 @@ namespace AirCombat
                 Advance(samples[i].position, samples[i].time - samples[i - 1].time, false);
             if (!Complete || hits != count || outsideElapsed > .001)
                 throw new InvalidDataException($"AIRSHOW06A: reference passed {hits}/{count}, outside {outsideElapsed:F3}s; adjust width/spacing or choose another run.");
-            AirshowFlightRun.Save(AirshowFlightRun.Resolve("course.json"), data);
+            if (saveDiagnostics) AirshowFlightRun.Save(AirshowFlightRun.Resolve("course.json"), data);
 
             Restart();
             flight.FlightStepped += OnStep;
@@ -149,13 +154,35 @@ namespace AirCombat
         {
             next = hits = misses = 0;
             elapsed = outsideElapsed = bonusSeconds = 0;
+            Started = !waitForStart;
             Outside = false;
             previous = flight.transform.position;
         }
 
         private void OnStep(FlightInput input, float dt)
         {
-            Advance(flight.transform.position, dt, true);
+            Vector3 current = flight.transform.position;
+            if (!Started)
+            {
+                // Entrance is an extra arming plane, not a 94th gate. A
+                // forward crossing inside its finite width starts the clock.
+                // Accept a step starting exactly on the plane as well (QA and
+                // exact frame-boundary crossings). Wrong-way/remote passes do not arm.
+                var gate = sections[0][0];
+                float a = Vector3.Dot(previous - gate.position, gate.Forward);
+                float b = Vector3.Dot(current - gate.position, gate.Forward);
+                if (dt <= 0f || a > 0f || b <= 0f || b <= a)
+                { previous = current; return; }
+                float fraction = Mathf.Clamp01(-a / (b - a));
+                Vector3 crossing = Vector3.Lerp(previous, current, fraction);
+                if (Mathf.Abs(Vector3.Dot(crossing - gate.position, gate.Right)) > EffectiveHalfWidth ||
+                    Mathf.Abs(crossing.y - gate.position.y) > 1f || !InsideCorridor(crossing))
+                { previous = current; return; }
+                Started = true;
+                previous = crossing;
+                dt *= 1f - fraction;
+            }
+            Advance(current, dt, true);
         }
 
         // Preview sections are visual guidance only. A later branch cannot

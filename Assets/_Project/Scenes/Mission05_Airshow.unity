@@ -11623,15 +11623,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1939388830250070157, guid: 371922c97e367a140876da6ab486cf44, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -495.05383
       objectReference: {fileID: 0}
     - target: {fileID: 1939388830250070157, guid: 371922c97e367a140876da6ab486cf44, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 322
+      value: 244.88574
       objectReference: {fileID: 0}
     - target: {fileID: 1939388830250070157, guid: 371922c97e367a140876da6ab486cf44, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -1495.0538
       objectReference: {fileID: 0}
     - target: {fileID: 1939388830250070157, guid: 371922c97e367a140876da6ab486cf44, type: 3}
       propertyPath: m_LocalRotation.w
@@ -13697,33 +13697,37 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6414408027231277647, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8444738831885795403, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -495.05383
       objectReference: {fileID: 0}
     - target: {fileID: 8444738831885795403, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 78
+      value: 0.8857401
       objectReference: {fileID: 0}
     - target: {fileID: 8444738831885795403, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1000
+      value: -1495.0538
       objectReference: {fileID: 0}
     - target: {fileID: 8444738831885795403, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0.9238795
       objectReference: {fileID: 0}
     - target: {fileID: 8444738831885795403, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 8444738831885795403, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 0.38268343
       objectReference: {fileID: 0}
     - target: {fileID: 8444738831885795403, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 8444738831885795403, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -20708,8 +20712,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1291848314}
-  - component: {fileID: 1291848313}
   - component: {fileID: 1291848312}
+  - component: {fileID: 1291848315}
   m_Layer: 0
   m_Name: Airshow / flight session
   m_TagString: Untagged
@@ -20735,29 +20739,6 @@ MonoBehaviour:
   airContacts: []
   resetHalfExtent: 2000
   altitudeComparison: 0
---- !u!114 &1291848313
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1291848311}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d162f8301b88479c869ccd67fbcd1df2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.AirshowSandbox
-  showPracticeGrid: 0
-  useScratchCandidate: 0
-  courseHalfWidth: 12
-  courseGateSpacing: 28
-  courseEdgeTolerance: 1.5
-  courseOutsideTimeMultiplier: 3
-  balloonRadius: 5.5
-  railgunAimLength: 36
-  railgunRange: 135
-  railgunCooldown: 2
-  balloonTimeBonus: 2
 --- !u!4 &1291848314
 Transform:
   m_ObjectHideFlags: 0
@@ -20773,6 +20754,28 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1291848315
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1291848311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca1998be0dea4e61b352a683bde92021, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.Mission05Airshow
+  takeoffSpawn: {fileID: 608644772}
+  courseStart: {fileID: 1416814828}
+  referenceGzip: {fileID: 4900000, guid: 458d85b42c69dce4baa26e48f1dd8d13, type: 3}
+  referenceCommands: {fileID: 4900000, guid: 5db78c7a2c0cb704d95cf09da014c186, type: 3}
+  balloonLayout: {fileID: 4900000, guid: fb132c0f74a27bf418f81a9f215a90cd, type: 3}
+  showShaders:
+  - {fileID: 4800000, guid: d994875cc8a50d5478836a920a038c5b, type: 3}
+  - {fileID: 4800000, guid: 23391c8a9a374c8987d4d32f11940911, type: 3}
+  - {fileID: 4800000, guid: c91b030a6f03416096b8f05afd916994, type: 3}
+  - {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
 --- !u!1 &1296093170
 GameObject:
   m_ObjectHideFlags: 0

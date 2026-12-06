@@ -1,6 +1,6 @@
 # M05 — Airshow
 
-2026-12-06 | Active prototype, possible first-act finale. M04 gameplay frozen. AS02 adds the saved coastal `Mission05_Airshow` scene alongside the show sandbox. Map expansion, service transport and carrier battle are **design only**. Preserve shared flight tuning and M01–M04 authored scenes.
+2026-12-06 | Active prototype, possible first-act finale. M04 gameplay frozen. The saved coastal `Mission05_Airshow` scene plays from runway start through the end of Staircase. Map expansion, service transport and carrier battle are **design only**. Preserve shared flight tuning and M01–M04 authored scenes.
 
 ## Current show baseline and next work
 
@@ -12,10 +12,32 @@ A genuinely peaceful public display for civilian morale, on a protected coast. P
 
 | Next | Deliverable |
 | --- | --- |
-| AS03 | Connect the existing takeoff sequence, approach to the Staircase start and show phases. |
 | AIRSHOW06C | Playtest combined Staircase/balloons; tune visual choice, speed incentives, fuel, sight/cooldown and one character record. Do not change global flight tuning. |
 | Later isolated studies | Expanded map/boundary/Tab phase; airborne service platform assisted docking/drop and loadout switch; modular assault carrier/elevator and staged launches; small escort ship and finite combat encounters. Order can be refined after show acceptance. |
 | Integration | Extend the saved M05 scene and phased controller with combat, outcome/retry, dialogue and final art. No premature full mission or boss simulation. |
+
+## AS03 — noncombat lifecycle
+
+Open the saved `Mission05_Airshow` scene and enter Play Mode. To rebind the saved scene from source, use **Air Combat > Mission > M05 Bind lifecycle (AS03)** in Edit Mode, or with the Editor closed:
+
+```bash
+mkdir -p Library
+"$UNITY" -batchmode -nographics -quit -projectPath "$PWD" \
+  -executeMethod AirCombat.Mission05AirshowLifecycleAuthoring.Bind \
+  -logFile "$PWD/Library/as03-authoring.log"
+```
+
+AS03 binds `Mission05Airshow` on the existing `FlightSession` root, connects the two AS02 anchors and three TextAssets, starts the player at the takeoff anchor and preserves camera clearance (244). The combat trigger, flight at rest and cheats are disabled in the scene. The importer copies the versioned Staircase gzip telemetry, command JSON and balloon JSON as `StaircaseTelemetry.bytes`, `StaircaseCommands.bytes`, `StaircaseBalloons.bytes` in `Assets/_Project/Art/Environment/Mission05_Airshow/AS03/`. Serialized shader references retain the show shaders. The saved scene loads the resources directly at runtime. The AS02 section below describes the earlier airborne review.
+
+Normal play: W on the runway starts the shared 2.2 s roll / 2.5 s climb to Y78. Fly manually to the marked entrance `(0,78,-1000)`, heading +Z, from the south. The entry HUD gives distance/bearing and the gold start gate is visible near entry. Cross forward within 13.5 units of the centre at show altitude; reverse and remote crossings do not start the timer. The time is zero until the crossing, then integrates only the remaining part of that flight step. The entrance is not an extra scored gate. No teleport, automatic approach, fuel refill at entry or flight tuning change. Ribbon Vector, 93 ordered gates, eight balloons, x3 outside time and -2 s per hit retain the lab mechanics. LMB fires only after entry. Completion freezes course and balloon results even at 0/8, hides course/targets and leaves free flight; R from any phase returns to the runway and resets everything. FlightSession alone handles R. AirshowSandbox retains its original immediate-start, candidate selection, replay and diagnostic files.
+
+QA in Editor Play Mode:
+
+- W, wait through climb, approach the entrance from south, deliberately pass outside its width or in reverse, verify time remains zero. Turn back, cross forward, verify clock starts. Fly the course and try LMB. R during takeoff, approach, show and after finish; verify clean time, 0/93, 0/8, full fuel and runway pose.
+- R then F8 from Ready: isolated editor-only airborne QA, explicitly not the normal launch path. Replays committed commands with the real flight controller fixed steps, starts on the entrance plane, first positive step arms the course. No auto shooting. Expected 93/93, about 40.0451 s, outside 0, 0/8; result stable while flight continues. R returns to runway.
+- R then F7 from Ready: same isolated replay, fire ordinary exhibition shot at B1's reference aim time (1.478 s), log the result, release to manual at about 1.8 s. Expect 1/8 and -2 s credit; steer away from the active corridor until the HUD shows OUT x3 and outside time accrues, then turn back to the current gate. Verify no skipping, repeat R and confirm all eight targets restored. This is a separate shot/penalty QA scenario, not an automatic completion claim.
+
+Local Unity 6000.6.10f1 Play Mode QA on 2026-12-06 called the production launch and retry methods because batch mode has no focused Game view. It drove the normal flight motor from the runway across the entrance and through 93/93 gates in 40.0458 s, with zero outside time and 0/8 balloons. The result stayed fixed during free flight. A separate probe rejected remote and reverse entry, hit B1 for exactly 2 s of credit, accrued 1.565 s outside at x3 and verified reset of position, course, targets and boost. Physical keyboard input and flight balance still need manual review.
 
 ## AS02 — separate coastal scene
 
