@@ -5,7 +5,7 @@ Bring the existing coastal airshow to a playable, understandable Good Enough sta
 | Atom | Status | Manual acceptance |
 | --- | --- | --- |
 | AS05a — Navigation and briefing | ACCEPTED | A first-time player knows where to fly and which side to approach from after either normal or skipped takeoff. |
-| AS05b — Visual approach and reveal | REVIEW | Light chevrons, a gradual reveal and a brief GO cue make the handoff into the course clear. A missed entry remains recoverable. |
+| AS05b — Visual approach and reveal | ACCEPTED | Light chevrons, a gradual reveal and a brief GO cue make the handoff into the course clear. A missed entry remains recoverable. |
 | AS06a — Airborne course style | PENDING | Thin boundaries and directional cues read over land and sea. Retain the existing styles for comparison. Gate mechanics stay as authored. |
 | AS06b — Complex turns | PENDING | The player can read the direction and shape of steep turns, including the 270° turn. Verify AS06a first and add a general solution only if needed. |
 | AS07a — Exhibition weapon availability | PENDING | Aim, ready status and LMB work from flight handover through free flight after finish. Only in-course shots affect results. Keep current hitscan and effects. |
@@ -40,3 +40,5 @@ Six translucent inbound chevrons lead to the gold start line. The Ribbon Vector 
 Unity Play Mode verified normal and skipped handover, hidden and staged preview, off-center and reverse crossings, recovery, GO and audio playback, Tab pause/resume, and retry. The full M05 reference completed 93/93 in 40.0451 s with zero outside time. AirshowSandbox reference output matched the baseline byte-for-byte.
 
 Manual review: open M05 and fly the inbound line from the south. Check the chevrons, how the preview appears ahead, and the GO cue at the line. Miss once and turn back for a second approach. The saved scene starts on the runway.
+
+The user passed the manual review. Implementation is in `50ab729`.

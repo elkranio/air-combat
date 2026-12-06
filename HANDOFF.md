@@ -4,7 +4,7 @@
 
 ## Resume here
 
-**M05 polish — AS05b REVIEW.** Six inbound chevrons, staged Ribbon Vector preview and a brief visual/audio GO cue. Unity verified reveal, missed and reverse crossings, recovery, pause/retry and the 93/93 reference replay. Await manual acceptance before committing or advancing. [M05 polish plan](Docs/MISSION_05_POLISH.md).
+**M05 polish — AS05b accepted (`50ab729`).** Six inbound chevrons, staged corridor reveal and a brief visual/audio GO cue. Next is AS06a, the airy course style and A/B comparison. [M05 polish plan](Docs/MISSION_05_POLISH.md).
 
 **AS04 shared mission systems:** the saved M05 scene already has the shared HUD, flight safety, enabled MissionCheats and the baked coastal Tab map. `AirCombat.Mission05AirshowLifecycleAuthoring.BindShared` is available for rebinding the existing scene. [M05](Docs/MISSION_05.md).
 
