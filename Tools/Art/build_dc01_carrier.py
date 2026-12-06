@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DC01 V4 + DC02d + DC04b stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
+"""DC01 V4 + DC02d + DC04b + DC05 stylized game mesh. Standard-library only, Unity local axes: +Z bow, +Y up.
 Outputs deterministic native mesh source; no Blender or external asset dependency.
 """
 import json, math
@@ -152,40 +152,47 @@ for sign in [-1,1]:
 for z in [-46.7,36.7]:
     trim.loft([(22,chamfer(0,z,54,5.2,1.0)),(23.4,chamfer(0,z,54,5.2,1.0)),(24.0,chamfer(0,z,51,3.8,.7))],['HullDark','Armor'],'DeckRaised','HullDark')
     trim.paint(rect(0,z,47,1),24.03,'Hazard')
-# Wide raised foredeck armor and distinct recessed service lanes, no runway.
+# DC05: faceted foredeck architecture. Decorative exterior only.
 bow=Part('Bow_Armor')
-bow.loft([(22,[(-25,40),(25,40),(34,57),(32,85),(16,116),(-16,116),(-32,85),(-34,57)]),(24,[(-24,43),(24,43),(31,58),(29,85),(15,113),(-15,113),(-29,85),(-31,58)]),(25,[(-22,45),(22,45),(28,59),(26,84),(14,110),(-14,110),(-26,84),(-28,59)])],['HullDark','Armor'],'DeckRaised','HullDark')
-# Make the bow a layered engineering volume rather than an oversized logo plate.
-# Long, angled cheeks framing a central machinery spine, with real fins/recesses.
-bow.loft([(25,[(-9,47),(9,47),(12,61),(10,95),(7,107),(-7,107),(-10,95),(-12,61)]),
-          (27.2,[(-8,49),(8,49),(10,62),(9,94),(6,105),(-6,105),(-9,94),(-10,62)]),
-          (29,[(-6.5,50),(6.5,50),(8,64),(7.5,92),(5,103),(-5,103),(-7.5,92),(-8,64)])],['HullDark','Hull'],'DeckRecess','HullDark')
+# One tapered structural footprint; leave the deck and adjacent props untouched.
+bow.loft([(22,[(-22,42),(22,42),(28,55),(26,84),(13,115),(-13,115),(-26,84),(-28,55)]),
+          (23.8,[(-22,42),(22,42),(28,55),(26,84),(13,115),(-13,115),(-26,84),(-28,55)]),
+          (25.1,[(-20,44),(20,44),(26,56),(24,83),(12,112),(-12,112),(-24,83),(-26,56)])],
+         ['HullDark','Armor'],'DeckRecess','HullDark')
+# Continuous central architectural spine, rising toward its broad aft shoulder.
+# Successive facets sweep forward; a shadow band separates the upper armor.
+bow.loft([(25.1,[(-11,46),(11,46),(15,57),(13,83),(5.5,109),(-5.5,109),(-13,83),(-15,57)]),
+          (29.0,[(-11,46),(11,46),(15,57),(13,83),(5.5,109),(-5.5,109),(-13,83),(-15,57)]),
+          (30.4,[(-10,48),(10,48),(13.5,58),(11.8,82),(5,106),(-5,106),(-11.8,82),(-13.5,58)]),
+          (34.8,[(-8,51),(8,51),(11,60),(9,81),(3.8,102),(-3.8,102),(-9,81),(-11,60)])],
+         ['Hull','HullDark','Armor'],'DeckRaised','HullDark')
+# Top ridge: three large coherent surface panels, rather than a full-length grille.
+bow.loft([(34.8,[(-5,54),(5,54),(7.2,62),(6,79),(2.6,98),(-2.6,98),(-6,79),(-7.2,62)]),
+          (36.2,[(-4.4,56),(4.4,56),(6.1,63),(5,79),(2.1,95),(-2.1,95),(-5,79),(-6.1,63)])],
+         ['HullDark'],'Panel','HullDark')
+# A broad graphic identity along the crown; simple at the normal camera scale.
+bow.paint([(-3.0,65),(3.0,65),(2.0,84),(0,91),(-2.0,84)],36.23,'DeckRecess')
+for z,w in [(60,7.0),(63,7.5),(87,4.0)]:
+    bow.paint(rect(0,z,w,.7),36.235,'Mark')
+bow.paint([(-1.7,70),(1.7,70),(1.25,79),(0,83),(-1.25,79)],36.26,'Red')
+# Two lower swept shoulders share the central volume's architectural language.
+# Their facets are solid exterior styling, with short dark service panels only.
 for sign in [-1,1]:
-    cheek=[(sign*14,49),(sign*23,56),(sign*25.5,76),(sign*19,93),(sign*12,102),(sign*12.5,75)]
-    if sign<0:cheek.reverse()
-    bow.prism(cheek,25,26.8,'HullDark','Panel')
-    # A sequence of narrower cross braces gives the sides a smaller scale.
-    for z in [59,85]:
-        x=sign*(19 if z<80 else 17)
-        bow.box(x,z,8 if z<80 else 5.5,1.3,26.8,27.7,'Hull','Armor')
-    # Continuous tapered raised shoulder cap, following the host's taper.
-    shoulder=[(sign*16,60),(sign*22,62),(sign*23,76),(sign*18,88),(sign*15,86),(sign*15.3,71)]
-    if sign<0:shoulder.reverse()
-    bow.prism(shoulder,26.81,27.75,'HullDark','DeckRecess')
-    for z in [66,72,78]:bow.box(sign*19,z,4.0,1.0,27.75,28.35,'Hull','Armor')
-    bow.box(sign*15.3,54,1.1,7,26.82,27.7,'Red')
-# Central spine divided into equipment groups, not a featureless slab.
-# One long central grille, broken by transverse structural bulkheads.
-grille(bow,0,75,10.2,43.0,29.03,16)
-for z in [51.8,75.2,99.5]:bow.box(0,z,10 if z<95 else 7,1.4,29.02,30.1,'Armor','Equipment')
-# Small faction accents rather than a giant chevron taking the entire foredeck.
+    def mirror(q):
+        q=[(sign*x,z) for x,z in q]
+        return q if sign>0 else list(reversed(q))
+    lower=mirror([(16,52),(22,55),(24,63),(22,81),(12,99),(14.6,77)])
+    upper=mirror([(17,55),(21,58),(22.5,64),(20.5,79),(13,93),(16.0,77)])
+    bow.loft([(25.1,lower),(28.0,lower),(30.0,upper)],['HullDark','Hull'],'Panel','HullDark')
+    # Compact contrasting inset shapes on the shoulder caps.
+    bow.paint(mirror([(18,60),(21,62),(21,66),(18,73),(17.3,70)]),30.03,'DeckRecess')
+    bow.paint(mirror([(17.9,75),(20,74),(19.7,78),(16.3,84),(15.6,82)]),30.035,'Red')
+# Retain the existing small deck-level graphic and walkway details.
 for z in [119,122]:
     bow.paint([(-6,z-1.6),(0,z+.3),(0,z+1.5),(-6,z-.4)],22.035,'Red')
     bow.paint([(0,z+.3),(6,z-1.6),(6,z-.4),(0,z+1.5)],22.035,'Red')
-# Bow shoulder walkways, cut into small plates and simple service rail segments.
 for sign in [-1,1]:
     for z,x in [(63,37),(77,35),(91,25)]:
-        # Avoid the existing forward placeholder footprint on the starboard side.
         if sign>0 and z>=77:continue
         panel_bank(bow,sign*x,z,4.4,8,22.052,1,3)
 # Long asymmetric service decks form the carrier's structural shoulders.
