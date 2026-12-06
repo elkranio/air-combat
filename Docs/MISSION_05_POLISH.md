@@ -4,7 +4,7 @@ Bring the existing coastal airshow to a playable, understandable Good Enough sta
 
 | Atom | Status | Manual acceptance |
 | --- | --- | --- |
-| AS05a — Navigation and briefing | REVIEW | A first-time player knows where to fly and which side to approach from after either normal or skipped takeoff. |
+| AS05a — Navigation and briefing | ACCEPTED | A first-time player knows where to fly and which side to approach from after either normal or skipped takeoff. |
 | AS05b — Visual approach and reveal | PENDING | Light chevrons, a gradual reveal and a brief GO cue make the handoff into the course clear. A missed entry remains recoverable. |
 | AS06a — Airborne course style | PENDING | Thin boundaries and directional cues read over land and sea. Retain the existing styles for comparison. Gate mechanics stay as authored. |
 | AS06b — Complex turns | PENDING | The player can read the direction and shape of steep turns, including the 270° turn. Verify AS06a first and add a general solution only if needed. |
@@ -30,3 +30,5 @@ The briefing lasts 7 s on the runway and the approach notification lasts 3.5 s a
 Unity Play Mode on 2026-12-06 verified both takeoff paths, cue timers, the shared screen/radar target and marker geometry, both Tab-map states and pause/resume, a missed pass, a direct entry, and retry. The M05 reference completed 93/93 in 40.0451 s with zero outside time. AirshowSandbox reference output matched the baseline byte-for-byte. The automated test called the production launch and map methods because the batch Game view has no keyboard focus.
 
 Manual review: open the saved M05 scene and press Play. The scene currently has Skip Takeoff enabled. Check the cyan marker in flight and on Tab, pass the entry on the wrong side and verify it leads you back south. Disable Skip Takeoff on the player instance for a separate check of the runway briefing and W launch.
+
+The user passed the manual review. Implementation is in `2f0de11`.
