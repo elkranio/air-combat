@@ -125,8 +125,8 @@ namespace AirCombat
                     * Matrix4x4.TRS(pitch.localPosition, restPitch * Quaternion.Euler(lift, 0f, 0f), pitch.localScale)
                     * Matrix4x4.TRS(barrels.localPosition, barrels.localRotation, barrels.localScale);
                 // Streak dimensions and color are purely screen-readability tuning.
-                float size = 3f + (beat % 3) * .75f;
-                float front = 2f + 32f * u;
+                float size = 4.5f + (beat % 3) * 1.125f;
+                float front = 2f + 64f * u;
                 float back = Mathf.Max(0f, front - size);
                 var offset = new Vector3((beat % 3 - 1) * .32f, 0f, 0f);
                 line.SetPosition(0, pose.MultiplyPoint3x4(strokeAnchor + offset + Vector3.forward * back));

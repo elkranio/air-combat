@@ -72,6 +72,8 @@ Save any unrelated scene edits and stop Play Mode before the CLI command. Review
 
 Open the existing `BulwarkScenicSandbox` with `AirCombat.BulwarkScenicAuthoring.OpenOrCreate()`. No scene migration or regeneration is required. The preview defaults to moving amber/pale light dashes, with a continuous decorative cue during the existing authored turn and sweep. Each dash is sampled from the review clock; no collision, targets, physical rounds or outcomes are implemented. The original C04b poses and flash-only mode remain available via F8. F6 close/game, F7 rotate, Space pause, arrows scrub, R/F12 replay. Check the sequence at both scales and scrub backwards through the cue. Review timing, color and legibility before C04c.3 combines the shots. Unity compilation and Play verification are pending.
 
+Visual tuning follow-up: light-dash length increased by 50% and display motion speed doubled. Cue cadence, lifetime, color and widths remain unchanged. Review in both camera framings; the longer travel may leave the close frame. User acceptance of this tuning is pending.
+
 ## Cleanup and deferred audit
 
 The one-time SCENES01 and EXPERIMENTS01 migrations are archived outside Assets; the regression and active authoring tools remain. The C03 preview owns transient visual objects and cloned meshes; clean them up if the component is removed, and hide its visual group while disabled. No saved scenes, production assets or GUIDs are removed by this cleanup. All current review scenes are still useful for later polish. Before a destructive asset cleanup, run Air Combat > Tools > Audit scene reachability (CLEAN-03C) and review `Temp/AirCombat-scene-reachability.txt` against dynamic loads and authoring sources. Unreferenced by a scene is not proof of safe deletion.
