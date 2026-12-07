@@ -74,7 +74,7 @@ namespace AirCombat
             var slug = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             slug.name = "Solid visual core";
             slug.transform.SetParent(round.transform, false);
-            slug.transform.localScale = new Vector3(1.35f, 1.35f, 8.4f);
+            slug.transform.localScale = new Vector3(.8f, .8f, 8.4f);
             var collider = slug.GetComponent<Collider>();
             collider.enabled = false;
             Destroy(collider);
