@@ -70,28 +70,50 @@ namespace AirCombat
 
         private static void BuildStern(DC11Geometry g)
         {
+            // C02a: one scenic deck module; only the dark insets animate.
+            // All geometry remains exterior set dressing above the existing deck.
             var bank = g.Add("Cell_Bank", new Vector3(0,DeckY,-128));
             var footprint = Octagon(0,-128,58,33,8,7);
             var sill = Inset(footprint,0,-128,.91f,.92f);
-            var insert = Inset(sill,0,-128,.96f,.89f);
-            Belt(bank,"Hull",footprint,DeckY,sill,24.3f);
-            Belt(bank,"Equipment",sill,24.3f,insert,24.06f);
-            Flat(bank,"Recess",24.06f,insert);
-            Outline(bank,"Rim",24.083f,insert,Inset(insert,0,-128,.95f,.89f));
+            const float floor = 23.16f, rim = 25.15f;
+            const float tileW = 13.8f, tileL = 11f;
+            Vector2[] Tile(float x,float z,float w,float l) => new[]
+            {
+                P(x-w*.5f,z-l*.5f), P(x+w*.5f,z-l*.5f),
+                P(x+w*.5f,z+l*.5f), P(x-w*.5f,z+l*.5f)
+            };
+            Belt(bank,"Hull",footprint,DeckY,sill,floor);
+            Flat(bank,"Equipment",floor,sill);
+            var block = Tile(0,-128,3*tileW,2*tileL);
+            Belt(bank,"Rim",block,floor,block,rim);
             for (int id=1; id<=6; id++)
             {
-                float x = ((id-1)%3 - 1) * 15.1f;
-                float z = id <= 3 ? -134.8f : -121.4f;
-                var lid = g.Add($"Cell_{id:00}", new Vector3(x,24.06f,z));
-                var bed = Octagon(x,z,12.85f,10.15f,1.55f,1.48f);
-                var cap = Inset(bed,x,z,.88f,.86f);
-                Belt(lid,"Rim",bed,24.06f,bed,24.85f);
-                Solid(lid,"PaintedSteel","Equipment",bed,24.85f,cap,25.58f);
-                Outline(lid,"Vent",25.602f,Inset(cap,x,z,.92f,.85f),Inset(cap,x,z,.81f,.71f));
-                Line(lid,"PaleSteel",25.631f,P(x-2,z+2.6f),P(x+2,z+2.6f),.31f);
-                Box(lid,"Rim",x-3.7f,25.578f,z-2.8f,1.16f,.32f,.92f);
-                Box(lid,"Rim",x+3.7f,25.578f,z-2.8f,1.16f,.32f,.92f);
-                g.Socket($"CellVisual_{id:00}",new Vector3(x,25.58f,z));
+                float x = ((id-1)%3 - 1) * tileW;
+                float z = -128f + (id <= 3 ? -.5f : .5f) * tileL;
+                var tile = Tile(x,z,tileW,tileL);
+                var recess = Tile(x,z,tileW-1.6f,tileL-1.6f);
+                // Adjacent light frames share their boundaries; no loose pads.
+                Outline(bank,"PaleSteel",rim,tile,recess);
+                WellWalls(bank,"Vent",recess,rim,recess,floor+.04f);
+                Flat(bank,"Recess",floor+.04f,recess);
+
+                // A fixed graphic silhouette inside the shallow scenic recess.
+                // This is a painted relief, not a separate moving object.
+                var accent = Octagon(x,z,3.8f,3.8f,.9f,.9f);
+                var shoulder = Inset(accent,x,z,.82f,.82f);
+                var crest = Inset(accent,x,z,.32f,.32f);
+                Belt(bank,"Faction",accent,floor+.05f,accent,23.68f);
+                Belt(bank,"PaintedSteel",accent,23.68f,shoulder,24.02f);
+                Solid(bank,"PaleSteel","Ivory",shoulder,24.02f,crest,24.66f);
+
+                var lid = g.Add($"Cell_{id:00}",new Vector3(x,rim+.04f,z));
+                var panel = Tile(x,z,tileW-1.76f,tileL-1.76f);
+                Solid(lid,"Rim","Vent",panel,rim+.04f,panel,rim+.35f);
+                var field = Inset(panel,x,z,.91f,.88f);
+                Flat(lid,"Equipment",rim+.37f,field);
+                Outline(lid,"Recess",rim+.385f,field,Inset(field,x,z,.92f,.86f));
+                Line(lid,"PaleSteel",rim+.40f,P(x-1.8f,z),P(x+1.8f,z),.24f);
+                g.Socket($"CellVisual_{id:00}",new Vector3(x,rim+.35f,z));
             }
 
             var service = g.Add("Aft_Service_Block",new Vector3(0,DeckY,-77));

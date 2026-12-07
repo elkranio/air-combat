@@ -72,7 +72,7 @@ namespace AirCombat
         private float reviewAge;
         private int viewIndex;
         private bool reviewing;
-        private const float ReviewDuration = 5f;
+        private const float ReviewDuration = 7.1f;
 
         private void Update()
         {
@@ -101,7 +101,7 @@ namespace AirCombat
             {
                 float t = reviewAge - i * .065f;
                 float opening = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / .85f));
-                float closing = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 3.1f) / .85f));
+                float closing = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 5.2f) / .85f));
                 SetCoverVisual(i, opening * (1f - closing));
             }
         }
@@ -142,7 +142,7 @@ namespace AirCombat
             Quaternion rotation = Quaternion.Euler(50f, 0f, 0f);
             reviewCamera.transform.SetPositionAndRotation(point - rotation * Vector3.forward * 280f, rotation);
             float aspect = Mathf.Max(.2f, gameplayCamera.aspect);
-            reviewCamera.orthographicSize = viewIndex == 0 ? Mathf.Max(39f, 40f / aspect) :
+            reviewCamera.orthographicSize = viewIndex == 0 ? Mathf.Max(27f, 33f / aspect) :
                 viewIndex == 1 ? 80f : Mathf.Max(145f, 165f / aspect);
         }
 
@@ -163,7 +163,7 @@ namespace AirCombat
         {
             if (!reviewing) return;
             GUI.Box(new Rect(12f, 12f, 445f, 62f), GUIContent.none);
-            GUI.Label(new Rect(22f, 17f, 425f, 22f), "M05C01 / CARRIER EXTERIOR — VISUAL REVIEW");
+            GUI.Label(new Rect(22f, 17f, 425f, 22f), "M05C02a / CARRIER DECK — VISUAL REVIEW");
             string view = viewIndex == 0 ? "DETAIL" : viewIndex == 1 ? "GAME SCALE" : "FULL SHIP";
             GUI.Label(new Rect(22f, 40f, 425f, 22f), $"F10 EXIT  |  F11 {view}  |  F12 REPLAY");
         }
