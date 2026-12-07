@@ -8,8 +8,8 @@ namespace AirCombat
     {
         private enum Phase { Cruise, Pass, QuickTurn, Recover }
         private const float NormalTurn = 70f;
-        private const float CueTurnRate = 24f;
-        private const float CueTurnLimit = 6f;
+        private const float CueTurnRate = 18f;
+        private const float CueTurnLimit = 4.5f;
         private const float QuickTurnRate = 175f;
         private const float ManeuverCooldown = 5f;
         private const float PassSeconds = .85f;

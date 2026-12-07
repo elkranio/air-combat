@@ -65,3 +65,7 @@ User reports improved opponent pressure in VTOL04b. Increase the default cue fro
 ## VTOL04e — longer cue, visible starts
 
 User requested a further arcade difficulty reduction. Default ZIP GROW cue returns to .55 s. Shorten the maximum start distance from 260 to 180 game units; additionally require the Harrier center to be inside the actual sandbox camera viewport with a 5% inset before starting a new cue. This is a presentation/fairness gate, not a change to the flight behavior. Once a visible cue begins it completes normally, even if the actor later leaves the view. Preserve visual cue length, projectile lifetime/range, player weapon, opponent damage, flight and other prior tuning. Verify in the existing three-opponent GaussSandbox, especially wide and narrow screen axes and camera lead. Local Unity verification pending.
+
+## VTOL04f — reduced cue correction
+
+Reduce the arcade cue correction rate from 24 to 18 degrees per second and the total correction cap from 6 to 4.5 degrees for the next local balance test. Keep the .55 s cue, final .10 s committed interval, visible-start gate and all other settings unchanged. Local Unity verification pending.
