@@ -12,12 +12,12 @@ namespace AirCombat
         [SerializeField] private BulwarkScenicPreview motion;
         [SerializeField] private Transform clean, suppressed, accentsRoot;
         [SerializeField] private Transform[] accents, flashes;
-        private const float Cut = 6.5f;
-        private const float Duration = 12.5f;
-        private const float FinalBeat = 4.35f;
-        private static readonly float[] Beats = { 2.3f, 3.3f, FinalBeat };
+        private const float RevealAt = .8f;
+        private const float Duration = 4.7f;
+        private const float FinalBeat = 3f;
+        private static readonly float[] Beats = { 1.8f, 2.3f, FinalBeat };
         private float time, viewTurn;
-        private bool paused, gameScale, initialized;
+        private bool paused, gameScale = true, initialized;
 
         public void Configure(DC03SeparationPreview first, BulwarkScenicPreview second,
             Transform intact, Transform wreck, Transform graphicStage,
@@ -30,7 +30,7 @@ namespace AirCombat
 
         private void Start()
         {
-            if (!reveal || !motion || !clean || !suppressed || !accentsRoot ||
+            if (!reveal || !reveal.ReviewCamera || !motion || !clean || !suppressed || !accentsRoot ||
                 accents == null || flashes == null || accents.Length != 3 || flashes.Length != 3)
             {
                 Debug.LogError("C04c.3: missing storyboard references.", this);
@@ -70,65 +70,64 @@ namespace AirCombat
             Sample(time);
         }
 
-        // Separate stage-local composition, not a continuation of simulated flight.
-        // These are artist keyframes for the second shot only.
+        // A stage-space motion-graphics composition. All poses and cue times are
+        // authored independently of the strokes; no contacts or aim queries.
         private static Vector3 DisplayPose(int index, float at)
         {
-            float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(at / FinalBeat));
-            float slot = index - 1;
-            return Vector3.Lerp(new Vector3(8f + slot * 9f, 24f + index * 3f, 48f + index * 7f),
-                new Vector3(2f + slot * 7f, 15f + index * 2f, 24f + index * 6f), u);
+            float u = Mathf.Clamp01((at - RevealAt) / (FinalBeat - RevealAt));
+            float x = Mathf.Sin(u * Mathf.PI) * (index - 1) * 2.2f;
+            float y = Mathf.Lerp(26f, 5f, u);
+            float z = Mathf.Lerp(87f, -11f, u) + index * 5.5f;
+            return new Vector3(x, y, z);
         }
 
         private void Sample(float at)
         {
-            bool second = at >= Cut;
-            if (!second)
-            {
-                clean.gameObject.SetActive(false);
-                suppressed.gameObject.SetActive(false);
-                accentsRoot.gameObject.SetActive(false);
-                reveal.SampleReview(at, gameScale, 35f + viewTurn);
-                return;
-            }
+            bool opened = at >= RevealAt;
+            bool final = at >= FinalBeat;
+            var exterior = new Vector3(0f, 26f, opened
+                ? Mathf.Lerp(90f, 65f, Mathf.Clamp01((at - RevealAt) / .85f))
+                : Mathf.Lerp(126f, 90f, at / RevealAt));
+            reveal.SampleExterior(opened ? (at - RevealAt) / .85f : -1f,
+                transform.TransformPoint(exterior), transform.rotation * Quaternion.Euler(0f, 180f, 0f));
 
-            float local = at - Cut;
-            bool final = local >= FinalBeat;
             clean.gameObject.SetActive(!final);
             suppressed.gameObject.SetActive(final);
+            clean.localRotation = Quaternion.identity;
+            suppressed.localRotation = clean.localRotation;
             accentsRoot.gameObject.SetActive(true);
-            motion.SampleReview(local, gameScale, 145f + viewTurn);
-            suppressed.rotation = clean.rotation;
-            accentsRoot.localRotation = Quaternion.Euler(0f, 145f + viewTurn, 0f);
+            accentsRoot.localRotation = Quaternion.identity;
+            motion.SampleStoryboard(at + .35f);
             for (int i = 0; i < 3; i++)
             {
-                var pose = DisplayPose(i, local);
-                accents[i].localPosition = pose;
-                accents[i].gameObject.SetActive(local < Beats[i]);
-                // The first two cues are air graphics. The last is a separate
-                // editorial transition to the already accepted suppressed art.
-                float age = local - Beats[i];
+                accents[i].localPosition = DisplayPose(i, at);
+                accents[i].localRotation = Quaternion.Euler(0f, 180f, 0f);
+                accents[i].gameObject.SetActive(opened && at < Beats[i]);
+                float age = at - Beats[i];
                 bool flash = age >= 0f && age < .32f;
                 flashes[i].gameObject.SetActive(flash);
-                flashes[i].localPosition = i == 2 ? new Vector3(0f, 5f, 0f) : DisplayPose(i, Beats[i]);
-                if (flash)
-                {
-                    float pulse = Mathf.Sin(Mathf.PI * Mathf.Clamp01(age / .32f));
-                    flashes[i].localScale = Vector3.one * Mathf.Max(.1f, 1f + 3f * pulse);
-                }
+                flashes[i].localPosition = DisplayPose(i, Beats[i]);
+                float pulse = flash ? Mathf.Sin(Mathf.PI * Mathf.Clamp01(age / .32f)) : 0f;
+                flashes[i].localScale = Vector3.one * (1f + 3f * pulse);
             }
+
+            // One uninterrupted composition, with F7 rotating only the camera.
+            Camera view = reveal.ReviewCamera;
+            Quaternion rotation = Quaternion.Euler(50f, 35f + viewTurn, 0f);
+            Vector3 center = transform.TransformPoint(new Vector3(0f, 12f, 58f));
+            view.transform.SetPositionAndRotation(center - rotation * Vector3.forward * 100f, rotation);
+            view.orthographicSize = Mathf.Max(gameScale ? 80f : 52f, 76f / Mathf.Max(.2f, view.aspect));
         }
 
         private void OnGUI()
         {
             if (!initialized) return;
-            float local = time - Cut;
-            string shot = time < Cut ? "01 / REVEAL" : local < FinalBeat ? "02 / COASTAL SHOT" : "03 / AFTERMATH";
+            string shot = time < RevealAt ? "01 / APPROACH" : time < FinalBeat ? "02 / REVEAL AND CUES" : "03 / AFTERMATH";
             int cues = 0;
-            if (local >= 0f) foreach (float beat in Beats) if (local >= beat) cues++;
+            foreach (float beat in Beats) if (time >= beat) cues++;
             GUI.Box(new Rect(12f, 12f, 510f, 82f), GUIContent.none);
             GUI.Label(new Rect(22f, 17f, 490f, 22f), $"C04c.3 / {shot} | CUES {cues}/3");
-            GUI.Label(new Rect(22f, 40f, 490f, 22f), $"F6 {(gameScale ? "GAME" : "CLOSE")} | F7 TURN | F12 / R REPLAY");
+            GUI.Label(new Rect(22f, 40f, 490f, 22f), $"F6 {(gameScale ? "GAME" : "FULL")} | F7 TURN | F12 / R REPLAY");
             GUI.Label(new Rect(22f, 63f, 490f, 22f), $"SPACE PAUSE | ARROWS SCRUB | {time:F2} / {Duration:F1} s");
         }
     }

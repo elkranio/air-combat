@@ -43,6 +43,19 @@ namespace AirCombat
             Frame(); Sample(time);
         }
 
+        public Camera ReviewCamera => view;
+
+        // The combined storyboard owns the camera and its three existing graphic
+        // actors. Reuse just the exterior peel here, without a second set of actors.
+        public void SampleExterior(float opening, Vector3 position, Quaternion rotation)
+        {
+            if (!externalClock || !visualRoot) return;
+            transform.SetPositionAndRotation(position, rotation);
+            Sample(opening < 0f ? 0f : Mathf.Lerp(Reveal, 3.36f, Mathf.Clamp01(opening)));
+            visualRoot.localPosition = Vector3.zero;
+            foreach (var accent in accents) accent.gameObject.SetActive(false);
+        }
+
         private void Start()
         {
             if (!view || !sourceMesh || !sourceMesh.isReadable || !fragmentMesh ||

@@ -17,7 +17,7 @@ namespace AirCombat
         private bool showStrokes = true;
         private const float StrokeCueStart = 1.3f, StrokeCueEnd = 3.75f;
         private const float StrokeBeat = .105f, StrokeLife = .58f;
-        private readonly LineRenderer[] strokes = new LineRenderer[8];
+        private readonly LineRenderer[] strokes = new LineRenderer[16];
         private Vector3 strokeAnchor;
         private Quaternion restTurret, restPitch;
         private LineRenderer glow, core;
@@ -39,6 +39,14 @@ namespace AirCombat
             gameScale = wide;
             viewYaw = angle;
             Frame(); Sample(time);
+        }
+
+        // The combined storyboard has its own camera and a denser decorative
+        // stroke pattern. The standalone review retains its original poses/cadence.
+        public void SampleStoryboard(float at)
+        {
+            if (!externalClock || !initialized) return;
+            Sample(Mathf.Clamp(at, 0f, Duration), true);
         }
 
         private void Start()
@@ -95,9 +103,15 @@ namespace AirCombat
 
         private static float Ease(float x) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(x));
 
-        private static void ScenicAngles(float at, out float yaw, out float lift)
+        private static void ScenicAngles(float at, bool storyboard, out float yaw, out float lift)
         {
             // Authored angles, independent of any outside actor.
+            if (storyboard)
+            {
+                yaw = Mathf.Lerp(-7f, 0f, Ease(at / .9f));
+                lift = Mathf.Lerp(4f, -3f, Ease(at / .9f));
+                return;
+            }
             float turn = Ease((at - .25f) / .95f);
             float sweep = Ease((at - 2.1f) / .7f);
             float settle = Ease((at - 4.1f) / .75f);
@@ -105,34 +119,36 @@ namespace AirCombat
             lift = Mathf.Lerp(-22f, -10f, sweep) * turn * (1f - settle);
         }
 
-        private void Sample(float at)
+        private void Sample(float at, bool storyboard = false)
         {
-            ScenicAngles(at, out float yaw, out float lift);
+            ScenicAngles(at, storyboard, out float yaw, out float lift);
             turret.localRotation = restTurret * Quaternion.Euler(0f, yaw, 0f);
             pitch.localRotation = restPitch * Quaternion.Euler(lift, 0f, 0f);
             float cue = showStrokes ? at - StrokeCueStart : (at < 2.1f ? at - 1.3f : at - 2.95f);
             float window = showStrokes ? StrokeCueEnd - StrokeCueStart : .8f;
-            bool flash = cue >= 0f && cue < window && Mathf.Repeat(cue, showStrokes ? StrokeBeat : .18f) < .085f;
+            float cadence = storyboard ? .042f : StrokeBeat;
+            bool flash = cue >= 0f && cue < window && Mathf.Repeat(cue, showStrokes ? cadence : .18f)
+                < (storyboard ? .03f : .085f);
             glow.enabled = core.enabled = flash;
-            SampleStrokes(at);
+            SampleStrokes(at, storyboard, cadence);
         }
 
         // Pure motion graphics. Each dash is a sampled display pose, not a
         // projectile. Retain the authored visual angle for its beat so the
         // older dashes do not bend with the currently rotating decoration.
-        private void SampleStrokes(float at)
+        private void SampleStrokes(float at, bool storyboard, float cadence)
         {
-            int newest = Mathf.FloorToInt((at - StrokeCueStart) / StrokeBeat);
+            int newest = Mathf.FloorToInt((at - StrokeCueStart) / cadence);
             for (int i = 0; i < strokes.Length; i++)
             {
                 var line = strokes[i];
                 int beat = newest - i;
-                float cue = StrokeCueStart + beat * StrokeBeat;
+                float cue = StrokeCueStart + beat * cadence;
                 float u = (at - cue) / StrokeLife;
                 bool visible = showStrokes && beat >= 0 && cue < StrokeCueEnd && u >= 0f && u < 1f;
                 line.enabled = visible;
                 if (!visible) continue;
-                ScenicAngles(cue, out float yaw, out float lift);
+                ScenicAngles(cue, storyboard, out float yaw, out float lift);
                 var pose = Matrix4x4.TRS(turret.localPosition, restTurret * Quaternion.Euler(0f, yaw, 0f), turret.localScale)
                     * Matrix4x4.TRS(pitch.localPosition, restPitch * Quaternion.Euler(lift, 0f, 0f), pitch.localScale)
                     * Matrix4x4.TRS(barrels.localPosition, barrels.localRotation, barrels.localScale);
