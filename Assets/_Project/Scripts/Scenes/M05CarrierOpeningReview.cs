@@ -192,8 +192,10 @@ namespace AirCombat
             foreach (var actor in aircraft)
                 if (actor)
                 {
+                    // OnDisable also runs during scene teardown, when Unity
+                    // forbids reparenting to the deactivating review host.
+                    // The actors are owned by this review even under the lift.
                     actor.SetActive(false);
-                    actor.transform.SetParent(transform, false);
                     Destroy(actor);
                 }
             Array.Clear(aircraft, 0, aircraft.Length);
