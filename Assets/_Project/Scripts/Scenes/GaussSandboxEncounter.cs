@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace AirCombat
 {
-    // VTOL06a: one Harrier, Gauss only; review outbound and rejoin flight.
+    // VTOL06b: three Harriers, Gauss only; wider initial group.
     // The accepted visual cue remains separate from the flight controller.
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-70)]
@@ -21,10 +21,12 @@ namespace AirCombat
             public Vector3 SpawnOffset;
         }
 
-        // Keep the accepted first duel; group testing is deferred.
+        // Preserve the center spawn; move both flank spawns farther apart.
         private static readonly Vector3[] StartOffsets =
         {
-            new Vector3(0f, 0f, 420f)
+            new Vector3(0f, 0f, 420f),
+            new Vector3(-110f, 0f, 490f),
+            new Vector3(110f, 0f, 490f)
         };
         private readonly List<Unit> units = new List<Unit>(StartOffsets.Length);
         private float duelAge;
@@ -44,14 +46,15 @@ namespace AirCombat
             {
                 if (!gauss) return "GAUSS UNAVAILABLE";
                 int alive = 0, enemyFired = 0, enemyHits = 0;
+                string flight = "DOWN";
                 foreach (var unit in units)
                 {
                     enemyFired += unit.Opponent.FiredCount;
                     enemyHits += unit.Opponent.HitCount;
                     if (!unit.Health || !unit.Health.IsAlive) continue;
+                    if (alive == 0) flight = unit.Flight.Status;
                     alive++;
                 }
-                string flight = alive > 0 ? units[0].Flight.Status : "DOWN";
                 return $"P {gauss.HitCount}/{gauss.FiredCount} | E {enemyHits}/{enemyFired} | H {alive}/{units.Count} | {flight}";
             }
         }
