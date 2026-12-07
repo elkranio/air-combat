@@ -13,7 +13,7 @@
 
 | Atom | Scope | Acceptance |
 | --- | --- | --- |
-| C03b (review pending) | DC03c graphic reveal now establishes three distinct accents in a longitudinal row between the exterior halves, then eases into the accepted final composition. External shell artwork and independent scrub/replay retained. | Clear visual composition at close and game scale; reversible playback. |
+| C03b (review pending) | DC03c graphic reveal now reveals the accepted longitudinal row at full size as the exterior opens (no scale-in), then eases into the accepted final composition. External shell artwork and independent scrub/replay retained. | Clear visual composition at close and game scale; reversible playback. |
 | C04a | Build a small coastal visual set in the saved M05: three Bulwark exterior props and reusable service-area dressing. | Looks like an inhabited location, reads in a wide shot; show area and mission state unchanged. |
 | C04b | Separate cosmetic animation pass for Bulwark: authored poses, decorative rotation and stylized visual effects. | Each prop plays and resets reliably, without combat or targeting systems. |
 | C04c | Independent coastal story test using render-only stand-ins, without carriers. Author visual cues for airborne flashes and transitions to damaged props. | Repeatable visual sequence; no collision, ballistics or adaptive engagement logic. |
@@ -26,7 +26,7 @@
 
 Separate the authored story event list (Scenario), scene-local visual playback (Presentation), and camera choreography (Director). The event list fixes the narrative outcome; it does not calculate real-world engagement behavior. Do not introduce gameplay weapons, targeting or damage simulation for this cinematic. Maintain a debug replay entry and full state restoration. Author new integrated review scenes under `Scenes/Sandboxes/`; standalone packages go under `Assets/Experiments/`.
 
-Review **C03b** locally before C04a: open the existing DC03c sandbox, Play, scrub to 2.20–2.65 s for the full-size longitudinal row between the exterior halves, then advance to the final composition. Check F6 at both scales, F7 at alternate angles, reverse scrub across reveal and F12/R replay. The 5 s preview, exterior peel and final accent poses are unchanged; row visibility/spacing and fan timing are provisional visual tuning. No broad carrier remodel or art polish before coastal review. Each atom: one small patch with docs, `git apply --check`, local Unity compile/Play review, commit green. The post-relocation regression is still pending: `bash Tools/Unity/Regression/run.sh --build-player`. Do not claim a new Unity result without executing it.
+Review **C03b** locally before C04a: open the existing DC03c sandbox, Play, scrub across 1.35 s to check the closed-to-open visual reveal without scaling, hold at 2.20–2.65 s for the accepted row, then advance to the final composition. Check F6 at both scales, F7 at alternate angles, reverse scrub across reveal and F12/R replay. The 5 s preview, exterior peel and final accent poses are unchanged; row visibility/spacing and fan timing are provisional visual tuning. No broad carrier remodel or art polish before coastal review. Each atom: one small patch with docs, `git apply --check`, local Unity compile/Play review, commit green. The post-relocation regression is still pending: `bash Tools/Unity/Regression/run.sh --build-player`. Do not claim a new Unity result without executing it.
 
 ## Cleanup and deferred audit
 

@@ -4,7 +4,7 @@
 
 ## Resume here
 
-**M05C03b / IMPLEMENTED — LOCAL VISUAL REVIEW PENDING; NEXT: C04a after acceptance.** The accepted DC03c separation now presents three distinct graphic accents in a longitudinal row between the exterior halves before easing into the existing final composition. [M05 cinematic atom plan](Docs/M05_CINEMATIC.md) is the authoritative resume point. Existing DC03c review: F6 scale, F7 rotate, F12/R replay, Space pause, arrows scrub. C02b and the current M05 F10 review remain accepted; no story transition or new combat implemented.
+**M05C03b / IMPLEMENTED — LOCAL VISUAL REVIEW PENDING; NEXT: C04a after acceptance.** The accepted DC03c separation now reveals three full-size graphic accents in the accepted longitudinal row as the exterior opens, without scale-in, before easing into the existing final composition. [M05 cinematic atom plan](Docs/M05_CINEMATIC.md) is the authoritative resume point. Existing DC03c review: F6 scale, F7 rotate, F12/R replay, Space pause, arrows scrub. C02b and the current M05 F10 review remain accepted; no story transition or new combat implemented.
 
 **EXPERIMENTS01 / organized.** Standalone airfield studies are under `Assets/Experiments/`; keep future standalone visual studies there. DC11 Baseline/A/B/A2 comparison is already in `Assets/_Project/Scenes/Sandboxes/CarrierComparisonSandbox.unity`. No carrier rebake or M05 edits. See [visual experiments](Docs/EXPERIMENTS.md) and root `AGENTS.md`. Unity regression pending after relocation.
 
