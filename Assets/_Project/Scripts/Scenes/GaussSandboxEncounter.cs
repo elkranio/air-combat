@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace AirCombat
 {
-    // VTOL05a: one Harrier and a close-range arcade hazard experiment.
+    // VTOL05b: one Harrier and the Magnetron arcade hazard experiment.
     // The accepted visual cue remains separate from the flight controller.
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-70)]
@@ -17,7 +17,7 @@ namespace AirCombat
             public PlayerHitPoints Health;
             public HarrierFlight Flight;
             public DominionGaussTrial Opponent;
-            public HarrierBurstPodsTrial Pods;
+            public HarrierMagnetronTrial Magnetron;
             public RadarAirContact Contact;
             public Vector3 SpawnOffset;
         }
@@ -52,8 +52,8 @@ namespace AirCombat
                     if (!unit.Health || !unit.Health.IsAlive) continue;
                     alive++;
                 }
-                string pods = units.Count > 0 ? units[0].Pods.Status : "PODS --";
-                return $"P {gauss.HitCount}/{gauss.FiredCount} | E {enemyHits}/{enemyFired} | H {alive}/{units.Count} | {pods}";
+                string magnetron = units.Count > 0 ? units[0].Magnetron.Status : "MAG --";
+                return $"P {gauss.HitCount}/{gauss.FiredCount} | E {enemyHits}/{enemyFired} | H {alive}/{units.Count} | {magnetron}";
             }
         }
 
@@ -114,7 +114,7 @@ namespace AirCombat
                 unit.Flight = new HarrierFlight(actor.transform, visual.transform,
                     player.transform, flight.CruiseSpeed);
                 unit.Opponent = new DominionGaussTrial(hp, gauss);
-                unit.Pods = new HarrierBurstPodsTrial(transform, hp, playerHealth, gauss.TrialTrailMaterial);
+                unit.Magnetron = new HarrierMagnetronTrial(transform, hp, playerHealth, gauss.TrialTrailMaterial, flight.CruiseSpeed);
                 units.Add(unit);
                 radar.Register(unit.Contact);
                 hp.Damaged += OnTargetDamaged;
@@ -131,7 +131,7 @@ namespace AirCombat
                 foreach (var unit in units)
                 {
                     unit.Opponent.CancelCue();
-                    unit.Pods.Cancel();
+                    unit.Magnetron.Cancel();
                 }
                 return;
             }
@@ -147,10 +147,10 @@ namespace AirCombat
             {
                 if (!unit.Health || !unit.Health.IsAlive) continue;
                 bool visible = IsCueActorVisible(unit.Health.transform);
-                unit.Pods.Tick(Time.deltaTime, visible && !unit.Opponent.IsCharging);
-                // Do not stack a fresh Gauss cue with the short hazard demonstration.
+                unit.Magnetron.Tick(Time.deltaTime, visible && !unit.Opponent.IsCharging);
+                // Isolate the new hazard rhythm: a fresh Gauss cue waits until it ends.
                 unit.Opponent.Tick(duelAge, null,
-                    unit.Flight.CanStartCue && visible && !unit.Pods.IsActive);
+                    unit.Flight.CanStartCue && visible && !unit.Magnetron.IsActive);
             }
         }
 
@@ -188,7 +188,7 @@ namespace AirCombat
             {
                 if (unit.Health != hp) continue;
                 unit.Opponent.CancelCue();
-                unit.Pods.Cancel();
+                unit.Magnetron.Cancel();
                 hp.gameObject.SetActive(false);
                 break;
             }
@@ -216,7 +216,7 @@ namespace AirCombat
                 unit.Health.gameObject.SetActive(true);
                 unit.Flight.Reset();
                 unit.Opponent.Reset();
-                unit.Pods.Reset();
+                unit.Magnetron.Reset();
             }
             Physics.SyncTransforms();
         }
@@ -261,7 +261,7 @@ namespace AirCombat
         {
             foreach (var unit in units)
             {
-                unit.Pods?.Dispose();
+                unit.Magnetron?.Dispose();
                 unit.Opponent?.Dispose();
                 if (unit.Health) unit.Health.Damaged -= OnTargetDamaged;
                 if (radar && unit.Contact) radar.Unregister(unit.Contact);
