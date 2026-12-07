@@ -177,9 +177,8 @@ namespace AirCombat
             if (Vector3.Distance(flight.transform.position, takeoffSpawn.position) > .05f ||
                 Quaternion.Angle(flight.transform.rotation, takeoffSpawn.rotation) > .05f)
                 throw new InvalidOperationException("AS03: saved player pose must match the runway spawn.");
-            if (Vector3.Distance(courseStart.position, new Vector3(0f, 78f, -1000f)) > .05f ||
-                Quaternion.Angle(courseStart.rotation, Quaternion.identity) > .05f)
-                throw new InvalidOperationException("AS03: Staircase start anchor moved.");
+            if (Quaternion.Angle(courseStart.rotation, Quaternion.identity) > .05f)
+                throw new InvalidOperationException("AS03: Staircase start anchor was rotated.");
             flight.enabled = false;
             weapons.enabled = false;
             // The common cheat component is enabled on the saved player instance.
@@ -193,7 +192,7 @@ namespace AirCombat
             {
                 course = new AirshowCourse(flight, ReadReference(), 12f, 28f, 1.5f, 3f,
                     new Pose(courseStart.position, courseStart.rotation), waitForStart: true, saveDiagnostics: false,
-                    entryHeadingTolerance: entryHeadingTolerance);
+                    entryHeadingTolerance: entryHeadingTolerance, translateReference: true);
                 if (course.SectionCount != 93) throw new InvalidDataException("AS03: expected 93 Staircase gates.");
                 visuals = new AirshowCourseVisuals(transform, course, AirshowCourseStyle.RibbonVector);
                 exhibition = AirshowExhibition.CreateFromJson(transform, flight, course, balloonLayout.text,

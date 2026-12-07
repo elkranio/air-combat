@@ -1,12 +1,12 @@
 # M05 — Airshow
 
-2026-12-06 | Active prototype, possible first-act finale. M04 gameplay frozen. The saved coastal `Mission05_Airshow` scene supports the show and Atlas rendezvous, including the accepted automatic docking/release test. Show gameplay and SERVICE01–04 are Good Enough. Cinematic, real rearm, expanded map, carrier battle and checkpoint are **not implemented**. Preserve shared tuning and M01–M04 authored scenes.
+2026-12-07 | Active prototype, possible first-act finale. M04 gameplay frozen. The saved `Mission05_Airshow` scene supports the inland show and Atlas rendezvous, including the accepted automatic docking/release test. Show gameplay and SERVICE01–04 are Good Enough. The story cinematic, real rearm, expanded map, carrier battle and checkpoint remain deferred. Preserve shared tuning and M01–M04 authored scenes.
 
-M05C01–C02b installed and visually accepted (Good Enough); C03 separation art study accepted in its independent sandbox. The cinematic is not yet integrated. Resume at [C03b and the coastal cinematic atom plan](M05_CINEMATIC.md). [Accepted visual passes](M05C01.md).
+M05C01–C02b are installed and visually accepted (Good Enough). C03b is accepted in the independent separation sandbox. The C04a.1 relocation moved the show 730 units west. [Relocation and cinematic plan](M05_CINEMATIC.md#c04a1-inland-relocation) · [Accepted visual passes](M05C01.md).
 
 ## Current show baseline and next work
 
-A genuinely peaceful public display for civilian morale, on a protected coast. Precision flying and balloon shooting share one adjusted time: actual time, accelerated outside the corridor, minus balloon credits. One Trident girl challenges the player to beat her record (optional binary result, no medals). The show continues whatever the result. Keep the accepted roughly 40-second Staircase; record holder and threshold remain undecided.
+A peaceful public display for civilian morale, inland from a protected coast. Precision flying and balloon shooting share one adjusted time. The score starts at actual time, adds an outside-corridor penalty and subtracts balloon credits. One Trident girl challenges the player to beat her record (optional binary result, no medals). The show continues whatever the result. Keep the accepted roughly 40-second Staircase. The record holder and threshold remain undecided.
 
 - **Accepted:** Staircase (03), 93 ordered gates, eight optional balloons, x3 outside, -2 s/hit; UX01–UX05 accepted as a gameplay pass. No course shortening, scoring changes or new show mechanics. [UX review](M05_AIRSHOW_UX_REVIEW.md) · [polish/regression history](MISSION_05_POLISH.md).
 - **Visual:** Ribbon Vector (07C) and SHOW PULSE Good Enough. Keep lab comparison modes. A displaced recovery-guide issue was reported before overall acceptance; no subsequent fix is claimed.
@@ -20,7 +20,7 @@ A genuinely peaceful public display for civilian morale, on a protected coast. P
 
 ## SERVICE04 — current saved scene and controls
 
-Atlas is already bound in master 95c8aef; do not rerun authoring for ordinary play. `Mission05Airshow > M05 / Atlas rendezvous > Skip Airshow` is ON in the saved scene, honored only in the editor. Play/R start aligned 122 units behind RearMouth at Y78 with the show explicitly unscored; disable the checkbox to fly the real show. Skip Takeoff remains independent; F6 with Mission Cheats enabled retries the real show. F7/F8 are pre-entry QA controls.
+Open the saved scene for ordinary play. Skip Takeoff is on and Skip Airshow is off, so editor Play/R begin on approach. Turn both skips off to launch with W. Enabling `Mission05Airshow > M05 / Atlas rendezvous > Skip Airshow` starts Play/R aligned 122 units behind RearMouth at Y78 with the show unscored. F6 with Mission Cheats enabled retries the show. F7/F8 are pre-entry QA controls.
 
 Atlas patrols continuously at 45 u/s, 2400/2240-unit straights and R180 quarter turns within the initial operation bounds; no deadline for the show. Tab shows its actual position and heading and pauses movement. Capture and rear opening unlock after FINISH; existing navigation leads to Atlas. The accepted 0.5 s alignment, climb clearance and remaining-straight guard are retained. The test cycle boards, pauses for service, releases through the belly and hands back normal flight. The real show result stays frozen; show weapon/HUD are suspended. AtlasSandbox retains the short stadium and separate F6/F7/F8 route tests. See [SERVICE04](SERVICE04.md) for parameters and acceptance/regression checklist.
 

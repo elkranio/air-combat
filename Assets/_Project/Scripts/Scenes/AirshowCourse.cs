@@ -41,6 +41,7 @@ namespace AirCombat
         internal float EffectiveHalfWidth => data.halfWidth + data.edgeTolerance;
         internal int NextSection => next;
         internal int SectionCount => sections.Length;
+        internal Vector3 ReferenceOffset { get; }
         internal ReadOnlySpan<Gate> Section(int index) => sections[index];
         private Vector3 previous;
         private int next, hits, misses;
@@ -77,7 +78,7 @@ namespace AirCombat
         internal AirshowCourse(FlightController controller, AirshowRunResult result,
             float halfWidth, float spacing, float edgeTolerance, float outsideTimeMultiplier,
             Pose? referencePose = null, bool waitForStart = false, bool saveDiagnostics = true,
-            float entryHeadingTolerance = 85f)
+            float entryHeadingTolerance = 85f, bool translateReference = false)
         {
             flight = controller;
             this.waitForStart = waitForStart;
@@ -91,7 +92,12 @@ namespace AirCombat
                 throw new InvalidDataException("AIRSHOW04: invalid reference samples.");
             var samples = result.samples;
             var pose = referencePose ?? new Pose(flight.transform.position, flight.transform.rotation);
-            if (Vector3.Distance(samples[0].position, pose.position) > .05f ||
+            if (translateReference)
+            {
+                var offset = pose.position - samples[0].position;
+                ReferenceOffset = new Vector3(offset.x, 0f, offset.z);
+            }
+            if (Vector3.Distance(samples[0].position + ReferenceOffset, pose.position) > .05f ||
                 Mathf.Abs(Mathf.DeltaAngle(samples[0].yaw, pose.rotation.eulerAngles.y)) > .05f)
                 throw new InvalidDataException("AIRSHOW04: reference does not start at the current spawn.");
             var distances = new float[samples.Length];
@@ -100,7 +106,7 @@ namespace AirCombat
                 var s = samples[i];
                 if (!AirshowFlightRun.Finite(s.position.x) || !AirshowFlightRun.Finite(s.position.y) || !AirshowFlightRun.Finite(s.position.z) ||
                     !AirshowFlightRun.Finite(s.time) || !AirshowFlightRun.Finite(s.yaw) ||
-                    Mathf.Abs(s.position.x) > 1950f || Mathf.Abs(s.position.z) > 1950f ||
+                    Mathf.Abs(s.position.x + ReferenceOffset.x) > 1950f || Mathf.Abs(s.position.z + ReferenceOffset.z) > 1950f ||
                     Mathf.Abs(s.position.y - samples[0].position.y) > .05f || (i > 0 && s.time <= samples[i - 1].time))
                     throw new InvalidDataException("AIRSHOW04: reference leaves the practice field or has invalid samples.");
                 if (i > 0) distances[i] = distances[i - 1] + Vector3.Distance(samples[i - 1].position, s.position);
@@ -114,7 +120,9 @@ namespace AirCombat
                 b = Mathf.Clamp(b, 1, samples.Length - 1);
                 var aSample = samples[b - 1]; var bSample = samples[b];
                 float t = Mathf.InverseLerp(distances[b - 1], distances[b], distance);
-                return new Gate { position = Vector3.Lerp(aSample.position, bSample.position, t),
+                // Resample in the recorded coordinates so spacing and times are
+                // independent of the scene's placement.
+                return new Gate { position = Vector3.Lerp(aSample.position, bSample.position, t) + ReferenceOffset,
                     yaw = Mathf.LerpAngle(aSample.yaw, bSample.yaw, t), time = Mathf.Lerp(aSample.time, bSample.time, t), distance = distance };
             }
             // Even spacing avoids a tiny final gate right after its predecessor.
@@ -145,9 +153,9 @@ namespace AirCombat
             }
             // Reject an ambiguous course if its own reference cannot pass every
             // gate with zero outside time under the same runtime rules.
-            previous = samples[0].position;
+            previous = samples[0].position + ReferenceOffset;
             for (int i = 1; i < samples.Length && !Complete; i++)
-                Advance(samples[i].position, samples[i].time - samples[i - 1].time, false);
+                Advance(samples[i].position + ReferenceOffset, samples[i].time - samples[i - 1].time, false);
             if (!Complete || hits != count || outsideElapsed > .001)
                 throw new InvalidDataException($"AIRSHOW06A: reference passed {hits}/{count}, outside {outsideElapsed:F3}s; adjust width/spacing or choose another run.");
             if (saveDiagnostics) AirshowFlightRun.Save(AirshowFlightRun.Resolve("course.json"), data);

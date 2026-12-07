@@ -70,9 +70,9 @@ MonoBehaviour:
   obstacleCount: 0
   sectionTriangleCount: 0
   hasAirfield: 1
-  airfieldPosition: {x: -430, y: -1430}
+  airfieldPosition: {x: -1160, y: -1430}
   airfieldForward: {x: 0.7071069, y: 0.70710665}
-  sourceFingerprint: 6b96719efd22e3488b1767a15dd212d6
+  sourceFingerprint: b680e0b88f897378a56f9cfc9eff8f9a
   terrainSectionVersion: 1
   terrainEdges: []
   terrainFill: []

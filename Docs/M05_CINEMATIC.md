@@ -5,16 +5,17 @@
 ## Accepted baseline
 
 - M05 Airshow and Atlas automatic docking/release: Good Enough. The real story hold, emergency rearm, checkpoint and expanded combat phase are not implemented.
-- A2 carrier is placed in the saved `Assets/_Project/Scenes/Missions/Mission05_Airshow.unity`; keep its provisional placement for now. C02a compact decorative deck and C02b scenic sequence are accepted. Do not rebake or change them as part of C03b. Review in M05 Play with F10, F11 and F12.
+- A2 carrier is placed in the saved `Assets/_Project/Scenes/Missions/Mission05_Airshow.unity`. C02a compact decorative deck and C02b scenic sequence are accepted. Review in M05 Play with F10, F11 and F12.
 - DC03b exterior and DC03c scenic fragment art accepted. C03 reveal is accepted as a first pass; C03b full-size longitudinal reveal is ACCEPTED (Good Enough) by the user; further polish deferred. Open `Assets/_Project/Scenes/Sandboxes/DC03SeparationSandbox.unity` or Air Combat > Sandbox > Art > Carrier > DC03c separation review. F6 scale, F7 rotate, F12/R replay, Space pause, arrows scrub. No mission integration yet.
 - Bulwark clean and damaged variants accepted. Deferred polish: fire sits too far inside the damaged prop. Preserve both prefabs and their review scenes.
 
-## Next atoms, in order
+## Cinematic atoms
 
 | Atom | Scope | Acceptance |
 | --- | --- | --- |
 | C03b (accepted) | DC03c graphic reveal now reveals the accepted longitudinal row at full size as the exterior opens (no scale-in), then eases into the accepted final composition. External shell artwork and independent scrub/replay retained. | Clear visual composition at close and game scale; reversible playback. |
-| C04a (installer ready; local review pending) | Add three Bulwark exterior prefab instances and render-only service-area dressing to the saved M05. | Looks like an inhabited location, reads in a wide shot; show area and mission state unchanged. |
+| C04a (visual composition rejected) | Three Bulwark instances and render-only service dressing remain in the saved M05. | User declined the original composition. |
+| C04a.1 (relocation complete) | Move the show inland as one ensemble. | Unity batch Play and visual capture complete. See verification below. |
 | C04b | Separate cosmetic animation pass for Bulwark: authored poses, decorative rotation and stylized visual effects. | Each prop plays and resets reliably, without combat or targeting systems. |
 | C04c | Independent coastal story test using render-only stand-ins, without carriers. Author visual cues for airborne flashes and transitions to damaged props. | Repeatable visual sequence; no collision, ballistics or adaptive engagement logic. |
 | C04d | Full ensemble review (18 scenic actors in the initial storyboard). Verify that the authored X-of-Y visual events occur once and the final visual state resets. | Same scripted event counts on replay, independent of frame rate. Final X is a storytelling choice, not a simulated interception metric. |
@@ -26,11 +27,25 @@
 
 Separate the authored story event list (Scenario), scene-local visual playback (Presentation), and camera choreography (Director). The event list fixes the narrative outcome; it does not calculate real-world engagement behavior. Do not introduce gameplay weapons, targeting or damage simulation for this cinematic. Maintain a debug replay entry and full state restoration. Author new integrated review scenes under `Scenes/Sandboxes/`; standalone packages go under `Assets/Experiments/`.
 
-**C04a local installation:** apply the patch, let Unity compile, then run Air Combat > Authoring > Bulwark > M05 Install coastal visual set (C04a). The installer opens the existing M05, checks that the proposed scenic footprint is on flat ground outside the show rectangle, adds one scene-local group, and saves only that scene. Re-running selects the existing group without rebuilding it. Existing Bulwark prefab instances retain their visual hierarchy; the service workshop, quarters, cargo and flag use mesh/material copies only. Pavement and low rails have no colliders. No new gameplay actors, map changes, runtime components or shared asset edits.
+Each atom is reviewed as a small patch with docs and local Unity validation before committing. C04a.1 is the current stopping point. Further cinematic or art work awaits a separate brief.
 
-Use the two adjacent M05 Review coastal set menus for approximate game-scale and wide orthographic Scene View framing, without changing the saved gameplay camera. Inspect the three props, pad edges, service area, perimeter, ground contact and overall readability; placement and framing are provisional visual choices. Run the existing M05 Play review (show, Atlas, F10/F11/F12) to confirm no regression. Commit the saved scene after visual acceptance; C04b is next. No Unity execution or generated scene is claimed by this patch alone.
+## C04a.1 Inland Relocation
 
-Each atom: one small patch with docs, `git apply --check`, local Unity compile/Play review, commit green. The post-relocation regression is still pending: `bash Tools/Unity/Regression/run.sh --build-player`. Do not claim a new Unity result without executing it.
+Translation `(-730, 0, 0)` in world units. The airfield, venue, player, initial camera rig and course anchor move in the saved scene. The runway center is now `(-1160, 0.052, -1430)`, and Staircase starts at `(-730, 78, -1000)` with its original +Z heading. The venue's east edge is X −318, at least 695 units west of the beach. The airfield's west edge is X −1258, about 742 units inside the operation boundary. The −700 trial put a fixed outcrop across a footpath. With −750 and −760, floating-point accumulation left F8 about 0.0014–0.0015 units short of the finish plane, outside the existing 0.001 tolerance. The selected −730 placement clears all outcrops and passes the original gate test.
+
+| Coordinate dependency | Source after relocation |
+| --- | --- |
+| Takeoff, spectators, exhibitions and decorations | The saved airfield and venue roots carry their existing children. Player and camera match the new runway spawn. |
+| Staircase, 93 gates, ribbon, recovery and finish | Course placement derives from the authored start anchor. Distances, headings and durations are sampled in reference space before translation. Recovery and finish use the translated gates. |
+| Eight balloons and F6–F8 QA | Balloons share the course translation. F6 uses the start anchor, and the original F7/F8 commands run from that anchor. Telemetry, command and balloon files retain their original reference coordinates. |
+| Atlas, Skip Airshow and post-show rendezvous | Atlas retains its authored route. Finish unlocks capture, and Skip Airshow continues to derive its start from the rear mouth. The eastbound leg supplied a valid post-show intercept. |
+| Radar, Tab, boundaries and review cameras | Radar and Tab read live navigation and gates. The rebaked map updates the runway marker and fingerprint. The 4000 × 4000 bounds, terrain, water and geography texture are identical. F10–F12 frame the existing carrier position. |
+
+Unity 6000.6.10f1 batch on master base `fb29ffb`. The unmodified `bash Tools/Unity/Regression/run.sh` passed before and after the patch (20 Play scenarios, editor authoring and render-profile probes). The final run included `--build-player`, which built the two configured Windows player scenes with zero errors and 16 compiler warnings in unchanged files. M05 was tested in Play Mode. Its regression checks cover Skip Takeoff, Skip Airshow, F6 entry, F7 one hit, the gate 5 miss and recovery guide, F8 and retry. Recovery matched baseline at 2.4520 s actual, 0.3333 s outside and 1.1187 s adjusted.
+
+An isolated Play Mode probe flew continuously from the runway through all 93 gates with zero penalty after a 4.7000 s takeoff. F8 returned 93/93 in 40.0451 s with zero outside time. All eight balloons unlocked at their authored gates and credited pulse hits from staged firing poses, yielding 24.0451 s adjusted. After the clean F8 finish, the flight motor steered to the moving Atlas, captured from astern at 83.2 units, boarded, released at Y78 and preserved the score through handoff. The probe also exercised Radar targeting, the Tab map pause, all three F11 views, the F12 scene reset, F10 exit and restart after docking. The Unity editor's Search indexing exception also appeared on the baseline. The targeted Play checks produced zero gameplay errors. Physical key presses and a human-flown sortie were outside the background batch check.
+
+Visual review used the full 4000 × 4000 Tactical Map and a shot from the standard flight camera 8.6 s into the show. [Tactical Map](M05C04a1/TacticalMap.png) · [Airshow at gameplay scale](M05C04a1/Airshow.png).
 
 ## Cleanup and deferred audit
 

@@ -119,7 +119,6 @@ namespace AirCombat
             var lab = session.GetComponent<AirshowSandbox>();
             var mission = session.GetComponent<Mission05Airshow>();
             if (!flight || !trigger || !cheats || (!lab && !mission) || (lab && mission) ||
-                Vector3.Distance(start.position, new Vector3(0f, 78f, -1000f)) > .05f ||
                 Quaternion.Angle(start.rotation, Quaternion.identity) > .05f ||
                 Vector3.Dot(runway.forward, spawn.forward) < .99f)
                 throw new InvalidOperationException("AS03: unexpected AS02 bindings or start pose.");

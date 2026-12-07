@@ -128,8 +128,10 @@ namespace AirCombat
                 if (t == null || string.IsNullOrEmpty(t.id) || !ids.Add(t.id) ||
                     !AirshowFlightRun.Finite(t.position.x) || !AirshowFlightRun.Finite(t.position.y) ||
                     !AirshowFlightRun.Finite(t.position.z) || Mathf.Abs(t.position.y - referenceAltitude) > .05f ||
-                    Mathf.Abs(t.position.x) > 1950f || Mathf.Abs(t.position.z) > 1950f)
+                    Mathf.Abs(t.position.x + course.ReferenceOffset.x) > 1950f ||
+                    Mathf.Abs(t.position.z + course.ReferenceOffset.z) > 1950f)
                     throw new InvalidDataException("AIRSHOW06B: invalid balloon layout.");
+                t.position += course.ReferenceOffset;
                 // Only M05 uses staged appearance. The old lab JSON need not
                 // contain reveal metadata. Reject missing/ambiguous M05 stages.
                 if (usePulse && (t.revealAfterGates <= previousReveal ||
