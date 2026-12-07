@@ -33,6 +33,20 @@ namespace AirCombat
         }
 #endif
 
+        // A sandbox-only opponent may reuse the accepted arcade shot visual.
+        // Never mutate the source weapon or its shared material assets.
+        internal Material TrialTrailMaterial => trailMaterial;
+
+        internal void ConfigureTrialOpponent(GaussWeapon source, Material opponentTrail)
+        {
+            coreMaterial = source.coreMaterial;
+            trailMaterial = opponentTrail;
+            range = source.range;
+            visualTravelRate = source.visualTravelRate;
+            cooldown = source.cooldown;
+            hitDamage = 4; // provisional arcade practice damage, not player balance
+        }
+
         public Vector3 AimPoint(float distance) =>
             transform.position + transform.forward * (7f + distance);
 

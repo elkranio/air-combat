@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace AirCombat
 {
-    // Passive arcade target trial with authored looping practice paths.
-    // No enemy pilot, weapons or campaign changes.
+    // One-opponent presentation trial using the accepted practice path.
+    // No pursuit AI or campaign changes.
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-70)]
     public sealed class GaussSandboxEncounter : MonoBehaviour, IFlightSessionEncounter
@@ -37,9 +38,10 @@ namespace AirCombat
         private float altitude;
         private bool bound;
         private int down;
+        private DominionGaussTrial opponent;
 
         public string DebugStatus => gauss
-            ? $"GAUSS | {gauss.HitCount}/{gauss.FiredCount} hits | {down}/{targets.Count} targets"
+            ? $"P {gauss.HitCount}/{gauss.FiredCount} | {down}/{targets.Count} down | {opponent?.Status}"
             : "GAUSS UNAVAILABLE";
 
 #if UNITY_EDITOR
@@ -74,7 +76,7 @@ namespace AirCombat
             team.SetSide(AircraftSide.Player);
             trigger.ConfigureDualSlots(null);
             Bounds bounds = mesh.sharedMesh.bounds;
-            for (int i = 0; i < offsets.Count; i++)
+            for (int i = 0; i < 1; i++)
             {
                 // Keep collision and radar on the unbanked root, just as on the
                 // shared flight motor. Only the render-only child rolls.
@@ -95,6 +97,7 @@ namespace AirCombat
                 hp.Damaged += OnTargetDamaged;
                 targets.Add(hp);
             }
+            opponent = new DominionGaussTrial(targets[0], gauss);
             bound = true;
             SamplePaths(0f, 0f, true);
             Physics.SyncTransforms();
@@ -108,6 +111,8 @@ namespace AirCombat
             SamplePaths(pathTime, Time.deltaTime, false);
             // The shared projectile queries Physics after the visual transforms move.
             Physics.SyncTransforms();
+            var keys = Application.isFocused ? Keyboard.current : null;
+            opponent.Tick(pathTime, keys);
         }
 
         private void SamplePaths(float at, float dt, bool reset)
@@ -167,6 +172,7 @@ namespace AirCombat
                 target.gameObject.SetActive(true);
             }
             SamplePaths(0f, 0f, true);
+            opponent.Reset();
             Physics.SyncTransforms();
         }
 
@@ -207,6 +213,7 @@ namespace AirCombat
 
         private void OnDestroy()
         {
+            opponent?.Dispose();
             foreach (var hp in targets)
             {
                 if (!hp) continue;
