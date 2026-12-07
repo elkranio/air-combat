@@ -21,7 +21,7 @@ namespace AirCombat
         [Serializable] private sealed class Model { public string name; public Vector3[] vertices; public Slot[] slots; }
         [Serializable] private sealed class Data { public Model[] models; }
 
-        [MenuItem("Air Combat/Sandbox/Art/Carrier/DC07b VTOL comparison")]
+        // CLEAN-04: retired scene review; model rebuilds remain available.
         public static void OpenOrCreate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||

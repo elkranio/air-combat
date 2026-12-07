@@ -29,7 +29,7 @@ namespace AirCombat
         }
         [Serializable] private sealed class Data { public Part[] parts; }
 
-        [MenuItem("Air Combat/Sandbox/Art/Bulwark/Bulwark visual review")]
+        // CLEAN-04: retired scene review; model rebuilds remain available.
         public static void OpenOrCreate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||

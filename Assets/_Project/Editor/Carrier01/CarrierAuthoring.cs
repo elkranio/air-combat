@@ -23,7 +23,7 @@ namespace AirCombat
         [Serializable] private sealed class Socket { public string name, parent; public Vector3 position; }
         [Serializable] private sealed class Model { public Paint[] palette; public Part[] assemblies; public Socket[] sockets; }
 
-        [MenuItem("Air Combat/Sandbox/Art/Carrier/Carrier (DC01)")]
+        // CLEAN-04: retired scene review; model rebuilds remain available.
         public static void OpenOrCreate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||

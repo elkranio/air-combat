@@ -18,7 +18,7 @@ namespace AirCombat
         private const string PrefabPath = Root + "Prefabs/Environment/DC03_StoryProp.prefab";
         private const string ScenePath = Root + "Scenes/Sandboxes/DC03VisualSandbox.unity";
 
-        [MenuItem("Air Combat/Sandbox/Art/Carrier/DC03 Story prop")]
+        // CLEAN-04: retired scene review; model rebuilds remain available.
         public static void OpenOrCreate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||

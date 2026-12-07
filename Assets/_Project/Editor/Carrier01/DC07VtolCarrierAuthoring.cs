@@ -15,7 +15,7 @@ namespace AirCombat
         private const string Art = Root + "Art/Environment/DC01_Carrier/";
         private const string ScenePath = Root + "Scenes/Sandboxes/DC07VtolCarrierSandbox.unity";
 
-        [MenuItem("Air Combat/Sandbox/Art/Carrier/DC07c VTOL on carrier")]
+        // CLEAN-04: retired scene review; model rebuilds remain available.
         public static void OpenOrCreate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||
