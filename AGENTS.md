@@ -1,5 +1,12 @@
 # Repository instructions
 
+## Unity Editor workflow
+
+- For tasks involving Unity Editor interaction, use the installed `unity-pipeline` skill. Read the relevant skill references before running editor commands. Prefer Unity CLI connected to the already-open project editor for inspection, compilation, authoring, scene review, Play Mode and targeted tests.
+- Check the target project, editor state, compilation status and unsaved changes before modifying or running anything. Wait for successful compilation before invoking authoring methods; inspect command results and Console errors before reporting success. Preserve unrelated scene changes and do not silently save or discard them.
+- Do not launch a second Unity process against the open project. Use the existing batch regression runner when full regression/build verification is required; coordinate editor shutdown if necessary. If the CLI or skill is unavailable, report the limitation and use a safe documented fallback.
+- Keep editor authoring entry points callable from CLI (public static methods where appropriate). For patch delivery, prefer a Git Bash command block chaining `git apply --check`, `git apply`, successful compilation and the specific authoring invocation with `&&`. Retain existing menu entries as a manual fallback. Never claim tests that were not run.
+
 ## Visual experiments and authored scenes
 
 - Place new **standalone visual experiments** (including Codex art studies) in `Assets/Experiments/<StudyName>/`, with their scene, materials, meshes, prefabs, render profiles and any package-local scripts together. Do not create new study folders directly under `Assets/`.
