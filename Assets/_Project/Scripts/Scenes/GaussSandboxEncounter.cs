@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace AirCombat
 {
-    // VTOL04: three independent Harriers in the existing sandbox.
+    // VTOL05a: one Harrier and a close-range arcade hazard experiment.
     // The accepted visual cue remains separate from the flight controller.
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-70)]
@@ -17,16 +17,15 @@ namespace AirCombat
             public PlayerHitPoints Health;
             public HarrierFlight Flight;
             public DominionGaussTrial Opponent;
+            public HarrierBurstPodsTrial Pods;
             public RadarAirContact Contact;
             public Vector3 SpawnOffset;
         }
 
-        // Same initial duel, with two distinct flank spawn positions.
+        // Keep the accepted first duel; group testing is deferred.
         private static readonly Vector3[] StartOffsets =
         {
-            new Vector3(0f, 0f, 420f),
-            new Vector3(-85f, 0f, 470f),
-            new Vector3(85f, 0f, 470f)
+            new Vector3(0f, 0f, 420f)
         };
         private readonly List<Unit> units = new List<Unit>(StartOffsets.Length);
         private float duelAge;
@@ -45,16 +44,16 @@ namespace AirCombat
             get
             {
                 if (!gauss) return "GAUSS UNAVAILABLE";
-                int alive = 0, charging = 0, enemyFired = 0, enemyHits = 0;
+                int alive = 0, enemyFired = 0, enemyHits = 0;
                 foreach (var unit in units)
                 {
                     enemyFired += unit.Opponent.FiredCount;
                     enemyHits += unit.Opponent.HitCount;
                     if (!unit.Health || !unit.Health.IsAlive) continue;
                     alive++;
-                    if (unit.Opponent.IsCharging) charging++;
                 }
-                return $"P {gauss.HitCount}/{gauss.FiredCount} | E {enemyHits}/{enemyFired} | H {alive}/{units.Count} | CUE {charging}";
+                string pods = units.Count > 0 ? units[0].Pods.Status : "PODS --";
+                return $"P {gauss.HitCount}/{gauss.FiredCount} | E {enemyHits}/{enemyFired} | H {alive}/{units.Count} | {pods}";
             }
         }
 
@@ -115,6 +114,7 @@ namespace AirCombat
                 unit.Flight = new HarrierFlight(actor.transform, visual.transform,
                     player.transform, flight.CruiseSpeed);
                 unit.Opponent = new DominionGaussTrial(hp, gauss);
+                unit.Pods = new HarrierBurstPodsTrial(transform, hp, playerHealth, gauss.TrialTrailMaterial);
                 units.Add(unit);
                 radar.Register(unit.Contact);
                 hp.Damaged += OnTargetDamaged;
@@ -128,7 +128,11 @@ namespace AirCombat
             if (!bound || Time.deltaTime <= 0f || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
             if (!playerHealth.IsAlive)
             {
-                foreach (var unit in units) unit.Opponent.CancelCue();
+                foreach (var unit in units)
+                {
+                    unit.Opponent.CancelCue();
+                    unit.Pods.Cancel();
+                }
                 return;
             }
             duelAge += Time.deltaTime;
@@ -142,9 +146,11 @@ namespace AirCombat
             foreach (var unit in units)
             {
                 if (!unit.Health || !unit.Health.IsAlive) continue;
-                // Each unit retains its own independent cue and arcade shot clock.
+                bool visible = IsCueActorVisible(unit.Health.transform);
+                unit.Pods.Tick(Time.deltaTime, visible && !unit.Opponent.IsCharging);
+                // Do not stack a fresh Gauss cue with the short hazard demonstration.
                 unit.Opponent.Tick(duelAge, null,
-                    unit.Flight.CanStartCue && IsCueActorVisible(unit.Health.transform));
+                    unit.Flight.CanStartCue && visible && !unit.Pods.IsActive);
             }
         }
 
@@ -182,6 +188,7 @@ namespace AirCombat
             {
                 if (unit.Health != hp) continue;
                 unit.Opponent.CancelCue();
+                unit.Pods.Cancel();
                 hp.gameObject.SetActive(false);
                 break;
             }
@@ -209,6 +216,7 @@ namespace AirCombat
                 unit.Health.gameObject.SetActive(true);
                 unit.Flight.Reset();
                 unit.Opponent.Reset();
+                unit.Pods.Reset();
             }
             Physics.SyncTransforms();
         }
@@ -253,6 +261,7 @@ namespace AirCombat
         {
             foreach (var unit in units)
             {
+                unit.Pods?.Dispose();
                 unit.Opponent?.Dispose();
                 if (unit.Health) unit.Health.Damaged -= OnTargetDamaged;
                 if (radar && unit.Contact) radar.Unregister(unit.Contact);

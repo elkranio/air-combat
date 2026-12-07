@@ -69,3 +69,9 @@ User requested a further arcade difficulty reduction. Default ZIP GROW cue retur
 ## VTOL04f — reduced cue correction
 
 Reduce the arcade cue correction rate from 24 to 18 degrees per second and the total correction cap from 6 to 4.5 degrees for the next local balance test. Keep the .55 s cue, final .10 s committed interval, visible-start gate and all other settings unchanged. Local Unity verification pending.
+
+## VTOL05a — close-range Burst Pods trial
+
+After VTOL04f, the user reports that the first approach is threatening but sustained close combat is too easy. Keep the existing .55 s ZIP GROW Gauss and all accepted player/opponent Gauss and flight tuning. Return to one Harrier using the existing center spawn. Test a separate sandbox-only arcade hazard: three dark, lit markers move toward a fixed fan of scene-space display positions, ease to a stop, show the final danger circles and resolve a short area-effect beat. No homing, physics bodies, fragment simulation or campaign changes. The new trial is independent of HarrierFlight and DominionGaussTrial.
+
+Initial provisional game tuning: near gate 65 scene units, 0.32 s travel and 0.30 s slow warning, 14 scene-unit circle radius, 5.5 s cooldown, at most one 2 HP event per volley (overlapping circles do not stack). Seeded small variation resets on R. Only a visible Harrier can start the effect, and a fresh Gauss cue waits until the hazard display is over. Death cancels outstanding hazard visuals. H shows pod hits/volleys and readiness. R clears the stage, health, cooldowns and counters; Play Mode exit disposes temporary visuals and materials. No saved scene, shared prefab, shared projectile or flight controller changes. Check whether the player voluntarily breaks close pursuit, the warning and area match, the damage is fair, and close pursuit is viable again during cooldown. Local Unity compile and playtest pending.
