@@ -20,9 +20,13 @@
 | C04b (accepted) | Independent Bulwark scenic motion preview: authored turret/pitch poses and short graphic flash cues. | Readable motion/flash at both scales; reversible scrub and replay; no combat or targeting systems. |
 | C04c.1 (accepted) | Independent render-only sequence: preserve the full-size longitudinal reveal and add separate visual motion beats for the three scenic accents. | Readable composition in close/game framing; scrub and replay reproduce every pose; original DC03c stays unchanged. |
 | C04c.2 (accepted) | Continuous cosmetic light strokes and flash accents in the existing BulwarkScenicSandbox; F8 compares the accepted C04b flashes. | Readable graphic effects at both scales; reversible scrub and replay; no simulated rounds or contact queries. |
-| C04c.3 (mission-scale pass saved; user review pending) | A continuous coastal shot at the M05 gameplay scale. Full-size reveal far to the right, long scenic bursts, two air flashes and a burning final Bulwark. | Mission camera, playback and rewind checked in Unity. Visual acceptance pending. |
-| C04d | Full ensemble review across the six saved scenic sites (18 actors in the initial storyboard; final count pending C04c review). Verify that the authored X-of-Y visual events occur once and the final visual state resets. | Same scripted event counts on replay, independent of frame rate. Final X is a storytelling choice, not a simulated interception metric. |
-| C05 | Camera director: connect existing carrier shot, reveal and coastal scene. Skip the long water crossing. | Clear action and transitions; camera restores standard gameplay view. |
+| C04c.3–4 (accepted as rough baseline) | Continuous coastal storyboard at mission scale, reused in the real M05 environment. | User accepts the prototype with substantial visual polish deferred. No further iteration now. |
+| C04d (deferred) | Full six-site ensemble; use a single representative coastal shot for the current rough cinematic. | Revisit the final world-state presentation later; no additional visual review now. |
+| C05a | Carrier initial tableau: lift lowered, six accepted Harrier B visuals, covers closed. | Correct initial pose and deterministic reset. |
+| C05b | Reuse the accepted cover and scenic departure animation. | Fixed presentation playback and reset. |
+| C05c | Animate the lift rising and sequential visual aircraft departures. | Readable staged movement; no live combat actors. |
+| C05d | Connect the carrier and single coastal shot in a rough editor-only M05 timeline. Cut away during the lift/launch sequence rather than waiting for all aircraft to depart. | Clear sequence and restoration of the gameplay camera; no runtime story trigger yet. |
+| C05e | Review combined timeline, replay, exit and restoration. | Rough Good Enough pass; no extended polish. |
 | C06 | Atlas story integration: hold at boarding, story playback, emergency rearm and return of control; preserve show result and retry contract. | Repeatable mission transition, no regression to existing show or docking. |
 | C07 | Presentation polish: sound, smoke, fire, flashes, dialogue and final framing. | User visual/audio acceptance. |
 
@@ -30,7 +34,7 @@
 
 Separate the authored story event list (Scenario), scene-local visual playback (Presentation), and camera choreography (Director). The event list fixes the narrative outcome; it does not calculate real-world engagement behavior. Do not introduce gameplay weapons, targeting or damage simulation for this cinematic. Maintain a debug replay entry and full state restoration. Author new integrated review scenes under `Scenes/Sandboxes/`; standalone packages go under `Assets/Experiments/`.
 
-Each atom is reviewed as a small patch with docs and local Unity validation before committing. Six C04a.2 sites are saved in M05. The user accepted C04b, C04c.1 and C04c.2. The earlier combined C04c.3 passes left too little travel between release and the coast. The mission-scale pass is ready for user review in the sequence sandbox. C04d awaits that review.
+Each atom is reviewed as a small patch with docs and local Unity validation before committing. Six C04a.2 sites are saved in M05. The user accepted C04b, C04c.1, C04c.2 and the C04c.3–4 rough baseline, with substantial cinematic polish deferred. Proceed to C05a; C04d is parked. Keep the existing F4 and F10 independent reviews available. The next combined storyboard is debug-only, with player/mission time paused; preserve the saved airshow, Atlas cycle and existing map. The final story has one rearm to combat Gauss + BOMB03, not two. See [revised M05 campaign flow](MISSION_05.md#planned-campaign-flow--coastal-airshow--assault-carrier).
 
 ## C04a.1 Inland Relocation
 
@@ -89,11 +93,11 @@ Verified with the installed `unity-pipeline` skill and Unity CLI on Unity 6000.6
 
 Remaining for user review are the spacing of the beats at normal speed and the contrast of the smaller actors and smoke in the gameplay frame. The shot has no dedicated audio pass. The sandbox is saved and ready for visual review.
 
-## C04c.4 M05 coastal framing review (provisional)
+## C04c.4 M05 coastal framing review (rough baseline accepted)
 
 The user considers the latest sandbox a usable interim baseline, not final visual acceptance. Reuse its 7.3 s fixed storyboard and sampled effects in the real M05 environment. Open the saved mission with `AirCombat.M05CoastalStoryboardReview.OpenMission()`, enter Play and press F4. The editor-only review acquires `MissionPause.Reason.VisualReview`, creates a separate camera and a temporary visual stage at the fourth existing coastal site, and hides only the original decorative model. The same presentation clock runs at 1.5x (about 4.9 s total); the sandbox remains at 1x. The shot uses the gameplay camera orientation and near-gameplay scale (up to 10% adjustment for the viewport), with the prop pivot at 15% width and the reveal approximately at 85% depending on aspect. The existing storyboard poses and visual effects are not recalculated. F12 replays; Space pauses; arrows scrub; F4 exits, removes the temporary stage/camera, restores the original art and releases pause ownership. R exits the review. The mission scene and prefabs are not rewritten.
 
-Local verification pending: check F4 entry/exit, framing, replay and reverse scrub, and confirm ordinary flight, Tab and F10 still work after exit. The saved sandbox checks remain historical evidence. This review is not the final Atlas cinematic trigger; C04d remains deferred until the single shot is accepted.
+The user accepted the result as a rough Good Enough baseline, not a final visual pass. Further timing, effects and staging polish are deferred. The saved sandbox checks remain historical evidence; do not infer additional regression coverage from the user's visual acceptance. This review is not the final Atlas cinematic trigger. C04d stays parked; C05a–e is next.
 
 ## Cleanup and deferred audit
 
