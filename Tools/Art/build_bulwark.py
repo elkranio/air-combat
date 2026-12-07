@@ -68,27 +68,35 @@ def rod(p,mat,x,y,levels,n=8):
     rings(p,mat,[[(x+r*math.cos(2*math.pi*i/n),y+r*math.sin(2*math.pi*i/n),z) for i in range(n)] for z,r in levels])
 
 
-# Broad octagonal foundation, dark inset band, integrated corner piers.
+# Grounded foundation: deeper armored skirt, recessed top, and wide side access zones.
 base=part('Base','',(0,0,0))
-shell(base,'BaseHull',0,0,[(0,17,15,2),(.35,17,15,2),(1.5,15,13,1.8),(2.0,14.4,12.4,1.7)],['BaseHull','Hull','Armor'])
-shell(base,'BaseDeck',0,0,[(1.94,14.4,12.4,1.7),(2.15,14.4,12.4,1.7)])
+shell(base,'BaseHull',0,0,[(0,17,15,2),(.42,17,15,2),(.62,16.4,14.4,1.9),(1.72,15.2,13.2,1.65),(2.0,14.2,12.2,1.5)],['BaseHull','Dark','Hull','Armor'])
+shell(base,'BaseDeck',0,0,[(1.94,14.2,12.2,1.5),(2.15,14.2,12.2,1.5)])
 for x in (-5.85,5.85):
     for z in (-4.65,4.65):
-        box(base,'Dark',x,1.98,z,1.8,.22,1.4,.28)
-        box(base,'Mark',x,2.1,z,1.15,.06,.36,.04)
-for x in (-6.2,6.2):
-    box(base,'Dark',x,1.12,-.7,.22,.52,3.8,.06)
-    for z in (-1.9,-1.2,-.5,.2,.9):
-        box(base,'Steel',x,1.14,z,.31,.16,.32,.035)
-box(base,'Dark',0,1.35,-6.45,3.1,.66,.28,.1)
-box(base,'Hull',0,1.35,-6.59,2.6,.48,.12,.08)
-disk(base,'Dark',0,0,[(2.13,4.85),(2.52,4.85)],16)
-disk(base,'Steel',0,0,[(2.52,4.45),(2.84,4.45)],16)
-disk(base,'Hull',0,0,[(2.84,4.05),(3.1,4.05)],16)
+        shell(base,'Hull',x,z,[(1.95,2.1,1.65,.3),(2.33,1.65,1.28,.25)],['Armor'])
+        box(base,'Mark',x,2.35,z,1.2,.06,.5,.04)
+for sign in (-1,1):
+    x=sign*7.78
+    box(base,'Dark',x,1.07,-.75,.64,.75,4.4,.05)
+    box(base,'Hull',sign*8.08,1.07,-.75,.15,.55,3.8,.05)
+    for z in (-2.0,-1.35,-.7,-.05,.6):
+        box(base,'Dark',sign*8.17,1.08,z,.12,.33,.32,.025)
+    box(base,'Insignia',sign*6.35,2.16,1.55,.65,.045,2.0,.04)
+    box(base,'Mark',sign*6.35,2.17,3.0,.65,.055,.55,.04)
+# A broad recessed rear service face, not a separate raised block.
+box(base,'Dark',0,1.22,-6.85,5.1,.85,.22,.1)
+box(base,'Hull',0,1.22,-6.99,4.45,.63,.12,.08)
+for x in (-1.55,-.8,0,.8,1.55):
+    box(base,'Dark',x,1.22,-7.07,.42,.3,.055,.02)
+# A dark visible seam separates the fixed plinth from the blue-grey upper shell.
+disk(base,'Dark',0,0,[(2.13,4.95),(2.60,4.95)],16)
+disk(base,'Steel',0,0,[(2.60,4.48),(2.81,4.48)],16)
+disk(base,'Dark',0,0,[(2.81,4.05),(3.1,4.05)],16)
 
 # Swept, layered exterior with dark shoulder inserts and orange accents.
 yaw=part('TurretYaw','',(0,3.1,0))
-shell(yaw,'Hull',0,-.55,[(0,8.0,7.6,1.2),(.65,10.4,8.8,1.5),(2.55,10.2,8.8,1.6),(3.5,8.4,7.4,1.3)],['Hull','Hull','Armor'])
+shell(yaw,'Hull',0,-.55,[(0,8.0,7.6,1.2),(.42,9.3,8.4,1.4),(1.0,10.4,8.8,1.5),(2.7,10.2,8.8,1.6),(3.5,8.4,7.4,1.3)],['Dark','Hull','Hull','Armor'])
 for sign in (-1,1):
     x=sign*4.86
     shell(yaw,'Armor',x,-.55,[(.7,1.15,5.8,.3),(1.15,1.65,6.4,.45),(2.48,1.3,5.7,.32),(2.86,.85,4.8,.25)],['Dark','Hull','Armor'])
@@ -97,18 +105,23 @@ for sign in (-1,1):
         box(yaw,'Steel',sign*5.55,1.85,z,.13,.43,.22,.025)
     box(yaw,'Mark',sign*4.65,2.72,.45,.65,.16,2.1,.06)
     box(yaw,'Insignia',sign*4.3,3.04,-.15,.64,.06,1.0,.04)
-box(yaw,'Dark',0,1.7,-4.95,5.8,1.35,.2,.13)
+# Integrated rear equipment volume gives the silhouette a direction.
+shell(yaw,'Hull',0,-4.2,[(.45,7.5,3.0,.65),(1.05,8.0,3.7,.75),(2.65,7.4,3.6,.7),(3.25,6.3,2.8,.6)],['Dark','Hull','Armor'])
+box(yaw,'Dark',0,1.8,-6.03,5.8,1.25,.18,.13)
 for x in (-2.1,-1.4,-.7,0,.7,1.4,2.1):
-    box(yaw,'Steel',x,1.71,-5.08,.32,.9,.13,.025)
-box(yaw,'Armor',0,3.49,-3.0,3.35,.28,1.65,.28)
-box(yaw,'Dark',0,3.65,-3.0,2.7,.08,1.13,.14)
+    box(yaw,'Steel',x,1.8,-6.14,.32,.82,.13,.025)
+for x in (-2.15,2.15):
+    box(yaw,'Mark',x,3.13,-4.45,.7,.10,1.25,.05)
+box(yaw,'Dark',0,3.28,-4.45,2.1,.08,1.15,.14)
 # Sculpted pale sensor head at rear; distinct dark face.
 sensor=part('SensorHead','TurretYaw',(-1.55,3.43,-1.8))
 shell(sensor,'Dark',0,0,[(0,3.7,3.25,.65),(.55,3.7,3.25,.65)])
-shell(sensor,'Insignia',0,0,[(.5,3.35,3.1,.65),(1.05,3.8,3.55,.8),(3.15,3.65,3.4,.78),(3.85,2.8,2.55,.65),(4.05,1.9,1.75,.45)],['Armor','Insignia','Insignia','Armor'])
-box(sensor,'Sensor',0,2.12,1.73,2.5,1.35,.18,.18)
-box(sensor,'Dark',0,2.12,1.84,1.75,.65,.08,.08)
-box(sensor,'Mark',0,1.14,1.75,2.25,.13,.12,.04)
+shell(sensor,'Insignia',0,0,[(.5,3.35,3.1,.65),(1.05,3.8,3.55,.8),(3.7,3.65,3.4,.78),(4.45,2.8,2.55,.65),(4.65,1.9,1.75,.45)],['Armor','Insignia','Insignia','Armor'])
+box(sensor,'Dark',0,2.45,1.73,2.85,1.66,.25,.18)
+box(sensor,'Sensor',0,2.45,1.88,2.3,1.12,.12,.14)
+box(sensor,'Mark',0,1.37,1.75,2.25,.18,.14,.04)
+for sign in (-1,1):
+    box(sensor,'Armor',sign*1.78,1.72,0,.16,.62,1.7,.04)
 # Asymmetric secondary optical housing, visually distinct from sensor head.
 shell(yaw,'Hull',2.45,-1.95,[(3.45,2.5,2.65,.35),(4.0,2.75,2.8,.45),(4.95,2.4,2.45,.4),(5.2,1.9,2.0,.35)],['Dark','Hull','Armor'])
 box(yaw,'Dark',2.45,4.48,-.62,1.9,.8,.18,.12)
@@ -117,6 +130,8 @@ box(yaw,'Sensor',2.88,4.48,-.49,.53,.42,.14,.1)
 # Nonfunctional external gun silhouette. No internal parts or physical specifications.
 pitch=part('GunPitch','TurretYaw',(0,2.0,2.5),(-12,0,0))
 shell(pitch,'Armor',0,.7,[(-1.25,4.4,4.3,.7),(-.65,5.0,4.7,.8),(1.0,4.5,4.2,.7),(1.6,3.4,3.3,.65)],['Dark','Hull','Armor'])
+box(pitch,'Dark',0,1.55,1.05,2.15,.20,1.65,.18)
+box(pitch,'Mark',0,1.68,1.05,1.45,.06,.62,.06)
 for x in (-2.08,2.08):
     box(pitch,'Dark',x,0,.1,.38,1.38,2.7,.08)
     box(pitch,'Mark',x,0,1.0,.43,.35,.72,.05)
