@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 
 namespace AirCombat
 {
-    // C05a/b: opening tableau and existing scenic playback. Editor review only.
+    // C05a-c: opening tableau, scenic playback and staged aircraft departures. Editor review only.
     // Uses the existing art and never writes scene, prefab or gameplay state.
     [DisallowMultipleComponent]
     public sealed class M05CarrierOpeningReview : MonoBehaviour
@@ -26,6 +26,17 @@ namespace AirCombat
         private bool liftCaptured, shipCaptured, reviewing, paused, scenicCaptured;
         private float reviewAge;
         private const float OpeningHold = .6f;
+        private const float LiftDuration = 2.2f;
+        private const float DepartureHold = .2f;
+        private const float DepartureSpacing = 1.05f;
+        private const float DepartureDuration = 2.6f;
+        // Two visible departures are sufficient to establish this story beat.
+        // Front bays 04 and 05; the other four stay on the raised platform.
+        private static readonly int[] DepartureBays = { 3, 4 };
+        private static float LiftStart => OpeningHold + M05CarrierCoverPreview.OpeningSequenceDuration;
+        private static float FirstDeparture => LiftStart + LiftDuration + DepartureHold;
+        private static float SequenceDuration => FirstDeparture + DepartureSpacing + DepartureDuration;
+        private float aircraftSeat;
         private M05CarrierCoverPreview coverPreview;
         private Camera reviewCamera;
 
@@ -41,7 +52,7 @@ namespace AirCombat
                 throw new InvalidOperationException("M05C05a: missing saved M05 scene.");
             if (SceneManager.sceneCount != 1 || SceneManager.GetActiveScene().path != ScenePath)
                 EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            Debug.Log("M05C05b: Play, F5 opening sequence, F12 replay, Space pause, arrows scrub, F5 exit.");
+            Debug.Log("M05C05c: Play, F5 opening sequence, F12 replay, Space pause, arrows scrub, F5 exit.");
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -83,8 +94,8 @@ namespace AirCombat
                 reviewAge += (keys.rightArrowKey.isPressed ? 1f : -1f) * Time.unscaledDeltaTime;
             }
             else if (!paused) reviewAge += Time.unscaledDeltaTime;
-            reviewAge = Mathf.Clamp(reviewAge, 0f, OpeningHold + M05CarrierCoverPreview.OpeningSequenceDuration);
-            coverPreview.SampleOpeningSequence(reviewAge - OpeningHold);
+            reviewAge = Mathf.Clamp(reviewAge, 0f, SequenceDuration);
+            SampleSequence(reviewAge);
         }
 
         private void BeginReview()
@@ -95,7 +106,7 @@ namespace AirCombat
             {
                 BuildTableau();
                 reviewing = true;
-                Debug.Log("M05C05b: opening sequence ready; six render-only Harriers, lift down.", this);
+                Debug.Log("M05C05c: opening sequence ready; lift rise and two staged visual departures.", this);
             }
             catch (Exception ex)
             {
@@ -124,7 +135,7 @@ namespace AirCombat
             var filter = prefab.GetComponent<MeshFilter>();
             if (!filter || !filter.sharedMesh)
                 throw new InvalidOperationException("M05C05a: missing Harrier mesh.");
-            float seat = -filter.sharedMesh.bounds.min.y;
+            aircraftSeat = -filter.sharedMesh.bounds.min.y;
             var sockets = new Transform[aircraft.Length];
             for (int i = 0; i < sockets.Length; i++)
             {
@@ -145,7 +156,7 @@ namespace AirCombat
             {
                 aircraft[i] = Object.Instantiate(prefab, sockets[i], false);
                 aircraft[i].name = $"C05a / scenic Harrier {i + 1:00}";
-                aircraft[i].transform.SetLocalPositionAndRotation(Vector3.up * seat, Quaternion.identity);
+                aircraft[i].transform.SetLocalPositionAndRotation(Vector3.up * aircraftSeat, Quaternion.identity);
             }
             coverPreview.BeginOpeningSequence();
             scenicCaptured = true;
@@ -166,10 +177,37 @@ namespace AirCombat
 
         private void ResetTableau()
         {
-            if (liftCaptured && lift) lift.localPosition = lowerLift;
             reviewAge = 0f;
             paused = false;
-            if (scenicCaptured && coverPreview) coverPreview.SampleOpeningSequence(0f);
+            if (scenicCaptured && coverPreview) SampleSequence(0f);
+        }
+
+        // Fixed visual keyframes sampled from the same clock as the cover review.
+        // No flight controller, physics, collision or combat actor is involved.
+        // Keep the temporary models under their original sockets even in the air:
+        // scrubbing and teardown never require changing their hierarchy.
+        private void SampleSequence(float at)
+        {
+            coverPreview.SampleOpeningSequence(at - OpeningHold);
+            float raise = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LiftStart, LiftStart + LiftDuration, at));
+            lift.localPosition = Vector3.Lerp(lowerLift, previousLift, raise);
+            for (int i = 0; i < aircraft.Length; i++)
+                aircraft[i].transform.SetLocalPositionAndRotation(Vector3.up * aircraftSeat, Quaternion.identity);
+
+            for (int i = 0; i < DepartureBays.Length; i++)
+            {
+                var actor = aircraft[DepartureBays[i]].transform;
+                float age = at - FirstDeparture - i * DepartureSpacing;
+                if (age <= 0f) continue;
+                float rise = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(age / .85f));
+                float drift = Mathf.Clamp01((age - .45f) / (DepartureDuration - .45f));
+                // Decorative lift-off, followed by a forward slide in ship space.
+                // The accepted 180-degree shot orientation establishes screen direction.
+                Vector3 offset = Vector3.up * (32f * rise + 12f * drift)
+                    + Vector3.forward * (205f * drift * drift);
+                actor.SetLocalPositionAndRotation(Vector3.up * aircraftSeat + offset,
+                    Quaternion.Euler(-7f * Mathf.Sin(Mathf.PI * drift), 0f, 0f));
+            }
         }
 
         private void FrameShip(Transform ship, Camera source)
@@ -239,7 +277,7 @@ namespace AirCombat
         {
             if (!reviewing) return;
             GUI.Label(new Rect(Mathf.Max(12f, Screen.width - 660f), Screen.height - 36f, 648f, 24f),
-                $"C05b / {reviewAge:F1}s   ·   F5 Exit   ·   F12 Replay   ·   Space Pause   ·   Arrows Scrub");
+                $"C05c / {reviewAge:F1}/{SequenceDuration:F1}s   ·   F5 Exit   ·   F12 Replay   ·   Space Pause   ·   Arrows Scrub");
         }
 
         private void OnDisable() => EndReview();
