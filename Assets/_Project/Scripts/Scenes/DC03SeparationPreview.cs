@@ -119,16 +119,16 @@ namespace AirCombat
                 piece.localRotation = Quaternion.Euler(12f * spread, sign * 27f * spread, sign * 18f * spread);
                 piece.localScale = Vector3.one * Mathf.Max(.001f, 1f - retire);
             }
-            // Establish a readable row of three separate graphic accents before
-            // easing into the accepted final composition. Pure display poses.
+            // Establish the row along the exterior artwork, between its two
+            // halves, before easing into the accepted final display pose.
             float show = Ease((at - Reveal - .40f) / .45f);
-            float fan = Ease((at - Reveal - 1.10f) / .65f);
+            float fan = Ease((at - Reveal - 1.30f) / .65f);
             for (int i = 0; i < accents.Length; i++)
             {
                 var accent = accents[i];
                 float slot = i - 1;
                 accent.gameObject.SetActive(show > 0f);
-                var rowPose = new Vector3(slot * 6f, 1.5f, 5f);
+                var rowPose = new Vector3(0f, 0f, -2.5f + slot * 5.5f);
                 var finalPose = new Vector3(slot * 8f, 1.5f, i == 1 ? 12f : 7f);
                 accent.localPosition = Vector3.Lerp(rowPose, finalPose, fan);
                 accent.localRotation = Quaternion.Euler(0f, slot * 14f * fan, 0f);
