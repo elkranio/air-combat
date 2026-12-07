@@ -29,10 +29,10 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Amplitude: 0.82
-    - _WaveScale: 0.48
+    - _Amplitude: 1.6
+    - _WaveScale: 0.32
     - _Speed: 0.26
-    - _Contrast: 1.45
+    - _Contrast: 2.8
     m_Colors:
     - _BankBounds: {r: -2250, g: -1650, b: 0.00022222222, a: 0.0003030303}
     - _DeepColor: {r: 0.095, g: 0.28, b: 0.36, a: 1}

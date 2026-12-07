@@ -4,10 +4,10 @@ Shader "Air Combat/River Study 07 Lower Surface"
     {
         _DeepColor ("Deep water", Color) = (0.095,0.28,0.36,1)
         _ShallowColor ("Shallow water", Color) = (0.18,0.40,0.43,1)
-        _Amplitude ("Wave height", Range(0,1)) = 0.82
-        _WaveScale ("Wave frequency", Range(0.25,2)) = 0.48
+        _Amplitude ("Wave height", Range(0,2)) = 1.6
+        _WaveScale ("Wave frequency", Range(0.25,2)) = 0.32
         _Speed ("Wave animation", Range(0,3)) = 0.26
-        _Contrast ("Facet lighting", Range(0,3)) = 1.45
+        _Contrast ("Facet lighting", Range(0,3)) = 2.8
         _BankMap ("Baked depth / bank distance", 2D) = "black" {}
         _BankBounds ("World min XZ / inverse size", Vector) = (0,0,1,1)
     }
@@ -62,7 +62,7 @@ Shader "Air Combat/River Study 07 Lower Surface"
                 Light sun=GetMainLight(TransformWorldToShadowCoord(i.ws));
                 float delta=dot(n,sun.direction)-sun.direction.y;
                 // Darker, independently animated faceted layer beneath the top.
-                col*=clamp(1+delta*_Contrast,.66,1.42);
+                col*=clamp(1+delta*_Contrast,.56,1.58);
                 half shadow=lerp(sun.shadowAttenuation,1,GetMainLightShadowFade(i.ws));
                 return half4(col*lerp(.46,1,shadow),1);
             }

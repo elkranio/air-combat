@@ -30,7 +30,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Amplitude: 0.55
-    - _SurfaceOpacity: 0.58
+    - _SurfaceOpacity: 0.45
     - _FresnelStrength: 0.28
     - _WaveScale: 0.6
     - _Speed: 0.48

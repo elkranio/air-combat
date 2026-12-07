@@ -5,7 +5,7 @@ Shader "Air Combat/River Study 07 Upper Surface"
         _DeepColor ("Deep water", Color) = (0.26,0.49,0.60,1)
         _ShallowColor ("Shallow water", Color) = (0.34,0.57,0.62,1)
         _Amplitude ("Wave height", Range(0,1.3)) = 0.55
-        _SurfaceOpacity ("Surface opacity", Range(0.25,1)) = 0.58
+        _SurfaceOpacity ("Surface opacity", Range(0.25,1)) = 0.45
         _FresnelStrength ("Grazing opacity", Range(0,1)) = 0.28
         _WaveScale ("Wave frequency", Range(0.25,2)) = 0.60
         _Speed ("Wave animation", Range(0,3)) = 0.48
@@ -109,7 +109,7 @@ Shader "Air Combat/River Study 07 Upper Surface"
                 float3 viewDir=GetWorldSpaceNormalizeViewDir(i.ws);
                 float fresnel=pow(1-saturate(dot(n,viewDir)),1.5);
                 float alpha=saturate(_SurfaceOpacity+_FresnelStrength*fresnel);
-                float openWater=smoothstep(3.2,8.0,depth)*smoothstep(2.0,10.0,shore);
+                float openWater=smoothstep(7.5,13.0,depth)*smoothstep(6.0,18.0,shore);
                 alpha=lerp(1,alpha,openWater);
                 // Foam is an opaque contribution, with its own coverage. Use
                 // straight alpha output so it does not inherit water translucency.
