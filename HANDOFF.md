@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**M05C01 / install and visual review pending.** Add a scene-local A2 exterior to the existing M05 via Air Combat → Authoring → Carrier → M05 Install carrier exterior. F10 opens/closes the editor-only review camera; F11 cycles detail/game scale/full ship; F12 replays the decorative cover animation. No launch, combat, map expansion or Atlas lifecycle changes. See [M05C01](Docs/M05C01.md).
+
 **EXPERIMENTS01 / organized.** Standalone airfield studies are under `Assets/Experiments/`; keep future standalone visual studies there. DC11 Baseline/A/B/A2 comparison is already in `Assets/_Project/Scenes/Sandboxes/CarrierComparisonSandbox.unity`. No carrier rebake or M05 edits. See [visual experiments](Docs/EXPERIMENTS.md) and root `AGENTS.md`. Unity regression pending after relocation.
 
 **SCENES01 / organized.** Campaign scenes are in `Assets/_Project/Scenes/Missions`, sandbox scenes in `Assets/_Project/Scenes/Sandboxes`. Scene and meta bytes preserved; authoring paths, Build Settings and regression paths updated. ArtLab unchanged; standalone packages are grouped by EXPERIMENTS01. [Scene layout](Docs/SCENE_LAYOUT.md). Unity regression pending after migration.

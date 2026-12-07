@@ -11891,6 +11891,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 003863439b0342cb9907ff6fbec70471, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AirCombat.CombatCameraRig
+--- !u!20 &693223526 stripped
+Camera:
+  m_CorrespondingSourceObject: {fileID: 4603868502922278211, guid: 371922c97e367a140876da6ab486cf44, type: 3}
+  m_PrefabInstance: {fileID: 693223524}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &706066941
 GameObject:
   m_ObjectHideFlags: 0
@@ -25248,6 +25253,101 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1568901601}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &1572235680
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4117572258755736395, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2650
+      objectReference: {fileID: 0}
+    - target: {fileID: 4117572258755736395, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -16
+      objectReference: {fileID: 0}
+    - target: {fileID: 4117572258755736395, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: 4117572258755736395, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.79863554
+      objectReference: {fileID: 0}
+    - target: {fileID: 4117572258755736395, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4117572258755736395, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.601815
+      objectReference: {fileID: 0}
+    - target: {fileID: 4117572258755736395, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4117572258755736395, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4117572258755736395, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4117572258755736395, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8990477901817329311, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+      propertyPath: m_Name
+      value: M05 / Dominion carrier exterior (C01)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8990477901817329311, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2001637216}
+  m_SourcePrefab: {fileID: 100100000, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+--- !u!1 &1572235681 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8990477901817329311, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+  m_PrefabInstance: {fileID: 1572235680}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1572235682 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3366978403995337355, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+  m_PrefabInstance: {fileID: 1572235680}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1572235683 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8446498092027916739, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+  m_PrefabInstance: {fileID: 1572235680}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1572235684 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4136899644838173822, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+  m_PrefabInstance: {fileID: 1572235680}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1572235685 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5954254050334356202, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+  m_PrefabInstance: {fileID: 1572235680}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1572235686 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4619667366062281979, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+  m_PrefabInstance: {fileID: 1572235680}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1572235687 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1408814935370952292, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+  m_PrefabInstance: {fileID: 1572235680}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1575400899
 GameObject:
   m_ObjectHideFlags: 0
@@ -31568,6 +31668,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 722175420}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2001637216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1572235681}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd31ce7c11d1436ebcb81ec0d46e380e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.M05CarrierCoverPreview
+  covers:
+  - {fileID: 1572235687}
+  - {fileID: 1572235686}
+  - {fileID: 1572235685}
+  - {fileID: 1572235684}
+  - {fileID: 1572235683}
+  - {fileID: 1572235682}
+  gameplayCamera: {fileID: 693223526}
 --- !u!1 &2008497375
 GameObject:
   m_ObjectHideFlags: 0
@@ -33777,3 +33897,4 @@ SceneRoots:
   - {fileID: 1966903497}
   - {fileID: 380364274}
   - {fileID: 208102691}
+  - {fileID: 1572235680}

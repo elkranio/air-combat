@@ -8,7 +8,7 @@ namespace AirCombat
     // Clients may release only their own acquisition. No scene or prefab data.
     internal static class MissionPause
     {
-        internal enum Reason { TacticalMap, BoundaryFailure }
+        internal enum Reason { TacticalMap, BoundaryFailure, VisualReview }
 
         private static MonoBehaviour owner;
         private static Scene ownerScene;
@@ -20,6 +20,9 @@ namespace AirCombat
 
         internal static bool IsTacticalMapPausedFor(Scene scene) =>
             owner != null && ownerScene == scene && reason == Reason.TacticalMap;
+
+        internal static bool IsVisualReviewPausedFor(Scene scene) =>
+            owner != null && ownerScene == scene && reason == Reason.VisualReview;
 
         internal static bool IsOwnedBy(MonoBehaviour requester, Reason requestedReason) =>
             !object.ReferenceEquals(owner, null) && object.ReferenceEquals(owner, requester) && reason == requestedReason;

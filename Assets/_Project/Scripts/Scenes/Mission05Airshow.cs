@@ -323,7 +323,8 @@ namespace AirCombat
 
         private void LateUpdate()
         {
-            if (!bound || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            if (!bound || MissionPause.IsTacticalMapPausedFor(gameObject.scene) ||
+                MissionPause.IsVisualReviewPausedFor(gameObject.scene)) return;
             var keys = Keyboard.current;
             bool focused = Application.isFocused;
             // FlightSession.Update already handled R; do not launch or fire on
