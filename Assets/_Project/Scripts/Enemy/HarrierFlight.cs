@@ -8,6 +8,8 @@ namespace AirCombat
     {
         private enum Phase { Cruise, Pass, QuickTurn, Recover }
         private const float NormalTurn = 70f;
+        private const float CueTurnRate = 24f;
+        private const float CueTurnLimit = 6f;
         private const float QuickTurnRate = 175f;
         private const float ManeuverCooldown = 5f;
         private const float PassSeconds = .85f;
@@ -20,6 +22,8 @@ namespace AirCombat
         private Phase phase;
         private float age, cooldown, turnSide;
         private int maneuvers;
+        private bool cueHeadingCaptured;
+        private float cueInitialYaw;
 
         // Provisional game-space offset for the approach; not a projectile solver.
         private Vector3 ApproachPoint => reference.position + reference.forward * 28f;
@@ -56,9 +60,11 @@ namespace AirCombat
             age = cooldown = 0f;
             turnSide = 1f;
             maneuvers = 0;
+            cueHeadingCaptured = false;
+            cueInitialYaw = 0f;
         }
 
-        internal void Tick(float dt, bool holdHeading)
+        internal void Tick(float dt, bool holdHeading, float cueSteerDt = 0f)
         {
             if (dt <= 0f || !reference) return;
             // A movement reference only. Keep the same fixed-altitude flight as
@@ -70,13 +76,33 @@ namespace AirCombat
             age += dt;
             cooldown = Mathf.Max(0f, cooldown - dt);
 
-            // While the accepted world-space cue plays, keep a straight pass.
-            // Its direction must not sweep or snap after being shown.
+            // During the in-world cue, allow a small bounded arcade adjustment
+            // to the existing approach marker. No new intercept calculation.
+            // The final committed interval is supplied by the cue's own clock.
             if (holdHeading)
             {
-                motor.Tick(cruise, 0f, 60f, 100f, NormalTurn, 38f, 150f, dt);
+                float yaw = root.eulerAngles.y;
+                if (!cueHeadingCaptured)
+                {
+                    cueInitialYaw = yaw;
+                    cueHeadingCaptured = true;
+                }
+                float cueSteer = 0f;
+                Vector3 marker = ApproachPoint - root.position;
+                marker.y = 0f;
+                if (cueSteerDt > 0f && marker.sqrMagnitude > .01f)
+                {
+                    float desiredYaw = yaw + Vector3.SignedAngle(root.forward, marker, Vector3.up);
+                    float limitedYaw = cueInitialYaw + Mathf.Clamp(
+                        Mathf.DeltaAngle(cueInitialYaw, desiredYaw), -CueTurnLimit, CueTurnLimit);
+                    float maxStep = CueTurnRate * Mathf.Min(dt, cueSteerDt);
+                    float step = Mathf.Clamp(Mathf.DeltaAngle(yaw, limitedYaw), -maxStep, maxStep);
+                    cueSteer = Mathf.Clamp(step / (NormalTurn * dt), -1f, 1f);
+                }
+                motor.Tick(cruise, cueSteer, 60f, 100f, NormalTurn, 38f, 150f, dt);
                 return;
             }
+            cueHeadingCaptured = false;
 
             switch (phase)
             {

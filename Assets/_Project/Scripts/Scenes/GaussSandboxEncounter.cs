@@ -45,14 +45,16 @@ namespace AirCombat
             get
             {
                 if (!gauss) return "GAUSS UNAVAILABLE";
-                int alive = 0, charging = 0;
+                int alive = 0, charging = 0, enemyFired = 0, enemyHits = 0;
                 foreach (var unit in units)
                 {
+                    enemyFired += unit.Opponent.FiredCount;
+                    enemyHits += unit.Opponent.HitCount;
                     if (!unit.Health || !unit.Health.IsAlive) continue;
                     alive++;
                     if (unit.Opponent.IsCharging) charging++;
                 }
-                return $"P {gauss.HitCount}/{gauss.FiredCount} | Harriers {alive}/{units.Count} | CUE {charging}";
+                return $"P {gauss.HitCount}/{gauss.FiredCount} | E {enemyHits}/{enemyFired} | H {alive}/{units.Count} | CUE {charging}";
             }
         }
 
@@ -133,13 +135,14 @@ namespace AirCombat
             foreach (var unit in units)
             {
                 if (!unit.Health || !unit.Health.IsAlive) continue;
-                unit.Flight.Tick(Time.deltaTime, unit.Opponent.IsCharging);
+                unit.Flight.Tick(Time.deltaTime, unit.Opponent.IsCharging,
+                    unit.Opponent.CueSteeringDelta(duelAge, Time.deltaTime));
             }
             Physics.SyncTransforms();
             foreach (var unit in units)
             {
                 if (!unit.Health || !unit.Health.IsAlive) continue;
-                // Reuse the unchanged single-opponent arcade behavior.
+                // Each unit retains its own independent cue and arcade shot clock.
                 unit.Opponent.Tick(duelAge, null, unit.Flight.CanStartCue);
             }
         }

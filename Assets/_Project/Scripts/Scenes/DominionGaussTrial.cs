@@ -18,11 +18,21 @@ namespace AirCombat
         private readonly GaussWeapon weapon;
         private readonly Material trail;
         private readonly LineRenderer[] lines = new LineRenderer[SegmentCount];
-        private int style = 3, length = 2, duration = 1;
+        private int style = 3, length = 2, duration = 0;
         private float nextCue = FirstCue, cueStarted, cueDuration;
         private bool charging;
 
         public bool IsCharging => charging;
+        internal int FiredCount => weapon.FiredCount;
+        internal int HitCount => weapon.HitCount;
+
+        // The visual cue and the arcade shot share the same root orientation.
+        // Leave the final 100 ms of the cue committed, even on a long frame.
+        internal float CueSteeringDelta(float at, float dt)
+        {
+            if (!charging) return 0f;
+            return Mathf.Clamp(cueStarted + cueDuration - .1f - (at - dt), 0f, dt);
+        }
         public string Status => $"{(charging ? "CUE" : "WAIT")} {weapon.HitCount}/{weapon.FiredCount} E | {Names[style]} {Lengths[length]:F0}u {Durations[duration]:F2}s";
 
         public DominionGaussTrial(PlayerHitPoints target, GaussWeapon source)

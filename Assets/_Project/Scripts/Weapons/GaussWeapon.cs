@@ -44,7 +44,7 @@ namespace AirCombat
             opponentVisual = true;
             trailMaterial = opponentTrail;
             range = source.range;
-            visualTravelRate = source.visualTravelRate;
+            visualTravelRate = source.visualTravelRate * 2f; // VTOL04b arcade balance trial
             cooldown = source.cooldown;
             hitDamage = 4; // provisional arcade practice damage, not player balance
         }
