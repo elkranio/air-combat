@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**Bulwark / visual review.** New Trident decorative CIWS exterior for the planned M05 cinematic. Open Air Combat → Sandbox → Bulwark visual review; F6 close/game, F7 rotate, R reset. Rebuild Bulwark model updates its own meshes and prefab. No gameplay, intercept logic or mission placement. [Bulwark](Docs/BULWARK.md).
+
 **DC11b Naval Carrier Refined / VISUAL REVIEW (2026-12-07).** User selected A’s design direction. A2 adds the rotated six-cover bank at the stern, aft service block, detailed six-bay lift, port gallery and revised bridge. In Air Combat → Sandbox → DC11 Carrier Comparison, use 1/2/3/4 for Baseline/A/B/A2, V for views, C for lift close-up, F6 for lift and R for reset. The saved 74° ship yaw is preserved. Automated Unity Play Mode verified all four lifts and six accepted Harrier VTOLs on each. Keep DC01 as Baseline pending A2 approval. [DC11b and eight comparison sheets](Docs/DC01.md#dc11b--naval-carrier-refined-a2--visual-review) · [Original DC11 comparison](Docs/DC11_CARRIER_ART_DIRECTION.md).
 
 **ARCH01 / FINALIZED (2026-12-07).** Run `bash Tools/Unity/Regression/run.sh --build-player` from Git Bash. Clean master `c30c142` passed 20 Play Mode cases, editor authoring and render-profile checks. Windows Player built with 0 errors and 16 warnings. D02 (`7b89a74`) retires destroyed health registrations. P01 (`b58bbdd`) centralizes Atlas cruise handback. Keep the JDAM contact query and independent airfield profiles. Concurrent combat/ArtLab render ownership is deferred until additive gameplay is in scope. Full sorties, focused input, visual/audio review and running the built Player are manual coverage. [Final audit](Docs/ARCH01_CODE_QUALITY.md#final-verification) · [Regression runner](Tools/Unity/Regression/README.md)
