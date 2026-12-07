@@ -12,7 +12,7 @@ namespace AirCombat
         private const float Repeat = 4.5f;
         private const int SegmentCount = 12;
         private static readonly float[] Lengths = { 100f, 200f, 320f };
-        private static readonly float[] Durations = { .35f, .55f, .8f };
+        private static readonly float[] Durations = { .45f, .55f, .8f };
         private static readonly string[] Names = { "LINE", "DASH", "CHANNEL", "ZIP GROW", "ZIP" };
         private readonly PlayerHitPoints actor;
         private readonly GaussWeapon weapon;
