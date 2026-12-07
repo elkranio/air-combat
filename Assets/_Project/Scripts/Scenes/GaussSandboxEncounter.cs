@@ -3,14 +3,24 @@ using UnityEngine;
 
 namespace AirCombat
 {
-    // Passive arcade target trial. No enemy pilot, weapons or campaign changes.
+    // Passive arcade target trial with authored looping practice paths.
+    // No enemy pilot, weapons or campaign changes.
     [DisallowMultipleComponent]
+    [DefaultExecutionOrder(-70)]
     public sealed class GaussSandboxEncounter : MonoBehaviour, IFlightSessionEncounter
     {
         [SerializeField] private GameObject harrierVisual;
         [SerializeField] private GaussWeapon gauss;
         [SerializeField, Min(1)] private int practiceHp = 20;
         private readonly List<PlayerHitPoints> targets = new List<PlayerHitPoints>();
+        private readonly List<Transform> targetVisuals = new List<Transform>();
+        // Independent, repeating display paths in sandbox-local coordinates.
+        // Headings, axes and periods are art/gameplay test values, not AI settings.
+        private static readonly float[] StartYaw = { 180f, 100f, 260f, 35f, 315f };
+        private static readonly float[] LongAxis = { 145f, 180f, 165f, 195f, 155f };
+        private static readonly float[] SideAxis = { 85f, -105f, 95f, -125f, 110f };
+        private static readonly float[] Period = { 23f, 24f, 21f, 28f, 26f };
+        private float pathTime;
         private readonly List<Vector3> offsets = new List<Vector3>
         {
             new Vector3(0f, 0f, 120f), new Vector3(-65f, 0f, 185f),
@@ -66,10 +76,13 @@ namespace AirCombat
             Bounds bounds = mesh.sharedMesh.bounds;
             for (int i = 0; i < offsets.Count; i++)
             {
-                var target = Instantiate(harrierVisual, transform);
-                target.name = $"GAUSS / passive Harrier {i + 1:00}";
-                target.transform.SetPositionAndRotation(origin + orientation * offsets[i],
-                    orientation * Quaternion.Euler(0f, 180f, 0f));
+                // Keep collision and radar on the unbanked root, just as on the
+                // shared flight motor. Only the render-only child rolls.
+                var target = new GameObject($"GAUSS / moving Harrier {i + 1:00}");
+                target.transform.SetParent(transform, false);
+                var visual = Instantiate(harrierVisual, target.transform, false);
+                visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                targetVisuals.Add(visual.transform);
                 target.AddComponent<AircraftTeam>().SetSide(AircraftSide.Hostile);
                 var hp = target.AddComponent<PlayerHitPoints>();
                 hp.InstallHitbox();
@@ -83,7 +96,46 @@ namespace AirCombat
                 targets.Add(hp);
             }
             bound = true;
+            SamplePaths(0f, 0f, true);
             Physics.SyncTransforms();
+        }
+
+        private void Update()
+        {
+            if (!bound || Time.deltaTime <= 0f ||
+                MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            pathTime += Time.deltaTime;
+            SamplePaths(pathTime, Time.deltaTime, false);
+            // The shared projectile queries Physics after the visual transforms move.
+            Physics.SyncTransforms();
+        }
+
+        private void SamplePaths(float at, float dt, bool reset)
+        {
+            for (int i = 0; i < targets.Count; i++)
+            {
+                var target = targets[i];
+                if (!target || (!reset && !target.IsAlive)) continue;
+                Quaternion basis = orientation * Quaternion.Euler(0f, StartYaw[i], 0f);
+                Vector3 forward = basis * Vector3.forward;
+                Vector3 right = basis * Vector3.right;
+                float angle = Mathf.Repeat(at, Period[i]) * (2f * Mathf.PI / Period[i]);
+                float sin = Mathf.Sin(angle), cos = Mathf.Cos(angle);
+                Vector3 start = origin + orientation * offsets[i];
+                Vector3 position = start + forward * (LongAxis[i] * sin)
+                    + right * (SideAxis[i] * (1f - cos));
+                position.y = altitude;
+                Vector3 tangent = forward * (LongAxis[i] * cos) + right * (SideAxis[i] * sin);
+                Quaternion rotation = Quaternion.LookRotation(tangent, Vector3.up);
+                // The bank is cosmetic and follows the curvature of this preset path.
+                float previousRoll = Mathf.DeltaAngle(0f, targetVisuals[i].localEulerAngles.z);
+                float yawRate = dt > .0001f
+                    ? Vector3.SignedAngle(target.transform.forward, tangent, Vector3.up) / dt : 0f;
+                float desiredRoll = Mathf.Clamp(-yawRate * 1.25f, -38f, 38f);
+                float roll = reset ? 0f : Mathf.MoveTowards(previousRoll, desiredRoll, 100f * dt);
+                target.transform.SetPositionAndRotation(position, rotation);
+                targetVisuals[i].localRotation = Quaternion.Euler(0f, 0f, roll);
+            }
         }
 
         private void OnTargetDamaged(PlayerHitPoints hp, Vector3 point)
@@ -107,15 +159,14 @@ namespace AirCombat
                 flight.PrepareCruiseHandover();
             }
             down = 0;
+            pathTime = 0f;
             for (int i = 0; i < targets.Count; i++)
             {
                 var target = targets[i];
-                Vector3 p = origin + orientation * offsets[i];
-                p.y = altitude;
-                target.transform.SetPositionAndRotation(p, orientation * Quaternion.Euler(0f, 180f, 0f));
                 target.ResetHealth();
                 target.gameObject.SetActive(true);
             }
+            SamplePaths(0f, 0f, true);
             Physics.SyncTransforms();
         }
 
