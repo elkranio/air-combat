@@ -24,12 +24,16 @@ namespace AirCombat
         // positions only, chosen for a readable coast-wide establishing shot.
         private static readonly Vector3[] Sites =
         {
-            new Vector3(423f, 0f, -1920f),
-            new Vector3(333f, 0f, -960f),
-            new Vector3(412f, 0f, 0f),
-            new Vector3(366f, 0f, 960f),
-            new Vector3(386f, 0f, 1920f),
+            new Vector3(421f, 0f, -1920f),
+            new Vector3(344f, 0f, -1190f),
+            new Vector3(321f, 0f, -405f),
+            new Vector3(428f, 0f, 345f),
+            new Vector3(358f, 0f, 1160f),
+            new Vector3(369f, 0f, 1920f),
         };
+
+        // Small decorative orientation variations, not an aiming system.
+        private static readonly float[] DisplayYaw = { -7f, 5f, -3f, 8f, -5f, 2f };
 
         [MenuItem("Air Combat/Authoring/Bulwark/M05 Replace coastal visual set (C04a.2)")]
         private static void FromMenu()
@@ -55,13 +59,22 @@ namespace AirCombat
             if (existing)
             {
                 if (legacy) throw new InvalidOperationException("C04a.2: both coastal set versions exist; inspect before replacing.");
-                ValidateSet(existing);
-                Review(existing, true);
-                Debug.Log("C04a.2 already installed; saved placement preserved.", existing);
-                return;
+                if (existing.transform.childCount == 5)
+                {
+                    ValidateSet(existing, 5);
+                    // Migrate the first five-site C04a.2 pass in place.
+                    legacy = existing;
+                }
+                else
+                {
+                    ValidateSet(existing, Sites.Length);
+                    Review(existing, true);
+                    Debug.Log("C04a.2 six-site set already installed; saved placement preserved.", existing);
+                    return;
+                }
             }
-            // Refuse to delete a modified or unrelated hierarchy with a matching name.
-            if (legacy) ValidateLegacy(legacy);
+            // Refuse to delete an unexpected hierarchy with a matching name.
+            else if (legacy) ValidateLegacy(legacy);
             var mission = roots.SelectMany(r => r.GetComponentsInChildren<Mission05Airshow>(true)).Single();
             ValidateGround(mission);
             var prop = Require<GameObject>(PropPath);
@@ -89,11 +102,11 @@ namespace AirCombat
                     instance.transform.SetParent(site, false);
                     instance.name = $"Bulwark {i + 1:00}";
                     instance.transform.localPosition = new Vector3(0f, .20f, 0f);
-                    instance.transform.localRotation = Quaternion.identity;
+                    instance.transform.localRotation = Quaternion.Euler(0f, DisplayYaw[i], 0f);
                     PrefabUtility.RecordPrefabInstancePropertyModifications(instance);
                     PrefabUtility.RecordPrefabInstancePropertyModifications(instance.transform);
                 }
-                ValidateSet(set);
+                ValidateSet(set, Sites.Length);
                 Undo.RegisterCreatedObjectUndo(set, action);
                 if (legacy) Undo.DestroyObjectImmediate(legacy);
                 EditorSceneManager.MarkSceneDirty(scene);
@@ -108,7 +121,7 @@ namespace AirCombat
                 throw;
             }
             Review(set, true);
-            Debug.Log("C04a.2 saved: five independent render-only coastal sites. Review and commit the scene.", set);
+            Debug.Log("C04a.2 saved: six independent render-only coastal sites. Review and commit the scene.", set);
         }
 
         private static GameObject FindUnique(GameObject[] roots, string name)
@@ -128,10 +141,10 @@ namespace AirCombat
                 throw new InvalidOperationException("C04a.2: unexpected legacy hierarchy; inspect before deleting.");
         }
 
-        private static void ValidateSet(GameObject set)
+        private static void ValidateSet(GameObject set, int expectedCount)
         {
             ValidateRenderOnly(set);
-            if (set.transform.childCount != Sites.Length)
+            if (set.transform.childCount != expectedCount)
                 throw new InvalidOperationException("C04a.2: unexpected coastal site count.");
             foreach (Transform site in set.transform)
             {
@@ -199,7 +212,7 @@ namespace AirCombat
                 throw new InvalidOperationException("C04a.2: open the saved M05 first.");
             var set = FindUnique(SceneManager.GetActiveScene().GetRootGameObjects(), GroupName);
             if (!set) throw new InvalidOperationException("C04a.2: replace the coastal set first.");
-            ValidateSet(set);
+            ValidateSet(set, Sites.Length);
             Review(set, wide);
         }
 
