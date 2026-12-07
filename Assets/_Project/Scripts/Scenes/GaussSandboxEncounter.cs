@@ -143,8 +143,22 @@ namespace AirCombat
             {
                 if (!unit.Health || !unit.Health.IsAlive) continue;
                 // Each unit retains its own independent cue and arcade shot clock.
-                unit.Opponent.Tick(duelAge, null, unit.Flight.CanStartCue);
+                unit.Opponent.Tick(duelAge, null,
+                    unit.Flight.CanStartCue && IsCueActorVisible(unit.Health.transform));
             }
+        }
+
+        // A new warning must originate inside the actual game view, regardless
+        // of heading, aspect ratio or camera lead. Already visible warnings
+        // finish normally so moving across the edge does not cancel a shot.
+        private bool IsCueActorVisible(Transform actor)
+        {
+            if (!view || !actor) return false;
+            Vector3 p = view.WorldToViewportPoint(actor.position);
+            const float margin = .05f;
+            return p.z >= view.nearClipPlane && p.z <= view.farClipPlane &&
+                p.x >= margin && p.x <= 1f - margin &&
+                p.y >= margin && p.y <= 1f - margin;
         }
 
         private void ResetPlayerPose()

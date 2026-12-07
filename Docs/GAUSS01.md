@@ -61,3 +61,7 @@ The existing BallisticProjectile already sweeps each travel segment with Raycast
 ## VTOL04c — cue duration
 
 User reports improved opponent pressure in VTOL04b. Increase the default cue from .35 to .45 s; keep the existing final .10 s committed, total 6-degree correction cap, correction rate and other arcade balance values unchanged. The existing steering window therefore lasts up to .35 s. Local playtest pending.
+
+## VTOL04e — longer cue, visible starts
+
+User requested a further arcade difficulty reduction. Default ZIP GROW cue returns to .55 s. Shorten the maximum start distance from 260 to 180 game units; additionally require the Harrier center to be inside the actual sandbox camera viewport with a 5% inset before starting a new cue. This is a presentation/fairness gate, not a change to the flight behavior. Once a visible cue begins it completes normally, even if the actor later leaves the view. Preserve visual cue length, projectile lifetime/range, player weapon, opponent damage, flight and other prior tuning. Verify in the existing three-opponent GaussSandbox, especially wide and narrow screen axes and camera lead. Local Unity verification pending.

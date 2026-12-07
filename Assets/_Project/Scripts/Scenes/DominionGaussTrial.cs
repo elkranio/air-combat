@@ -18,7 +18,7 @@ namespace AirCombat
         private readonly GaussWeapon weapon;
         private readonly Material trail;
         private readonly LineRenderer[] lines = new LineRenderer[SegmentCount];
-        private int style = 3, length = 2, duration = 0;
+        private int style = 3, length = 2, duration = 1;
         private float nextCue = FirstCue, cueStarted, cueDuration;
         private bool charging;
 
