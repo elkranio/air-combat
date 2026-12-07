@@ -1,8 +1,9 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace AirCombat
 {
-    // VTOL02: one Harrier duel in the existing sandbox.
+    // VTOL04: three independent Harriers in the existing sandbox.
     // The accepted visual cue remains separate from the flight controller.
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-70)]
@@ -11,12 +12,24 @@ namespace AirCombat
         [SerializeField] private GameObject harrierVisual;
         [SerializeField] private GaussWeapon gauss;
         [SerializeField, Min(1)] private int practiceHp = 20;
-        private PlayerHitPoints target;
-        private HarrierFlight harrier;
-        private DominionGaussTrial opponent;
-        private const float StartSeparation = 420f;
+        private sealed class Unit
+        {
+            public PlayerHitPoints Health;
+            public HarrierFlight Flight;
+            public DominionGaussTrial Opponent;
+            public RadarAirContact Contact;
+            public Vector3 SpawnOffset;
+        }
+
+        // Same initial duel, with two distinct flank spawn positions.
+        private static readonly Vector3[] StartOffsets =
+        {
+            new Vector3(0f, 0f, 420f),
+            new Vector3(-85f, 0f, 470f),
+            new Vector3(85f, 0f, 470f)
+        };
+        private readonly List<Unit> units = new List<Unit>(StartOffsets.Length);
         private float duelAge;
-        private RadarAirContact contact;
         private JetAssembly player;
         private PlayerHitPoints playerHealth;
         private Camera view;
@@ -27,9 +40,21 @@ namespace AirCombat
         private float altitude;
         private bool bound;
 
-        public string DebugStatus => gauss
-            ? $"P {gauss.HitCount}/{gauss.FiredCount} | {(target && target.IsAlive ? harrier?.Status : "DOWN")} | {opponent?.Status}"
-            : "GAUSS UNAVAILABLE";
+        public string DebugStatus
+        {
+            get
+            {
+                if (!gauss) return "GAUSS UNAVAILABLE";
+                int alive = 0, charging = 0;
+                foreach (var unit in units)
+                {
+                    if (!unit.Health || !unit.Health.IsAlive) continue;
+                    alive++;
+                    if (unit.Opponent.IsCharging) charging++;
+                }
+                return $"P {gauss.HitCount}/{gauss.FiredCount} | Harriers {alive}/{units.Count} | CUE {charging}";
+            }
+        }
 
 #if UNITY_EDITOR
         public void Configure(GameObject visual, GaussWeapon weapon)
@@ -65,24 +90,33 @@ namespace AirCombat
             trigger.ConfigureDualSlots(null);
             ResetPlayerPose();
             Bounds bounds = mesh.sharedMesh.bounds;
-            var actor = new GameObject("VTOL02 / Harrier");
-            actor.transform.SetParent(transform, false);
-            var visual = Instantiate(harrierVisual, actor.transform, false);
-            visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-            actor.AddComponent<AircraftTeam>().SetSide(AircraftSide.Hostile);
-            target = actor.AddComponent<PlayerHitPoints>();
-            target.InstallHitbox();
-            target.ConfigureAircraftHealth(practiceHp);
-            var box = actor.GetComponent<BoxCollider>();
-            box.center = bounds.center;
-            box.size = bounds.size;
-            contact = actor.AddComponent<RadarAirContact>();
-            radar.Register(contact);
-            target.Damaged += OnTargetDamaged;
-            ResetTargetPose();
-            harrier = new HarrierFlight(actor.transform, visual.transform,
-                player.transform, flight.CruiseSpeed);
-            opponent = new DominionGaussTrial(target, gauss);
+            for (int i = 0; i < StartOffsets.Length; i++)
+            {
+                var actor = new GameObject($"VTOL04 / Harrier {i + 1:00}");
+                actor.transform.SetParent(transform, false);
+                var visual = Instantiate(harrierVisual, actor.transform, false);
+                visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                actor.AddComponent<AircraftTeam>().SetSide(AircraftSide.Hostile);
+                var hp = actor.AddComponent<PlayerHitPoints>();
+                hp.InstallHitbox();
+                hp.ConfigureAircraftHealth(practiceHp);
+                var box = actor.GetComponent<BoxCollider>();
+                box.center = bounds.center;
+                box.size = bounds.size;
+                var unit = new Unit
+                {
+                    Health = hp,
+                    SpawnOffset = StartOffsets[i],
+                    Contact = actor.AddComponent<RadarAirContact>()
+                };
+                ResetTargetPose(unit);
+                unit.Flight = new HarrierFlight(actor.transform, visual.transform,
+                    player.transform, flight.CruiseSpeed);
+                unit.Opponent = new DominionGaussTrial(hp, gauss);
+                units.Add(unit);
+                radar.Register(unit.Contact);
+                hp.Damaged += OnTargetDamaged;
+            }
             bound = true;
             Physics.SyncTransforms();
         }
@@ -90,16 +124,24 @@ namespace AirCombat
         private void Update()
         {
             if (!bound || Time.deltaTime <= 0f || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
-            if (!target || !target.IsAlive || !playerHealth.IsAlive)
+            if (!playerHealth.IsAlive)
             {
-                opponent.CancelCue();
+                foreach (var unit in units) unit.Opponent.CancelCue();
                 return;
             }
             duelAge += Time.deltaTime;
-            harrier.Tick(Time.deltaTime, opponent.IsCharging);
+            foreach (var unit in units)
+            {
+                if (!unit.Health || !unit.Health.IsAlive) continue;
+                unit.Flight.Tick(Time.deltaTime, unit.Opponent.IsCharging);
+            }
             Physics.SyncTransforms();
-            // Lock in the accepted ZIP GROW comparison values for the duel.
-            opponent.Tick(duelAge, null, harrier.CanStartCue);
+            foreach (var unit in units)
+            {
+                if (!unit.Health || !unit.Health.IsAlive) continue;
+                // Reuse the unchanged single-opponent arcade behavior.
+                unit.Opponent.Tick(duelAge, null, unit.Flight.CanStartCue);
+            }
         }
 
         private void ResetPlayerPose()
@@ -109,19 +151,22 @@ namespace AirCombat
             view.GetComponent<ArcadeCameraFollow>()?.SnapToAircraft();
         }
 
-        private void ResetTargetPose()
+        private void ResetTargetPose(Unit unit)
         {
-            Vector3 p = origin + orientation * new Vector3(0f, 0f, StartSeparation);
+            Vector3 p = origin + orientation * unit.SpawnOffset;
             p.y = altitude;
-            target.transform.SetPositionAndRotation(p, orientation * Quaternion.Euler(0f, 180f, 0f));
+            unit.Health.transform.SetPositionAndRotation(p, orientation * Quaternion.Euler(0f, 180f, 0f));
         }
 
         private void OnTargetDamaged(PlayerHitPoints hp, Vector3 point)
         {
-            if (!hp.IsAlive)
+            if (hp.IsAlive) return;
+            foreach (var unit in units)
             {
-                opponent?.CancelCue();
+                if (unit.Health != hp) continue;
+                unit.Opponent.CancelCue();
                 hp.gameObject.SetActive(false);
+                break;
             }
         }
 
@@ -139,23 +184,27 @@ namespace AirCombat
                 if (flight.Visual) flight.Visual.localRotation = visualRest;
                 flight.PrepareCruiseHandover();
             }
-            target.ResetHealth();
-            ResetTargetPose();
-            target.gameObject.SetActive(true);
-            harrier.Reset();
             duelAge = 0f;
-            opponent.Reset();
+            foreach (var unit in units)
+            {
+                unit.Health.ResetHealth();
+                ResetTargetPose(unit);
+                unit.Health.gameObject.SetActive(true);
+                unit.Flight.Reset();
+                unit.Opponent.Reset();
+            }
             Physics.SyncTransforms();
         }
 
         public void SetAltitude(float value)
         {
             altitude = value;
-            if (target)
+            foreach (var unit in units)
             {
-                var p = target.transform.position;
+                if (!unit.Health) continue;
+                var p = unit.Health.transform.position;
                 p.y = value;
-                target.transform.position = p;
+                unit.Health.transform.position = p;
             }
             Physics.SyncTransforms();
         }
@@ -185,9 +234,13 @@ namespace AirCombat
 
         private void OnDestroy()
         {
-            opponent?.Dispose();
-            if (target) target.Damaged -= OnTargetDamaged;
-            if (radar && contact) radar.Unregister(contact);
+            foreach (var unit in units)
+            {
+                unit.Opponent?.Dispose();
+                if (unit.Health) unit.Health.Damaged -= OnTargetDamaged;
+                if (radar && unit.Contact) radar.Unregister(unit.Contact);
+            }
+            units.Clear();
         }
     }
 }
