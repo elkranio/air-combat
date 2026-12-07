@@ -31,7 +31,8 @@ namespace AirCombat
         private const float CycleEnd = DiveBeat + DiveSeconds;
         private MoraySandboxTuning tuning;
         private Transform visual, left, right;
-        private MorayRoundPreview round;
+        private Transform loadedRound;
+        private MoraySandboxEncounter encounter;
         private BoxCollider hitbox;
         private Vector3 home, start;
         private int index, hp;
@@ -51,13 +52,13 @@ namespace AirCombat
         internal string Status => !Alive ? "DOWN" : state == State.Hidden ?
             $"{(hunting ? "HUNT" : "PATROL")} {readyIn:F1}" : state.ToString().ToUpperInvariant();
 
-        internal void Initialize(GameObject prefab, MoraySandboxTuning settings, Vector3 center, Vector3 position, int slot)
+        internal void Initialize(GameObject prefab, MoraySandboxTuning settings, Vector3 center, Vector3 position, int slot, MoraySandboxEncounter owner)
         {
-            tuning = settings; index = slot; home = center; start = position;
+            tuning = settings; index = slot; home = center; start = position; encounter = owner;
             visual = Instantiate(prefab, transform, false).transform;
             visual.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             left = visual.Find("CoverLeft"); right = visual.Find("CoverRight");
-            round = new MorayRoundPreview(visual.Find("MorayRound"));
+            loadedRound = visual.Find("MorayRound");
             hitbox = gameObject.AddComponent<BoxCollider>();
             hitbox.center = new Vector3(0f, 1.5f, 0f);
             hitbox.size = new Vector3(8.2f, 3f, 20f);
@@ -70,7 +71,7 @@ namespace AirCombat
             readyIn = 1.5f + 2f * index; patrolAngle = 120f * index;
             state = State.Hidden; hunting = false;
             transform.SetPositionAndRotation(ClampToArea(start), Quaternion.Euler(0f, patrolAngle, 0f));
-            Covers(0f); round.Reset(); SetDepth(Depth); hitbox.enabled = false;
+            Covers(0f); loadedRound.gameObject.SetActive(true); SetDepth(Depth); hitbox.enabled = false;
         }
 
         private Vector3 ClampToArea(Vector3 point)
@@ -106,7 +107,7 @@ namespace AirCombat
             if (hunting && readyIn <= 0f && delta.sqrMagnitude <= range * range &&
                 delta.sqrMagnitude >= minSurface * minSurface && room)
             {
-                // Commit to the existing presentation cycle. No live homing or damage in SUB09.
+                // Commit to the existing surface and launch cycle.
                 state = State.Rising; age = 0f;
                 if (delta.sqrMagnitude > .01f) transform.rotation = Quaternion.LookRotation(delta.normalized, Vector3.up);
                 visual.gameObject.SetActive(true); return;
@@ -148,12 +149,18 @@ namespace AirCombat
             {
                 state = State.Exposed; hitbox.enabled = true; SetDepth(0f);
             }
-            if (before < SurfaceBeat + LaunchBeat && age >= SurfaceBeat + LaunchBeat) launches++;
+            if (before < SurfaceBeat + LaunchBeat && age >= SurfaceBeat + LaunchBeat)
+            {
+                // The in-shaft model remains on the boat. The fired visual is
+                // owned by the encounter, so sinking or destroying the boat
+                // cannot cancel an already launched round.
+                encounter.Fire(this, loadedRound);
+                loadedRound.gameObject.SetActive(false);
+                launches++;
+            }
             float opening = coverAge < OpenSeconds ? Mathf.SmoothStep(0f, 1f, coverAge / OpenSeconds) :
                 coverAge < CloseBeat ? 1f : 1f - Mathf.SmoothStep(0f, 1f, (coverAge - CloseBeat) / (EndBeat - CloseBeat));
             Covers(opening);
-            // Same accepted SUB07 animation, no projectile physics or target queries.
-            if (coverAge >= LaunchBeat && before < SurfaceBeat + EndBeat) round.Sample(coverAge - LaunchBeat);
             if (age >= DiveBeat)
             {
                 if (state != State.Diving)
@@ -164,7 +171,7 @@ namespace AirCombat
             if (age >= CycleEnd)
             {
                 state = State.Hidden; age = 0f;
-                Covers(0f); round.Reset(); SetDepth(Depth);
+                Covers(0f); loadedRound.gameObject.SetActive(true); SetDepth(Depth);
             }
         }
 
@@ -193,6 +200,5 @@ namespace AirCombat
             return true;
         }
 
-        private void OnDestroy() => round?.Dispose();
     }
 }

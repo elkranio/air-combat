@@ -80,7 +80,7 @@ namespace AirCombat
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new InvalidOperationException("SUB09: scene save failed.");
             Selection.activeGameObject = root;
-            Debug.Log("SUB09: saved MorayFlightSandbox. Play / RMB BOMB / R retry. Enemy launches are visual-only.");
+            Debug.Log("SUB09: saved MorayFlightSandbox. Play / RMB BOMB / R retry. Moray rounds use independent combat tuning.");
         }
 
         private static T Require<T>(string path) where T : Object
