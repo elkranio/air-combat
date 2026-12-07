@@ -101,3 +101,7 @@ Return to three independent Harriers in GaussSandbox. Keep the center spawn (0, 
 ## VTOL06c — camera-relative cue distance
 
 Remove the Harrier viewport visibility gate. The sandbox computes the horizontal center-row camera width on the player's flight plane and supplies 65% of that width as the maximum planar player-to-Harrier distance for starting a cue, regardless of screen direction or camera framing. Replace the former fixed 180-unit maximum; keep the existing 75-unit minimum, phase and alignment conditions, three-Harrier spawn, flight, .55 s cue and .25 s committed interval. An invalid camera-plane intersection prevents new cues; existing cues still finish. No shared camera, projectile, scene or prefab changes. Verify off-screen starts above/below the player, other headings, aspect ratios and altitude changes in GaussSandbox. Local Unity compilation and Play Mode verification pending.
+
+## VTOL06d — close-range cue gate
+
+Reduce the minimum cue-start distance from 75 to 35 scene units (about 3.2 player gameplay hitbox lengths). Match the Cruise-to-Pass entry threshold (formerly 45) and the lower bound of the existing approach marker (formerly 75) to the same constant so the requested interval is not excluded by the flight phase. Preserve the independent 75-unit Rejoin exit condition, maximum camera-relative distance, cue timing, three-Harrier setup and other tuning. Local Unity compilation and Play Mode verification pending.

@@ -8,6 +8,7 @@ namespace AirCombat
     {
         private enum Phase { Cruise, Pass, Rejoin, QuickTurn, Recover }
         private const float NormalTurn = 70f;
+        private const float MinCueDistance = 35f;
         private const float CueTurnRate = 18f;
         private const float CueTurnLimit = 4.5f;
         private const float QuickTurnRate = 175f;
@@ -34,7 +35,7 @@ namespace AirCombat
         {
             if (!reference || phase != Phase.Cruise) return false;
             Vector3 delta = reference.position - root.position; delta.y = 0f;
-            if (maxDistance < 75f || delta.sqrMagnitude < 75f * 75f ||
+            if (maxDistance < MinCueDistance || delta.sqrMagnitude < MinCueDistance * MinCueDistance ||
                 delta.sqrMagnitude > maxDistance * maxDistance) return false;
             Vector3 marker = ApproachPoint - root.position; marker.y = 0f;
             return marker.sqrMagnitude > .01f && Vector3.Angle(root.forward, marker) <= 8f;
@@ -107,7 +108,7 @@ namespace AirCombat
             switch (phase)
             {
                 case Phase.Cruise:
-                    if (distance < 45f) Enter(Phase.Pass);
+                    if (distance < MinCueDistance) Enter(Phase.Pass);
                     else if (cooldown <= 0f && Mathf.Abs(angle) >= 100f)
                     {
                         BeginQuickTurn(angle);
@@ -135,7 +136,7 @@ namespace AirCombat
             float speed = phase == Phase.QuickTurn ? cruise * .58f :
                 phase == Phase.Pass ? cruise * PassSpeedScale : cruise;
             float steerAngle = angle;
-            if (phase == Phase.Cruise && distance >= 75f && distance <= 300f)
+            if (phase == Phase.Cruise && distance >= MinCueDistance && distance <= 300f)
             {
                 Vector3 marker = ApproachPoint - root.position; marker.y = 0f;
                 if (marker.sqrMagnitude > .01f)
