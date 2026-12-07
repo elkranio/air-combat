@@ -9,8 +9,17 @@ Standalone Trident stylized CIWS art prototype for the M05 cinematic. Working na
 
 BULWARK01 was imported and reviewed in Unity by the user.
 
-## BULWARK02 — clean exterior refinement / REVIEW
+## BULWARK02 — clean exterior refinement / ACCEPTED (Good Enough)
 
 The original footprint and five mesh names, parenting and pivots are unchanged. The foundation has a deeper-looking armored skirt, dark separation band, service panels and clearer markings. The upper shell has an integrated rear volume, taller pale sensor housing and contrasting face. Decorative roof accents strengthen the silhouette. 3,684 triangles, same Sentinel palette. Rebuild the existing prefab using **Rebuild Bulwark model**; open the saved review scene without regenerating it.
 
-Next visual task after approval: damaged/suppressed exterior variant with smoke and fire presentation. BULWARK02 requires local Unity import and visual acceptance. No M05 edits.
+BULWARK02 accepted by the user after local Unity visual review. Further art polish deferred. No M05 edits.
+
+## BULWARK03 — suppressed exterior / REVIEW
+
+Independent `Prefabs/Environment/BulwarkDamaged.prefab` generated from the accepted clean prefab meshes. Localized scorch materials, deformed exterior, slumped and twisted decorative groups, settled scrap and two looping cosmetic fire/smoke foci. No hitboxes, targeting, projectiles, damage or mission behavior. Clean meshes and Sentinel materials are not modified.
+
+- **Air Combat > Sandbox > Bulwark damaged review** creates a separate `BulwarkDamageSandbox.unity` only if absent; otherwise opens it. The original clean review scene is untouched.
+- F6 game/close scale, F7 rotate both, F8 isolate wreck, V toggle fire/smoke, R reset.
+- **Rebuild Bulwark damaged model** refreshes only damaged assets in `Art/Environment/Trident/BulwarkDamaged` and the damaged prefab. The accepted clean prefab must already exist.
+- Local Unity compile, prefab import, particle presentation, and visual acceptance pending. Commit baked assets and comparison scene after review.
