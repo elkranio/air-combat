@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &4916906246119908003
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 746274204683172137, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 746274204683172137, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 746274204683172137, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 746274204683172137, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 746274204683172137, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 746274204683172137, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 746274204683172137, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 746274204683172137, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 746274204683172137, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 746274204683172137, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6559498591076352793, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+      propertyPath: m_Name
+      value: DC07_B_Harrier_Fighter
+      objectReference: {fileID: 0}
+    - target: {fileID: 7020820989144088136, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 46144a2f9dd0e1c4eb8edf23f906b646, type: 2}
+    - target: {fileID: 7020820989144088136, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 46144a2f9dd0e1c4eb8edf23f906b646, type: 2}
+    - target: {fileID: 7020820989144088136, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f26927b32a651804db8365a294a6d940, type: 2}
+    - target: {fileID: 7020820989144088136, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+      propertyPath: 'm_Materials.Array.data[5]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 919d572812d02d543a3716d315c52a73, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
