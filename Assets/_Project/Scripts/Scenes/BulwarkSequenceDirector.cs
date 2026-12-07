@@ -22,6 +22,20 @@ namespace AirCombat
         private float time, viewTurn;
         private bool paused, wide, initialized;
         private BulwarkSequenceEffects effects;
+        private bool missionReview;
+        private Quaternion missionViewRotation;
+        private float missionViewSize, playbackRate = 1f;
+
+        // The coastal review changes only the presentation clock and camera.
+        public void ConfigureMissionFraming(Quaternion rotation, float size, float rate)
+        {
+            missionReview = true;
+            missionViewRotation = rotation;
+            missionViewSize = Mathf.Max(1f, size);
+            playbackRate = Mathf.Max(.01f, rate);
+            transform.rotation = Quaternion.LookRotation(
+                Vector3.ProjectOnPlane(rotation * Vector3.right, Vector3.up).normalized, Vector3.up);
+        }
 
         public void Configure(DC03SeparationPreview first, BulwarkScenicPreview second,
             Transform intact, Transform wreck, Transform graphicStage,
@@ -78,18 +92,18 @@ namespace AirCombat
             bool replay = false;
             if (Application.isFocused && keys != null)
             {
-                if (keys.f6Key.wasPressedThisFrame) wide = !wide;
-                if (keys.f7Key.wasPressedThisFrame) viewTurn = Mathf.Repeat(viewTurn + 45f, 360f);
-                if (keys.rKey.wasPressedThisFrame || keys.f12Key.wasPressedThisFrame)
+                if (!missionReview && keys.f6Key.wasPressedThisFrame) wide = !wide;
+                if (!missionReview && keys.f7Key.wasPressedThisFrame) viewTurn = Mathf.Repeat(viewTurn + 45f, 360f);
+                if ((!missionReview && keys.rKey.wasPressedThisFrame) || keys.f12Key.wasPressedThisFrame)
                 { time = 0f; paused = false; replay = true; }
                 if (keys.spaceKey.wasPressedThisFrame) paused = !paused;
                 if (keys.leftArrowKey.isPressed || keys.rightArrowKey.isPressed)
                 {
                     paused = true;
-                    time += (keys.rightArrowKey.isPressed ? 1f : -1f) * Time.unscaledDeltaTime;
+                    time += (keys.rightArrowKey.isPressed ? 1f : -1f) * Time.unscaledDeltaTime * playbackRate;
                 }
             }
-            if (!paused && !replay) time += Time.unscaledDeltaTime;
+            if (!paused && !replay) time += Time.unscaledDeltaTime * playbackRate;
             time = Mathf.Clamp(time, 0f, Duration);
             Sample(time);
         }
@@ -145,12 +159,24 @@ namespace AirCombat
             Camera view = reveal.ReviewCamera;
             // Same projection as the mission rig. The scene's quarter turn
             // places the course across its fixed camera axes.
-            Quaternion rotation = Quaternion.Euler(MissionPitch, viewTurn, 0f);
+            Quaternion rotation = missionReview ? missionViewRotation : Quaternion.Euler(MissionPitch, viewTurn, 0f);
+            float size = wide ? 108f : MissionOrtho;
             Vector3 center = transform.TransformPoint(new Vector3(-6f, 12f, 115f));
+            if (missionReview)
+            {
+                // Fit the existing shot to the screen without scaling the art.
+                // Limit the adjustment to keep the view near the gameplay scale.
+                float aspect = Mathf.Max(.2f, view.aspect);
+                float revealWidth = ExteriorPose(RevealAt).z / .70f;
+                size = Mathf.Clamp(revealWidth / (2f * aspect), missionViewSize * .9f, missionViewSize * 1.1f);
+                center = transform.TransformPoint(new Vector3(-6f, 12f, 0f)) +
+                    rotation * Vector3.right * (.35f * 2f * size * aspect);
+            }
             center += rotation * new Vector3(Impulse(release, .45f) + Impulse(impact, 1.45f),
                 Impulse(release - .018f, .38f) - Impulse(impact - .014f, .8f), 0f);
             view.transform.SetPositionAndRotation(center - rotation * Vector3.forward * 300f, rotation);
-            view.orthographicSize = wide ? 108f : MissionOrtho;
+            view.orthographicSize = size;
+            if (missionReview) view.enabled = true;
         }
 
         private static float Impulse(float age, float amplitude) =>
@@ -160,7 +186,9 @@ namespace AirCombat
         {
             if (!initialized) return;
             GUI.Label(new Rect(14f, Screen.height - 30f, 640f, 24f),
-                $"Space  Pause   ·   ←/→  Scrub   ·   R / F12  Replay   ·   F6  Scale   ·   F7  View   ·   {time:F2}s");
+                missionReview
+                    ? $"M05  F4  Exit   ·   Space  Pause   ·   ←/→  Scrub   ·   F12  Replay   ·   {time / playbackRate:F2}s"
+                    : $"Space  Pause   ·   ←/→  Scrub   ·   R / F12  Replay   ·   F6  Scale   ·   F7  View   ·   {time:F2}s");
         }
 
         private void OnEnable()

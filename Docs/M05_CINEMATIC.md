@@ -89,6 +89,12 @@ Verified with the installed `unity-pipeline` skill and Unity CLI on Unity 6000.6
 
 Remaining for user review are the spacing of the beats at normal speed and the contrast of the smaller actors and smoke in the gameplay frame. The shot has no dedicated audio pass. The sandbox is saved and ready for visual review.
 
+## C04c.4 M05 coastal framing review (provisional)
+
+The user considers the latest sandbox a usable interim baseline, not final visual acceptance. Reuse its 7.3 s fixed storyboard and sampled effects in the real M05 environment. Open the saved mission with `AirCombat.M05CoastalStoryboardReview.OpenMission()`, enter Play and press F4. The editor-only review acquires `MissionPause.Reason.VisualReview`, creates a separate camera and a temporary visual stage at the fourth existing coastal site, and hides only the original decorative model. The same presentation clock runs at 1.5x (about 4.9 s total); the sandbox remains at 1x. The shot uses the gameplay camera orientation and near-gameplay scale (up to 10% adjustment for the viewport), with the prop pivot at 15% width and the reveal approximately at 85% depending on aspect. The existing storyboard poses and visual effects are not recalculated. F12 replays; Space pauses; arrows scrub; F4 exits, removes the temporary stage/camera, restores the original art and releases pause ownership. R exits the review. The mission scene and prefabs are not rewritten.
+
+Local verification pending: check F4 entry/exit, framing, replay and reverse scrub, and confirm ordinary flight, Tab and F10 still work after exit. The saved sandbox checks remain historical evidence. This review is not the final Atlas cinematic trigger; C04d remains deferred until the single shot is accepted.
+
 ## Cleanup and deferred audit
 
 The one-time SCENES01 and EXPERIMENTS01 migrations are archived outside Assets; the regression and active authoring tools remain. The C03 preview owns transient visual objects and cloned meshes; clean them up if the component is removed, and hide its visual group while disabled. No saved scenes, production assets or GUIDs are removed by this cleanup. All current review scenes are still useful for later polish. Before a destructive asset cleanup, run Air Combat > Tools > Audit scene reachability (CLEAN-03C) and review `Temp/AirCombat-scene-reachability.txt` against dynamic loads and authoring sources. Unreferenced by a scene is not proof of safe deletion.
