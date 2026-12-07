@@ -17,8 +17,10 @@ namespace AirCombat
         private bool showStrokes = true;
         private const float StrokeCueStart = 1.3f, StrokeCueEnd = 3.75f;
         private const float StrokeBeat = .105f, StrokeLife = .58f;
-        private static readonly float[] StoryBursts = { .38f, .73f, 1.18f, 1.56f, 1.93f, 2.19f };
-        private readonly LineRenderer[] strokes = new LineRenderer[16];
+        private const float StoryBeat = .047f, StoryLife = 1.28f;
+        private static readonly Vector2[] StoryBursts = { new Vector2(.04f, .92f), new Vector2(1.20f, 2.10f),
+            new Vector2(2.25f, 3.22f), new Vector2(3.38f, 3.97f) };
+        private LineRenderer[] strokes = System.Array.Empty<LineRenderer>();
         private Vector3 strokeAnchor;
         private Quaternion restTurret, restPitch;
         private LineRenderer glow, core;
@@ -44,32 +46,33 @@ namespace AirCombat
 
         // The combined storyboard has its own camera and a denser decorative
         // stroke pattern. The standalone review retains its original poses/cadence.
-        public void SampleStoryboard(float at)
+        public void SampleStoryboard(float sinceReveal)
         {
             if (!externalClock || !initialized) return;
-            StoryAngles(at, out float yaw, out float lift);
+            StoryAngles(sinceReveal, out float yaw, out float lift);
             float flashAge = float.PositiveInfinity;
+            var bank = Matrix4x4.TRS(model.localPosition, model.localRotation, model.localScale);
             int count = 0;
-            for (int burst = 0; burst < StoryBursts.Length; burst++)
-            for (int beat = 0; beat < 4 + burst % 2; beat++)
+            foreach (var burst in StoryBursts)
+            for (int beat = 0; beat * StoryBeat < burst.y - burst.x; beat++)
             {
-                float cue = StoryBursts[burst] + beat * .036f;
-                float age = at - cue;
-                if (age < 0f || age >= .34f) continue;
+                float cue = burst.x + beat * StoryBeat;
+                float age = sinceReveal - cue;
+                if (age < 0f || age >= StoryLife) continue;
                 flashAge = Mathf.Min(flashAge, age);
                 var line = strokes[count++];
                 StoryAngles(cue, out float cueYaw, out float cueLift);
-                var pose = StrokePose(cueYaw, cueLift);
-                float width = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.21f, .34f, age));
-                float front = 2.6f + age * (128f + (beat % 3) * 21f);
-                float back = Mathf.Max(0f, front - (3.4f + (beat % 3) * 2.3f));
-                var lane = new Vector3((beat % 3 - 1) * (.7f + 2.7f * age), (beat % 2) * 2.4f * age, 0f);
+                var pose = bank * StrokePose(cueYaw, cueLift);
+                float width = 1f - Ease(Mathf.InverseLerp(.91f, StoryLife, age));
+                float front = 2.6f + age * (145f + beat % 3 * 5f);
+                float back = Mathf.Max(0f, front - (4.8f + beat % 4 * 1.35f));
+                var lane = new Vector3((beat % 5 - 2) * (.35f + .62f * age), (beat % 2) * 1.2f * age, 0f);
                 line.enabled = true;
                 line.SetPosition(0, pose.MultiplyPoint3x4(strokeAnchor + lane + Vector3.forward * back));
                 line.SetPosition(1, pose.MultiplyPoint3x4(strokeAnchor + lane + Vector3.forward * front));
-                line.startWidth = .16f * width;
-                line.endWidth = (beat % 3 == 0 ? .74f : .45f) * width;
-                line.sharedMaterial = beat % 3 == 0 ? glowPaint : corePaint;
+                line.startWidth = .24f * width;
+                line.endWidth = (beat % 4 == 0 ? .80f : .54f) * width;
+                line.sharedMaterial = beat % 4 == 0 ? glowPaint : corePaint;
             }
             for (int i = count; i < strokes.Length; i++) strokes[i].enabled = false;
             float spark = 1f - Mathf.Clamp01(flashAge / .030f);
@@ -87,11 +90,11 @@ namespace AirCombat
 
         private static void StoryAngles(float at, out float yaw, out float lift)
         {
-            float cock = Ease((at - .19f) / .16f);
-            float second = Ease((at - 1.05f) / .12f);
-            float brace = Ease((at - 1.74f) / .19f);
-            yaw = -21f * (1f - cock) + 10f * second - 15f * brace;
-            lift = 4f - 18f * cock + 7f * second + 3f * brace;
+            float engage = Ease((at + .28f) / .27f);
+            float sweep = Mathf.Sin(at * 2.10f + .15f);
+            float flutter = Mathf.Sin(at * 4.7f);
+            yaw = Mathf.Lerp(-7f, -1.5f + 3.1f * sweep + .65f * flutter, engage);
+            lift = Mathf.Lerp(-4f, -6.4f + 1.65f * flutter, engage);
         }
 
         private void Start()
@@ -114,8 +117,12 @@ namespace AirCombat
             glow = Stroke("Scenic flash / amber", glowPaint, anchor, 3f, 1.15f);
             core = Stroke("Scenic flash / core", corePaint, anchor, 2.2f, .42f);
             strokeAnchor = anchor;
+            // Sequence strokes live beside the prop so an already visible dash
+            // can fade naturally when the art swaps to the wreck.
+            strokes = new LineRenderer[externalClock ? Mathf.CeilToInt(StoryLife / StoryBeat) + StoryBursts.Length : 16];
             for (int i = 0; i < strokes.Length; i++)
-                strokes[i] = Stroke("Scenic light dash " + i, corePaint, Vector3.zero, 1f, .35f, model);
+                strokes[i] = Stroke("Scenic light dash " + i, corePaint, Vector3.zero, 1f, .35f,
+                    externalClock ? model.parent : model);
             initialized = true;
             if (!externalClock) Frame();
             Sample(0f);

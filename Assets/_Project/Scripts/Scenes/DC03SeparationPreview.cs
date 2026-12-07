@@ -55,13 +55,13 @@ namespace AirCombat
             for (int i = 0; i < pieces.Length; i++)
             {
                 var piece = pieces[i];
-                float departure = i == 0 ? .83f : .91f;
+                float departure = i == 0 ? 1.4f : 1.6f;
                 piece.gameObject.SetActive(age >= 0f && age < departure);
                 if (!piece.gameObject.activeSelf) continue;
                 float sign = i == 0 ? -1f : 1f;
                 float kick = 1f - Mathf.Exp(-age * 15f);
                 piece.localPosition = new Vector3(sign * (5f * kick + 14f * age),
-                    sign * 2f * kick - 9f * age * age, -age * (i == 0 ? 105f : 91f));
+                    sign * 2f * kick - 9f * age * age, -age * (i == 0 ? 139f : 122f));
                 piece.localRotation = Quaternion.Euler(12f * kick + 46f * age,
                     sign * (23f * kick + 40f * age), sign * 175f * age);
                 piece.localScale = Vector3.one;

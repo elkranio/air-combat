@@ -13,8 +13,11 @@ namespace AirCombat
         [SerializeField] private Transform clean, suppressed, accentsRoot;
         [SerializeField] private Transform[] accents, flashes;
         [SerializeField] private Renderer backdrop;
-        private const float RevealAt = .52f, Duration = 4.1f, FinalBeat = 2.48f;
-        private static readonly float[] Beats = { 1.13f, 1.68f, FinalBeat };
+        private const float RevealAt = 1f, Duration = 7.3f, FinalBeat = 5.65f;
+        private const float MissionOrtho = 80f, MissionPitch = 50f;
+        private static readonly float[] Beats = { 2.68f, 3.82f, FinalBeat };
+        private static readonly Vector3[] BeatPoses = { new Vector3(-14f, 32f, 136f),
+            new Vector3(-10f, 27f, 79f), new Vector3(0f, 6f, 4f) };
         private static readonly Vector3 FireCenter = new Vector3(1.7f, 4.6f, .8f);
         private float time, viewTurn;
         private bool paused, wide, initialized;
@@ -91,18 +94,17 @@ namespace AirCombat
             Sample(time);
         }
 
-        private static Vector3 ExteriorPose(float at) => new Vector3(-2f, 19.5f, 96f - 38f * at);
+        private static Vector3 ExteriorPose(float at) => new Vector3(-5f, 38f, 212f - 54f * (at - RevealAt));
 
         private static Vector3 DisplayPose(int index, float at)
         {
             float age = Mathf.Max(0f, at - RevealAt);
             float u = age / (Beats[index] - RevealAt);
-            float breakaway = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.08f * index, .56f + .11f * index, age));
+            float breakaway = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.15f * index, .78f + .16f * index, age));
             Vector3 start = ExteriorPose(RevealAt) + Vector3.forward * ((index - 1) * 5.5f);
-            float x = start.x + (index == 0 ? -8f : index == 1 ? 7f : 2f) * breakaway;
-            float y = Mathf.LerpUnclamped(start.y, index == 0 ? 17f : index == 1 ? 12f : 5f, u * u);
-            float z = start.z - age * (index == 2 ? 40f : 48f) + (index == 2 ? 0f : index == 1 ? 4f : -2f) * breakaway;
-            return new Vector3(x, y, z);
+            Vector3 end = BeatPoses[index];
+            return new Vector3(Mathf.Lerp(start.x, end.x, breakaway),
+                Mathf.LerpUnclamped(start.y, end.y, u * u), Mathf.LerpUnclamped(start.z, end.z, u));
         }
 
         private void Sample(float at)
@@ -115,10 +117,10 @@ namespace AirCombat
             clean.gameObject.SetActive(!final);
             suppressed.gameObject.SetActive(final);
             accentsRoot.gameObject.SetActive(true);
-            motion.SampleStoryboard(at);
+            motion.SampleStoryboard(release);
             effects.SetVisible(true);
             effects.SampleWake(0, exterior + Vector3.forward * 10f, Vector3.back, release < 0f ? 1f : 0f);
-            effects.SampleBurst(0, ExteriorPose(RevealAt), release, 3.8f);
+            effects.SampleBurst(0, ExteriorPose(RevealAt), release, 5f);
             for (int i = 0; i < 3; i++)
             {
                 float age = at - Beats[i];
@@ -136,19 +138,19 @@ namespace AirCombat
                 float wake = visible && age < 0f ? .8f + .18f * Mathf.Sin(at * 48f + i * 2f) : 0f;
                 effects.SampleWake(i + 1, position - direction * 2.2f, direction, wake);
                 effects.SampleBurst(i + 1, i == 2 ? FireCenter : DisplayPose(i, Beats[i]), age,
-                    i == 2 ? 9f : i == 0 ? 4.5f : 5.4f);
+                    i == 2 ? 13f : i == 0 ? 6.2f : 6.6f);
             }
             effects.SampleAftermath(FireCenter, impact);
 
             Camera view = reveal.ReviewCamera;
-            Quaternion rotation = Quaternion.Euler(48f, -84f + viewTurn, 0f);
-            float settle = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.85f, 3.08f, at));
-            Vector3 center = transform.TransformPoint(new Vector3(-5f, 9.5f, Mathf.Lerp(43f, 25f, settle)));
+            // Same projection as the mission rig. The scene's quarter turn
+            // places the course across its fixed camera axes.
+            Quaternion rotation = Quaternion.Euler(MissionPitch, viewTurn, 0f);
+            Vector3 center = transform.TransformPoint(new Vector3(-6f, 12f, 115f));
             center += rotation * new Vector3(Impulse(release, .45f) + Impulse(impact, 1.45f),
                 Impulse(release - .018f, .38f) - Impulse(impact - .014f, .8f), 0f);
-            view.transform.SetPositionAndRotation(center - rotation * Vector3.forward * 100f, rotation);
-            view.orthographicSize = Mathf.Max(wide ? 48f : Mathf.Lerp(35.5f, 31.5f, settle),
-                (wide ? 76f : Mathf.Lerp(63f, 56f, settle)) / Mathf.Max(.2f, view.aspect));
+            view.transform.SetPositionAndRotation(center - rotation * Vector3.forward * 300f, rotation);
+            view.orthographicSize = wide ? 108f : MissionOrtho;
         }
 
         private static float Impulse(float age, float amplitude) =>
