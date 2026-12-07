@@ -9,7 +9,7 @@ namespace AirCombat
         [SerializeField] private Camera view;
         [SerializeField] private MeshRenderer water;
         [SerializeField] private Material baseline, calmStudy, dualUpper, dualLower;
-        [SerializeField] private Material flowStudy, softUpper, softLower, detailStudy;
+        [SerializeField] private Material flowStudy, softUpper, softLower, detailStudy, artStudy;
         [SerializeField] private Vector3[] bookmarks;
         [SerializeField] private Vector4 worldBounds;
         private const float LayerGap = 6f, SoftGap = 3.2f;
@@ -21,12 +21,16 @@ namespace AirCombat
         private int spot, zoom, variant;
         private bool showUpper=true, showLower=true, reportedMissing;
         private static readonly float[] Scales = {80f, 35f, 220f};
+        private static readonly string[] Names = { "1 ORIGINAL", "2 CALM FACETS", "3 DUAL STRONG",
+            "4 RIVER FLOW", "5 SOFT DEPTH", "6 SURFACE DETAIL", "7 WATER ART" };
 
         public void Configure(Camera camera, MeshRenderer surface, Material oldWater, Material calmWater,
-            Vector3[] points, Vector4 bounds, Material upper, Material lower, Material flow, Material softTop, Material softBottom, Material detail = null)
+            Vector3[] points, Vector4 bounds, Material upper, Material lower, Material flow, Material softTop, Material softBottom,
+            Material detail = null, Material art = null)
         {
             view=camera; water=surface; baseline=oldWater; calmStudy=calmWater;
             dualUpper=upper; dualLower=lower; flowStudy=flow; softUpper=softTop; softLower=softBottom; detailStudy=detail; bookmarks=points; worldBounds=bounds;
+            artStudy=art;
         }
         private void Awake()
         {
@@ -50,7 +54,7 @@ namespace AirCombat
         {
             if (!view || !water || bookmarks==null || bookmarks.Length==0) return;
             spot=zoom=0; focus=bookmarks[0];
-            Select(detailStudy&&EnsureMesh()?5:flowStudy&&EnsureMesh()?3:EnsureDual(4)?4:EnsureDual(2)?2:calmStudy&&EnsureMesh()?1:0);
+            Select(artStudy&&EnsureMesh()?6:detailStudy&&EnsureMesh()?5:flowStudy&&EnsureMesh()?3:EnsureDual(4)?4:EnsureDual(2)?2:calmStudy&&EnsureMesh()?1:0);
             Apply();
         }
         private void Select(int mode)
@@ -63,6 +67,7 @@ namespace AirCombat
             }
             if(mode==3&&(!flowStudy||!EnsureMesh())) return;
             if(mode==1&&(!calmStudy||!EnsureMesh())) return;
+            if(mode==6&&(!artStudy||!EnsureMesh())) return;
             variant=mode; showUpper=showLower=true;
         }
         private void Update()
@@ -76,6 +81,7 @@ namespace AirCombat
             if (k.digit4Key.wasPressedThisFrame || k.numpad4Key.wasPressedThisFrame) Select(3);
             if (k.digit5Key.wasPressedThisFrame || k.numpad5Key.wasPressedThisFrame) Select(4);
             if (k.digit6Key.wasPressedThisFrame || k.numpad6Key.wasPressedThisFrame) Select(5);
+            if (k.digit7Key.wasPressedThisFrame || k.numpad7Key.wasPressedThisFrame) Select(6);
             if ((variant==2||variant==4) && k.f8Key.wasPressedThisFrame) showUpper=!showUpper;
             if ((variant==2||variant==4) && k.f9Key.wasPressedThisFrame) showLower=!showLower;
             if (k.f6Key.wasPressedThisFrame) zoom=(zoom+1)%Scales.Length;
@@ -129,6 +135,7 @@ namespace AirCombat
             bool dual=soft||(variant==2&&dualUpper&&dualLower&&calmMesh&&lowerSurface);
             bool flow=variant==3&&flowStudy&&calmMesh;
             bool detail=variant==5&&detailStudy&&calmMesh;
+            bool art=variant==6&&artStudy&&calmMesh;
             if(dual)
             {
                 lowerSurface.transform.position=water.transform.position+Vector3.down*(soft?SoftGap:LayerGap);
@@ -142,10 +149,10 @@ namespace AirCombat
             water.enabled=!dual||showUpper;
             if(waterFilter && originalMesh)
             {
-                var mesh=(dual||calm||flow||detail)?calmMesh:originalMesh;
+                var mesh=(dual||calm||flow||detail||art)?calmMesh:originalMesh;
                 if(waterFilter.sharedMesh!=mesh) waterFilter.sharedMesh=mesh;
             }
-            var desired=detail?detailStudy:soft?softUpper:dual?dualUpper:flow?flowStudy:calm?calmStudy:baseline;
+            var desired=art?artStudy:detail?detailStudy:soft?softUpper:dual?dualUpper:flow?flowStudy:calm?calmStudy:baseline;
             if (desired && water.sharedMaterial!=desired) water.sharedMaterial=desired;
             view.orthographicSize=Scales[zoom];
             Quaternion rotation=Quaternion.Euler(50f,0f,0f);
@@ -155,8 +162,8 @@ namespace AirCombat
         {
             GUI.Box(new Rect(12,12,900,76),GUIContent.none);
             string layers=(variant==2||variant==4)?$" | TOP {(water&&water.enabled?"ON":"OFF")} / BOTTOM {(lowerSurface&&lowerSurface.activeInHierarchy?"ON":"OFF")}":"";
-            GUI.Label(new Rect(22,16,880,22),$"WATERLAB10 | {(variant==0?"1 ORIGINAL":variant==1?"2 CALM FACETS":variant==2?"3 DUAL STRONG":variant==3?"4 RIVER FLOW":variant==4?"5 SOFT DEPTH":"6 SURFACE DETAIL")}{layers} | ORTHO {Scales[zoom]:F0}");
-            GUI.Label(new Rect(22,39,880,22),"1 ORIGINAL / 2 CALM / 3 STRONG / 4 FLOW / 5 SOFT / 6 DETAIL | F6 ZOOM | F7 BANK | R RESET");
+            GUI.Label(new Rect(22,16,880,22),$"WATERLAB11 | {Names[variant]}{layers} | ORTHO {Scales[zoom]:F0}");
+            GUI.Label(new Rect(22,39,880,22),"1 ORIGINAL / 2 CALM / 3 STRONG / 4 FLOW / 5 SOFT / 6 DETAIL / 7 WATER ART | F6 ZOOM | F7 BANK | R RESET");
             GUI.Label(new Rect(22,60,880,20),"WASD PAN | SHIFT FAST | F8 TOP / F9 BOTTOM (DUAL ONLY)");
         }
     }

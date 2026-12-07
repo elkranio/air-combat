@@ -50,7 +50,7 @@ namespace AirCombat
             var baked=Bake(ground,out Vector4 bounds,out Vector3[] spots);
             Object.DestroyImmediate(baked); // derive bookmarks; never replace the committed field
             var bankBounds=new Vector4(bounds.x,bounds.y,1f/(bounds.z-bounds.x),1f/(bounds.w-bounds.y));
-            foreach(var name in new[]{"RiverStudy04.mat","RiverStudy07Upper.mat","RiverStudy07Lower.mat","RiverStudy05.mat","RiverStudy09Upper.mat","RiverStudy09Lower.mat","RiverStudy10.mat"})
+            foreach(var name in new[]{"RiverStudy04.mat","RiverStudy07Upper.mat","RiverStudy07Lower.mat","RiverStudy05.mat","RiverStudy09Upper.mat","RiverStudy09Lower.mat","RiverStudy10.mat","RiverStudy11.mat"})
             {
                 var material=Require<Material>(Study+name);
                 if(!material.shader || !material.shader.isSupported || ShaderUtil.ShaderHasError(material.shader) ||
@@ -85,11 +85,11 @@ namespace AirCombat
                 Require<Material>(Study+"RiverStudy05.mat"),
                 Require<Material>(Study+"RiverStudy09Upper.mat"),
                 Require<Material>(Study+"RiverStudy09Lower.mat"),
-                Require<Material>(Study+"RiverStudy10.mat"));
+                Require<Material>(Study+"RiverStudy10.mat"),Require<Material>(Study+"RiverStudy11.mat"));
             EditorSceneManager.MarkSceneDirty(scene);
             if(!EditorSceneManager.SaveScene(scene,ScenePath)) throw new InvalidOperationException("WATERLAB09: scene save failed.");
             Selection.activeGameObject=river.gameObject;
-            Debug.Log("WATERLAB09: saved isolated river review. 1–5 compare, F6 zoom, F7 bank, WASD pan. No mission edits.");
+            Debug.Log("WATERLAB11: saved isolated river review. 1–7 compare, F6 zoom, F7 bank, WASD pan. No mission edits.");
         }
 
         private static MeshRenderer MeshObject(string name,Mesh mesh,Material[] materials)

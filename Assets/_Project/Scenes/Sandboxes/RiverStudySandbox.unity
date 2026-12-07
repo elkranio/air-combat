@@ -215,6 +215,7 @@ MonoBehaviour:
   softUpper: {fileID: 2100000, guid: b929ee0c9cbb414bafa9bf74ea0d1c72, type: 2}
   softLower: {fileID: 2100000, guid: b5ad1d4c86d943819978b22bda4e33ba, type: 2}
   detailStudy: {fileID: 2100000, guid: a6d453289be64227ba2844d0673a824f, type: 2}
+  artStudy: {fileID: 2100000, guid: a082c0719f9c49a0b794f2d241a376d6, type: 2}
   bookmarks:
   - {x: -16.479492, y: -16, z: 52.63672}
   - {x: -934.9365, y: -16, z: -140.72266}
