@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace AirCombat
 {
-    // Standalone exterior and decorative cover timing review only.
+    // Standalone exterior and decorative launch timing review only.
     public sealed class MorayArtReview : MonoBehaviour
     {
         [SerializeField] private Camera view;
@@ -12,6 +12,7 @@ namespace AirCombat
         private bool gameScale, hideSea;
         private float yaw;
         private Transform leftCover, rightCover;
+        private MorayRoundPreview round;
         private float coverAge;
         private bool cycling;
         private const float OpenSeconds = .65f;
@@ -28,6 +29,9 @@ namespace AirCombat
             if (!display) return;
             leftCover = display.Find("CoverLeft");
             rightCover = display.Find("CoverRight");
+            var prop = display.Find("MorayRound");
+            if (prop) round = new MorayRoundPreview(prop);
+            else Debug.LogWarning("SUB05: rebuild Moray to add the round prop.", this);
         }
 
         public void Configure(Camera camera, Transform model, GameObject floor)
@@ -48,11 +52,13 @@ namespace AirCombat
                 coverAge = 0f;
                 cycling = true;
                 ApplyCovers(0f);
+                round?.Reset();
             }
             if (keys.rKey.wasPressedThisFrame)
             {
                 gameScale=hideSea=false; yaw=0; changed=true;
                 cycling=false; coverAge=0f; ApplyCovers(0f);
+                round?.Reset();
             }
             if (changed) Apply();
             if (!cycling) return;
@@ -60,8 +66,11 @@ namespace AirCombat
             float opening = coverAge < OpenSeconds ? Mathf.SmoothStep(0f, 1f, coverAge / OpenSeconds) :
                 coverAge < CloseBeat ? 1f : 1f - Mathf.SmoothStep(0f, 1f, (coverAge - CloseBeat) / CloseSeconds);
             ApplyCovers(opening);
+            if (coverAge >= LaunchBeat) round?.Sample(coverAge - LaunchBeat);
             if (coverAge >= EndBeat) cycling=false;
         }
+        private void OnDestroy() => round?.Dispose();
+
         private void Apply()
         {
             if (view) view.orthographicSize=gameScale?80f:24f;
@@ -75,18 +84,18 @@ namespace AirCombat
         }
         private string CoverStatus()
         {
-            if (!leftCover || !rightCover) return "REBUILD MODEL";
+            if (!leftCover || !rightCover || round == null) return "REBUILD MODEL";
             if (!cycling) return "CLOSED";
             if (coverAge < OpenSeconds) return "OPENING";
             if (coverAge < LaunchBeat) return "OPEN";
-            if (coverAge < LaunchBeat + .18f) return "MOCK LAUNCH BEAT";
+            if (coverAge < LaunchBeat + .18f) return "LAUNCH";
             if (coverAge < CloseBeat) return "EXPOSED";
             return "CLOSING";
         }
         private void OnGUI()
         {
             GUI.Box(new Rect(12,12,470,82),GUIContent.none);
-            GUI.Label(new Rect(22,16,410,22),"SUB04 / MORAY — cover preview");
+            GUI.Label(new Rect(22,16,410,22),"SUB05 / MORAY — launch preview");
             GUI.Label(new Rect(22,39,450,22),$"F6 {(gameScale?"GAME":"CLOSE")}  |  F7 TURN  |  F8 SEA  |  F9 CYCLE  |  R RESET");
             GUI.Label(new Rect(22,62,450,22), $"COVERS: {CoverStatus()}");
         }

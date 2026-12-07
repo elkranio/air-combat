@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace AirCombat
 {
-    // SUB01: fictional exterior art only. No operational systems or combat components.
+    // SUB05: fictional exterior and non-interactive launch presentation.
     public static class MorayAuthoring
     {
         private const string Root = "Assets/_Project/";
@@ -18,17 +18,19 @@ namespace AirCombat
         private const string LeftCoverPath = Art + "Moray_CoverLeft.asset";
         private const string RightCoverPath = Art + "Moray_CoverRight.asset";
         private const string PrefabPath = Root + "Prefabs/Environment/Moray.prefab";
+        private const string RoundMeshPath = Art + "MorayRound.asset";
+        private const string RoundPrefabPath = Root + "Prefabs/Environment/MorayRound.prefab";
         private const string ScenePath = Root + "Scenes/Sandboxes/MoraySandbox.unity";
         private enum Ink { Dark, HullDark, Hull, Armor, Red, Glass, Panel }
 
-        [MenuItem("Air Combat/Authoring/Carrier/Rebuild Moray (SUB04)")]
+        [MenuItem("Air Combat/Authoring/Carrier/Rebuild Moray (SUB05)")]
         public static void Rebuild()
         {
             CheckEditor();
             Bake();
         }
 
-        [MenuItem("Air Combat/Sandbox/Art/Carrier/Moray (SUB04)")]
+        [MenuItem("Air Combat/Sandbox/Art/Carrier/Moray (SUB05)")]
         public static void OpenOrCreate()
         {
             CheckEditor();
@@ -66,7 +68,7 @@ namespace AirCombat
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new InvalidOperationException("SUB01: scene save failed.");
             Selection.activeGameObject = display;
-            Debug.Log("SUB04: Play / F6 scale / F7 rotate / F8 sea / F9 cover preview / R reset.");
+            Debug.Log("SUB05: Play / F6 scale / F7 rotate / F8 sea / F9 launch preview / R reset.");
         }
 
         private static GameObject Bake()
@@ -122,6 +124,7 @@ namespace AirCombat
             var mesh = SaveMesh(b, MeshPath, "Moray");
             var leftCover = BakeCover(-1f, LeftCoverPath, "CoverLeft");
             var rightCover = BakeCover(1f, RightCoverPath, "CoverRight");
+            var roundPrefab = BakeRound();
             if (!AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath)) GuardNew(PrefabPath);
             var preview = EditorSceneManager.NewPreviewScene();
             try
@@ -132,8 +135,50 @@ namespace AirCombat
                 obj.GetComponent<MeshRenderer>().sharedMaterials = palette;
                 AddCover(obj.transform, "CoverLeft", leftCover, coverPalette);
                 AddCover(obj.transform, "CoverRight", rightCover, coverPalette);
+                var round = (GameObject)PrefabUtility.InstantiatePrefab(roundPrefab, preview);
+                round.name = "MorayRound";
+                round.transform.SetParent(obj.transform, false);
+                // Decorative head peeks above the dark display bed, below closed lids.
+                round.transform.localPosition = new Vector3(0f, -.34f, 2.10f);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(round.transform);
                 var prefab = PrefabUtility.SaveAsPrefabAsset(obj, PrefabPath);
                 if (!prefab) throw new InvalidOperationException("SUB01: prefab save failed.");
+                AssetDatabase.SaveAssets();
+                return prefab;
+            }
+            finally { EditorSceneManager.ClosePreviewScene(preview); }
+        }
+
+        // Independent, render-only arcade projectile prop. Not a functional model.
+        private static GameObject BakeRound()
+        {
+            var b = new Builder();
+            Vector2[] Octagon(float radius) => new[] {
+                P(-radius*.4142f,-radius), P(radius*.4142f,-radius),
+                P(radius,-radius*.4142f), P(radius,radius*.4142f),
+                P(radius*.4142f,radius), P(-radius*.4142f,radius),
+                P(-radius,radius*.4142f), P(-radius,-radius*.4142f) };
+            b.Prism(Octagon(.30f), 0f, .32f, .045f, Ink.Dark, Ink.Dark);
+            b.Prism(Octagon(.37f), .22f, 2.36f, 0f, Ink.Armor, Ink.Armor);
+            b.Prism(Octagon(.38f), 2.12f, 2.32f, 0f, Ink.Red, Ink.Red);
+            b.Prism(Octagon(.37f), 2.32f, 3.01f, .30f, Ink.Armor, Ink.Armor);
+            var mesh = SaveMesh(b, RoundMeshPath, "MorayRound");
+            var names = Enum.GetNames(typeof(Ink));
+            var palette = new Material[names.Length];
+            for (int i = 0; i < names.Length; i++)
+                palette[i] = Require<Material>(CarrierArt + names[i] + ".mat");
+            palette[(int)Ink.Armor] = PaintMaterial("SUB05_RoundLight", palette[(int)Ink.Armor],
+                new Color32(218, 222, 214, 255), null);
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(RoundPrefabPath)) GuardNew(RoundPrefabPath);
+            var preview = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                var obj = new GameObject("MorayRound", typeof(MeshFilter), typeof(MeshRenderer));
+                SceneManager.MoveGameObjectToScene(obj, preview);
+                obj.GetComponent<MeshFilter>().sharedMesh = mesh;
+                obj.GetComponent<MeshRenderer>().sharedMaterials = palette;
+                var prefab = PrefabUtility.SaveAsPrefabAsset(obj, RoundPrefabPath);
+                if (!prefab) throw new InvalidOperationException("SUB05: round prefab save failed.");
                 AssetDatabase.SaveAssets();
                 return prefab;
             }
