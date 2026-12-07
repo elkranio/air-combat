@@ -119,16 +119,19 @@ namespace AirCombat
                 piece.localRotation = Quaternion.Euler(12f * spread, sign * 27f * spread, sign * 18f * spread);
                 piece.localScale = Vector3.one * Mathf.Max(.001f, 1f - retire);
             }
-            // Three arbitrary graphic accents make the composition readable; these
-            // are fixed display poses, not moving agents, trajectories or targets.
-            float show = Ease((at - Reveal - .12f) / .65f);
+            // Establish a readable row of three separate graphic accents before
+            // easing into the accepted final composition. Pure display poses.
+            float show = Ease((at - Reveal - .40f) / .45f);
+            float fan = Ease((at - Reveal - 1.10f) / .65f);
             for (int i = 0; i < accents.Length; i++)
             {
                 var accent = accents[i];
+                float slot = i - 1;
                 accent.gameObject.SetActive(show > 0f);
-                accent.localPosition = Vector3.Lerp(Vector3.zero,
-                    new Vector3((i - 1) * 8f, 1.5f, i == 1 ? 12f : 7f), spread);
-                accent.localRotation = Quaternion.Euler(0f, (i - 1) * 14f, 0f);
+                var rowPose = new Vector3(slot * 6f, 1.5f, 5f);
+                var finalPose = new Vector3(slot * 8f, 1.5f, i == 1 ? 12f : 7f);
+                accent.localPosition = Vector3.Lerp(rowPose, finalPose, fan);
+                accent.localRotation = Quaternion.Euler(0f, slot * 14f * fan, 0f);
                 accent.localScale = Vector3.one * Mathf.Max(.001f, show);
             }
         }
@@ -146,7 +149,7 @@ namespace AirCombat
         {
             if (!visualRoot) return;
             GUI.Box(new Rect(12f, 12f, 480f, 82f), GUIContent.none);
-            GUI.Label(new Rect(22f, 17f, 460f, 22f), "DC03c / SCENIC REVEAL — ART REVIEW");
+            GUI.Label(new Rect(22f, 17f, 460f, 22f), "DC03c / ROW REVEAL — C03b ART REVIEW");
             GUI.Label(new Rect(22f, 40f, 460f, 22f), $"F6 {(gameScale ? "GAME" : "CLOSE")}  |  F7 TURN  |  F12 / R REPLAY");
             GUI.Label(new Rect(22f, 63f, 460f, 22f), $"SPACE PAUSE  |  ARROWS SCRUB  |  {time:F2} / {Duration:F1} s");
         }
