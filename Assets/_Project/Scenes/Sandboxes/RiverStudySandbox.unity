@@ -209,6 +209,7 @@ MonoBehaviour:
   water: {fileID: 1159032951}
   baseline: {fileID: 2100000, guid: 9ef8a255da8b4829986c026420e6e5f7, type: 2}
   study: {fileID: 2100000, guid: 01504912b61378a4fa79f280865ef9c9, type: 2}
+  litStudy: {fileID: 2100000, guid: e28cf93325374f9bbbd9f40bc8982296, type: 2}
   bookmarks:
   - {x: -16.479492, y: -16, z: 52.63672}
   - {x: -934.9365, y: -16, z: -140.72266}
