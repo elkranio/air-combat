@@ -10,6 +10,7 @@ namespace AirCombat
     {
         private const float FirstCue = .6f;
         private const float Repeat = 4.5f;
+        private const float CommittedSeconds = .25f;
         private const int SegmentCount = 12;
         private static readonly float[] Lengths = { 100f, 200f, 320f };
         private static readonly float[] Durations = { .45f, .55f, .8f };
@@ -27,11 +28,11 @@ namespace AirCombat
         internal int HitCount => weapon.HitCount;
 
         // The visual cue and the arcade shot share the same root orientation.
-        // Leave the final 100 ms of the cue committed, even on a long frame.
+        // Leave the final 250 ms of the cue committed, even on a long frame.
         internal float CueSteeringDelta(float at, float dt)
         {
             if (!charging) return 0f;
-            return Mathf.Clamp(cueStarted + cueDuration - .1f - (at - dt), 0f, dt);
+            return Mathf.Clamp(cueStarted + cueDuration - CommittedSeconds - (at - dt), 0f, dt);
         }
         public string Status => $"{(charging ? "CUE" : "WAIT")} {weapon.HitCount}/{weapon.FiredCount} E | {Names[style]} {Lengths[length]:F0}u {Durations[duration]:F2}s";
 

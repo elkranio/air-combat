@@ -6,13 +6,15 @@ namespace AirCombat
     // The sandbox supplies the player as a movement reference.
     internal sealed class HarrierFlight
     {
-        private enum Phase { Cruise, Pass, QuickTurn, Recover }
+        private enum Phase { Cruise, Pass, Rejoin, QuickTurn, Recover }
         private const float NormalTurn = 70f;
         private const float CueTurnRate = 18f;
         private const float CueTurnLimit = 4.5f;
         private const float QuickTurnRate = 175f;
         private const float ManeuverCooldown = 5f;
-        private const float PassSeconds = .85f;
+        private const float PassSeconds = 1.45f;
+        private const float PassSpeedScale = 1.20f;
+        private const float RejoinSeconds = 1.0f;
         private const float MaxTurnSeconds = 1.35f;
         private const float RecoverSeconds = .4f;
         private readonly Transform root, visual, reference;
@@ -110,16 +112,18 @@ namespace AirCombat
                     if (distance < 45f) Enter(Phase.Pass);
                     else if (cooldown <= 0f && Mathf.Abs(angle) >= 100f)
                     {
-                        // One bounded, visible arcade turn; commit to a side
-                        // so the model cannot twitch around the 180-degree seam.
-                        turnSide = angle < 0f ? -1f : 1f;
-                        cooldown = ManeuverCooldown;
-                        maneuvers++;
-                        Enter(Phase.QuickTurn);
+                        BeginQuickTurn(angle);
                     }
                     break;
                 case Phase.Pass:
-                    if (age >= PassSeconds) Enter(Phase.Cruise);
+                    // Finish the visible outbound beat before turning back.
+                    if (age >= PassSeconds) Enter(Phase.Rejoin);
+                    break;
+                case Phase.Rejoin:
+                    if (cooldown <= 0f && Mathf.Abs(angle) >= 100f)
+                        BeginQuickTurn(angle);
+                    else if (age >= RejoinSeconds || (distance >= 75f && Mathf.Abs(angle) <= 35f))
+                        Enter(Phase.Cruise);
                     break;
                 case Phase.QuickTurn:
                     if (Mathf.Abs(angle) <= 35f || age >= MaxTurnSeconds) Enter(Phase.Recover);
@@ -130,7 +134,8 @@ namespace AirCombat
             }
 
             float rate = phase == Phase.QuickTurn ? QuickTurnRate : NormalTurn;
-            float speed = phase == Phase.QuickTurn ? cruise * .58f : cruise;
+            float speed = phase == Phase.QuickTurn ? cruise * .58f :
+                phase == Phase.Pass ? cruise * PassSpeedScale : cruise;
             float steerAngle = angle;
             if (phase == Phase.Cruise && distance >= 75f && distance <= 300f)
             {
@@ -143,6 +148,15 @@ namespace AirCombat
             if (phase == Phase.QuickTurn && Mathf.Abs(angle) > 85f) steer = turnSide;
             motor.Tick(speed, steer, 60f, 100f, rate,
                 phase == Phase.QuickTurn ? 58f : 38f, 150f, dt);
+        }
+
+        private void BeginQuickTurn(float angle)
+        {
+            // Preserve the existing bounded turn and cooldown.
+            turnSide = angle < 0f ? -1f : 1f;
+            cooldown = ManeuverCooldown;
+            maneuvers++;
+            Enter(Phase.QuickTurn);
         }
 
         private void Enter(Phase next)
