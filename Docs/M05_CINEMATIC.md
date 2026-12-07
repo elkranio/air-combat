@@ -20,7 +20,7 @@
 | C04b (accepted) | Independent Bulwark scenic motion preview: authored turret/pitch poses and short graphic flash cues. | Readable motion/flash at both scales; reversible scrub and replay; no combat or targeting systems. |
 | C04c.1 (accepted) | Independent render-only sequence: preserve the full-size longitudinal reveal and add separate visual motion beats for the three scenic accents. | Readable composition in close/game framing; scrub and replay reproduce every pose; original DC03c stays unchanged. |
 | C04c.2 (accepted) | Continuous cosmetic light strokes and flash accents in the existing BulwarkScenicSandbox; F8 compares the accepted C04b flashes. | Readable graphic effects at both scales; reversible scrub and replay; no simulated rounds or contact queries. |
-| C04c.3 (revised; visual review pending) | Continuous single-site storyboard in the saved sequence sandbox: one clock and one camera, full-size longitudinal reveal, dense graphic light strokes, two air cues and a final suppressed-art state. | Readable continuous composition, default game-scale framing and identical authored outcomes on replay; no collision, ballistics or adaptive engagement logic. |
+| C04c.3 (visual pass saved; user review pending) | A continuous coastal shot in the saved sequence sandbox. Full-size reveal, staggered movement, two air flashes and a burning final Bulwark. | Default framing and deterministic playback checked in Unity. Visual acceptance pending. |
 | C04d | Full ensemble review across the six saved scenic sites (18 actors in the initial storyboard; final count pending C04c review). Verify that the authored X-of-Y visual events occur once and the final visual state resets. | Same scripted event counts on replay, independent of frame rate. Final X is a storytelling choice, not a simulated interception metric. |
 | C05 | Camera director: connect existing carrier shot, reveal and coastal scene. Skip the long water crossing. | Clear action and transitions; camera restores standard gameplay view. |
 | C06 | Atlas story integration: hold at boarding, story playback, emergency rearm and return of control; preserve show result and retry contract. | Repeatable mission transition, no regression to existing show or docking. |
@@ -30,7 +30,7 @@
 
 Separate the authored story event list (Scenario), scene-local visual playback (Presentation), and camera choreography (Director). The event list fixes the narrative outcome; it does not calculate real-world engagement behavior. Do not introduce gameplay weapons, targeting or damage simulation for this cinematic. Maintain a debug replay entry and full state restoration. Author new integrated review scenes under `Scenes/Sandboxes/`; standalone packages go under `Assets/Experiments/`.
 
-Each atom is reviewed as a small patch with docs and local Unity validation before committing. Six C04a.2 sites are saved in M05. C04b motion and flash review was accepted by the user. C04c.1 was accepted by the user. C04c.2 and its tuning were accepted by the user; further light-dash speed/length changes are deferred to polish. The first C04c.3 two-shot version was rejected; review the continuous revision next. Keep the saved coastal layout untouched.
+Each atom is reviewed as a small patch with docs and local Unity validation before committing. Six C04a.2 sites are saved in M05. The user accepted C04b, C04c.1 and C04c.2. The previous combined C04c.3 sequence was rejected. The current action pass is ready for user review in the sequence sandbox. C04d awaits that review.
 
 ## C04a.1 Inland Relocation
 
@@ -74,11 +74,20 @@ Open the existing `BulwarkScenicSandbox` with `AirCombat.BulwarkScenicAuthoring.
 
 Visual tuning follow-up: light-dash length increased by 50% and display motion speed doubled. Cue cadence, lifetime, color and widths remain unchanged. Review in both camera framings; the longer travel may leave the close frame. User accepted the tuning (Good Enough); possible further speed/length polish deferred.
 
-## C04c.3 Continuous storyboard revision
+## C04c.3 Cinematic action and visual feel
 
-The user rejected the slow, separate-shot first pass and its sweeping graphic pose. The replacement samples one continuous 4.7 s composition from approach through reveal and aftermath. The original exterior peel art and three existing graphic actors share the same visible stage. The actors appear at full size in a longitudinal row with small visual offsets. The coastal prop remains visible in the same frame; a fixed authored pose and a denser decorative light-stroke pattern replace the sweep. The first two disappearance/flash cues are in the air; the last accompanies the swap to the accepted suppressed exterior. Cue counts are sampled from the clock, independent of the graphic strokes. No physical rounds, contact queries, targeting or calculated damage. Aftermath particles and further art/audio polish are deferred.
+Open the existing `BulwarkSequenceSandbox.unity` and enter Play Mode. The 4.1 s shot starts already framed with Bulwark on the left and the approach from the right. F6 widens the shot, F7 rotates the review camera, Space pauses, arrows scrub and R/F12 replay. The camera moves continuously and holds on the burning installation at the end.
 
-Stop Play Mode, apply the patch and recompile. No scene migration or rebake is required for the installed `BulwarkSequenceSandbox`; `AirCombat.BulwarkSequenceAuthoring.Install()` opens it unchanged. The review starts in game-scale framing with an alternate tighter full-stage view on F6. F7 rotates only the camera; Space pauses, arrows scrub and R/F12 replay. Check the continuous reveal, the three graphic cues, the final art swap and reverse scrub. The HUD count must return to zero when reset and reach three without accumulation. The independent reviews and the saved M05 are not modified. Local Unity compilation and visual review pending; no new runtime verification asserted.
+- Use the saved concrete and sea surfaces to separate the two sides of the action. Hold the sea pattern still so it also matches on a scrub or replay. Pull in gently toward the final beat and give the reveal and final flash short camera impulses.
+- Open the shell in a cold flash at 0.52 s. Reveal three full-size actors in a row and stagger their departures. The original shell halves tumble out of frame at full scale.
+- Replace the turret sweep with short authored pose changes and uneven runs of warm light strokes. The air cues at 1.13 s and 1.68 s layer a bright core, sparks and dark facets over the departing actors. At 2.48 s the largest flash covers the move to the accepted wreck, with visible fire over the deck and smoke rising across the final frame.
+- Sample the actors, effect pool and camera from one clock. Air cues and the art swap are fixed visual events. The independent preview scenes keep their accepted motion. The saved mission and six coastal sites stay outside this pass.
+
+The original shot was inspected in Unity at four times. First-pass captures exposed left-edge clipping and a stale turret orientation. The corrective passes adjusted the default frame, established the quay composition and separated the flash cores, sparks and smoke. Final 1440 × 810 Play Mode captures show the [release](M05C04c3/Reveal.png), [three outbound actors](M05C04c3/Breakaway.png), [first air cue](M05C04c3/FirstAirCue.png), [second air cue](M05C04c3/SecondAirCue.png), [final flash](M05C04c3/Impact.png) and [aftermath](M05C04c3/Aftermath.png).
+
+Verified with the installed `unity-pipeline` skill and Unity CLI on Unity 6000.6.10f1. Compilation and Console checks reported zero errors. Play Mode checked eight sample times through five reverse passes, pause/resume, the full-size reveal, both air cues, the final swap, fire and smoke, disable/re-enable and repeat without object accumulation. The independent DC03 separation, Bulwark scenic and Bulwark damage previews also started successfully in Play Mode. Clock and state checks used CLI evaluation. Physical hotkeys and the full campaign were outside this pass.
+
+Remaining for user review are the timing at normal playback speed and the stylized faceted smoke. The shot has no dedicated audio pass. The sandbox is saved and ready for visual review.
 
 ## Cleanup and deferred audit
 

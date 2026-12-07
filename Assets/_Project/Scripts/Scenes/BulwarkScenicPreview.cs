@@ -17,6 +17,7 @@ namespace AirCombat
         private bool showStrokes = true;
         private const float StrokeCueStart = 1.3f, StrokeCueEnd = 3.75f;
         private const float StrokeBeat = .105f, StrokeLife = .58f;
+        private static readonly float[] StoryBursts = { .38f, .73f, 1.18f, 1.56f, 1.93f, 2.19f };
         private readonly LineRenderer[] strokes = new LineRenderer[16];
         private Vector3 strokeAnchor;
         private Quaternion restTurret, restPitch;
@@ -46,7 +47,51 @@ namespace AirCombat
         public void SampleStoryboard(float at)
         {
             if (!externalClock || !initialized) return;
-            Sample(Mathf.Clamp(at, 0f, Duration), true);
+            StoryAngles(at, out float yaw, out float lift);
+            float flashAge = float.PositiveInfinity;
+            int count = 0;
+            for (int burst = 0; burst < StoryBursts.Length; burst++)
+            for (int beat = 0; beat < 4 + burst % 2; beat++)
+            {
+                float cue = StoryBursts[burst] + beat * .036f;
+                float age = at - cue;
+                if (age < 0f || age >= .34f) continue;
+                flashAge = Mathf.Min(flashAge, age);
+                var line = strokes[count++];
+                StoryAngles(cue, out float cueYaw, out float cueLift);
+                var pose = StrokePose(cueYaw, cueLift);
+                float width = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.21f, .34f, age));
+                float front = 2.6f + age * (128f + (beat % 3) * 21f);
+                float back = Mathf.Max(0f, front - (3.4f + (beat % 3) * 2.3f));
+                var lane = new Vector3((beat % 3 - 1) * (.7f + 2.7f * age), (beat % 2) * 2.4f * age, 0f);
+                line.enabled = true;
+                line.SetPosition(0, pose.MultiplyPoint3x4(strokeAnchor + lane + Vector3.forward * back));
+                line.SetPosition(1, pose.MultiplyPoint3x4(strokeAnchor + lane + Vector3.forward * front));
+                line.startWidth = .16f * width;
+                line.endWidth = (beat % 3 == 0 ? .74f : .45f) * width;
+                line.sharedMaterial = beat % 3 == 0 ? glowPaint : corePaint;
+            }
+            for (int i = count; i < strokes.Length; i++) strokes[i].enabled = false;
+            float spark = 1f - Mathf.Clamp01(flashAge / .030f);
+            turret.localRotation = restTurret * Quaternion.Euler(0f, yaw, 0f);
+            pitch.localRotation = restPitch * Quaternion.Euler(lift + spark * 2.6f, 0f, 0f);
+            glow.enabled = core.enabled = spark > 0f;
+            if (spark > 0f)
+            {
+                glow.SetPosition(1, strokeAnchor + Vector3.forward * (2.1f + 4f * spark));
+                core.SetPosition(1, strokeAnchor + Vector3.forward * (1.7f + 3f * spark));
+                glow.startWidth = 1.55f + 1.8f * spark;
+                core.startWidth = .65f + .8f * spark;
+            }
+        }
+
+        private static void StoryAngles(float at, out float yaw, out float lift)
+        {
+            float cock = Ease((at - .19f) / .16f);
+            float second = Ease((at - 1.05f) / .12f);
+            float brace = Ease((at - 1.74f) / .19f);
+            yaw = -21f * (1f - cock) + 10f * second - 15f * brace;
+            lift = 4f - 18f * cock + 7f * second + 3f * brace;
         }
 
         private void Start()
@@ -72,7 +117,8 @@ namespace AirCombat
             for (int i = 0; i < strokes.Length; i++)
                 strokes[i] = Stroke("Scenic light dash " + i, corePaint, Vector3.zero, 1f, .35f, model);
             initialized = true;
-            Frame(); Sample(0f);
+            if (!externalClock) Frame();
+            Sample(0f);
         }
 
         private static Material Paint(Shader shader, Color color)
@@ -103,15 +149,9 @@ namespace AirCombat
 
         private static float Ease(float x) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(x));
 
-        private static void ScenicAngles(float at, bool storyboard, out float yaw, out float lift)
+        private static void ScenicAngles(float at, out float yaw, out float lift)
         {
             // Authored angles, independent of any outside actor.
-            if (storyboard)
-            {
-                yaw = Mathf.Lerp(-7f, 0f, Ease(at / .9f));
-                lift = Mathf.Lerp(4f, -3f, Ease(at / .9f));
-                return;
-            }
             float turn = Ease((at - .25f) / .95f);
             float sweep = Ease((at - 2.1f) / .7f);
             float settle = Ease((at - 4.1f) / .75f);
@@ -119,39 +159,35 @@ namespace AirCombat
             lift = Mathf.Lerp(-22f, -10f, sweep) * turn * (1f - settle);
         }
 
-        private void Sample(float at, bool storyboard = false)
+        private void Sample(float at)
         {
-            ScenicAngles(at, storyboard, out float yaw, out float lift);
+            ScenicAngles(at, out float yaw, out float lift);
             turret.localRotation = restTurret * Quaternion.Euler(0f, yaw, 0f);
             pitch.localRotation = restPitch * Quaternion.Euler(lift, 0f, 0f);
             float cue = showStrokes ? at - StrokeCueStart : (at < 2.1f ? at - 1.3f : at - 2.95f);
             float window = showStrokes ? StrokeCueEnd - StrokeCueStart : .8f;
-            float cadence = storyboard ? .042f : StrokeBeat;
-            bool flash = cue >= 0f && cue < window && Mathf.Repeat(cue, showStrokes ? cadence : .18f)
-                < (storyboard ? .03f : .085f);
+            bool flash = cue >= 0f && cue < window && Mathf.Repeat(cue, showStrokes ? StrokeBeat : .18f) < .085f;
             glow.enabled = core.enabled = flash;
-            SampleStrokes(at, storyboard, cadence);
+            SampleStrokes(at);
         }
 
         // Pure motion graphics. Each dash is a sampled display pose, not a
         // projectile. Retain the authored visual angle for its beat so the
         // older dashes do not bend with the currently rotating decoration.
-        private void SampleStrokes(float at, bool storyboard, float cadence)
+        private void SampleStrokes(float at)
         {
-            int newest = Mathf.FloorToInt((at - StrokeCueStart) / cadence);
+            int newest = Mathf.FloorToInt((at - StrokeCueStart) / StrokeBeat);
             for (int i = 0; i < strokes.Length; i++)
             {
                 var line = strokes[i];
                 int beat = newest - i;
-                float cue = StrokeCueStart + beat * cadence;
+                float cue = StrokeCueStart + beat * StrokeBeat;
                 float u = (at - cue) / StrokeLife;
                 bool visible = showStrokes && beat >= 0 && cue < StrokeCueEnd && u >= 0f && u < 1f;
                 line.enabled = visible;
                 if (!visible) continue;
-                ScenicAngles(cue, storyboard, out float yaw, out float lift);
-                var pose = Matrix4x4.TRS(turret.localPosition, restTurret * Quaternion.Euler(0f, yaw, 0f), turret.localScale)
-                    * Matrix4x4.TRS(pitch.localPosition, restPitch * Quaternion.Euler(lift, 0f, 0f), pitch.localScale)
-                    * Matrix4x4.TRS(barrels.localPosition, barrels.localRotation, barrels.localScale);
+                ScenicAngles(cue, out float yaw, out float lift);
+                var pose = StrokePose(yaw, lift);
                 // Streak dimensions and color are purely screen-readability tuning.
                 float size = 4.5f + (beat % 3) * 1.125f;
                 float front = 2f + 64f * u;
@@ -165,6 +201,11 @@ namespace AirCombat
                 line.sharedMaterial = beat % 3 == 0 ? glowPaint : corePaint;
             }
         }
+
+        private Matrix4x4 StrokePose(float yaw, float lift) =>
+            Matrix4x4.TRS(turret.localPosition, restTurret * Quaternion.Euler(0f, yaw, 0f), turret.localScale)
+            * Matrix4x4.TRS(pitch.localPosition, restPitch * Quaternion.Euler(lift, 0f, 0f), pitch.localScale)
+            * Matrix4x4.TRS(barrels.localPosition, barrels.localRotation, barrels.localScale);
 
         private void Update()
         {

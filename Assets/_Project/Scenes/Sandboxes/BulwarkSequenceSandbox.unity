@@ -298,8 +298,8 @@ Transform:
   m_GameObject: {fileID: 219281216}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.05, z: 0}
-  m_LocalScale: {x: 40, y: 1, z: 40}
+  m_LocalPosition: {x: 0, y: -0.05, z: -77}
+  m_LocalScale: {x: 40, y: 1, z: 19}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 571716079}
@@ -583,6 +583,7 @@ MonoBehaviour:
   - {fileID: 1107892914}
   - {fileID: 729446901}
   - {fileID: 1874714075}
+  backdrop: {fileID: 1365318096}
 --- !u!4 &571716079
 Transform:
   m_ObjectHideFlags: 0
@@ -968,7 +969,7 @@ Camera:
   far clip plane: 700
   field of view: 60
   orthographic: 1
-  orthographic size: 24
+  orthographic size: 35.5
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
@@ -1000,8 +1001,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1139467793}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.4226183, y: 0, z: 0, w: 0.9063078}
-  m_LocalPosition: {x: 0, y: 106.60445, z: -64.278755}
+  m_LocalRotation: {x: 0.30226424, y: -0.6112813, z: 0.27215996, w: 0.6788966}
+  m_LocalPosition: {x: 61.5465, y: 83.814476, z: 1536.0057}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1181,7 +1182,7 @@ Transform:
   m_GameObject: {fileID: 1365318095}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.3, z: 1500}
   m_LocalScale: {x: 100, y: 1, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1325,7 +1326,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6961579922621794216, guid: 757d04dec415bfe44a4e4dff0515c209, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.30070582
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6961579922621794216, guid: 757d04dec415bfe44a4e4dff0515c209, type: 3}
       propertyPath: m_LocalRotation.x
@@ -1333,7 +1334,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6961579922621794216, guid: 757d04dec415bfe44a4e4dff0515c209, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.95371693
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6961579922621794216, guid: 757d04dec415bfe44a4e4dff0515c209, type: 3}
       propertyPath: m_LocalRotation.z

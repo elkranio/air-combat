@@ -45,14 +45,27 @@ namespace AirCombat
 
         public Camera ReviewCamera => view;
 
-        // The combined storyboard owns the camera and its three existing graphic
-        // actors. Reuse just the exterior peel here, without a second set of actors.
-        public void SampleExterior(float opening, Vector3 position, Quaternion rotation)
+        // The sequence uses its own peel. The independent review keeps Sample().
+        public void SampleExterior(float age, Vector3 position, Quaternion rotation)
         {
             if (!externalClock || !visualRoot) return;
             transform.SetPositionAndRotation(position, rotation);
-            Sample(opening < 0f ? 0f : Mathf.Lerp(Reveal, 3.36f, Mathf.Clamp01(opening)));
             visualRoot.localPosition = Vector3.zero;
+            intact.gameObject.SetActive(age < 0f);
+            for (int i = 0; i < pieces.Length; i++)
+            {
+                var piece = pieces[i];
+                float departure = i == 0 ? .83f : .91f;
+                piece.gameObject.SetActive(age >= 0f && age < departure);
+                if (!piece.gameObject.activeSelf) continue;
+                float sign = i == 0 ? -1f : 1f;
+                float kick = 1f - Mathf.Exp(-age * 15f);
+                piece.localPosition = new Vector3(sign * (5f * kick + 14f * age),
+                    sign * 2f * kick - 9f * age * age, -age * (i == 0 ? 105f : 91f));
+                piece.localRotation = Quaternion.Euler(12f * kick + 46f * age,
+                    sign * (23f * kick + 40f * age), sign * 175f * age);
+                piece.localScale = Vector3.one;
+            }
             foreach (var accent in accents) accent.gameObject.SetActive(false);
         }
 
