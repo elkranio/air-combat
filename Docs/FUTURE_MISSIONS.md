@@ -1,6 +1,23 @@
-# Trident Elite — parked mission concepts
+# Trident Elite — campaign direction and parked mission concepts
 
-2026-12-06 | Future concepts, not implementation commitments. M05 Airshow is active and specified in [MISSION_05](MISSION_05.md) (coastal show, map expansion, carrier, two service rendezvous). Do not duplicate its old concept here. The following missions remain unnumbered and parked.
+2026-12-08 | M01–M05 form an approachable first act of learning core mechanics, culminating in the substantial M05 operation. Act II is provisionally about five shorter, distinctive special-operations sorties emphasizing mastery and variety, not simply higher enemy counts. M06–M10 labels/order are not locked; no implementation commitments. M05 remains active; do not start these before the combined mission slice.
+
+## Canyon precision challenge (working concept)
+
+- A genuinely narrow authored canyon tests arcade piloting and collision avoidance. Optional fictional defense pressure may be present, but the flying challenge is central.
+- At the far end, emerge into a short precision-objective sequence using the proposed multi-designation JDAM game mechanic. One designated objective is mandatory; completing all four is a possible optional excellence objective. Keep the sequence readable rather than a large enemy-clearing operation.
+- Return via a different authored canyon because the inbound route becomes blocked by a scripted landslide or similar set piece. Show alternate geography on the map in advance if useful. Exact route, checkpoint, timing, failure policy, camera/altitude presentation and loadout are undecided.
+- Multi-designation is parked in [NEXT_GAMEPLAY](NEXT_GAMEPLAY.md); first test it as an abstract game interaction in a sandbox, then course readability and full mission. No real-world targeting or navigation model.
+
+## The Duel (Echelon: Wind Warriors / Шторм: Солдаты неба homage)
+
+- A Dominion ace challenges the player after the prior operations. Short approach (roughly ten seconds), then a defined duel arena; one opponent with custom game AI, not a large wave or inflated HP by default.
+- Leaving the arena loses the duel. Both sides return to base after the result; violating the ceasefire by attacking after the duel triggers a scripted conflict/failure. Exact defeat/withdrawal and ceasefire outcome policy TBD. Preserve fair readable cues, avoid unavoidable losses.
+- Candidate presentation: named pilot, unique livery/callsign, radio exchanges and a radar boundary. Distinct personality and behavior rather than raw difficulty. Short, memorable mission. No implementation yet.
+
+## Other Act II candidates
+
+The existing agent-protection optional objective could become a dedicated operation (not decided): avoid destroying a hostile-looking undercover ally until the scripted withdrawal. See [NEXT_GAMEPLAY](NEXT_GAMEPLAY.md). Transport escort and Long Way Home below are other candidates. No fixed sequence, and not every concept needs to occupy its own mission.
 
 ## Long Way Home (working title; later campaign)
 

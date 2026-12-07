@@ -1,24 +1,24 @@
 # Next gameplay passes — design queue
 
-2026-12-05 | M01–M04 base gameplay accepted for content prototyping; M04 finishing work deferred. M05 Airshow is active. Future ideas are not implemented commitments.
+2026-12-08 | M01–M04 gameplay frozen. M05 is active; isolated Harrier and Moray trials accepted for combined review. [Current mission plan](MISSION_05.md). Future ideas are not implemented commitments.
 
 ## JDAM — sandbox baseline
 
-JDAM09 is retained as a comparison and sandbox weapon, not the default M04 secondary. The user rejected its feel even after the visual arc pass. See [JDAM](JDAM01.md). Do not retune existing AAM/NURS during M04 assembly.
+JDAM09 remains a comparison/sandbox weapon; M04 uses accepted BOMB03. See [JDAM](JDAM01.md). Do not retune existing AAM/NURS/BOMB03.
 
-## Parked weapon / mission ideas (2026-12-05)
+## Parked weapon / mission ideas
 
-- JDAM multi-designation: retain one to four distinct game targets in a common provisional ~30 s window starting at the first completed lock. Further locks do not refresh it. A single release spends the queued shots, each on its designated game actor. Intended to reward planning and a good approach; expiry, range, individual lost targets and reload balance are undecided. Not implemented.
-- Canyon skill course: a short timed flight with targets in side openings. Try tossing BOMB01 to either side during powered turns; slower alignment remains possible but costs time. Only pursue after the ordinary bomb feels good. No course implemented.
-- Optional protect-the-agent task: one hostile-looking enemy fighter/interceptor is secretly allied and attacks the player convincingly. Player must evade without destroying it until mission completion/return; it breaks pursuit before the friendly defense area. Killing it fails only the optional objective, not the main mission. Preserve normal enemy threat and avoid compulsory AI wingmen. Story, UI and exact outcome rules deferred.
+- Multi-designation JDAM game interaction: one to four distinct game targets in a common provisional ~30 s window starting at the first completed lock. Further locks do not refresh it. Release at any point to spend the queued shots, one per selected game actor. A suitable approach is part of the arcade challenge. Exact angle eligibility, expiry, range, individual lost targets, charge/reload and UI still open; do not treat as a physical weapon model. New sandbox pass only after M05.
+- Canyon precision operation with one primary and up to three optional objectives, alternate exit canyon after a scripted blockage; see [future missions](FUTURE_MISSIONS.md). Older side-opening BOMB01 skill-course idea remains a separate optional practice concept, not a requirement for this mission.
+- Optional protect-the-agent task: one hostile-looking enemy fighter/interceptor is secretly allied and attacks the player convincingly. Player must avoid destroying it until mission completion/return; it breaks pursuit before friendly defense area. Killing it fails only the optional objective in the original proposal; a dedicated Act II operation is an alternative, not approved. Story/UI/outcomes deferred.
 
-## M04 — fictional railway bridge operation (finishing backlog)
+## M04 — frozen gameplay / finishing backlog
 
-See [M04](MISSION_04.md). BOMB03, Barracuda 3.5 s and Jackal behavior accepted; station, timed primary review and assisted recovery playable. Preserve gameplay; final outcomes/results, rail/station art, bridge/train set piece and edge cases deferred. Consider shorter Flamingo countdown and optional evacuation window only during polish.
+See [M04](MISSION_04.md). Keep BOMB03, Barracuda 3.5 s, Jackal baseline and station/RTB prototypes. Final outcomes, rail/station/bridge/train art, crew-loss recovery and timer polish deferred.
 
 ## M05 — Airshow (active)
 
-See [M05](MISSION_05.md). Flight lab, Staircase, corrected corridor scoring, exhibition and visual variants implemented; AS01 grandstand accepted. Next AS02 minimal venue blockout and AIRSHOW06C combined balance, then isolated map expansion/service transport/carrier studies. GAMEPAD01 remains required but does not gate this prototype. No permanent AI wingmen. [Future missions](FUTURE_MISSIONS.md): Long Way Home and transport escort are parked, not next atoms.
+See [M05](MISSION_05.md). Next bomber role/objective prototype and first combined post-cinematic combat slice; preserve show/Atlas, Harrier and Moray baseline. No more isolated tuning unless combined test requires it. Gamepad remains required but not the current gate. [Act II concepts](FUTURE_MISSIONS.md) parked.
 
 ## Optional base training — future
 
