@@ -95,7 +95,7 @@ namespace AirCombat
         private void OnGUI()
         {
             GUI.Box(new Rect(12,12,470,82),GUIContent.none);
-            GUI.Label(new Rect(22,16,410,22),"SUB05 / MORAY — launch preview");
+            GUI.Label(new Rect(22,16,410,22),"SUB06 / MORAY — vertical launch preview");
             GUI.Label(new Rect(22,39,450,22),$"F6 {(gameScale?"GAME":"CLOSE")}  |  F7 TURN  |  F8 SEA  |  F9 CYCLE  |  R RESET");
             GUI.Label(new Rect(22,62,450,22), $"COVERS: {CoverStatus()}");
         }
