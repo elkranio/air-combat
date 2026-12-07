@@ -4,7 +4,7 @@
 
 ## Resume here
 
-**M05C02a / decorative deck visual review.** C01 installed and reviewed locally. Rebuild A2 using Air Combat → Authoring → Carrier → DC11b Bake and Install A2, then open the saved M05. Fixed contiguous pale frames, moving dark panels, shallow scenic recesses and fixed painted relief. F10 review, F11 framing, F12 replay. Existing scene and carrier placement preserved; Unity bake and review pending. No moving projectile, combat, map expansion or Atlas lifecycle changes. See [M05C01](Docs/M05C01.md).
+**M05C02b / scenic sequence review.** C02a deck accepted (Good Enough). Rebuild A2 using Air Combat → Authoring → Carrier → DC11b Bake and Install A2, then open saved M05. F10 visual review, F11 framing, F12 replay. Separate scenic reliefs swap to six render-only DC03b props during the stage animation; covers close and exit restores the original visuals. No simulation, combat, map expansion or Atlas lifecycle changes. Local Unity review pending. See [M05C01](Docs/M05C01.md).
 
 **EXPERIMENTS01 / organized.** Standalone airfield studies are under `Assets/Experiments/`; keep future standalone visual studies there. DC11 Baseline/A/B/A2 comparison is already in `Assets/_Project/Scenes/Sandboxes/CarrierComparisonSandbox.unity`. No carrier rebake or M05 edits. See [visual experiments](Docs/EXPERIMENTS.md) and root `AGENTS.md`. Unity regression pending after relocation.
 

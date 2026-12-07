@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 #if UNITY_EDITOR
+using UnityEditor;
 using UnityEngine.InputSystem;
 #endif
 
@@ -72,7 +73,79 @@ namespace AirCombat
         private float reviewAge;
         private int viewIndex;
         private bool reviewing;
-        private const float ReviewDuration = 7.1f;
+        private const float ReviewDuration = 8.4f;
+        private const string StoryPropPath = "Assets/_Project/Prefabs/Environment/DC03b_StoryProp.prefab";
+        private readonly GameObject[] storyActors = new GameObject[CoverCount];
+        private readonly MeshRenderer[] scenicReliefs = new MeshRenderer[CoverCount];
+        private readonly bool[] reliefWasEnabled = new bool[CoverCount];
+        private readonly Vector3[] actorRest = new Vector3[CoverCount];
+
+        // Review-only stage animation. Copy render data, never instantiate behavior.
+        private void CreateStoryActors()
+        {
+            var prop = AssetDatabase.LoadAssetAtPath<GameObject>(StoryPropPath);
+            if (!prop || !prop.TryGetComponent<MeshFilter>(out var source) || !source.sharedMesh ||
+                !prop.TryGetComponent<MeshRenderer>(out var paint))
+                throw new InvalidOperationException("M05C02b: missing DC03b visual asset.");
+            for (int i = 0; i < CoverCount; i++)
+            {
+                var relief = transform.Find($"CellRelief_{i + 1:00}");
+                if (!relief || !relief.TryGetComponent<MeshRenderer>(out var renderer) ||
+                    !relief.TryGetComponent<MeshFilter>(out var filter) || !filter.sharedMesh)
+                    throw new InvalidOperationException("M05C02b: rebake A2 before entering review.");
+                scenicReliefs[i] = renderer;
+                reliefWasEnabled[i] = renderer.enabled;
+                actorRest[i] = relief.localPosition + Vector3.up *
+                    (filter.sharedMesh.bounds.max.y - source.sharedMesh.bounds.max.z);
+            }
+            for (int i = 0; i < CoverCount; i++)
+            {
+                var actor = new GameObject($"C02b / scenic actor {i + 1:00}", typeof(MeshFilter), typeof(MeshRenderer));
+                storyActors[i] = actor;
+                actor.SetActive(false);
+                actor.transform.SetParent(transform, false);
+                actor.GetComponent<MeshFilter>().sharedMesh = source.sharedMesh;
+                actor.GetComponent<MeshRenderer>().sharedMaterials = paint.sharedMaterials;
+            }
+        }
+
+        private void SampleStoryActors(float time)
+        {
+            for (int i = 0; i < CoverCount; i++)
+            {
+                if (!storyActors[i] || !scenicReliefs[i]) continue;
+                // Arbitrary local animation poses for the shot, not a flight model.
+                float cue = 1.6f + .46f * i;
+                float u = Mathf.Clamp01((time - cue) / 2.8f);
+                bool started = time >= cue;
+                scenicReliefs[i].enabled = reliefWasEnabled[i] && !started;
+                storyActors[i].SetActive(started && u < 1f);
+                if (!started || u >= 1f) continue;
+                float t = Mathf.SmoothStep(0f, 1f, u);
+                Vector3 p0 = actorRest[i];
+                Vector3 p1 = p0 + new Vector3(0f, 65f, 0f);
+                Vector3 p2 = p0 + new Vector3(0f, 90f, 180f);
+                Vector3 pos = Vector3.Lerp(Vector3.Lerp(p0, p1, t), Vector3.Lerp(p1, p2, t), t);
+                Quaternion pose = Quaternion.Slerp(Quaternion.Euler(-90f, 0f, 0f),
+                    Quaternion.Euler(-15f, 0f, 0f), Mathf.SmoothStep(0f, 1f, t));
+                storyActors[i].transform.SetLocalPositionAndRotation(pos, pose);
+            }
+        }
+
+        private void ClearStoryActors()
+        {
+            for (int i = 0; i < CoverCount; i++)
+            {
+                if (scenicReliefs[i]) scenicReliefs[i].enabled = reliefWasEnabled[i];
+                scenicReliefs[i] = null;
+                if (storyActors[i])
+                {
+                    storyActors[i].SetActive(false);
+                    Destroy(storyActors[i]);
+                    storyActors[i] = null;
+                }
+            }
+        }
 
         private void Update()
         {
@@ -92,6 +165,7 @@ namespace AirCombat
                 {
                     ResetCovers();
                     reviewAge = 0f;
+                    SampleStoryActors(0f);
                 }
             }
             if (!reviewing) return;
@@ -101,9 +175,10 @@ namespace AirCombat
             {
                 float t = reviewAge - i * .065f;
                 float opening = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / .85f));
-                float closing = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 5.2f) / .85f));
+                float closing = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 6.85f) / .85f));
                 SetCoverVisual(i, opening * (1f - closing));
             }
+            SampleStoryActors(reviewAge);
         }
 
         private void BeginReview()
@@ -112,7 +187,8 @@ namespace AirCombat
                 !MissionPause.TryAcquire(this, MissionPause.Reason.VisualReview)) return;
             try
             {
-                var go = new GameObject("M05C01 / temporary review camera", typeof(Camera));
+                CreateStoryActors();
+                var go = new GameObject("M05C02b / temporary review camera", typeof(Camera));
                 go.transform.SetParent(transform, false);
                 reviewCamera = go.GetComponent<Camera>();
                 reviewCamera.enabled = false;
@@ -150,6 +226,7 @@ namespace AirCombat
         {
             reviewing = false;
             ResetCovers();
+            ClearStoryActors();
             if (reviewCamera)
             {
                 reviewCamera.enabled = false;
@@ -163,7 +240,7 @@ namespace AirCombat
         {
             if (!reviewing) return;
             GUI.Box(new Rect(12f, 12f, 445f, 62f), GUIContent.none);
-            GUI.Label(new Rect(22f, 17f, 425f, 22f), "M05C02a / CARRIER DECK — VISUAL REVIEW");
+            GUI.Label(new Rect(22f, 17f, 425f, 22f), "M05C02b / SCENIC SEQUENCE — VISUAL REVIEW");
             string view = viewIndex == 0 ? "DETAIL" : viewIndex == 1 ? "GAME SCALE" : "FULL SHIP";
             GUI.Label(new Rect(22f, 40f, 425f, 22f), $"F10 EXIT  |  F11 {view}  |  F12 REPLAY");
         }

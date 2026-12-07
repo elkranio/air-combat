@@ -97,14 +97,14 @@ namespace AirCombat
                 WellWalls(bank,"Vent",recess,rim,recess,floor+.04f);
                 Flat(bank,"Recess",floor+.04f,recess);
 
-                // A fixed graphic silhouette inside the shallow scenic recess.
-                // This is a painted relief, not a separate moving object.
+                // Keep the accepted relief art as a separate scenic mesh for the review swap.
+                var relief = g.Add($"CellRelief_{id:00}",new Vector3(x,floor,z));
                 var accent = Octagon(x,z,3.8f,3.8f,.9f,.9f);
                 var shoulder = Inset(accent,x,z,.82f,.82f);
                 var crest = Inset(accent,x,z,.32f,.32f);
-                Belt(bank,"Faction",accent,floor+.05f,accent,23.68f);
-                Belt(bank,"PaintedSteel",accent,23.68f,shoulder,24.02f);
-                Solid(bank,"PaleSteel","Ivory",shoulder,24.02f,crest,24.66f);
+                Belt(relief,"Faction",accent,floor+.05f,accent,23.68f);
+                Belt(relief,"PaintedSteel",accent,23.68f,shoulder,24.02f);
+                Solid(relief,"PaleSteel","Ivory",shoulder,24.02f,crest,24.66f);
 
                 var lid = g.Add($"Cell_{id:00}",new Vector3(x,rim+.04f,z));
                 var panel = Tile(x,z,tileW-1.76f,tileL-1.76f);
