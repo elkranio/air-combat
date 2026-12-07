@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 
 namespace AirCombat
 {
-    // C05a: static opening tableau for the M05 cinematic. Editor review only.
+    // C05a/b: opening tableau and existing scenic playback. Editor review only.
     // Uses the existing art and never writes scene, prefab or gameplay state.
     [DisallowMultipleComponent]
     public sealed class M05CarrierOpeningReview : MonoBehaviour
@@ -20,9 +20,12 @@ namespace AirCombat
         private const string HarrierPath = Root + "Prefabs/Aircraft/DC07_B_Harrier.prefab";
         private const string ShipName = "M05 / Dominion carrier exterior (C01)";
         private readonly GameObject[] aircraft = new GameObject[6];
-        private Transform lift;
+        private Transform ship, lift;
         private Vector3 previousLift, lowerLift;
-        private bool liftCaptured, reviewing;
+        private Quaternion previousShipRotation;
+        private bool liftCaptured, shipCaptured, reviewing, paused, scenicCaptured;
+        private float reviewAge;
+        private const float OpeningHold = .6f;
         private M05CarrierCoverPreview coverPreview;
         private Camera reviewCamera;
 
@@ -38,7 +41,7 @@ namespace AirCombat
                 throw new InvalidOperationException("M05C05a: missing saved M05 scene.");
             if (SceneManager.sceneCount != 1 || SceneManager.GetActiveScene().path != ScenePath)
                 EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            Debug.Log("M05C05a: Play, F5 opening tableau, F12 reset, F5 exit.");
+            Debug.Log("M05C05b: Play, F5 opening sequence, F12 replay, Space pause, arrows scrub, F5 exit.");
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -62,13 +65,26 @@ namespace AirCombat
                 EndReview();
                 return;
             }
-            if (!focused) return;
-            if (keys.f5Key.wasPressedThisFrame)
+            if (focused && keys.f5Key.wasPressedThisFrame)
             {
                 if (reviewing) EndReview(); else BeginReview();
                 return;
             }
-            if (reviewing && keys.f12Key.wasPressedThisFrame) ResetTableau();
+            if (!reviewing) return;
+            if (focused && keys.f12Key.wasPressedThisFrame)
+            {
+                ResetTableau();
+                return;
+            }
+            if (focused && keys.spaceKey.wasPressedThisFrame) paused = !paused;
+            if (focused && (keys.leftArrowKey.isPressed || keys.rightArrowKey.isPressed))
+            {
+                paused = true;
+                reviewAge += (keys.rightArrowKey.isPressed ? 1f : -1f) * Time.unscaledDeltaTime;
+            }
+            else if (!paused) reviewAge += Time.unscaledDeltaTime;
+            reviewAge = Mathf.Clamp(reviewAge, 0f, OpeningHold + M05CarrierCoverPreview.OpeningSequenceDuration);
+            coverPreview.SampleOpeningSequence(reviewAge - OpeningHold);
         }
 
         private void BeginReview()
@@ -79,7 +95,7 @@ namespace AirCombat
             {
                 BuildTableau();
                 reviewing = true;
-                Debug.Log("M05C05a: opening tableau ready; six render-only Harriers, lift down.", this);
+                Debug.Log("M05C05b: opening sequence ready; six render-only Harriers, lift down.", this);
             }
             catch (Exception ex)
             {
@@ -91,7 +107,7 @@ namespace AirCombat
         private void BuildTableau()
         {
             var roots = gameObject.scene.GetRootGameObjects();
-            var ship = roots.Single(r => r.name == ShipName).transform;
+            ship = roots.Single(r => r.name == ShipName).transform;
             var rig = roots.SelectMany(r => r.GetComponentsInChildren<CombatCameraRig>(false)).Single();
             var source = rig.ViewCamera;
             coverPreview = ship.GetComponent<M05CarrierCoverPreview>();
@@ -121,12 +137,18 @@ namespace AirCombat
             previousLift = lift.localPosition;
             lowerLift = lower.localPosition;
             liftCaptured = true;
+            previousShipRotation = ship.rotation;
+            shipCaptured = true;
+            // User-selected opposite visual orientation for this shot only.
+            ship.rotation = Quaternion.AngleAxis(180f, Vector3.up) * previousShipRotation;
             for (int i = 0; i < aircraft.Length; i++)
             {
                 aircraft[i] = Object.Instantiate(prefab, sockets[i], false);
                 aircraft[i].name = $"C05a / scenic Harrier {i + 1:00}";
                 aircraft[i].transform.SetLocalPositionAndRotation(Vector3.up * seat, Quaternion.identity);
             }
+            coverPreview.BeginOpeningSequence();
+            scenicCaptured = true;
             ResetTableau();
 
             var go = new GameObject("C05a / temporary review camera", typeof(Camera));
@@ -145,7 +167,9 @@ namespace AirCombat
         private void ResetTableau()
         {
             if (liftCaptured && lift) lift.localPosition = lowerLift;
-            if (coverPreview) coverPreview.ResetCovers();
+            reviewAge = 0f;
+            paused = false;
+            if (scenicCaptured && coverPreview) coverPreview.SampleOpeningSequence(0f);
         }
 
         private void FrameShip(Transform ship, Camera source)
@@ -199,6 +223,11 @@ namespace AirCombat
                     Destroy(actor);
                 }
             Array.Clear(aircraft, 0, aircraft.Length);
+            if (scenicCaptured && coverPreview) coverPreview.EndOpeningSequence();
+            scenicCaptured = false;
+            if (shipCaptured && ship) ship.rotation = previousShipRotation;
+            shipCaptured = false;
+            ship = null;
             if (liftCaptured && lift) lift.localPosition = previousLift;
             liftCaptured = false;
             lift = null;
@@ -209,8 +238,8 @@ namespace AirCombat
         private void OnGUI()
         {
             if (!reviewing) return;
-            GUI.Label(new Rect(14f, Screen.height - 30f, 600f, 24f),
-                "C05a / OPENING TABLEAU   ·   F5 Exit   ·   F12 Reset");
+            GUI.Label(new Rect(Mathf.Max(12f, Screen.width - 660f), Screen.height - 36f, 648f, 24f),
+                $"C05b / {reviewAge:F1}s   ·   F5 Exit   ·   F12 Replay   ·   Space Pause   ·   Arrows Scrub");
         }
 
         private void OnDisable() => EndReview();

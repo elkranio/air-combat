@@ -72,8 +72,9 @@ namespace AirCombat
         private Camera reviewCamera;
         private float reviewAge;
         private int viewIndex;
-        private bool reviewing;
+        private bool reviewing, openingSequence;
         private const float ReviewDuration = 8.4f;
+        internal static float OpeningSequenceDuration => ReviewDuration;
         private const string StoryPropPath = "Assets/_Project/Prefabs/Environment/DC03b_StoryProp.prefab";
         private readonly GameObject[] storyActors = new GameObject[CoverCount];
         private readonly MeshRenderer[] scenicReliefs = new MeshRenderer[CoverCount];
@@ -147,8 +148,53 @@ namespace AirCombat
             }
         }
 
+        // C05b reuses the accepted render-only C02b playback, with the
+        // caller owning the review camera and exclusive MissionPause.
+        internal void BeginOpeningSequence()
+        {
+            if (!ready || reviewing || openingSequence)
+                throw new InvalidOperationException("M05C05b: scenic cover review unavailable.");
+            openingSequence = true;
+            try
+            {
+                CreateStoryActors();
+                SampleScenicSequence(0f);
+            }
+            catch
+            {
+                EndOpeningSequence();
+                throw;
+            }
+        }
+
+        internal void SampleOpeningSequence(float at)
+        {
+            if (openingSequence) SampleScenicSequence(Mathf.Clamp(at, 0f, ReviewDuration));
+        }
+
+        internal void EndOpeningSequence()
+        {
+            if (!openingSequence) return;
+            openingSequence = false;
+            ResetCovers();
+            ClearStoryActors();
+        }
+
+        private void SampleScenicSequence(float at)
+        {
+            for (int i = 0; i < CoverCount; i++)
+            {
+                float t = at - i * .065f;
+                float opening = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / .85f));
+                float closing = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 6.85f) / .85f));
+                SetCoverVisual(i, opening * (1f - closing));
+            }
+            SampleStoryActors(at);
+        }
+
         private void Update()
         {
+            if (openingSequence) return;
             var keys = Keyboard.current;
             if (Application.isFocused && keys != null)
             {
@@ -171,14 +217,7 @@ namespace AirCombat
             if (!reviewing) return;
             if (MissionRetry.WasRequestedThisFrame(gameObject.scene)) { EndReview(); return; }
             reviewAge = Mathf.Min(ReviewDuration, reviewAge + Time.unscaledDeltaTime);
-            for (int i = 0; i < CoverCount; i++)
-            {
-                float t = reviewAge - i * .065f;
-                float opening = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / .85f));
-                float closing = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 6.85f) / .85f));
-                SetCoverVisual(i, opening * (1f - closing));
-            }
-            SampleStoryActors(reviewAge);
+            SampleScenicSequence(reviewAge);
         }
 
         private void BeginReview()
@@ -249,7 +288,8 @@ namespace AirCombat
         private void OnDisable()
         {
 #if UNITY_EDITOR
-            if (reviewing || reviewCamera) EndReview();
+            if (openingSequence) EndOpeningSequence();
+            else if (reviewing || reviewCamera) EndReview();
             else ResetCovers();
 #else
             ResetCovers();
