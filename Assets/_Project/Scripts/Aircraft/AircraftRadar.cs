@@ -5,7 +5,7 @@ namespace AirCombat
 {
     // A contact supplies its world position and (optional) attack radius.
     // Radar detection is owned by the aircraft, never by the HUD or the target.
-    public enum RadarContactType { GroundDefense, IncomingMissile, Aircraft }
+    public enum RadarContactType { GroundDefense, IncomingMissile, Aircraft, MoraySubmerged }
 
     public interface IRadarContact
     {

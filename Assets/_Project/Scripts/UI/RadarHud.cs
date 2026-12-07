@@ -185,6 +185,14 @@ namespace AirCombat
                             at - toward * 3.4f + missileRight * 4.4f,
                             new Color(1f, .82f, .31f, .98f));
                     }
+                    else if (contact.Kind == RadarContactType.MoraySubmerged)
+                    {
+                        if (!contact.InRange) continue;
+                        if (offset.magnitude > radius - 5.2f)
+                            at = center + offset.normalized * (radius - 5.2f);
+                        Ring(mesh, at, 3.8f, 1.2f, new Color(.70f, .46f, .47f, .95f));
+                        Disk(mesh, at, 1.3f, new Color(.63f, .42f, .44f, .72f));
+                    }
                     else
                     {
                         // A coverage-only contact contributes its ring, not an off-disc dot.
