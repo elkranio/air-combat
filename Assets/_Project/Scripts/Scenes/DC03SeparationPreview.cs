@@ -151,9 +151,31 @@ namespace AirCombat
             GUI.Label(new Rect(22f, 63f, 460f, 22f), $"SPACE PAUSE  |  ARROWS SCRUB  |  {time:F2} / {Duration:F1} s");
         }
 
+        private void OnEnable()
+        {
+            if (visualRoot) visualRoot.gameObject.SetActive(true);
+        }
+
+        private void OnDisable()
+        {
+            if (visualRoot) visualRoot.gameObject.SetActive(false);
+        }
+
         private void OnDestroy()
         {
-            foreach (var mesh in ownedMeshes) if (mesh) Destroy(mesh);
+            // The component can be removed without destroying the stage itself.
+            // Release the owned visual hierarchy before disposing its private meshes.
+            if (visualRoot)
+            {
+                visualRoot.gameObject.SetActive(false);
+                Destroy(visualRoot.gameObject);
+                visualRoot = null;
+            }
+            for (int i = 0; i < ownedMeshes.Length; i++)
+            {
+                if (ownedMeshes[i]) Destroy(ownedMeshes[i]);
+                ownedMeshes[i] = null;
+            }
         }
     }
 }

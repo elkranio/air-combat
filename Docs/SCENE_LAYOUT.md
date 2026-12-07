@@ -1,7 +1,7 @@
 # SCENES01 — scene and menu organization
 
 - `Assets/_Project/Scenes/Missions/`: M01–M05.
-- `Assets/_Project/Scenes/Sandboxes/`: all 15 existing sandbox scenes, including visual studies and OperationsSandbox.
+- `Assets/_Project/Scenes/Sandboxes/`: 16 saved sandbox scenes, including DC03SeparationSandbox, visual studies and OperationsSandbox.
 - `Assets/_Project/ArtLab/`: existing technical visual lab stays where it is. ThirdParty demos remain untouched.
 
 - `Assets/Experiments/`: independent visual packages, including the three airfield studies. See [visual experiments](EXPERIMENTS.md).
@@ -18,3 +18,5 @@ Scene filenames and GUIDs are unchanged. Move a scene and its `.meta` together. 
 - `Missions`: map baking and shared settings audit. `Tools`: asset audits.
 
 Existing regression runner: `bash Tools/Unity/Regression/run.sh --build-player`. Its scene paths are updated; run after Unity reimports. No test result is asserted by the migration.
+
+The completed SCENES01 and EXPERIMENTS01 migration scripts are archived in `Tools/Archive/Unity/` for historical reference only. Do not rerun them as part of normal development. Keep the regression runner in `Tools/Unity/Regression/`.

@@ -4,7 +4,7 @@
 
 ## Resume here
 
-**M05C03 / scenic separation art review.** C02b accepted (Good Enough); polish deferred. Open Air Combat → Sandbox → Art → Carrier → DC03c separation review. Independent visual sandbox with a reversible exterior peel-away and three decorative graphic fragments. F6 scale, F7 rotate, F12/R replay, Space pause, arrows scrub. No changes to M05 or its F10 review. Unity compile/bake and visual review pending. See [M05C01](Docs/M05C01.md).
+**M05C03 / ACCEPTED (Good Enough); NEXT: C03b, then C04a.** User accepted the separation study; next improve the initial row composition and then build the coastal visual set. [M05 cinematic atom plan](Docs/M05_CINEMATIC.md) is the authoritative resume point. Existing DC03c review: F6 scale, F7 rotate, F12/R replay, Space pause, arrows scrub. C02b and the current M05 F10 review remain accepted; no story transition or new combat implemented.
 
 **EXPERIMENTS01 / organized.** Standalone airfield studies are under `Assets/Experiments/`; keep future standalone visual studies there. DC11 Baseline/A/B/A2 comparison is already in `Assets/_Project/Scenes/Sandboxes/CarrierComparisonSandbox.unity`. No carrier rebake or M05 edits. See [visual experiments](Docs/EXPERIMENTS.md) and root `AGENTS.md`. Unity regression pending after relocation.
 

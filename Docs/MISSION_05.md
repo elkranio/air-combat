@@ -2,7 +2,7 @@
 
 2026-12-06 | Active prototype, possible first-act finale. M04 gameplay frozen. The saved coastal `Mission05_Airshow` scene supports the show and Atlas rendezvous, including the accepted automatic docking/release test. Show gameplay and SERVICE01–04 are Good Enough. Cinematic, real rearm, expanded map, carrier battle and checkpoint are **not implemented**. Preserve shared tuning and M01–M04 authored scenes.
 
-M05C01 adds a scene-local A2 exterior and decorative cover review; installation and local verification are pending. See [M05C01](M05C01.md). The story sequence is not yet integrated.
+M05C01–C02b installed and visually accepted (Good Enough); C03 separation art study accepted in its independent sandbox. The cinematic is not yet integrated. Resume at [C03b and the coastal cinematic atom plan](M05_CINEMATIC.md). [Accepted visual passes](M05C01.md).
 
 ## Current show baseline and next work
 
