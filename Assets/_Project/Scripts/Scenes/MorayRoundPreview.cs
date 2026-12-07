@@ -3,14 +3,17 @@ using UnityEngine.Rendering;
 
 namespace AirCombat
 {
-    // SUB06: authored arcade presentation only, following the phase order of
-    // ShipVerticalRocket. No target, gameplay flight, hit detection or damage.
+    // SUB07: eased, authored arcade presentation only. Fixed demonstration poses;
+    // no target, gameplay flight, hit detection or damage.
     internal sealed class MorayRoundPreview
     {
-        private const float EjectSeconds = .48f;
-        private const float AlignSeconds = .32f;
-        private const float IgnitionSeconds = .22f;
-        private const float PreviewSeconds = 1.55f;
+        private const float TurnStart = .78f;
+        private const float RiseSeconds = 1.05f;
+        private const float AlignSeconds = .45f;
+        private const float IgnitionSeconds = .36f;
+        private const float PreviewSeconds = 2.35f;
+        private const float AlignOffset = 3f;
+        private const float IgnitionOffset = 27f;
         private const float FlightPlane = 78f;
         private const float VisualCenter = 1.5f;
         private readonly Transform prop;
@@ -117,23 +120,20 @@ namespace AirCombat
                 return;
             }
             HideLines();
-            // Fixed keyframes in scene coordinates, not a ballistic simulation.
-            // All horizontal travel is deferred until the top of the vertical beat.
+            // One continuous authored lift curve, with zero slope at both ends.
+            // The pose turns before the lift settles, with a brief visual hang.
             Vector3 top = new Vector3(origin.x, FlightPlane, origin.z);
-            Vector3 shoulder = Vector3.Lerp(origin, top, .90f);
-            Vector3 center, heading;
-            float alignEnd = EjectSeconds + AlignSeconds;
-            if (age < EjectSeconds)
+            float u = Mathf.Clamp01(age / RiseSeconds);
+            float rise = u * u * u * (u * (u * 6f - 15f) + 10f);
+            Vector3 center = Vector3.Lerp(origin, top, rise);
+            Vector3 heading = Vector3.up;
+            float alignEnd = TurnStart + AlignSeconds;
+            if (age >= TurnStart && age < alignEnd)
             {
-                float t = Mathf.Clamp01(age / EjectSeconds);
-                center = Vector3.Lerp(origin, shoulder, 1f - (1f - t) * (1f - t));
-                heading = Vector3.up;
-            }
-            else if (age < alignEnd)
-            {
-                float t = Mathf.Clamp01((age - EjectSeconds) / AlignSeconds);
-                center = Vector3.Lerp(shoulder, top, 1f - (1f - t) * (1f - t)) + direction * (3f * t * t);
-                heading = Vector3.Slerp(Vector3.up, direction, Mathf.SmoothStep(0f, 1f, t));
+                float t = Mathf.Clamp01((age - TurnStart) / AlignSeconds);
+                float blend = Mathf.SmoothStep(0f, 1f, t);
+                center += direction * (AlignOffset * blend);
+                heading = Vector3.Slerp(Vector3.up, direction, blend);
                 Vector3 side = Vector3.Cross(Vector3.up, direction).normalized;
                 Vector3 tangent = Vector3.Cross(side, heading).normalized;
                 float pulse = .65f + .35f * Mathf.Abs(Mathf.Sin(age * 65f));
@@ -142,11 +142,15 @@ namespace AirCombat
                 Draw(noseJet, front - tangent * .35f, front - tangent * (2.5f * pulse), .65f, hot);
                 Draw(tailJet, rear + tangent * .35f, rear + tangent * (2.5f * pulse), .65f, hot);
             }
-            else
+            else if (age >= alignEnd)
             {
+                // Ease into the horizontal screen-space departure. The last
+                // segment continues at the end slope of the authored ease-in.
                 float t = Mathf.Clamp01((age - alignEnd) / IgnitionSeconds);
-                float exit = Mathf.Clamp01((age - alignEnd - IgnitionSeconds) / (PreviewSeconds - alignEnd - IgnitionSeconds));
-                center = top + direction * (3f + 27f * t * t + 125f * exit);
+                float exitAge = Mathf.Max(0f, age - alignEnd - IgnitionSeconds);
+                float offset = AlignOffset + IgnitionOffset * t * t +
+                    exitAge * (2f * IgnitionOffset / IgnitionSeconds);
+                center = top + direction * offset;
                 heading = direction;
                 Vector3 nozzle = center - heading * VisualCenter;
                 float plume = Mathf.Lerp(12f, 6f, t);
