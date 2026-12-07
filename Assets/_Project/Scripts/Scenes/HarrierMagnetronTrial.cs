@@ -7,34 +7,39 @@ namespace AirCombat
     // shared weapon logic; the encounter owns its clock and temporary visuals.
     internal sealed class HarrierMagnetronTrial
     {
-        private enum Phase { Idle, Eject, Arm, Active, Flash }
+        private enum Phase { Idle, Eject, Chase, Fuse, Flash }
         private const float Near = 65f;
-        private const float EjectSeconds = .28f;
-        private const float ArmSeconds = .30f;
-        private const float ActiveSeconds = 2.8f;
+        private const float EjectSeconds = .20f;
+        private const float ChaseSeconds = 3.2f;
+        private const float FuseSeconds = .22f;
         private const float FadeSeconds = .22f;
         private const float Cooldown = 5.5f;
-        private const float Radius = 12f;
+        private const float Radius = 10f;
         private const int TrialDamage = 2;
-        private const int RingSegments = 48;
+        private const float EjectDistance = 12f;
+        private const float CourseOffsetSeconds = .30f;
+        private const float ChaseAccelerationSeconds = .35f;
+        private const float LampSize = .80f;
+        private static readonly Color Yellow = new Color(1f, .78f, .05f);
+        private static readonly Color Red = new Color(1f, .06f, .025f);
         private readonly PlayerHitPoints actor, player;
         private readonly float cruise;
         private readonly GameObject stage;
         private readonly Material dark, light, glow;
-        private readonly Transform marker, core;
-        private readonly LineRenderer ring;
-        private readonly Vector3[] circle = new Vector3[RingSegments];
+        private readonly Transform marker, core, flash;
         private readonly bool ready;
         private Phase phase;
         private Vector3 origin, position, departure;
-        private float age, cooldown;
-        private bool contact;
+        private float age, cooldown, chaseAge;
+        private bool detonated;
         private int activations, hits;
 
         internal bool IsActive => phase != Phase.Idle;
         internal string Status => !ready ? "MAG unavailable" :
             $"MAG {hits}/{activations} {(IsActive ? phase.ToString().ToUpperInvariant() : cooldown > 0f ? $"{cooldown:F1}s" : "READY")}";
 
+        // Keep the existing sandbox constructor signature. The old ring
+        // material is no longer needed by this presentation.
         internal HarrierMagnetronTrial(Transform owner, PlayerHitPoints source,
             PlayerHitPoints target, Material tracer, float playerCruise)
         {
@@ -42,33 +47,28 @@ namespace AirCombat
             player = target;
             cruise = Mathf.Max(1f, playerCruise);
             var shader = Shader.Find("Universal Render Pipeline/Unlit");
-            if (!shader || !tracer)
+            if (!shader)
             {
-                Debug.LogError("VTOL05b: missing sandbox orb presentation material.", owner);
+                Debug.LogError("VTOL05c: missing sandbox orb presentation shader.", owner);
                 return;
             }
             dark = new Material(shader) { name = "Magnetron / shell" };
-            dark.SetColor("_BaseColor", new Color(.09f, .16f, .19f));
-            light = new Material(shader) { name = "Magnetron / core" };
-            light.SetColor("_BaseColor", new Color(.24f, .95f, 1f));
-            glow = new Material(tracer) { name = "Magnetron / warning ring" };
-            glow.SetColor("_Tint", new Color(.18f, .85f, 1f));
-            glow.SetFloat("_Intensity", 2f);
-            stage = new GameObject("VTOL05b / Magnetron arcade orb");
+            dark.SetColor("_BaseColor", new Color(.09f, .12f, .15f));
+            light = new Material(shader) { name = "Magnetron / lamp" };
+            light.SetColor("_BaseColor", Yellow);
+            glow = new Material(shader) { name = "Magnetron / flash" };
+            glow.SetColor("_BaseColor", new Color(2.5f, 1.8f, .8f));
+            stage = new GameObject("VTOL05c / Magnetron arcade orb");
             stage.transform.SetParent(owner, false);
-            marker = MakeVisual(stage.transform, "Orb shell", dark, PrimitiveType.Cube);
-            marker.localScale = Vector3.one * 3.8f;
-            core = MakeVisual(marker, "Orb core", light, PrimitiveType.Sphere);
-            core.localPosition = Vector3.up * .5f;
-            core.localScale = Vector3.one * .72f;
-            ring = new GameObject("Orb warning ring").AddComponent<LineRenderer>();
-            ring.transform.SetParent(stage.transform, false);
-            ring.sharedMaterial = glow;
-            ring.useWorldSpace = false;
-            ring.loop = true;
-            ring.positionCount = RingSegments;
-            ring.shadowCastingMode = ShadowCastingMode.Off;
-            ring.receiveShadows = false;
+            marker = new GameObject("Mine visual").transform;
+            marker.SetParent(stage.transform, false);
+            var shell = MakeVisual(marker, "Mine shell", dark, PrimitiveType.Cube);
+            shell.localScale = new Vector3(1.5f, .95f, 1.5f);
+            shell.localRotation = Quaternion.Euler(0f, 45f, 0f);
+            core = MakeVisual(marker, "Mine lamp", light, PrimitiveType.Sphere);
+            core.localPosition = Vector3.up * .55f;
+            core.localScale = Vector3.one * LampSize;
+            flash = MakeVisual(stage.transform, "Mine flash", glow, PrimitiveType.Sphere);
             ready = true;
             Cancel();
         }
@@ -104,20 +104,24 @@ namespace AirCombat
                 return;
             }
 
+            float previousAge = age;
             age += dt;
             switch (phase)
             {
                 case Phase.Eject:
                     position = Vector3.Lerp(origin, departure, Mathf.Clamp01(age / EjectSeconds));
-                    if (age >= EjectSeconds) Enter(Phase.Arm);
+                    if (age >= EjectSeconds) Enter(Phase.Chase);
                     break;
-                case Phase.Arm:
-                    // A distinct visible pause before the arcade orb becomes active.
-                    if (age >= ArmSeconds) Enter(Phase.Active);
+                case Phase.Chase:
+                    AdvanceOrb(Mathf.Min(dt, Mathf.Max(0f, ChaseSeconds - previousAge)));
+                    if (InBlastArea()) Enter(Phase.Fuse);
+                    else if (age >= ChaseSeconds) Enter(Phase.Flash);
                     break;
-                case Phase.Active:
-                    if (age >= ActiveSeconds) { contact = false; Enter(Phase.Flash); break; }
-                    AdvanceOrb(dt);
+                case Phase.Fuse:
+                    // Red is a warning only: retain exactly the same arcade
+                    // movement and acceleration clock until detonation.
+                    AdvanceOrb(Mathf.Min(dt, Mathf.Max(0f, FuseSeconds - previousAge)));
+                    if (age >= FuseSeconds) Detonate();
                     break;
                 case Phase.Flash:
                     if (age >= FadeSeconds) { Cancel(); return; }
@@ -130,26 +134,48 @@ namespace AirCombat
         {
             origin = actor.transform.position;
             position = origin;
-            // Fixed stylized departure pose, independent of player steering.
-            departure = origin + actor.transform.right * 12f;
+            // Fixed stylized departure pose, biased toward the player's
+            // current course. This is a scene-space arcade presentation offset.
+            Vector3 direction = player.transform.position - origin +
+                player.transform.forward * (cruise * CourseOffsetSeconds);
+            direction.y = 0f;
+            if (direction.sqrMagnitude < .001f)
+                direction = Vector3.ProjectOnPlane(actor.transform.forward, Vector3.up);
+            if (direction.sqrMagnitude < .001f) direction = Vector3.forward;
+            departure = origin + direction.normalized * EjectDistance;
+            chaseAge = 0f;
             cooldown = Cooldown;
-            contact = false;
+            detonated = false;
             activations++;
             Enter(Phase.Eject);
         }
 
         private void AdvanceOrb(float dt)
         {
-            // Abstract game-space movement rather than simulated flight. The orb
-            // never predicts a future player position or uses a projectile solver.
+            // Existing magnetic arcade movement, accelerated relative to the
+            // player cruise. No shared projectile or flight logic involved.
+            chaseAge += dt;
             Vector3 target = player.transform.position;
             if (Mathf.Abs(target.y - position.y) > 5f) return;
             target.y = position.y;
-            float speed = cruise * Mathf.Lerp(.35f, 1.25f, Mathf.Clamp01(age / .35f));
+            float speed = cruise * Mathf.Lerp(.70f, 1.45f,
+                Mathf.Clamp01(chaseAge / ChaseAccelerationSeconds));
             position = Vector3.MoveTowards(position, target, speed * dt);
-            if ((target - position).sqrMagnitude > Radius * Radius) return;
-            contact = true;
-            if (player.ApplyDamage(position, TrialDamage)) hits++;
+        }
+
+        private bool InBlastArea()
+        {
+            Vector3 delta = player.transform.position - position;
+            if (Mathf.Abs(delta.y) > 5f) return false;
+            delta.y = 0f;
+            return delta.sqrMagnitude <= Radius * Radius;
+        }
+
+        private void Detonate()
+        {
+            // Evaluate the arcade damage only once, after the visible fuse.
+            detonated = true;
+            if (InBlastArea() && player.ApplyDamage(position, TrialDamage)) hits++;
             Enter(Phase.Flash);
         }
 
@@ -161,38 +187,32 @@ namespace AirCombat
 
         private void Draw()
         {
-            bool flash = phase == Phase.Flash;
-            marker.gameObject.SetActive(!flash);
+            bool fading = phase == Phase.Flash;
+            bool exploding = fading && detonated;
+            bool fuse = phase == Phase.Fuse;
+            float fade = fading ? Mathf.Clamp01(age / FadeSeconds) : 0f;
+            marker.gameObject.SetActive(!exploding);
             marker.position = position;
-            // The object has no flight nose; rotation is only a cosmetic pulse.
-            marker.rotation = Quaternion.Euler(35f, age * 160f, 45f);
-            float pulse = phase == Phase.Arm ? Mathf.Clamp01(age / ArmSeconds) :
-                phase == Phase.Active ? .8f + .2f * Mathf.Sin(age * 20f) : 0f;
-            core.localScale = Vector3.one * Mathf.Lerp(.65f, .95f, pulse);
-            ring.enabled = phase == Phase.Arm || phase == Phase.Active || flash;
-            if (!ring.enabled) return;
-            ring.transform.position = position;
-            float fade = flash ? Mathf.Clamp01(age / FadeSeconds) : 0f;
-            float radius = flash ? Radius * Mathf.Lerp(1f, contact ? 1.3f : .45f, fade) : Radius;
-            for (int i = 0; i < RingSegments; i++)
-            {
-                float a = i * (2f * Mathf.PI / RingSegments);
-                circle[i] = new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius);
-            }
-            ring.SetPositions(circle);
-            ring.widthMultiplier = flash ? Mathf.Lerp(contact ? 2.5f : 1f, .1f, fade) :
-                phase == Phase.Arm ? Mathf.Lerp(.55f, 1.2f, pulse) : 1.2f;
-            float alpha = flash ? 1f - fade : phase == Phase.Arm ? Mathf.Lerp(.35f, 1f, pulse) : .85f;
-            ring.startColor = ring.endColor = new Color(1f, 1f, 1f, alpha);
+            marker.rotation = Quaternion.Euler(0f, 35f + age * 160f, 0f);
+            marker.localScale = Vector3.one * (fading ? 1f - fade : 1f);
+            core.localScale = Vector3.one * LampSize * (fuse ? 1.25f : 1f);
+            light.SetColor("_BaseColor", fuse ? Red : Yellow);
+            flash.gameObject.SetActive(exploding);
+            if (!exploding) return;
+            flash.position = position;
+            flash.localScale = Vector3.one * Mathf.Lerp(4.5f, .2f, fade);
+            glow.SetColor("_BaseColor", Color.Lerp(new Color(2.5f, 1.8f, .8f),
+                new Color(1f, .18f, .03f), fade));
         }
 
         internal void Cancel()
         {
             Enter(Phase.Idle);
-            contact = false;
+            detonated = false;
+            chaseAge = 0f;
             if (!ready) return;
             marker.gameObject.SetActive(false);
-            ring.enabled = false;
+            flash.gameObject.SetActive(false);
         }
 
         internal void Reset()
