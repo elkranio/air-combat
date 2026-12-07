@@ -8,7 +8,7 @@ namespace AirCombat
     {
         [SerializeField] private Camera view;
         [SerializeField] private MeshRenderer water;
-        [SerializeField] private Material baseline, study, litStudy, facetStudy, calmStudy, flowStudy;
+        [SerializeField] private Material baseline, study, litStudy, facetStudy, calmStudy, flowStudy, underStudy;
         private MeshFilter waterFilter;
         private Mesh originalMesh, facetMesh, calmMesh;
         [SerializeField] private Vector3[] bookmarks;
@@ -19,9 +19,9 @@ namespace AirCombat
         private static readonly float[] Scales = {80f, 35f, 220f};
 
         public void Configure(Camera camera, MeshRenderer surface, Material oldWater, Material newWater,
-            Vector3[] points, Vector4 bounds, Material newLitWater = null, Material newFacetWater = null, Material newCalmWater = null, Material newFlowWater = null)
+            Vector3[] points, Vector4 bounds, Material newLitWater = null, Material newFacetWater = null, Material newCalmWater = null, Material newFlowWater = null, Material newUnderWater = null)
         {
-            view=camera; water=surface; baseline=oldWater; study=newWater; litStudy=newLitWater; facetStudy=newFacetWater; calmStudy=newCalmWater; flowStudy=newFlowWater; bookmarks=points; worldBounds=bounds;
+            view=camera; water=surface; baseline=oldWater; study=newWater; litStudy=newLitWater; facetStudy=newFacetWater; calmStudy=newCalmWater; flowStudy=newFlowWater; underStudy=newUnderWater; bookmarks=points; worldBounds=bounds;
             ResetView();
         }
         private void Awake()
@@ -41,7 +41,8 @@ namespace AirCombat
             if (!view || !water || bookmarks==null || bookmarks.Length==0) return;
             spot=zoom=0; focus=bookmarks[0];
             variant=litStudy?2:1;
-            if (flowStudy && EnsureMesh(4)) variant=5;
+            if (underStudy && EnsureMesh(4)) variant=6;
+            else if (flowStudy && EnsureMesh(4)) variant=5;
             else if (calmStudy && EnsureMesh(4)) variant=4;
             else if (facetStudy && EnsureMesh(3)) variant=3;
             Apply();
@@ -57,6 +58,7 @@ namespace AirCombat
             if (k.digit4Key.wasPressedThisFrame && facetStudy && EnsureMesh(3)) variant=3;
             if (k.digit5Key.wasPressedThisFrame && calmStudy && EnsureMesh(4)) variant=4;
             if (k.digit6Key.wasPressedThisFrame && flowStudy && EnsureMesh(4)) variant=5;
+            if (k.digit7Key.wasPressedThisFrame && underStudy && EnsureMesh(4)) variant=6;
             if (k.f6Key.wasPressedThisFrame) zoom=(zoom+1)%Scales.Length;
             if (k.f7Key.wasPressedThisFrame && bookmarks!=null && bookmarks.Length>0)
             { spot=(spot+1)%bookmarks.Length; focus=bookmarks[spot]; }
@@ -84,15 +86,16 @@ namespace AirCombat
         private void Apply()
         {
             if (!view || !water) return;
+            bool under=variant==6&&underStudy&&calmMesh;
             bool flow=variant==5&&flowStudy&&calmMesh;
             bool calm=variant==4&&calmStudy&&calmMesh;
             bool facets=variant==3&&facetStudy&&facetMesh;
             if(waterFilter && originalMesh)
             {
-                var mesh=(flow||calm)?calmMesh:facets?facetMesh:originalMesh;
+                var mesh=(under||flow||calm)?calmMesh:facets?facetMesh:originalMesh;
                 if(waterFilter.sharedMesh!=mesh) waterFilter.sharedMesh=mesh;
             }
-            var desired=flow?flowStudy:calm?calmStudy:facets?facetStudy:variant==0?baseline:variant==2&&litStudy?litStudy:study;
+            var desired=under?underStudy:flow?flowStudy:calm?calmStudy:facets?facetStudy:variant==0?baseline:variant==2&&litStudy?litStudy:study;
             if (water.sharedMaterial!=desired) water.sharedMaterial=desired;
             view.orthographicSize=Scales[zoom];
             Quaternion rotation=Quaternion.Euler(50f,0f,0f);
@@ -100,9 +103,9 @@ namespace AirCombat
         }
         private void OnGUI()
         {
-            GUI.Box(new Rect(12,12,760,76),GUIContent.none);
-            GUI.Label(new Rect(22,16,740,22),$"WATERLAB05 | {(variant==0?"WATER09 / ORIGINAL":variant==1?"01 / RIBBONS":variant==2?"02 / LIT WAVES":variant==3?"03 / FACETS":variant==4?"04 / CALM FACETS":"05 / RIVER FLOW")} | ORTHO {Scales[zoom]:F0}");
-            GUI.Label(new Rect(22,39,740,22),"1 ORIGINAL / 2 RIBBONS / 3 LIT / 4 FACETS / 5 CALM / 6 FLOW | F6 ZOOM | F7 BANK | R RESET");
+            GUI.Box(new Rect(12,12,860,76),GUIContent.none);
+            GUI.Label(new Rect(22,16,840,22),$"WATERLAB06 | {(variant==0?"WATER09 / ORIGINAL":variant==1?"01 / RIBBONS":variant==2?"02 / LIT WAVES":variant==3?"03 / FACETS":variant==4?"04 / CALM FACETS":variant==5?"05 / RIVER FLOW":"06 / UNDERBODY")} | ORTHO {Scales[zoom]:F0}");
+            GUI.Label(new Rect(22,39,840,22),"1 ORIGINAL / 2 RIBBONS / 3 LIT / 4 FACETS / 5 CALM / 6 FLOW / 7 UNDERBODY | F6 ZOOM | F7 BANK | R RESET");
             GUI.Label(new Rect(22,60,520,20),"WASD PAN | SHIFT FAST | same camera angle / same terrain");
         }
     }

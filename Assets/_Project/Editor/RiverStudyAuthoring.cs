@@ -106,7 +106,8 @@ namespace AirCombat
                 AssetDatabase.LoadAssetAtPath<Material>(Study+"RiverStudy02.mat"),
                 AssetDatabase.LoadAssetAtPath<Material>(Study+"RiverStudy03.mat"),
                 AssetDatabase.LoadAssetAtPath<Material>(Study+"RiverStudy04.mat"),
-                AssetDatabase.LoadAssetAtPath<Material>(Study+"RiverStudy05.mat"));
+                AssetDatabase.LoadAssetAtPath<Material>(Study+"RiverStudy05.mat"),
+                AssetDatabase.LoadAssetAtPath<Material>(Study+"RiverStudy06.mat"));
             EditorSceneManager.MarkSceneDirty(scene);
             if(!EditorSceneManager.SaveScene(scene,ScenePath)) throw new InvalidOperationException("WATERLAB01: scene save failed.");
             Selection.activeGameObject=river.gameObject;
