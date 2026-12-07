@@ -30,16 +30,14 @@ namespace AirCombat
         // Provisional game-space offset for the approach; not a projectile solver.
         private Vector3 ApproachPoint => reference.position + reference.forward * 28f;
 
-        internal bool CanStartCue
+        internal bool CanStartCue(float maxDistance)
         {
-            get
-            {
-                if (!reference || phase != Phase.Cruise) return false;
-                Vector3 delta = reference.position - root.position; delta.y = 0f;
-                if (delta.magnitude < 75f || delta.magnitude > 180f) return false;
-                Vector3 marker = ApproachPoint - root.position; marker.y = 0f;
-                return marker.sqrMagnitude > .01f && Vector3.Angle(root.forward, marker) <= 8f;
-            }
+            if (!reference || phase != Phase.Cruise) return false;
+            Vector3 delta = reference.position - root.position; delta.y = 0f;
+            if (maxDistance < 75f || delta.sqrMagnitude < 75f * 75f ||
+                delta.sqrMagnitude > maxDistance * maxDistance) return false;
+            Vector3 marker = ApproachPoint - root.position; marker.y = 0f;
+            return marker.sqrMagnitude > .01f && Vector3.Angle(root.forward, marker) <= 8f;
         }
 
         internal string Status => $"{phase} {motor.CurrentSpeed:F0}u/s | TURN {cooldown:F1}s | {maneuvers} used";

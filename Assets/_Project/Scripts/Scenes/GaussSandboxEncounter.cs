@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace AirCombat
 {
-    // VTOL06b: three Harriers, Gauss only; wider initial group.
+    // VTOL06c: three Harriers; camera-width cue distance.
     // The accepted visual cue remains separate from the flight controller.
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-70)]
@@ -143,26 +143,27 @@ namespace AirCombat
                     unit.Opponent.CueSteeringDelta(duelAge, Time.deltaTime));
             }
             Physics.SyncTransforms();
+            float cueRange = GetCueRange();
             foreach (var unit in units)
             {
                 if (!unit.Health || !unit.Health.IsAlive) continue;
-                bool visible = IsCueActorVisible(unit.Health.transform);
                 unit.Opponent.Tick(duelAge, null,
-                    unit.Flight.CanStartCue && visible);
+                    unit.Flight.CanStartCue(cueRange));
             }
         }
 
-        // A new warning must originate inside the actual game view, regardless
-        // of heading, aspect ratio or camera lead. Already visible warnings
-        // finish normally so moving across the edge does not cancel a shot.
-        private bool IsCueActorVisible(Transform actor)
+        // Use the horizontal center-row span on the player's flight plane.
+        // This is a radial sandbox distance, not an on-screen visibility test.
+        private float GetCueRange()
         {
-            if (!view || !actor) return false;
-            Vector3 p = view.WorldToViewportPoint(actor.position);
-            const float margin = .05f;
-            return p.z >= view.nearClipPlane && p.z <= view.farClipPlane &&
-                p.x >= margin && p.x <= 1f - margin &&
-                p.y >= margin && p.y <= 1f - margin;
+            if (!view || !player) return 0f;
+            var plane = new Plane(Vector3.up, player.transform.position);
+            Ray left = view.ViewportPointToRay(new Vector3(0f, .5f, 0f));
+            Ray right = view.ViewportPointToRay(new Vector3(1f, .5f, 0f));
+            if (!plane.Raycast(left, out float leftDistance) ||
+                !plane.Raycast(right, out float rightDistance)) return 0f;
+            return Vector3.Distance(left.GetPoint(leftDistance),
+                right.GetPoint(rightDistance)) * .65f;
         }
 
         private void ResetPlayerPose()

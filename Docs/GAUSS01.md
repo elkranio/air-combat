@@ -97,3 +97,7 @@ User rejects Magnetron: at low pressure it is irrelevant; at higher pressure its
 ## VTOL06b — wider three-Harrier review
 
 Return to three independent Harriers in GaussSandbox. Keep the center spawn (0, 0, 420); flank offsets change from (+/-85, 0, 470) in VTOL04 to (+/-110, 0, 490). Preserve VTOL06a flight and Gauss values; Magnetron and Burst Pods stay inactive. H reports aggregate shots and hits, surviving count and the first surviving Harrier flight status. R restores all three original poses and independent states. No group coordination, separation during flight, scene or prefab changes. Local Unity compilation and Play Mode verification pending.
+
+## VTOL06c — camera-relative cue distance
+
+Remove the Harrier viewport visibility gate. The sandbox computes the horizontal center-row camera width on the player's flight plane and supplies 65% of that width as the maximum planar player-to-Harrier distance for starting a cue, regardless of screen direction or camera framing. Replace the former fixed 180-unit maximum; keep the existing 75-unit minimum, phase and alignment conditions, three-Harrier spawn, flight, .55 s cue and .25 s committed interval. An invalid camera-plane intersection prevents new cues; existing cues still finish. No shared camera, projectile, scene or prefab changes. Verify off-screen starts above/below the player, other headings, aspect ratios and altitude changes in GaussSandbox. Local Unity compilation and Play Mode verification pending.
