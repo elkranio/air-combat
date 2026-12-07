@@ -22,7 +22,7 @@ namespace AirCombat
         private float time, viewTurn;
         private bool paused, wide, initialized;
         private BulwarkSequenceEffects effects;
-        private bool missionReview;
+        private bool missionReview, externalReviewClock;
         private Quaternion missionViewRotation;
         private float missionViewSize, playbackRate = 1f;
 
@@ -35,6 +35,19 @@ namespace AirCombat
             playbackRate = Mathf.Max(.01f, rate);
             transform.rotation = Quaternion.LookRotation(
                 Vector3.ProjectOnPlane(rotation * Vector3.right, Vector3.up).normalized, Vector3.up);
+        }
+
+        // Combined editor review supplies elapsed presentation time and uses
+        // this camera only as a pose sampler. Standalone review stays unchanged.
+        internal void UseExternalReviewClock() => externalReviewClock = true;
+        internal float ReviewDuration => Duration / playbackRate;
+
+        internal bool SampleExternalReview(float elapsed)
+        {
+            if (!externalReviewClock || !initialized || !isActiveAndEnabled) return false;
+            time = Mathf.Clamp(elapsed * playbackRate, 0f, Duration);
+            Sample(time);
+            return true;
         }
 
         public void Configure(DC03SeparationPreview first, BulwarkScenicPreview second,
@@ -87,7 +100,7 @@ namespace AirCombat
 
         private void LateUpdate()
         {
-            if (!initialized) return;
+            if (!initialized || externalReviewClock) return;
             var keys = Keyboard.current;
             bool replay = false;
             if (Application.isFocused && keys != null)
@@ -176,7 +189,7 @@ namespace AirCombat
                 Impulse(release - .018f, .38f) - Impulse(impact - .014f, .8f), 0f);
             view.transform.SetPositionAndRotation(center - rotation * Vector3.forward * 300f, rotation);
             view.orthographicSize = size;
-            if (missionReview) view.enabled = true;
+            if (missionReview && !externalReviewClock) view.enabled = true;
         }
 
         private static float Impulse(float age, float amplitude) =>
@@ -184,7 +197,7 @@ namespace AirCombat
 
         private void OnGUI()
         {
-            if (!initialized) return;
+            if (!initialized || externalReviewClock) return;
             GUI.Label(new Rect(14f, Screen.height - 30f, 640f, 24f),
                 missionReview
                     ? $"M05  F4  Exit   ·   Space  Pause   ·   ←/→  Scrub   ·   F12  Replay   ·   {time / playbackRate:F2}s"

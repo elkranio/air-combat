@@ -23,7 +23,34 @@ namespace AirCombat
         private GameObject stage;
         private Camera reviewCamera;
         private GameObject original;
-        private bool originalHidden;
+        private bool originalHidden, combinedReview;
+        private BulwarkSequenceDirector director;
+
+        internal float CombinedDuration => director ? director.ReviewDuration : 0f;
+
+        internal void BeginCombinedReview()
+        {
+            if (stage || combinedReview || !MissionPause.IsVisualReviewPausedFor(gameObject.scene))
+                throw new InvalidOperationException("M05 coastal review: combined review requires an idle stage and a visual pause.");
+            combinedReview = true;
+            try { BuildReview(); }
+            catch { EndReview(); throw; }
+        }
+
+        internal bool SampleCombinedReview(float elapsed, out Vector3 position, out float size)
+        {
+            position = default;
+            size = 0f;
+            if (!combinedReview || !director || !reviewCamera || !director.SampleExternalReview(elapsed)) return false;
+            position = reviewCamera.transform.position;
+            size = reviewCamera.orthographicSize;
+            return true;
+        }
+
+        internal void EndCombinedReview()
+        {
+            if (combinedReview) EndReview();
+        }
 
         [MenuItem("Air Combat/Authoring/Bulwark/M05 Coastal storyboard review (F4 in Play)")]
         public static void OpenMission()
@@ -51,6 +78,7 @@ namespace AirCombat
 
         private void Update()
         {
+            if (combinedReview) return; // the carrier review owns input and pause
             var keys = Keyboard.current;
             bool focused = Application.isFocused && keys != null;
             if (stage && (!MissionPause.IsOwnedBy(this, MissionPause.Reason.VisualReview) ||
@@ -153,9 +181,10 @@ namespace AirCombat
                 flashes[i] = flash;
             }
             graphics.gameObject.SetActive(false);
-            var director = stage.AddComponent<BulwarkSequenceDirector>();
+            director = stage.AddComponent<BulwarkSequenceDirector>();
             director.Configure(reveal, motion, clean, wreck, graphics, accents, flashes);
             director.ConfigureMissionFraming(rotation, size, PlaybackRate);
+            if (combinedReview) director.UseExternalReviewClock();
 
             original = site.gameObject;
             originalHidden = true;
@@ -204,6 +233,8 @@ namespace AirCombat
 
         private void EndReview()
         {
+            combinedReview = false;
+            director = null;
             if (reviewCamera) reviewCamera.enabled = false;
             reviewCamera = null;
             if (stage)

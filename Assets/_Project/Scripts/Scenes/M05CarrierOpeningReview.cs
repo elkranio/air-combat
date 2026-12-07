@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 
 namespace AirCombat
 {
-    // C05a-c: opening tableau, scenic playback and staged aircraft departures. Editor review only.
+    // C05a-d: combined visual storyboard. Editor review only.
     // Uses the existing art and never writes scene, prefab or gameplay state.
     [DisallowMultipleComponent]
     public sealed class M05CarrierOpeningReview : MonoBehaviour
@@ -39,6 +39,13 @@ namespace AirCombat
         private float aircraftSeat;
         private M05CarrierCoverPreview coverPreview;
         private Camera reviewCamera;
+        private M05CoastalStoryboardReview coastReview;
+        private Vector3 carrierViewPosition;
+        private Quaternion carrierViewRotation;
+        private float carrierViewSize;
+        private const float CameraTransferDuration = .7f;
+        private float CoastalStart => SequenceDuration + CameraTransferDuration;
+        private float FullDuration => CoastalStart + (coastReview ? coastReview.CombinedDuration : 0f);
 
         [MenuItem("Air Combat/Authoring/Carrier/M05 Opening tableau review (F5 in Play)")]
         public static void OpenMission()
@@ -52,7 +59,7 @@ namespace AirCombat
                 throw new InvalidOperationException("M05C05a: missing saved M05 scene.");
             if (SceneManager.sceneCount != 1 || SceneManager.GetActiveScene().path != ScenePath)
                 EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            Debug.Log("M05C05c: Play, F5 opening sequence, F12 replay, Space pause, arrows scrub, F5 exit.");
+            Debug.Log("M05C05d: Play, F5 combined storyboard, F12 replay, Space pause, arrows scrub, F5 exit.");
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -94,8 +101,13 @@ namespace AirCombat
                 reviewAge += (keys.rightArrowKey.isPressed ? 1f : -1f) * Time.unscaledDeltaTime;
             }
             else if (!paused) reviewAge += Time.unscaledDeltaTime;
-            reviewAge = Mathf.Clamp(reviewAge, 0f, SequenceDuration);
-            SampleSequence(reviewAge);
+            reviewAge = Mathf.Clamp(reviewAge, 0f, FullDuration);
+        }
+
+        private void LateUpdate()
+        {
+            if (!reviewing) return;
+            SampleCombinedSequence(reviewAge);
         }
 
         private void BeginReview()
@@ -105,8 +117,11 @@ namespace AirCombat
             try
             {
                 BuildTableau();
+                var roots = gameObject.scene.GetRootGameObjects();
+                coastReview = roots.SelectMany(r => r.GetComponentsInChildren<M05CoastalStoryboardReview>(false)).Single();
+                coastReview.BeginCombinedReview();
                 reviewing = true;
-                Debug.Log("M05C05c: opening sequence ready; lift rise and two staged visual departures.", this);
+                Debug.Log("M05C05d: combined visual storyboard ready.", this);
             }
             catch (Exception ex)
             {
@@ -172,6 +187,9 @@ namespace AirCombat
             reviewCamera.clearFlags = CameraClearFlags.SolidColor;
             reviewCamera.farClipPlane = Mathf.Max(source.farClipPlane, 1000f);
             FrameShip(ship, source);
+            carrierViewPosition = reviewCamera.transform.position;
+            carrierViewRotation = reviewCamera.transform.rotation;
+            carrierViewSize = reviewCamera.orthographicSize;
             reviewCamera.enabled = true;
         }
 
@@ -180,6 +198,30 @@ namespace AirCombat
             reviewAge = 0f;
             paused = false;
             if (scenicCaptured && coverPreview) SampleSequence(0f);
+            if (reviewCamera) ApplyCarrierView();
+        }
+
+        private void ApplyCarrierView()
+        {
+            reviewCamera.transform.SetPositionAndRotation(carrierViewPosition, carrierViewRotation);
+            reviewCamera.orthographicSize = carrierViewSize;
+        }
+
+        private void SampleCombinedSequence(float at)
+        {
+            SampleSequence(Mathf.Min(at, SequenceDuration));
+            if (!coastReview || !coastReview.SampleCombinedReview(Mathf.Max(0f, at - CoastalStart),
+                out var coastalPosition, out var coastalSize) || at <= SequenceDuration)
+            {
+                ApplyCarrierView();
+                return;
+            }
+            // A short editorial move between two independently staged scenes.
+            // The camera never rotates and no intervening story action is simulated.
+            float u = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SequenceDuration, CoastalStart, at));
+            reviewCamera.transform.SetPositionAndRotation(
+                Vector3.Lerp(carrierViewPosition, coastalPosition, u), carrierViewRotation);
+            reviewCamera.orthographicSize = Mathf.Lerp(carrierViewSize, coastalSize, u);
         }
 
         // Fixed visual keyframes sampled from the same clock as the cover review.
@@ -245,6 +287,8 @@ namespace AirCombat
         private void EndReview()
         {
             reviewing = false;
+            if (coastReview) coastReview.EndCombinedReview();
+            coastReview = null;
             if (reviewCamera)
             {
                 reviewCamera.enabled = false;
@@ -277,7 +321,7 @@ namespace AirCombat
         {
             if (!reviewing) return;
             GUI.Label(new Rect(Mathf.Max(12f, Screen.width - 660f), Screen.height - 36f, 648f, 24f),
-                $"C05c / {reviewAge:F1}/{SequenceDuration:F1}s   ·   F5 Exit   ·   F12 Replay   ·   Space Pause   ·   Arrows Scrub");
+                $"C05d / {reviewAge:F1}/{FullDuration:F1}s   ·   F5 Exit   ·   F12 Replay   ·   Space Pause   ·   Arrows Scrub");
         }
 
         private void OnDisable() => EndReview();
