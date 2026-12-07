@@ -13,6 +13,7 @@ namespace AirCombat
     {
         private const string Root = "Assets/_Project/";
         private const string ScenePath = Root + "Scenes/Sandboxes/DC03SeparationSandbox.unity";
+        private const string MotionScenePath = Root + "Scenes/Sandboxes/BulwarkSequenceSandbox.unity";
         private const string StoryPropPath = Root + "Prefabs/Environment/DC03b_StoryProp.prefab";
         private const string Art = Root + "Art/Environment/DC01_Carrier/";
         private const string AccentName = "DC03c_ScenicFragment";
@@ -24,13 +25,29 @@ namespace AirCombat
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||
                 !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath))
+            OpenReview(ScenePath, false);
+        }
+
+        [MenuItem("Air Combat/Sandbox/Art/Bulwark/Bulwark sequence review (C04c)")]
+        public static void OpenMotionReview()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("C04c.1: exit Play Mode first.");
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (SceneManager.GetSceneAt(i).isDirty)
+                    throw new InvalidOperationException("C04c.1: save or discard dirty scenes first.");
+            OpenReview(MotionScenePath, true);
+        }
+
+        private static void OpenReview(string scenePath, bool motionStudy)
+        {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath))
             {
-                if (SceneManager.GetActiveScene().path != ScenePath)
-                    EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+                if (SceneManager.sceneCount != 1 || SceneManager.GetActiveScene().path != scenePath)
+                    EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
                 return;
             }
-            if (File.Exists(ScenePath) || File.Exists(ScenePath + ".meta"))
+            if (File.Exists(scenePath) || File.Exists(scenePath + ".meta"))
                 throw new InvalidOperationException("DC03c: refusing to overwrite an unimported scene.");
             var prop = Require<GameObject>(StoryPropPath);
             var source = prop.GetComponent<MeshFilter>();
@@ -41,7 +58,11 @@ namespace AirCombat
             if (!cameraTemplate) throw new InvalidOperationException("DC03c: missing production camera.");
             var lighting = Require<GameObject>(Root + "Prefabs/Environment/CombatLightingRig.prefab");
             var seaMaterial = Require<Material>(Root + "Art/Environment/Mission05_Airshow/Sea.mat");
-            var fragment = BakeFragment();
+            var fragment = motionStudy ? Require<GameObject>(AccentPrefabPath) : BakeFragment();
+            var fragmentFilter = fragment.GetComponent<MeshFilter>();
+            var fragmentRenderer = fragment.GetComponent<MeshRenderer>();
+            if (!fragmentFilter || !fragmentFilter.sharedMesh || !fragmentRenderer)
+                throw new InvalidOperationException("DC03c: missing accepted scenic fragment art.");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             PrefabUtility.InstantiatePrefab(lighting, scene);
             var sea = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -59,9 +80,9 @@ namespace AirCombat
             stage.transform.position = new Vector3(0f, 30f, 0f);
             var preview = stage.AddComponent<DC03SeparationPreview>();
             preview.Configure(camera, source.sharedMesh, paint.sharedMaterials,
-                fragment.GetComponent<MeshFilter>().sharedMesh, fragment.GetComponent<MeshRenderer>().sharedMaterials);
+                fragmentFilter.sharedMesh, fragmentRenderer.sharedMaterials, motionStudy);
             EditorSceneManager.MarkSceneDirty(scene);
-            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+            if (!EditorSceneManager.SaveScene(scene, scenePath))
                 throw new InvalidOperationException("DC03c: review scene save failed.");
             Selection.activeGameObject = stage;
         }

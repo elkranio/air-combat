@@ -17,8 +17,10 @@
 | C04a (visual composition rejected) | The original compact service complex is superseded by C04a.2; its saved root is removed by the replacement installer. | User declined the original composition. |
 | C04a.1 (relocation complete) | Move the show inland as one ensemble. | Unity batch Play and visual capture complete. See verification below. |
 | C04a.2 (six sites saved; visual acceptance pending) | Six separate coastal art props on individual plain pads, with a loose visual rhythm and varied setbacks; supersedes the five-site trial. | Coast-wide composition and individual game-scale framing; inland show and mission state unchanged. |
-| C04b (local review pending) | Independent Bulwark scenic motion preview: authored turret/pitch poses and short graphic flash cues. | Readable motion/flash at both scales; reversible scrub and replay; no combat or targeting systems. |
-| C04c | Independent single-site story test with render-only stand-ins, without carriers. Author a fixed set of disappearance/flash cues followed by a damage-state transition, then the final suppressed exterior. | Identical authored outcomes on replay; no collision, ballistics or adaptive engagement logic. |
+| C04b (accepted) | Independent Bulwark scenic motion preview: authored turret/pitch poses and short graphic flash cues. | Readable motion/flash at both scales; reversible scrub and replay; no combat or targeting systems. |
+| C04c.1 (local review pending) | Independent render-only sequence: preserve the full-size longitudinal reveal and add separate visual motion beats for the three scenic accents. | Readable composition in close/game framing; scrub and replay reproduce every pose; original DC03c stays unchanged. |
+| C04c.2 | Continuous cosmetic light strokes and flash accents in the independent review. | Readable graphic effects; no simulated rounds or contact queries. |
+| C04c.3 | Combine the visual studies into a fixed single-site storyboard, with disappearance/flash cues and a staged transition to the suppressed exterior. | Identical authored outcomes on replay; no collision, ballistics or adaptive engagement logic. |
 | C04d | Full ensemble review across the six saved scenic sites (18 actors in the initial storyboard; final count pending C04c review). Verify that the authored X-of-Y visual events occur once and the final visual state resets. | Same scripted event counts on replay, independent of frame rate. Final X is a storytelling choice, not a simulated interception metric. |
 | C05 | Camera director: connect existing carrier shot, reveal and coastal scene. Skip the long water crossing. | Clear action and transitions; camera restores standard gameplay view. |
 | C06 | Atlas story integration: hold at boarding, story playback, emergency rearm and return of control; preserve show result and retry contract. | Repeatable mission transition, no regression to existing show or docking. |
@@ -28,7 +30,7 @@
 
 Separate the authored story event list (Scenario), scene-local visual playback (Presentation), and camera choreography (Director). The event list fixes the narrative outcome; it does not calculate real-world engagement behavior. Do not introduce gameplay weapons, targeting or damage simulation for this cinematic. Maintain a debug replay entry and full state restoration. Author new integrated review scenes under `Scenes/Sandboxes/`; standalone packages go under `Assets/Experiments/`.
 
-Each atom is reviewed as a small patch with docs and local Unity validation before committing. Six C04a.2 sites are saved in M05; the next independent review is C04b. Keep the saved coastal layout untouched. Confirm the layout and C04b visually before C04c.
+Each atom is reviewed as a small patch with docs and local Unity validation before committing. Six C04a.2 sites are saved in M05. C04b motion and flash review was accepted by the user. C04c.1 is the next independent visual review; keep the saved coastal layout untouched.
 
 ## C04a.1 Inland Relocation
 
@@ -58,7 +60,13 @@ The user rejected the compact workshop-and-three-props arrangement. Keep the exi
 
 ## C04b Scenic motion review
 
-`AirCombat.BulwarkScenicAuthoring.OpenOrCreate()` opens or creates `Assets/_Project/Scenes/Sandboxes/BulwarkScenicSandbox.unity`. Use the Unity CLI or Air Combat > Sandbox > Art > Bulwark > Bulwark scenic motion review (C04b). The 5 s preview samples two authored poses and decorative flash windows; no shots, targets or damage are simulated. F6 toggles close/game scale, F7 rotates the review, Space pauses, arrows scrub and R/F12 replay. Existing art and M05 stay unchanged. Local Unity compile and visual verification pending.
+`AirCombat.BulwarkScenicAuthoring.OpenOrCreate()` opens or creates `Assets/_Project/Scenes/Sandboxes/BulwarkScenicSandbox.unity`. Use the Unity CLI or Air Combat > Sandbox > Art > Bulwark > Bulwark scenic motion review (C04b). The 5 s preview samples two authored poses and decorative flash windows; no shots, targets or damage are simulated. F6 toggles close/game scale, F7 rotates the review, Space pauses, arrows scrub and R/F12 replay. Existing art and M05 stay unchanged. User confirmed the motion/flash pass in Unity (Good Enough).
+
+## C04c.1 Scenic sequence motion review
+
+`AirCombat.DC03SeparationAuthoring.OpenMotionReview()` opens or creates `Assets/_Project/Scenes/Sandboxes/BulwarkSequenceSandbox.unity`. The first 6.5 s visual study retains the original full-size longitudinal reveal and reuses the accepted render meshes/materials without rebaking them. The three accents sample distinct local graphic poses and the review camera follows their composition. This is a staged motion-graphics shot, not world-space flight, ballistics, or targeting. The original DC03c scene retains its 5 s preview; its existing authoring menu remains available. No M05 or Bulwark prefab changes.
+
+Save any unrelated scene edits and stop Play Mode before the CLI command. Review F6 close/game, F7 rotate, Space pause, arrows scrub and R/F12 replay. Check the transition across the reveal and the staggered motion at several times; all three stay at full scale. Confirm the original C03b review still uses its accepted fan. No Unity compile or Play result is asserted by this patch. Next: C04c.2, after visual acceptance.
 
 ## Cleanup and deferred audit
 

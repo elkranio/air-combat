@@ -12,7 +12,9 @@ namespace AirCombat
         [SerializeField] private Camera view;
         [SerializeField] private Mesh sourceMesh, fragmentMesh;
         [SerializeField] private Material[] sourcePaint, fragmentPaint;
+        [SerializeField] private bool motionStudy;
         private const float Duration = 5f;
+        private float ReviewDuration => motionStudy ? 6.5f : Duration;
         private const float Reveal = 1.35f;
         private readonly Transform[] pieces = new Transform[2];
         private readonly Mesh[] ownedMeshes = new Mesh[2];
@@ -21,10 +23,10 @@ namespace AirCombat
         private float time, yaw = 35f;
         private bool paused, gameScale;
 
-        public void Configure(Camera camera, Mesh body, Material[] bodyPaint, Mesh fragment, Material[] colors)
+        public void Configure(Camera camera, Mesh body, Material[] bodyPaint, Mesh fragment, Material[] colors, bool scenicMotion = false)
         {
             view = camera; sourceMesh = body; sourcePaint = bodyPaint;
-            fragmentMesh = fragment; fragmentPaint = colors;
+            fragmentMesh = fragment; fragmentPaint = colors; motionStudy = scenicMotion;
             Frame();
         }
 
@@ -97,7 +99,7 @@ namespace AirCombat
                 }
             }
             if (!paused) time += Time.unscaledDeltaTime;
-            time = Mathf.Clamp(time, 0f, Duration);
+            time = Mathf.Clamp(time, 0f, ReviewDuration);
             Frame(); Sample(time);
         }
 
@@ -129,10 +131,23 @@ namespace AirCombat
                 accent.gameObject.SetActive(revealed);
                 var rowPose = new Vector3(0f, 0f, -2.5f + slot * 5.5f);
                 var finalPose = new Vector3(slot * 8f, 1.5f, i == 1 ? 12f : 7f);
-                accent.localPosition = Vector3.Lerp(rowPose, finalPose, fan);
-                accent.localRotation = Quaternion.Euler(0f, slot * 14f * fan, 0f);
+                accent.localPosition = motionStudy ? ScenicPose(i, at) : Vector3.Lerp(rowPose, finalPose, fan);
+                float turn = motionStudy ? Ease((at - Reveal - .5f) / 2f) : fan;
+                accent.localRotation = Quaternion.Euler(0f, slot * (motionStudy ? 8f : 14f) * turn, 0f);
                 accent.localScale = Vector3.one;
             }
+        }
+
+        // Local display keyframes only, independent of world positions, targets or physics.
+        private static Vector3 ScenicPose(int index, float at)
+        {
+            float slot = index - 1;
+            var start = new Vector3(0f, 0f, -2.5f + slot * 5.5f);
+            var end = new Vector3(index == 1 ? 2f : slot * 5f, .8f + index * .35f, 35f + slot * 11f);
+            float u = Mathf.Clamp01((at - Reveal - .45f - (2 - index) * .17f) / 4.3f);
+            // Deliberately stagger the visual beats rather than expanding into a horizontal fan.
+            float move = u * u * (3f - 2f * u);
+            return Vector3.Lerp(start, end, move);
         }
 
         private void Frame()
@@ -140,7 +155,13 @@ namespace AirCombat
             if (!view) return;
             transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
             Quaternion rotation = Quaternion.Euler(50f, 0f, 0f);
-            view.transform.SetPositionAndRotation(transform.position - rotation * Vector3.forward * 100f, rotation);
+            Vector3 center = transform.position;
+            if (motionStudy)
+            {
+                var composition = (ScenicPose(0, time) + ScenicPose(1, time) + ScenicPose(2, time)) / 3f;
+                center = transform.TransformPoint(composition * Ease((time - Reveal) / .7f));
+            }
+            view.transform.SetPositionAndRotation(center - rotation * Vector3.forward * 100f, rotation);
             view.orthographicSize = gameScale ? 80f : Mathf.Max(24f, 26f / Mathf.Max(.2f, view.aspect));
         }
 
@@ -148,9 +169,9 @@ namespace AirCombat
         {
             if (!visualRoot) return;
             GUI.Box(new Rect(12f, 12f, 480f, 82f), GUIContent.none);
-            GUI.Label(new Rect(22f, 17f, 460f, 22f), "DC03c / ROW REVEAL — C03b ART REVIEW");
+            GUI.Label(new Rect(22f, 17f, 460f, 22f), motionStudy ? "C04c.1 / SCENIC MOTION" : "DC03c / ROW REVEAL — C03b ART REVIEW");
             GUI.Label(new Rect(22f, 40f, 460f, 22f), $"F6 {(gameScale ? "GAME" : "CLOSE")}  |  F7 TURN  |  F12 / R REPLAY");
-            GUI.Label(new Rect(22f, 63f, 460f, 22f), $"SPACE PAUSE  |  ARROWS SCRUB  |  {time:F2} / {Duration:F1} s");
+            GUI.Label(new Rect(22f, 63f, 460f, 22f), $"SPACE PAUSE  |  ARROWS SCRUB  |  {time:F2} / {ReviewDuration:F1} s");
         }
 
         private void OnEnable()
