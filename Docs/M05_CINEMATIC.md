@@ -16,10 +16,10 @@
 | C03b (accepted) | DC03c graphic reveal now reveals the accepted longitudinal row at full size as the exterior opens (no scale-in), then eases into the accepted final composition. External shell artwork and independent scrub/replay retained. | Clear visual composition at close and game scale; reversible playback. |
 | C04a (visual composition rejected) | The original compact service complex is superseded by C04a.2; its saved root is removed by the replacement installer. | User declined the original composition. |
 | C04a.1 (relocation complete) | Move the show inland as one ensemble. | Unity batch Play and visual capture complete. See verification below. |
-| C04a.2 (install/review pending) | Six separate coastal art props on individual plain pads, with a loose visual rhythm and varied setbacks; supersedes the five-site trial. | Coast-wide composition and individual game-scale framing; inland show and mission state unchanged. |
-| C04b | Separate cosmetic animation pass for Bulwark: authored poses, decorative rotation and stylized visual effects. | Each prop plays and resets reliably, without combat or targeting systems. |
-| C04c | Independent coastal story test using render-only stand-ins, without carriers. Author visual cues for airborne flashes and transitions to damaged props. | Repeatable visual sequence; no collision, ballistics or adaptive engagement logic. |
-| C04d | Full ensemble review (18 scenic actors in the initial storyboard). Verify that the authored X-of-Y visual events occur once and the final visual state resets. | Same scripted event counts on replay, independent of frame rate. Final X is a storytelling choice, not a simulated interception metric. |
+| C04a.2 (six sites saved; visual acceptance pending) | Six separate coastal art props on individual plain pads, with a loose visual rhythm and varied setbacks; supersedes the five-site trial. | Coast-wide composition and individual game-scale framing; inland show and mission state unchanged. |
+| C04b (local review pending) | Independent Bulwark scenic motion preview: authored turret/pitch poses and short graphic flash cues. | Readable motion/flash at both scales; reversible scrub and replay; no combat or targeting systems. |
+| C04c | Independent single-site story test with render-only stand-ins, without carriers. Author a fixed set of disappearance/flash cues followed by a damage-state transition, then the final suppressed exterior. | Identical authored outcomes on replay; no collision, ballistics or adaptive engagement logic. |
+| C04d | Full ensemble review across the six saved scenic sites (18 actors in the initial storyboard; final count pending C04c review). Verify that the authored X-of-Y visual events occur once and the final visual state resets. | Same scripted event counts on replay, independent of frame rate. Final X is a storytelling choice, not a simulated interception metric. |
 | C05 | Camera director: connect existing carrier shot, reveal and coastal scene. Skip the long water crossing. | Clear action and transitions; camera restores standard gameplay view. |
 | C06 | Atlas story integration: hold at boarding, story playback, emergency rearm and return of control; preserve show result and retry contract. | Repeatable mission transition, no regression to existing show or docking. |
 | C07 | Presentation polish: sound, smoke, fire, flashes, dialogue and final framing. | User visual/audio acceptance. |
@@ -28,7 +28,7 @@
 
 Separate the authored story event list (Scenario), scene-local visual playback (Presentation), and camera choreography (Director). The event list fixes the narrative outcome; it does not calculate real-world engagement behavior. Do not introduce gameplay weapons, targeting or damage simulation for this cinematic. Maintain a debug replay entry and full state restoration. Author new integrated review scenes under `Scenes/Sandboxes/`; standalone packages go under `Assets/Experiments/`.
 
-Each atom is reviewed as a small patch with docs and local Unity validation before committing. Install and review C04a.2 next; continue to C04b only after acceptance.
+Each atom is reviewed as a small patch with docs and local Unity validation before committing. Six C04a.2 sites are saved in M05; the next independent review is C04b. Keep the saved coastal layout untouched. Confirm the layout and C04b visually before C04c.
 
 ## C04a.1 Inland Relocation
 
@@ -55,6 +55,10 @@ The user rejected the compact workshop-and-three-props arrangement. Keep the exi
 - Open **Air Combat > Authoring > Bulwark > M05 Replace coastal visual set (C04a.2)**. The existing installer source is repurposed, not duplicated. It validates the saved ground under each pad and the existing set hierarchy, builds the six-site set, then removes only the superseded compact or five-site root and saves M05. Re-running with six sites preserves the installed placement; the saved scene is not regenerated.
 - **M05 Review coastal set - wide framing** shows coast and inland show in Scene View; **M05 Review coastal set - game framing** frames the selected site (or the middle one by default). These editor-only views do not take control of the gameplay camera.
 - Inspect six sites and the absence of the old complex; run the installer again to confirm no duplicates. Verify pads sit on the ground, then Play and check the existing F8 show result, Tab and F10 review. Commit the saved scene after visual approval. No new Unity compile or Play result is asserted by this patch; the C04a.1 test record above remains historical evidence.
+
+## C04b Scenic motion review
+
+`AirCombat.BulwarkScenicAuthoring.OpenOrCreate()` opens or creates `Assets/_Project/Scenes/Sandboxes/BulwarkScenicSandbox.unity`. Use the Unity CLI or Air Combat > Sandbox > Art > Bulwark > Bulwark scenic motion review (C04b). The 5 s preview samples two authored poses and decorative flash windows; no shots, targets or damage are simulated. F6 toggles close/game scale, F7 rotates the review, Space pauses, arrows scrub and R/F12 replay. Existing art and M05 stay unchanged. Local Unity compile and visual verification pending.
 
 ## Cleanup and deferred audit
 
