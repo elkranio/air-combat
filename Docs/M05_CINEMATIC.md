@@ -14,8 +14,9 @@
 | Atom | Scope | Acceptance |
 | --- | --- | --- |
 | C03b (accepted) | DC03c graphic reveal now reveals the accepted longitudinal row at full size as the exterior opens (no scale-in), then eases into the accepted final composition. External shell artwork and independent scrub/replay retained. | Clear visual composition at close and game scale; reversible playback. |
-| C04a (visual composition rejected) | Three Bulwark instances and render-only service dressing remain in the saved M05. | User declined the original composition. |
+| C04a (visual composition rejected) | The original compact service complex is superseded by C04a.2; its saved root is removed by the replacement installer. | User declined the original composition. |
 | C04a.1 (relocation complete) | Move the show inland as one ensemble. | Unity batch Play and visual capture complete. See verification below. |
+| C04a.2 (install/review pending) | Replace the compact complex with five separate coastal art props, each on a single plain pad. | Coast-wide composition and individual game-scale framing; inland show and mission state unchanged. |
 | C04b | Separate cosmetic animation pass for Bulwark: authored poses, decorative rotation and stylized visual effects. | Each prop plays and resets reliably, without combat or targeting systems. |
 | C04c | Independent coastal story test using render-only stand-ins, without carriers. Author visual cues for airborne flashes and transitions to damaged props. | Repeatable visual sequence; no collision, ballistics or adaptive engagement logic. |
 | C04d | Full ensemble review (18 scenic actors in the initial storyboard). Verify that the authored X-of-Y visual events occur once and the final visual state resets. | Same scripted event counts on replay, independent of frame rate. Final X is a storytelling choice, not a simulated interception metric. |
@@ -27,7 +28,7 @@
 
 Separate the authored story event list (Scenario), scene-local visual playback (Presentation), and camera choreography (Director). The event list fixes the narrative outcome; it does not calculate real-world engagement behavior. Do not introduce gameplay weapons, targeting or damage simulation for this cinematic. Maintain a debug replay entry and full state restoration. Author new integrated review scenes under `Scenes/Sandboxes/`; standalone packages go under `Assets/Experiments/`.
 
-Each atom is reviewed as a small patch with docs and local Unity validation before committing. C04a.1 is the current stopping point. Further cinematic or art work awaits a separate brief.
+Each atom is reviewed as a small patch with docs and local Unity validation before committing. Install and review C04a.2 next; continue to C04b only after acceptance.
 
 ## C04a.1 Inland Relocation
 
@@ -46,6 +47,14 @@ Unity 6000.6.10f1 batch on master base `fb29ffb`. The unmodified `bash Tools/Uni
 An isolated Play Mode probe flew continuously from the runway through all 93 gates with zero penalty after a 4.7000 s takeoff. F8 returned 93/93 in 40.0451 s with zero outside time. All eight balloons unlocked at their authored gates and credited pulse hits from staged firing poses, yielding 24.0451 s adjusted. After the clean F8 finish, the flight motor steered to the moving Atlas, captured from astern at 83.2 units, boarded, released at Y78 and preserved the score through handoff. The probe also exercised Radar targeting, the Tab map pause, all three F11 views, the F12 scene reset, F10 exit and restart after docking. The Unity editor's Search indexing exception also appeared on the baseline. The targeted Play checks produced zero gameplay errors. Physical key presses and a human-flown sortie were outside the background batch check.
 
 Visual review used the full 4000 × 4000 Tactical Map and a shot from the standard flight camera 8.6 s into the show. [Tactical Map](M05C04a1/TacticalMap.png) · [Airshow at gameplay scale](M05C04a1/Airshow.png).
+
+## C04a.2 Coastal visual composition
+
+The user rejected the compact workshop-and-three-props arrangement. Keep the existing inland show and placeholder airfield; a larger airbase is a future art pass. Five separated render-only coastal sites establish the fictional setting in wide shots. Each site contains only a plain pad and an instance of the accepted clean Bulwark prefab. No shared service area, roads, fences, buildings or gameplay components. Site count and placement are provisional visual choices, not derived from simulated coverage or engagement rules.
+
+- Open **Air Combat > Authoring > Bulwark > M05 Replace coastal visual set (C04a.2)**. The existing installer source is repurposed, not duplicated. It validates the saved ground under each pad and the original set hierarchy, builds the new set, then removes only the old `M05 / Coastal visual set (C04a)` root and saves M05. Re-running preserves the installed placement; the saved scene is not regenerated.
+- **M05 Review coastal set - wide framing** shows coast and inland show in Scene View; **M05 Review coastal set - game framing** frames the selected site (or the middle one by default). These editor-only views do not take control of the gameplay camera.
+- Inspect five sites and the absence of the old complex; run the installer again to confirm no duplicates. Verify pads sit on the ground, then Play and check the existing F8 show result, Tab and F10 review. Commit the saved scene after visual approval. No new Unity compile or Play result is asserted by this patch; the C04a.1 test record above remains historical evidence.
 
 ## Cleanup and deferred audit
 

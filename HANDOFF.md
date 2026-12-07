@@ -4,7 +4,7 @@
 
 ## Resume here
 
-**M05C03b / ACCEPTED (Good Enough). M05C04a.1 / relocation complete, Unity batch Play verified.** The original C04a composition was rejected in visual review. Its saved Bulwark group stays in place. The airfield, venue, Staircase and eight balloons moved by `(-730, 0, 0)`. F8 returned 93/93 in 40.0451 s with zero penalty. The post-show flight reached the existing Atlas route and completed docking and release. Stop at C04a.1 pending the next brief. [Relocation evidence and cinematic plan](Docs/M05_CINEMATIC.md#c04a1-inland-relocation).
+**M05C03b / ACCEPTED (Good Enough). M05C04a.1 / relocation complete, Unity batch Play verified. M05C04a.2 / replacement installer ready, local scene install and visual review pending.** The airfield, venue, Staircase and eight balloons moved by `(-730, 0, 0)`; F8 returned 93/93 in 40.0451 s with zero penalty and Atlas docking/release passed. C04a.2 replaces the rejected service complex with five independent render-only coastal props on individual pads. Run the new replacement menu in the saved M05, then review and commit the scene. The inland show, existing airfield, geography and lifecycle remain untouched. Next C04b after visual acceptance. [Cinematic plan and verification](Docs/M05_CINEMATIC.md).
 
 **EXPERIMENTS01 / organized.** Standalone airfield studies are under `Assets/Experiments/`; keep future standalone visual studies there. DC11 Baseline/A/B/A2 comparison is already in `Assets/_Project/Scenes/Sandboxes/CarrierComparisonSandbox.unity`. No carrier rebake or M05 edits. See [visual experiments](Docs/EXPERIMENTS.md) and root `AGENTS.md`. Unity regression pending after relocation.
 
