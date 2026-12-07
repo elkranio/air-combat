@@ -104,11 +104,13 @@ namespace AirCombat
             var review=new GameObject("WATERLAB01 / A-B review").AddComponent<RiverStudyReview>();
             review.Configure(cam,river,baseline,mat,spots,bounds,
                 AssetDatabase.LoadAssetAtPath<Material>(Study+"RiverStudy02.mat"),
-                AssetDatabase.LoadAssetAtPath<Material>(Study+"RiverStudy03.mat"));
+                AssetDatabase.LoadAssetAtPath<Material>(Study+"RiverStudy03.mat"),
+                AssetDatabase.LoadAssetAtPath<Material>(Study+"RiverStudy04.mat"),
+                AssetDatabase.LoadAssetAtPath<Material>(Study+"RiverStudy05.mat"));
             EditorSceneManager.MarkSceneDirty(scene);
             if(!EditorSceneManager.SaveScene(scene,ScenePath)) throw new InvalidOperationException("WATERLAB01: scene save failed.");
             Selection.activeGameObject=river.gameObject;
-            Debug.Log("WATERLAB01: saved isolated river review. 1/2/3/4 compare, F6 zoom, F7 bank, WASD pan. No mission edits.");
+            Debug.Log("WATERLAB01: saved isolated river review. 1/2/3/4/5 compare, F6 zoom, F7 bank, WASD pan. No mission edits.");
         }
 
         private static MeshRenderer MeshObject(string name,Mesh mesh,Material[] materials)

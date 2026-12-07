@@ -211,6 +211,8 @@ MonoBehaviour:
   study: {fileID: 2100000, guid: 01504912b61378a4fa79f280865ef9c9, type: 2}
   litStudy: {fileID: 2100000, guid: e28cf93325374f9bbbd9f40bc8982296, type: 2}
   facetStudy: {fileID: 2100000, guid: a4a3a68d4d224531b9449527a0210943, type: 2}
+  calmStudy: {fileID: 2100000, guid: 16d160dd020945cd9e140816d66c484c, type: 2}
+  flowStudy: {fileID: 2100000, guid: a9da8cc252a04982a679114f2b9e4e80, type: 2}
   bookmarks:
   - {x: -16.479492, y: -16, z: 52.63672}
   - {x: -934.9365, y: -16, z: -140.72266}
