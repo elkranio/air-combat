@@ -4,7 +4,9 @@
 
 ## Resume here
 
-**BULWARK03 / damaged exterior visual review.** BULWARK02 clean art accepted (Good Enough). Air Combat → Sandbox → Bulwark damaged review creates a separate clean/wreck comparison; F6 close/game, F7 rotate, F8 wreck solo, V FX, R reset. Rebuild Bulwark damaged model refreshes its own meshes, materials and prefab. Local Unity review pending; no M05 or combat changes. [Bulwark](Docs/BULWARK.md).
+**DC03b / exterior art review.** Independent refined fictional cinematic prop. Air Combat → Sandbox → DC03b story prop comparison; F6 game/close, F7 rotate, F8 refined solo, R reset. Original DC03 and scenes preserved. No simulation, combat or M05 changes. [DC03b](Docs/DC03b.md).
+
+**BULWARK03 / ACCEPTED (Good Enough).** BULWARK02 clean art accepted (Good Enough). Air Combat → Sandbox → Bulwark damaged review creates a separate clean/wreck comparison; F6 close/game, F7 rotate, F8 wreck solo, V FX, R reset. Rebuild Bulwark damaged model refreshes its own meshes, materials and prefab. User accepted; fire is recessed inside the model, raise it during future art polish. No M05 or combat changes. [Bulwark](Docs/BULWARK.md).
 
 **DC11b Naval Carrier Refined / VISUAL REVIEW (2026-12-07).** User selected A’s design direction. A2 adds the rotated six-cover bank at the stern, aft service block, detailed six-bay lift, port gallery and revised bridge. In Air Combat → Sandbox → DC11 Carrier Comparison, use 1/2/3/4 for Baseline/A/B/A2, V for views, C for lift close-up, F6 for lift and R for reset. The saved 74° ship yaw is preserved. Automated Unity Play Mode verified all four lifts and six accepted Harrier VTOLs on each. Keep DC01 as Baseline pending A2 approval. [DC11b and eight comparison sheets](Docs/DC01.md#dc11b--naval-carrier-refined-a2--visual-review) · [Original DC11 comparison](Docs/DC11_CARRIER_ART_DIRECTION.md).
 
