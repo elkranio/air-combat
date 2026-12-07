@@ -10,6 +10,7 @@ namespace AirCombat
     {
         [SerializeField] private Camera view;
         [SerializeField] private Transform model, turret, pitch, barrels;
+        [SerializeField] private bool externalClock;
         private const float Duration = 5f;
         private float time, viewYaw = 145f;
         private bool paused, gameScale, initialized;
@@ -27,6 +28,17 @@ namespace AirCombat
         {
             view = camera; model = subject; turret = yawPart; pitch = pitchPart; barrels = barrelPart;
             Frame();
+        }
+
+        public void UseExternalClock() => externalClock = true;
+
+        public void SampleReview(float at, bool wide, float angle)
+        {
+            if (!externalClock || !initialized) return;
+            time = Mathf.Clamp(at, 0f, Duration);
+            gameScale = wide;
+            viewYaw = angle;
+            Frame(); Sample(time);
         }
 
         private void Start()
@@ -140,7 +152,7 @@ namespace AirCombat
 
         private void Update()
         {
-            if (!initialized) return;
+            if (externalClock || !initialized) return;
             var keys = Keyboard.current;
             bool replay = false;
             if (Application.isFocused && keys != null)
@@ -167,7 +179,7 @@ namespace AirCombat
             if (!view || !model) return;
             model.localRotation = Quaternion.Euler(0f, viewYaw, 0f);
             var rotation = Quaternion.Euler(50f, 0f, 0f);
-            view.transform.SetPositionAndRotation(new Vector3(0f, 6f, 0f) - rotation * Vector3.forward * 100f, rotation);
+            view.transform.SetPositionAndRotation(model.position + new Vector3(0f, 6f, 0f) - rotation * Vector3.forward * 100f, rotation);
             view.orthographicSize = gameScale ? 80f : (showStrokes
                 ? Mathf.Max(31f, 43f / Mathf.Max(.2f, view.aspect))
                 : Mathf.Max(19f, 23f / Mathf.Max(.2f, view.aspect)));
@@ -175,7 +187,7 @@ namespace AirCombat
 
         private void OnGUI()
         {
-            if (!initialized) return;
+            if (externalClock || !initialized) return;
             GUI.Box(new Rect(12f, 12f, 500f, 82f), GUIContent.none);
             GUI.Label(new Rect(22f, 17f, 480f, 22f), showStrokes ? "BULWARK / C04c.2 — LIGHT STROKES" : "BULWARK / C04b — SCENIC MOTION REVIEW");
             GUI.Label(new Rect(22f, 40f, 480f, 22f), $"F6 {(gameScale ? "GAME" : "CLOSE")} | F7 TURN | F8 FX | F12 / R REPLAY");

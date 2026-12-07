@@ -13,6 +13,7 @@ namespace AirCombat
         [SerializeField] private Mesh sourceMesh, fragmentMesh;
         [SerializeField] private Material[] sourcePaint, fragmentPaint;
         [SerializeField] private bool motionStudy;
+        [SerializeField] private bool externalClock;
         private const float Duration = 5f;
         private float ReviewDuration => motionStudy ? 6.5f : Duration;
         private const float Reveal = 1.35f;
@@ -28,6 +29,18 @@ namespace AirCombat
             view = camera; sourceMesh = body; sourcePaint = bodyPaint;
             fragmentMesh = fragment; fragmentPaint = colors; motionStudy = scenicMotion;
             Frame();
+        }
+
+        // The independent review still owns its clock unless a saved storyboard opts in.
+        public void UseExternalClock() => externalClock = true;
+
+        public void SampleReview(float at, bool wide, float angle)
+        {
+            if (!externalClock || !visualRoot) return;
+            time = Mathf.Clamp(at, 0f, ReviewDuration);
+            gameScale = wide;
+            yaw = angle;
+            Frame(); Sample(time);
         }
 
         private void Start()
@@ -84,7 +97,7 @@ namespace AirCombat
 
         private void Update()
         {
-            if (!visualRoot) return;
+            if (externalClock || !visualRoot) return;
             var keys = Keyboard.current;
             if (Application.isFocused && keys != null)
             {
@@ -167,7 +180,7 @@ namespace AirCombat
 
         private void OnGUI()
         {
-            if (!visualRoot) return;
+            if (externalClock || !visualRoot) return;
             GUI.Box(new Rect(12f, 12f, 480f, 82f), GUIContent.none);
             GUI.Label(new Rect(22f, 17f, 460f, 22f), motionStudy ? "C04c.1 / SCENIC MOTION" : "DC03c / ROW REVEAL — C03b ART REVIEW");
             GUI.Label(new Rect(22f, 40f, 460f, 22f), $"F6 {(gameScale ? "GAME" : "CLOSE")}  |  F7 TURN  |  F12 / R REPLAY");
