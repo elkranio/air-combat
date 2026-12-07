@@ -24,21 +24,21 @@ namespace AirCombat
         public static void OpenOrCreate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
-                throw new InvalidOperationException("WATERLAB08: exit Play Mode and finish compiling first.");
+                throw new InvalidOperationException("WATERLAB09: exit Play Mode and finish compiling first.");
             for(int i=0;i<SceneManager.sceneCount;i++)
-                if(SceneManager.GetSceneAt(i).isDirty) throw new InvalidOperationException("WATERLAB08: save or discard dirty scenes first.");
+                if(SceneManager.GetSceneAt(i).isDirty) throw new InvalidOperationException("WATERLAB09: save or discard dirty scenes first.");
             if(AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath))
             {
                 EditorSceneManager.OpenScene(ScenePath,OpenSceneMode.Single);
                 return;
             }
             if(File.Exists(ScenePath)||File.Exists(ScenePath+".meta"))
-                throw new InvalidOperationException("WATERLAB08: refusing to overwrite "+ScenePath);
+                throw new InvalidOperationException("WATERLAB09: refusing to overwrite "+ScenePath);
             // The retained materials already reference the committed BankField.
             // Never replace that asset or regenerate an existing authored scene.
             var savedField=Require<Texture2D>(MapPath);
             if(savedField.width!=W || savedField.height!=H || savedField.format!=TextureFormat.RGBA32 || savedField.mipmapCount!=1)
-                throw new InvalidOperationException("WATERLAB08: incompatible bank field.");
+                throw new InvalidOperationException("WATERLAB09: incompatible bank field.");
             var ground=Require<Mesh>(Source+"M04_Layout02_Ground.asset");
             var footprint=Require<Mesh>(Source+"M04_Layout02_Water.asset");
             var grass=Require<Material>(Source+"Grass04.mat");
@@ -46,16 +46,16 @@ namespace AirCombat
             var baseline=Require<Material>(Source+"Water09.mat");
             var light=Require<GameObject>(Root+"Prefabs/Environment/CombatLightingRig.prefab");
             if(!ground.isReadable || ground.subMeshCount!=2 || footprint.subMeshCount!=1)
-                throw new InvalidOperationException("WATERLAB08: unexpected M04 mesh layout.");
+                throw new InvalidOperationException("WATERLAB09: unexpected M04 mesh layout.");
             var baked=Bake(ground,out Vector4 bounds,out Vector3[] spots);
             Object.DestroyImmediate(baked); // derive bookmarks; never replace the committed field
             var bankBounds=new Vector4(bounds.x,bounds.y,1f/(bounds.z-bounds.x),1f/(bounds.w-bounds.y));
-            foreach(var name in new[]{"RiverStudy04.mat","RiverStudy07Upper.mat","RiverStudy07Lower.mat"})
+            foreach(var name in new[]{"RiverStudy04.mat","RiverStudy07Upper.mat","RiverStudy07Lower.mat","RiverStudy05.mat","RiverStudy09Upper.mat","RiverStudy09Lower.mat"})
             {
                 var material=Require<Material>(Study+name);
                 if(!material.shader || !material.shader.isSupported || ShaderUtil.ShaderHasError(material.shader) ||
                     material.GetTexture("_BankMap")!=savedField || (material.GetVector("_BankBounds")-bankBounds).sqrMagnitude>0.00000001f)
-                    throw new InvalidOperationException("WATERLAB08: incompatible material or bank bindings: "+name);
+                    throw new InvalidOperationException("WATERLAB09: incompatible material or bank bindings: "+name);
             }
             // Only independent generated assets. Shared mission sources remain read-only.
             var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
@@ -78,14 +78,17 @@ namespace AirCombat
             cam.orthographic=true; cam.orthographicSize=80f; cam.nearClipPlane=.3f; cam.farClipPlane=2500f;
             cam.clearFlags=CameraClearFlags.SolidColor; cam.backgroundColor=new Color(.18f,.25f,.30f);
             camGo.GetComponent<UniversalAdditionalCameraData>().requiresDepthTexture=true;
-            var review=new GameObject("WATERLAB08 / A-B review").AddComponent<RiverStudyReview>();
+            var review=new GameObject("WATERLAB09 / A-B review").AddComponent<RiverStudyReview>();
             review.Configure(cam,river,baseline,mat,spots,bounds,
                 Require<Material>(Study+"RiverStudy07Upper.mat"),
-                Require<Material>(Study+"RiverStudy07Lower.mat"));
+                Require<Material>(Study+"RiverStudy07Lower.mat"),
+                Require<Material>(Study+"RiverStudy05.mat"),
+                Require<Material>(Study+"RiverStudy09Upper.mat"),
+                Require<Material>(Study+"RiverStudy09Lower.mat"));
             EditorSceneManager.MarkSceneDirty(scene);
-            if(!EditorSceneManager.SaveScene(scene,ScenePath)) throw new InvalidOperationException("WATERLAB08: scene save failed.");
+            if(!EditorSceneManager.SaveScene(scene,ScenePath)) throw new InvalidOperationException("WATERLAB09: scene save failed.");
             Selection.activeGameObject=river.gameObject;
-            Debug.Log("WATERLAB08: saved isolated river review. 1/2/3 compare, F6 zoom, F7 bank, WASD pan. No mission edits.");
+            Debug.Log("WATERLAB09: saved isolated river review. 1–5 compare, F6 zoom, F7 bank, WASD pan. No mission edits.");
         }
 
         private static MeshRenderer MeshObject(string name,Mesh mesh,Material[] materials)
@@ -98,7 +101,7 @@ namespace AirCombat
         private static T Require<T>(string path) where T:Object
         {
             var a=AssetDatabase.LoadAssetAtPath<T>(path);
-            if(!a) throw new InvalidOperationException("WATERLAB08: missing "+path);
+            if(!a) throw new InvalidOperationException("WATERLAB09: missing "+path);
             return a;
         }
         private static float Cross(Vector2 a,Vector2 b)=>a.x*b.y-a.y*b.x;
@@ -111,7 +114,7 @@ namespace AirCombat
             Bounds b=mesh.bounds; float minX=b.min.x,minZ=b.min.z;
             float dx=b.size.x/W,dz=b.size.z/H;
             bounds=new Vector4(minX,minZ,b.max.x,b.max.z);
-            if(dx<=0||dz<=0) throw new InvalidOperationException("WATERLAB08: empty bed bounds.");
+            if(dx<=0||dz<=0) throw new InvalidOperationException("WATERLAB09: empty bed bounds.");
             var heights=new float[W*H]; for(int i=0;i<heights.Length;i++) heights[i]=float.NegativeInfinity;
             var vertices=mesh.vertices;
             var v=new Vector2[vertices.Length];
@@ -146,7 +149,7 @@ namespace AirCombat
                 distance[i]=isWet?1000000f:0f; if(isWet) wet++;
             }
             if(valid<heights.Length*.98f || wet==0 || wet==valid)
-                throw new InvalidOperationException($"WATERLAB08: invalid map coverage {valid}/{heights.Length}, wet {wet}.");
+                throw new InvalidOperationException($"WATERLAB09: invalid map coverage {valid}/{heights.Length}, wet {wet}.");
             float diag=Mathf.Sqrt(dx*dx+dz*dz);
             for(int y=0;y<H;y++) for(int x=0;x<W;x++)
             {
@@ -179,7 +182,7 @@ namespace AirCombat
                     if(score<best[n]) {best[n]=score;spots[n]=new Vector3(p.x,WaterY,p.y);}
                 }
             }
-            foreach(float d in best) if(float.IsPositiveInfinity(d)) throw new InvalidOperationException("WATERLAB08: no interior bank found.");
+            foreach(float d in best) if(float.IsPositiveInfinity(d)) throw new InvalidOperationException("WATERLAB09: no interior bank found.");
             var tex=new Texture2D(W,H,TextureFormat.RGBA32,false,true){name="BankField",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};
             tex.SetPixels32(pixels);tex.Apply(false,false);
             return tex;
