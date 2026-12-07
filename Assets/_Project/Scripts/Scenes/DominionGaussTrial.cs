@@ -4,8 +4,8 @@ using UnityEngine.Rendering;
 
 namespace AirCombat
 {
-    // Presentation comparison in GaussSandbox only. A fixed sequence of arcade
-    // shots follows the existing practice path; no player-tracking or attack AI.
+    // Presentation and shot clock in GaussSandbox only. Flight remains external;
+    // an encounter grants permission to start the fixed visual cue.
     internal sealed class DominionGaussTrial
     {
         private const float FirstCue = .6f;
@@ -22,7 +22,8 @@ namespace AirCombat
         private float nextCue = FirstCue, cueStarted, cueDuration;
         private bool charging;
 
-        public string Status => $"{Names[style]} {Lengths[length]:F0}u {Durations[duration]:F2}s";
+        public bool IsCharging => charging;
+        public string Status => $"{(charging ? "CUE" : "WAIT")} {weapon.HitCount}/{weapon.FiredCount} E | {Names[style]} {Lengths[length]:F0}u {Durations[duration]:F2}s";
 
         public DominionGaussTrial(PlayerHitPoints target, GaussWeapon source)
         {
@@ -46,7 +47,7 @@ namespace AirCombat
             }
         }
 
-        public void Tick(float at, Keyboard keys)
+        public void Tick(float at, Keyboard keys, bool allowStart)
         {
             if (keys != null)
             {
@@ -62,7 +63,7 @@ namespace AirCombat
             // Release between individual arcade shots. The cue duration is
             // captured at its start so changing the comparison never skips a beat.
             weapon.TickTrigger(false, Time.time);
-            if (!charging && at >= nextCue)
+            if (!charging && allowStart && at >= nextCue)
             {
                 charging = true;
                 cueStarted = at;
@@ -162,11 +163,17 @@ namespace AirCombat
                 if (line) line.enabled = false;
         }
 
-        public void Reset()
+        public void CancelCue()
         {
             charging = false;
-            nextCue = FirstCue;
             Hide();
+            if (weapon) weapon.CeaseFire(Time.time);
+        }
+
+        public void Reset()
+        {
+            CancelCue();
+            nextCue = FirstCue;
             if (weapon) weapon.ResetForTrial(Time.time);
         }
 
