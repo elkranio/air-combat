@@ -8,6 +8,8 @@ namespace AirCombat
     internal sealed class HarrierMagnetronTrial
     {
         private enum Phase { Idle, Eject, Chase, Fuse, Flash }
+        // 1.5 times the 11-unit player gameplay hitbox length.
+        private const float MinStartDistance = 16.5f;
         private const float Near = 65f;
         private const float EjectSeconds = .20f;
         private const float ChaseSeconds = 3.2f;
@@ -98,7 +100,9 @@ namespace AirCombat
                 if (!allowStart || cooldown > 0f) return;
                 Vector3 delta = player.transform.position - actor.transform.position;
                 delta.y = 0f;
-                if (delta.sqrMagnitude > Near * Near) return;
+                float distanceSquared = delta.sqrMagnitude;
+                if (distanceSquared < MinStartDistance * MinStartDistance ||
+                    distanceSquared > Near * Near) return;
                 Begin();
                 Draw();
                 return;
