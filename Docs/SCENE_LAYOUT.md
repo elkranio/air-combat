@@ -2,7 +2,9 @@
 
 - `Assets/_Project/Scenes/Missions/`: M01–M05.
 - `Assets/_Project/Scenes/Sandboxes/`: all 15 existing sandbox scenes, including visual studies and OperationsSandbox.
-- `Assets/_Project/ArtLab/`: existing technical visual lab stays where it is. Independent airfield packages and ThirdParty demos are not moved.
+- `Assets/_Project/ArtLab/`: existing technical visual lab stays where it is. ThirdParty demos remain untouched.
+
+- `Assets/Experiments/`: independent visual packages, including the three airfield studies. See [visual experiments](EXPERIMENTS.md).
 
 Scene filenames and GUIDs are unchanged. Move a scene and its `.meta` together. Existing scene contents, prefabs, gameplay and build enable flags are unchanged. Open saved scenes directly in the Project window. Never recreate an authored scene simply to open it.
 

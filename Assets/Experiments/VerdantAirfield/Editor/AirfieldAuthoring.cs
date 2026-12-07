@@ -12,7 +12,7 @@ namespace VerdantAirfield
 {
     public static partial class AirfieldAuthoring
     {
-        private const string Root = "Assets/VerdantAirfield";
+        private const string Root = "Assets/Experiments/VerdantAirfield";
         private const string ScenePath = Root + "/Verdant Airfield.unity";
         private const string CameraTemplate = "Assets/_Project/Prefabs/Camera/ArcadeCameraRig.prefab";
 

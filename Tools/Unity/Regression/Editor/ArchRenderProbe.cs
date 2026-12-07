@@ -17,9 +17,9 @@ namespace AirCombat
         private const string Key = "Arch01.RenderProbe";
         private static readonly string[] Paths =
         {
-            "Assets/VerdantAirfield/Verdant Airfield.unity",
-            "Assets/VerdantAirfieldArcade/Verdant Airfield - Arcade.unity",
-            "Assets/GremlinDispatch/Gremlin Dispatch - After Hours.unity"
+            "Assets/Experiments/VerdantAirfield/Verdant Airfield.unity",
+            "Assets/Experiments/VerdantAirfieldArcade/Verdant Airfield - Arcade.unity",
+            "Assets/Experiments/GremlinDispatch/Gremlin Dispatch - After Hours.unity"
         };
         private static IEnumerator probe;
 

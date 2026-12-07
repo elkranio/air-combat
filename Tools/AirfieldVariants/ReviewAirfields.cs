@@ -12,9 +12,9 @@ public static class ReviewAirfields
     private const string PlayCheck = "AirfieldVariants.PlayCheck";
     private static readonly string[] ScenePaths =
     {
-        "Assets/VerdantAirfield/Verdant Airfield.unity",
-        "Assets/VerdantAirfieldArcade/Verdant Airfield - Arcade.unity",
-        "Assets/GremlinDispatch/Gremlin Dispatch - After Hours.unity",
+        "Assets/Experiments/VerdantAirfield/Verdant Airfield.unity",
+        "Assets/Experiments/VerdantAirfieldArcade/Verdant Airfield - Arcade.unity",
+        "Assets/Experiments/GremlinDispatch/Gremlin Dispatch - After Hours.unity",
     };
 
     public static void BuildAndCapture()
@@ -97,7 +97,7 @@ public static class ReviewAirfields
 
     private static void Capture(string folder, string sceneName)
     {
-        string root = $"Assets/{folder}";
+        string root = $"Assets/Experiments/{folder}";
         string path = $"{root}/{sceneName}.unity";
         var scene = EditorSceneManager.OpenScene(path);
         string[] dependencies = AssetDatabase.GetDependencies(path, true);

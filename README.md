@@ -10,12 +10,12 @@ Open the existing project in Unity Hub. Never regenerate authored scenes. M01 an
 
 | Scene under `Assets/_Project/Scenes/` | Current use |
 | --- | --- |
-| `CombatSandbox.unity` | Isolated combat and weapon tests; choose the required mode in Inspector. R retries. |
-| `Mission01_FirstSortie.unity` | Lynx, three Watchers, optional Overlord, six Pickets, RTB/assisted landing. Turn off mission debug shortcuts for normal play. |
-| `Mission02_ConvoyInterdiction.unity` | Lynx, six mobile Pickets, two Wardens, C1/C2 optional cargo evacuation. Saved Base Assault Trial is OFF. |
-| `Mission03_SparrowInterception.unity` | Lynx, two Sparrow waves, two Wardens and optional Overlord-triggered interceptor pair; test landing only. |
-| `Mission04_BridgeOperation.unity` | Seven boats, six Jackals, four Bastions, both airfields and bridge; timed editor review and parked crew review. Station, final primary lifecycle, train and RTB pending. |
-| `OperationsSandbox.unity` | Paired aircraft departure/recovery and airfield operations trial. |
+| `Sandboxes/CombatSandbox.unity` | Isolated combat and weapon tests; choose the required mode in Inspector. R retries. |
+| `Missions/Mission01_FirstSortie.unity` | Lynx, three Watchers, optional Overlord, six Pickets, RTB/assisted landing. Turn off mission debug shortcuts for normal play. |
+| `Missions/Mission02_ConvoyInterdiction.unity` | Lynx, six mobile Pickets, two Wardens, C1/C2 optional cargo evacuation. Saved Base Assault Trial is OFF. |
+| `Missions/Mission03_SparrowInterception.unity` | Lynx, two Sparrow waves, two Wardens and optional Overlord-triggered interceptor pair; test landing only. |
+| `Missions/Mission04_BridgeOperation.unity` | Seven boats, six Jackals, four Bastions, both airfields and bridge; timed editor review and parked crew review. Station, final primary lifecycle, train and RTB pending. |
+| `Sandboxes/OperationsSandbox.unity` | Paired aircraft departure/recovery and airfield operations trial. |
 
 ArtLab is a separate visual study at `Assets/_Project/ArtLab/ArtLab_HighEndLowPoly.unity`; see its [README](Assets/_Project/ArtLab/README.md). It is not a campaign scene.
 
@@ -27,6 +27,8 @@ ArtLab is a separate visual study at `Assets/_Project/ArtLab/ArtLab_HighEndLowPo
 | Tab / Esc | Tactical map open / close where installed |
 | R / H | Retry / diagnostic legend |
 | 7 / 8 / 9 | Sandbox altitude comparison (78 / 110 / 150) |
+
+Standalone visual studies are grouped under `Assets/Experiments/`; see [visual experiments](Docs/EXPERIMENTS.md). Integrated carrier comparison: `Assets/_Project/Scenes/Sandboxes/CarrierComparisonSandbox.unity`.
 
 ## Editor menu
 

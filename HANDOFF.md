@@ -4,7 +4,9 @@
 
 ## Resume here
 
-**SCENES01 / organized.** Campaign scenes are in `Assets/_Project/Scenes/Missions`, sandbox scenes in `Assets/_Project/Scenes/Sandboxes`. Scene and meta bytes preserved; authoring paths, Build Settings and regression paths updated. ArtLab and independent packages unchanged. [Scene layout](Docs/SCENE_LAYOUT.md). Unity regression pending after migration.
+**EXPERIMENTS01 / organized.** Standalone airfield studies are under `Assets/Experiments/`; keep future standalone visual studies there. DC11 Baseline/A/B/A2 comparison is already in `Assets/_Project/Scenes/Sandboxes/CarrierComparisonSandbox.unity`. No carrier rebake or M05 edits. See [visual experiments](Docs/EXPERIMENTS.md) and root `AGENTS.md`. Unity regression pending after relocation.
+
+**SCENES01 / organized.** Campaign scenes are in `Assets/_Project/Scenes/Missions`, sandbox scenes in `Assets/_Project/Scenes/Sandboxes`. Scene and meta bytes preserved; authoring paths, Build Settings and regression paths updated. ArtLab unchanged; standalone packages are grouped by EXPERIMENTS01. [Scene layout](Docs/SCENE_LAYOUT.md). Unity regression pending after migration.
 
 **DC03b / ACCEPTED (Good Enough).** Independent refined fictional cinematic prop. Air Combat → Sandbox → Art → Carrier → DC03b story prop comparison; F6 game/close, F7 rotate, F8 refined solo, R reset. Original DC03 and scenes preserved. No simulation, combat or M05 changes. [DC03b](Docs/DC03b.md).
 

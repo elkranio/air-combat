@@ -5,7 +5,8 @@
 - `Assets/_Project/Art/`: imported meshes, materials, textures and live audio. Historical folder names may still be live (e.g. Environment/ArcadeDesertE1).
 - `Assets/_Project/Prefabs/`: scene-neutral reusable prefabs. Scene bindings stay on instances.
 - `Assets/_Project/Generated/`: live generated data such as mission map assets. `Assets/ThirdParty/`: imports and license sidecars; [provenance](THIRD_PARTY_ASSETS.md).
-- Authored campaign and sandbox scenes under `Assets/_Project/Scenes/`; do not regenerate.
+- Authored campaign scenes in `Assets/_Project/Scenes/Missions/`, integrated sandboxes in `Assets/_Project/Scenes/Sandboxes/`; do not regenerate.
+- Standalone visual experiments in `Assets/Experiments/<StudyName>/`, not at the root of `Assets/`. See [visual experiments](Docs/EXPERIMENTS.md).
 
 Build one asset at a time; verify silhouette, scale, lighting, camera readability, sockets, normals and .meta stability. Reuse base/airfield, CL06 cliffs, ENV01–04 libraries. M02 V07B geography/paths accepted; use MissionMapBaker after actual terrain edits. Keep planning SVG/JSON as source/reference; do not rerun superseded installers.
 

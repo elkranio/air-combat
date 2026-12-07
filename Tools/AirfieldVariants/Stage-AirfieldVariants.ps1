@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repository = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$source = Join-Path $repository 'Assets/VerdantAirfield'
+$source = Join-Path $repository 'Assets/Experiments/VerdantAirfield'
 $project = (Resolve-Path $VerificationProject).Path
 if ($project -eq $repository -or -not (Test-Path (Join-Path $project 'ProjectSettings/ProjectVersion.txt'))) {
     throw 'Pass a separate Unity verification project with the project settings and production camera already copied.'
@@ -26,7 +26,7 @@ function Replace-RequiredText {
 
 foreach ($variant in $variants) {
     $folder = $variant.Folder
-    $output = Join-Path $project "Assets/$folder"
+    $output = Join-Path $project "Assets/Experiments/$folder"
     New-Item -ItemType Directory -Force "$output/Editor", "$output/Rendering" | Out-Null
     foreach ($directory in @('Editor', 'Rendering')) {
         $files = Get-ChildItem (Join-Path $source $directory) -File | Where-Object Extension -In '.cs', '.asmdef'
