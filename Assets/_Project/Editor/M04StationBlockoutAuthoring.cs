@@ -11,7 +11,7 @@ namespace AirCombat
     internal static class M04StationBlockoutAuthoring
     {
         private const string Root = "Assets/_Project/";
-        private const string ScenePath = Root + "Scenes/Mission04_BridgeOperation.unity";
+        private const string ScenePath = Root + "Scenes/Missions/Mission04_BridgeOperation.unity";
         private const string Prefabs = Root + "Prefabs/Environment/";
         private const string StationName = "M04 / freight station blockout";
         private static readonly Vector3 Center = new Vector3(-1390f, 0f, 1120f);
@@ -19,7 +19,7 @@ namespace AirCombat
         private static readonly Vector3 Right = Vector3.Cross(Vector3.up, Forward);
         private const float ExitZ = 1410f;
 
-        [MenuItem("Air Combat/Missions/M04 - Add station blockout")]
+        [MenuItem("Air Combat/Authoring/Legacy/Missions/M04 - Add station blockout")]
         private static void AddStation()
         {
             Scene scene = SceneManager.GetActiveScene();

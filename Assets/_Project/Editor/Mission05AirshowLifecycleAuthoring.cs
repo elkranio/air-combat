@@ -13,18 +13,18 @@ namespace AirCombat
     // rebuild the venue, change shared assets, or add a build-settings entry.
     public static class Mission05AirshowLifecycleAuthoring
     {
-        private const string ScenePath = "Assets/_Project/Scenes/Mission05_Airshow.unity";
+        private const string ScenePath = "Assets/_Project/Scenes/Missions/Mission05_Airshow.unity";
         private const string Parent = "Assets/_Project/Art/Environment/Mission05_Airshow";
         private const string Folder = Parent + "/AS03";
         private const string Reference = "Tools/Airshow/AIRSHOW05/03-staircase";
 
-        [MenuItem("Air Combat/Mission/M05 Bind lifecycle (AS03)")]
+        [MenuItem("Air Combat/Authoring/Legacy/Missions/M05 Bind lifecycle (AS03)")]
         private static void FromMenu()
         {
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) Bind();
         }
 
-        [MenuItem("Air Combat/Mission/M05 Bind shared systems and map (AS04)")]
+        [MenuItem("Air Combat/Authoring/Legacy/Missions/M05 Bind shared systems and map (AS04)")]
         private static void SharedFromMenu()
         {
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) BindShared();

@@ -19,9 +19,9 @@ namespace AirCombat
         private const string Folder = Root + "Art/Environment/Trident/BulwarkDamaged";
         private const string CleanPath = Root + "Prefabs/Environment/Bulwark.prefab";
         private const string DamagePath = Root + "Prefabs/Environment/BulwarkDamaged.prefab";
-        private const string ScenePath = Root + "Scenes/BulwarkDamageSandbox.unity";
+        private const string ScenePath = Root + "Scenes/Sandboxes/BulwarkDamageSandbox.unity";
 
-        [MenuItem("Air Combat/Sandbox/Bulwark damaged review")]
+        [MenuItem("Air Combat/Sandbox/Art/Bulwark/Bulwark damaged review")]
         public static void OpenOrCreate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||
@@ -65,7 +65,7 @@ namespace AirCombat
             Selection.activeGameObject = b;
         }
 
-        [MenuItem("Air Combat/Sandbox/Rebuild Bulwark damaged model")]
+        [MenuItem("Air Combat/Authoring/Bulwark/Rebuild Bulwark damaged model")]
         private static void Rebuild()
         {
             if (!EditorApplication.isPlayingOrWillChangePlaymode &&

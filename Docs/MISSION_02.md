@@ -1,6 +1,6 @@
 # Mission02 — Convoy Interdiction
 
-Gameplay slice accepted for now (2026-11-27). Source of truth: `Assets/_Project/Scenes/Mission02_ConvoyInterdiction.unity`, `Mission02RouteTrial`, `Mission02CargoEvacuation`, `ConvoyMarchPreview`, `Mission02ConvoyEscort`, `CarryallEvacuationSite`. No scene regeneration or historical authoring menus required. Editor-only; M02-RTB01 adds primary completion, RTB and assisted landing; full sortie and STAT02 results card confirmed in Play Mode. Final debrief polish/rewards remain deferred.
+Gameplay slice accepted for now (2026-11-27). Source of truth: `Assets/_Project/Scenes/Missions/Mission02_ConvoyInterdiction.unity`, `Mission02RouteTrial`, `Mission02CargoEvacuation`, `ConvoyMarchPreview`, `Mission02ConvoyEscort`, `CarryallEvacuationSite`. No scene regeneration or historical authoring menus required. Editor-only; M02-RTB01 adds primary completion, RTB and assisted landing; full sortie and STAT02 results card confirmed in Play Mode. Final debrief polish/rewards remain deferred.
 
 ## Full sortie and debug modes
 

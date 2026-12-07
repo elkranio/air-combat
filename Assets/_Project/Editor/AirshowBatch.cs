@@ -13,7 +13,7 @@ namespace AirCombat
     public static class AirshowBatch
     {
         private const string Prefix = "AirCombat.AirshowBatch.";
-        private const string ScenePath = "Assets/_Project/Scenes/AirshowSandbox.unity";
+        private const string ScenePath = "Assets/_Project/Scenes/Sandboxes/AirshowSandbox.unity";
         static AirshowBatch() { EditorApplication.update += Poll; }
 
         public static void Run()

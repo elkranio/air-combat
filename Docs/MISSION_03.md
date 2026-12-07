@@ -1,6 +1,6 @@
 # Mission03 — Sparrow Interception
 
-M03-SPEED01 | 2026-12-02 | Based on master `e285aff`. Existing editor-playable scene: `Assets/_Project/Scenes/Mission03_SparrowInterception.unity`. Open it directly; do not regenerate it. Base gameplay accepted after user flight; final objectives, scenery, airfield and polish are unfinished.
+M03-SPEED01 | 2026-12-02 | Based on master `e285aff`. Existing editor-playable scene: `Assets/_Project/Scenes/Missions/Mission03_SparrowInterception.unity`. Open it directly; do not regenerate it. Base gameplay accepted after user flight; final objectives, scenery, airfield and polish are unfinished.
 
 ## Current implementation
 

@@ -43,7 +43,7 @@ The existing serialized `StaircaseBalloons.bytes` now matches the independent `m
 
 ## AS04 — shared mission systems / Tab map
 
-After applying AS04, run **Air Combat > Mission > M05 Bind shared systems and map (AS04)** in Edit Mode or batch `-executeMethod AirCombat.Mission05AirshowLifecycleAuthoring.BindShared`. This edits only the existing M05 scene and its generated map asset; it does not reimport the AS03 resources or change player/camera poses. Commit the scene and `Assets/_Project/Generated/MissionMaps/Mission05_Airshow_*.asset` plus its `.meta`. Auto Bake Map uses the existing refresh path; save any refreshed scene references after Play.
+After applying AS04, run **Air Combat > Authoring > Legacy > Missions > M05 Bind shared systems and map (AS04)** in Edit Mode or batch `-executeMethod AirCombat.Mission05AirshowLifecycleAuthoring.BindShared`. This edits only the existing M05 scene and its generated map asset; it does not reimport the AS03 resources or change player/camera poses. Commit the scene and `Assets/_Project/Generated/MissionMaps/Mission05_Airshow_*.asset` plus its `.meta`. Auto Bake Map uses the existing refresh path; save any refreshed scene references after Play.
 
 The common MissionCheats component is enabled, preserving each flag. Skip Takeoff on Play/R uses the exact shared roll/climb endpoint, not the course entrance; timer stays zero until entry. With the flag off, W and R retain the runway cycle. Triple Speed (Space), Infinite Afterburner, No Clip and Invulnerable use the normal editor-only player systems; Allow Early Landing is not applicable before an RTB phase exists. Reference QA F7/F8 can run from Ready or pre-entry Approach; turn off Infinite Afterburner for parity. The combat trigger remains disabled, while shared HP/boost, radar, engine mix, boundary and terrain warnings are installed. The navigation marker points to the entrance or return setup point. The initial operation rectangle is 4000 x 4000, leaving the east sea extension for later. Boundary/terrain failure uses standard flight safety, and R releases failure pause and resets show/FX. The finished score stays frozen during post-show free flight.
 
@@ -51,7 +51,7 @@ Tab uses the standard pausing TacticalMapView, with coast from the actual water 
 
 ## AS03 — noncombat lifecycle
 
-Open the saved `Mission05_Airshow` scene and enter Play Mode. To rebind the saved scene from source, use **Air Combat > Mission > M05 Bind lifecycle (AS03)** in Edit Mode, or with the Editor closed:
+Open the saved `Mission05_Airshow` scene and enter Play Mode. To rebind the saved scene from source, use **Air Combat > Authoring > Legacy > Missions > M05 Bind lifecycle (AS03)** in Edit Mode, or with the Editor closed:
 
 ```bash
 mkdir -p Library
@@ -74,7 +74,7 @@ Local Unity 6000.6.10f1 Play Mode QA on 2026-12-06 called the production launch 
 
 ## AS02 — separate coastal scene
 
-Open the saved scene from **Air Combat > Mission > M05 Airshow (AS02)** in Edit Mode. The create-only authoring method is also available from Git Bash at the repository root with the Editor closed (`UNITY` is the actual Unity.exe path):
+Open the saved scene from **Air Combat > Authoring > Legacy > Missions > M05 Airshow (AS02)** in Edit Mode. The create-only authoring method is also available from Git Bash at the repository root with the Editor closed (`UNITY` is the actual Unity.exe path):
 
 ```bash
 mkdir -p Library
@@ -83,7 +83,7 @@ mkdir -p Library
   -logFile "$PWD/Library/as02-authoring.log"
 ```
 
-This synchronous method copies the saved AirshowSandbox into `Assets/_Project/Scenes/Mission05_Airshow.unity`, replaces its flat field with a continuous coastal ground/bed and WATER09-derived sea, and saves only the new scene and M05 art under `Assets/_Project/Art/Environment/Mission05_Airshow/`. Subsequent invocations open the saved M05 unchanged; no regeneration, no source-scene, shared prefab/material, render-settings or Build Settings writes. Missing source assets or existing orphan M05 paths cause an error rather than overwriting them. Commit the new scene, generated art, and their metas after local review.
+This synchronous method copies the saved AirshowSandbox into `Assets/_Project/Scenes/Missions/Mission05_Airshow.unity`, replaces its flat field with a continuous coastal ground/bed and WATER09-derived sea, and saves only the new scene and M05 art under `Assets/_Project/Art/Environment/Mission05_Airshow/`. Subsequent invocations open the saved M05 unchanged; no regeneration, no source-scene, shared prefab/material, render-settings or Build Settings writes. Missing source assets or existing orphan M05 paths cause an error rather than overwriting them. Commit the new scene, generated art, and their metas after local review.
 
 The preview preserves the lab's airborne Lynx pose `(0,78,-1000)`, heading +Z, shared flight/camera/lighting, and existing course/balloon behavior. Only M05 disables the practice grid and selects the committed Staircase for F7/F8/F9. The original lab retains scratch-candidate selection and grid. The lab's diagnostic output files under `Library/AirshowRuns/` remain shared scratch files. Play the new scene, F9 manual or Shift+F8 reference, F12 compare, R retry. On 2026-12-06 the Unity Play Mode reference replay with Ribbon Vector completed 93/93 gates in 40.05 s with zero outside time. Eight targets loaded and six AS01 instances initialized 1,267 spectators. The flight-camera capture shows the corridor clear of the venue geometry at entry. Full manual flight, shooting balance and crowd profiling remain to be checked.
 
@@ -103,7 +103,7 @@ Treat the carrier, elevator, launch/retraction and retreat as stylized fictional
 
 ## Sandbox and flight lab
 
-Open existing `Assets/_Project/Scenes/AirshowSandbox.unity` via `Air Combat > Sandbox > Airshow`. Do not regenerate. 4000 x 4000 flat field, 100-unit grid, airborne spawn (0,78,-1000), +Z heading. Camera authored Y322 gives 244 clearance (AIRSHOW01-CAMERA). R restores pose, bank, cruise and fuel; H debug toggle. Normal W/S/A/D/Shift. F4 short scripted demo/manual; F5–F8 lab controls below; F9/F10 course, F11 clear, F12 compare styles. Shift+F8 reference with course/balloons. Exhibition LMB only while matching Staircase is active. No campaign boundary or tactical map yet. GAMEPAD01 is required but deferred; sandbox can be used for analog tests.
+Open existing `Assets/_Project/Scenes/Sandboxes/AirshowSandbox.unity` via `Air Combat > Sandbox > Flight > Airshow`. Do not regenerate. 4000 x 4000 flat field, 100-unit grid, airborne spawn (0,78,-1000), +Z heading. Camera authored Y322 gives 244 clearance (AIRSHOW01-CAMERA). R restores pose, bank, cruise and fuel; H debug toggle. Normal W/S/A/D/Shift. F4 short scripted demo/manual; F5–F8 lab controls below; F9/F10 course, F11 clear, F12 compare styles. Shift+F8 reference with course/balloons. Exhibition LMB only while matching Staircase is active. No campaign boundary or tactical map yet. GAMEPAD01 is required but deferred; sandbox can be used for analog tests.
 
 `FlightInput` (signed steer, boost, maneuver, precision, editor triple-speed request) is intent; `IFlightInputSource.Read(dt)` supplies one sample per enabled unpaused Update. `FlightController.SetInputSource(source)` selects the source; null restores keyboard. S priority, focus, pause and ordinary motor/fuel rules unchanged. No direct Transform driving or separate simulation equations. F4 demo ~6 s and returns to keyboard at completion; R clears source. Preserve M01–M04 input regression (W handover, S priority, A/D, Shift, Space cheat, pause/focus/R/landing).
 
@@ -176,7 +176,7 @@ Local gate: F9 Staircase, inspect the first balloon at the turn exit, verify a s
 
 ## AIRSHOW07 — сравнение виртуальных коридоров
 
-Откройте существующий AirshowSandbox через **Air Combat > Sandbox > Airshow** и нажмите **Play**. **F9** загружает текущего кандидата. Если в `Library/AirshowRuns/candidate.json` лежит другая трасса, скопируйте туда `Tools/Airshow/AIRSHOW05/03-staircase/reference.json`.
+Откройте существующий AirshowSandbox через **Air Combat > Sandbox > Flight > Airshow** и нажмите **Play**. **F9** загружает текущего кандидата. Если в `Library/AirshowRuns/candidate.json` лежит другая трасса, скопируйте туда `Tools/Airshow/AIRSHOW05/03-staircase/reference.json`.
 
 | Управление | Действие |
 | --- | --- |

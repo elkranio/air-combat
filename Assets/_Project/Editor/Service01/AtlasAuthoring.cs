@@ -16,7 +16,7 @@ namespace AirCombat
         private const string Source = Root + "Editor/Service01/AT01Geometry.json";
         private const string Art = Root + "Art/Aircraft/AT01_Atlas";
         private const string Prefab = Root + "Prefabs/Aircraft/AT01_Atlas.prefab";
-        private const string ScenePath = Root + "Scenes/AtlasSandbox.unity";
+        private const string ScenePath = Root + "Scenes/Sandboxes/AtlasSandbox.unity";
 
         [Serializable] private sealed class Paint { public string name; public int[] rgb; }
         [Serializable] private sealed class Slot { public string material; public int[] triangles; }
@@ -30,7 +30,7 @@ namespace AirCombat
             public Paint[] palette; public Assembly[] assemblies; public Socket[] sockets;
         }
 
-        [MenuItem("Air Combat/Sandbox/Atlas (SERVICE01)")]
+        [MenuItem("Air Combat/Sandbox/Flight/Atlas (SERVICE01)")]
         public static void OpenOrCreate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||
@@ -88,7 +88,7 @@ namespace AirCombat
             Debug.Log("SERVICE01: Atlas sandbox created. Play: fly around; F6 rear doors, F7 belly doors, R retry. Static visual only.", service);
         }
 
-        [MenuItem("Air Combat/Sandbox/Atlas Docking (SERVICE02)")]
+        [MenuItem("Air Combat/Authoring/Legacy/Sandbox/Atlas Docking (SERVICE02)")]
         public static void BindDocking()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||
@@ -153,7 +153,7 @@ namespace AirCombat
             Debug.Log("SERVICE02: docking bound in place. Play; fly along the guide, R retry. Inspect AtlasDocking for tuning.", docking);
         }
 
-        [MenuItem("Air Combat/Sandbox/Rebuild Atlas model (SERVICE01)")]
+        [MenuItem("Air Combat/Authoring/Atlas/Rebuild Atlas model (SERVICE01)")]
         private static void RebuildFromMenu()
         {
             if (!EditorApplication.isPlayingOrWillChangePlaymode) Bake();

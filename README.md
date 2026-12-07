@@ -30,7 +30,7 @@ ArtLab is a separate visual study at `Assets/_Project/ArtLab/ArtLab_HighEndLowPo
 
 ## Editor menu
 
-Open saved campaign scenes directly. CombatSandbox modes are selected before Play in Inspector; the three quick actions are Air Combat > Sandbox > Jackal, Viper, JDAM. Jackal count is an Inspector setting. Keep map bake, patrol-route creation, shared settings audit and both asset audits. Retired one-shot authoring commands are not needed to play saved scenes.
+Open saved campaign scenes directly. CombatSandbox modes are selected before Play in Inspector; the three quick actions are Air Combat > Sandbox > Combat > Jackal, Viper, JDAM. Jackal count is an Inspector setting. Keep map bake, patrol-route creation, shared settings audit and both asset audits. Retired one-shot authoring commands are not needed to play saved scenes.
 
 ## Active documentation
 

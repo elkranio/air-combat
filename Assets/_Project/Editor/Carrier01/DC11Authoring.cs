@@ -14,7 +14,7 @@ namespace AirCombat
     public static class DC11Authoring
     {
         private const string Root = "Assets/_Project/";
-        internal const string ScenePath = Root+"Scenes/CarrierComparisonSandbox.unity";
+        internal const string ScenePath = Root+"Scenes/Sandboxes/CarrierComparisonSandbox.unity";
         private const string ArtRoot = Root+"Art/Environment/DC11_Carriers";
         private const string PrefabA = Root+"Prefabs/Environment/DC11_A_NavalCarrier.prefab";
         private const string PrefabB = Root+"Prefabs/Environment/DC11_B_AssaultCarrier.prefab";
@@ -23,7 +23,7 @@ namespace AirCombat
         private const string VtolPath = Root+"Prefabs/Aircraft/DC07_B_Harrier.prefab";
         private const string GameCamera = Root+"Prefabs/Camera/ArcadeCameraRig.prefab";
 
-        [MenuItem("Air Combat/Sandbox/DC11 Carrier Comparison")]
+        [MenuItem("Air Combat/Sandbox/Art/Carrier/DC11 Carrier Comparison")]
         public static void Open()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||
@@ -45,7 +45,7 @@ namespace AirCombat
             else CreateScene();
         }
 
-        [MenuItem("Air Combat/Sandbox/DC11 Bake Variants")]
+        [MenuItem("Air Combat/Authoring/Carrier/DC11 Bake Variants")]
         public static void BakeVariants()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -58,7 +58,7 @@ namespace AirCombat
             AssetDatabase.SaveAssets();
         }
 
-        [MenuItem("Air Combat/Sandbox/DC11b Bake and Install A2")]
+        [MenuItem("Air Combat/Authoring/Carrier/DC11b Bake and Install A2")]
         public static void BakeRefinedFromMenu()
         {
             if (!EditorApplication.isPlayingOrWillChangePlaymode &&

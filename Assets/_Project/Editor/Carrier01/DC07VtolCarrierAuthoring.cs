@@ -13,9 +13,9 @@ namespace AirCombat
     {
         private const string Root = "Assets/_Project/";
         private const string Art = Root + "Art/Environment/DC01_Carrier/";
-        private const string ScenePath = Root + "Scenes/DC07VtolCarrierSandbox.unity";
+        private const string ScenePath = Root + "Scenes/Sandboxes/DC07VtolCarrierSandbox.unity";
 
-        [MenuItem("Air Combat/Sandbox/DC07c VTOL on carrier")]
+        [MenuItem("Air Combat/Sandbox/Art/Carrier/DC07c VTOL on carrier")]
         public static void OpenOrCreate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||

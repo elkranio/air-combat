@@ -1,6 +1,6 @@
 # M04 — Bridge Operation
 
-2026-12-05 | Current scene: `Assets/_Project/Scenes/Mission04_BridgeOperation.unity`. Gameplay baseline accepted after BARRACUDA02; user completed the sortie at 1/20 HP. Content-first decision: pause M04 development and prototype M05 Airshow. Final campaign lifecycle, results and set pieces remain unfinished. Open the saved scene; do not regenerate. Current saved assets and Inspector values take precedence. Reviewed master: `e1635a818300670f2f6a2319fc0d06a09a4f194f`.
+2026-12-05 | Current scene: `Assets/_Project/Scenes/Missions/Mission04_BridgeOperation.unity`. Gameplay baseline accepted after BARRACUDA02; user completed the sortie at 1/20 HP. Content-first decision: pause M04 development and prototype M05 Airshow. Final campaign lifecycle, results and set pieces remain unfinished. Open the saved scene; do not regenerate. Current saved assets and Inspector values take precedence. Reviewed master: `e1635a818300670f2f6a2319fc0d06a09a4f194f`.
 
 **Deferred polish:** possible Flamingo launch countdown 150 → 130 s, optional timer tightening, station/rail/bunker art, crew-loss and replacement edge case (surviving tanks must eventually depart), bridge explosion and falling train, final outcomes/results/map markers and visual/audio polish. Do not implement or rebalance these during M05 prototyping.
 

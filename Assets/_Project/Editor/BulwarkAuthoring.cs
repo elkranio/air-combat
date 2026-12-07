@@ -17,7 +17,7 @@ namespace AirCombat
         private const string Palette = Root + "Art/Environment/Trident/SAM03_Sentinel/SAM03_";
         private const string Folder = Root + "Art/Environment/Trident/Bulwark";
         private const string PrefabPath = Root + "Prefabs/Environment/Bulwark.prefab";
-        private const string ScenePath = Root + "Scenes/BulwarkSandbox.unity";
+        private const string ScenePath = Root + "Scenes/Sandboxes/BulwarkSandbox.unity";
 
         [Serializable] private sealed class Slot { public string material; public int[] triangles; }
         [Serializable] private sealed class Part
@@ -29,7 +29,7 @@ namespace AirCombat
         }
         [Serializable] private sealed class Data { public Part[] parts; }
 
-        [MenuItem("Air Combat/Sandbox/Bulwark visual review")]
+        [MenuItem("Air Combat/Sandbox/Art/Bulwark/Bulwark visual review")]
         public static void OpenOrCreate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||
@@ -70,7 +70,7 @@ namespace AirCombat
             Selection.activeGameObject = model;
         }
 
-        [MenuItem("Air Combat/Sandbox/Rebuild Bulwark model")]
+        [MenuItem("Air Combat/Authoring/Bulwark/Rebuild Bulwark model")]
         private static void Rebuild()
         {
             if (!EditorApplication.isPlayingOrWillChangePlaymode &&

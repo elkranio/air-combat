@@ -15,8 +15,8 @@ namespace AirCombat
     // write to the source scene, its prefabs, or the shared material assets.
     public static class Mission05AirshowAuthoring
     {
-        private const string SourceScene = "Assets/_Project/Scenes/AirshowSandbox.unity";
-        private const string Destination = "Assets/_Project/Scenes/Mission05_Airshow.unity";
+        private const string SourceScene = "Assets/_Project/Scenes/Sandboxes/AirshowSandbox.unity";
+        private const string Destination = "Assets/_Project/Scenes/Missions/Mission05_Airshow.unity";
         private const string ArtParent = "Assets/_Project/Art/Environment";
         private const string ArtFolder = ArtParent + "/Mission05_Airshow";
         private const string WaterArt = ArtParent + "/Mission04_BridgeOperation/";
@@ -31,7 +31,7 @@ namespace AirCombat
         private static readonly Vector3 RunwayCenter = new Vector3(-430f, 0f, -1430f);
         private static readonly Vector3 CourseStart = new Vector3(0f, 78f, -1000f);
 
-        [MenuItem("Air Combat/Mission/M05 Airshow (AS02)")]
+        [MenuItem("Air Combat/Authoring/Legacy/Missions/M05 Airshow (AS02)")]
         private static void OpenFromMenu()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

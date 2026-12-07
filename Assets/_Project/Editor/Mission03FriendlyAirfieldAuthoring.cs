@@ -17,7 +17,7 @@ namespace AirCombat
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Exit Play Mode first.");
             var scene = SceneManager.GetActiveScene();
-            if (scene.path != "Assets/_Project/Scenes/Mission03_SparrowInterception.unity")
+            if (scene.path != "Assets/_Project/Scenes/Missions/Mission03_SparrowInterception.unity")
                 throw new InvalidOperationException("Open Mission03_SparrowInterception first.");
 
             var roots = scene.GetRootGameObjects();

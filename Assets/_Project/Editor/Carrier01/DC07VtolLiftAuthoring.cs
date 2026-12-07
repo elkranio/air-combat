@@ -12,9 +12,9 @@ namespace AirCombat
     public static class DC07VtolLiftAuthoring
     {
         private const string Root = "Assets/_Project/";
-        private const string ScenePath = Root + "Scenes/DC07VtolLiftSandbox.unity";
+        private const string ScenePath = Root + "Scenes/Sandboxes/DC07VtolLiftSandbox.unity";
 
-        [MenuItem("Air Combat/Sandbox/DC07d VTOL lift review")]
+        [MenuItem("Air Combat/Sandbox/Art/Carrier/DC07d VTOL lift review")]
         public static void OpenOrCreate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||

@@ -16,14 +16,14 @@ namespace AirCombat
         private const string Source = Root + "Editor/Carrier01/DC01Geometry.json";
         private const string Art = Root + "Art/Environment/DC01_Carrier";
         private const string Prefab = Root + "Prefabs/Environment/DC01_Carrier.prefab";
-        private const string ScenePath = Root + "Scenes/CarrierSandbox.unity";
+        private const string ScenePath = Root + "Scenes/Sandboxes/CarrierSandbox.unity";
         [Serializable] private sealed class Paint { public string name; public int[] rgb; }
         [Serializable] private sealed class Slot { public string material; public int[] triangles; }
         [Serializable] private sealed class Part { public string name; public Vector3 pivot; public Vector3[] vertices; public Slot[] slots; }
         [Serializable] private sealed class Socket { public string name, parent; public Vector3 position; }
         [Serializable] private sealed class Model { public Paint[] palette; public Part[] assemblies; public Socket[] sockets; }
 
-        [MenuItem("Air Combat/Sandbox/Carrier (DC01)")]
+        [MenuItem("Air Combat/Sandbox/Art/Carrier/Carrier (DC01)")]
         public static void OpenOrCreate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||
@@ -85,7 +85,7 @@ namespace AirCombat
             Debug.Log("DC01: carrier model and sandbox created. Play: fly around; F6 lift; R reset. No combat.", ship);
         }
 
-        [MenuItem("Air Combat/Sandbox/Rebuild Carrier model (DC01)")]
+        [MenuItem("Air Combat/Authoring/Carrier/Rebuild Carrier model (DC01)")]
         private static void RebuildFromMenu()
         {
             if (!EditorApplication.isPlayingOrWillChangePlaymode &&

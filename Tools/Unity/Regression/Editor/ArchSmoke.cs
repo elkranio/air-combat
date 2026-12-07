@@ -58,7 +58,7 @@ namespace AirCombat
             }
             foreach (string mission in Names.Take(5))
             {
-                EditorSceneManager.OpenScene("Assets/_Project/Scenes/" + mission + ".unity");
+                EditorSceneManager.OpenScene("Assets/_Project/Scenes/Missions/" + mission + ".unity");
                 CallAudit(typeof(SharedMissionAudit), "Audit");
             }
             Debug.Log("ARCH EDITOR AUDITS PASS.");
@@ -91,7 +91,7 @@ namespace AirCombat
             }
             SessionState.SetInt(Key + ".Index", next);
             SessionState.SetInt(Key + ".Combat", mode);
-            var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/" + Names[next] + ".unity");
+            var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/" + (Names[next].StartsWith("Mission", StringComparison.Ordinal) ? "Missions/" : "Sandboxes/") + Names[next] + ".unity");
             var map = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<TacticalMapView>(true)).FirstOrDefault();
             if (map) Put(map, "autoBakeMap", false); // Use the committed map on the disposable project.
             if (mode >= 0)

@@ -10,10 +10,10 @@ namespace AirCombat
     // never regenerate authored scenes or change a shared prefab/material.
     internal static class AirshowSandboxAuthoring
     {
-        private const string ScenePath = "Assets/_Project/Scenes/AirshowSandbox.unity";
+        private const string ScenePath = "Assets/_Project/Scenes/Sandboxes/AirshowSandbox.unity";
         private const string Prefabs = "Assets/_Project/Prefabs/";
 
-        [MenuItem("Air Combat/Sandbox/Airshow")]
+        [MenuItem("Air Combat/Sandbox/Flight/Airshow")]
         private static void OpenOrCreate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

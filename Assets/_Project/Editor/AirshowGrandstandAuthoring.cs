@@ -9,7 +9,7 @@ namespace AirCombat
     // No automatic scene save and no writes to the course implementation.
     internal static class AirshowGrandstandAuthoring
     {
-        private const string ScenePath = "Assets/_Project/Scenes/AirshowSandbox.unity";
+        private const string ScenePath = "Assets/_Project/Scenes/Sandboxes/AirshowSandbox.unity";
         private const string Folder = "Assets/_Project/Art/Environment/Airshow/AS01";
         private const string PrefabPath = "Assets/_Project/Prefabs/Environment/AS01_Grandstand.prefab";
         private static readonly string[] StructureNames = { "Concrete", "Steel", "Navy", "Orange", "Seats", "Canopy", "Rail" };
@@ -22,7 +22,7 @@ namespace AirCombat
             new Color32(235,185,146,255), new Color32(181,128,92,255), new Color32(113,76,58,255),
             new Color32(48,64,81,255), new Color32(103,112,114,255), new Color32(49,43,42,255) };
 
-        [MenuItem("Air Combat/Sandbox/Airshow Grandstand (AS01)")]
+        [MenuItem("Air Combat/Authoring/Legacy/Sandbox/Airshow Grandstand (AS01)")]
         private static void Install()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

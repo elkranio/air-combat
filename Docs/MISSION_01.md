@@ -1,6 +1,6 @@
 # Mission01 — First Sortie
 
-Source of truth: `Assets/_Project/Scenes/Mission01_FirstSortie.unity`. Authored campaign slice through assisted landing. First compact sortie results card after landing; final scoring/progression not implemented.
+Source of truth: `Assets/_Project/Scenes/Missions/Mission01_FirstSortie.unity`. Authored campaign slice through assisted landing. First compact sortie results card after landing; final scoring/progression not implemented.
 
 1. Disable Debug Air Start, Debug No Clip and Debug Landing Near Airfield on Mission01LaunchSequence before normal play (previous saved baseline had first two ON). W scripted takeoff; WASD handover at cruise Y78. LMB AC01 only.
 2. Navigate desert rock formations and gaps in six Picket SAM coverage zones. Radar, terrain proximity cue, actual collision, projectile blocking and operation bounds are live. Tab tactical map; Esc/Tab close.

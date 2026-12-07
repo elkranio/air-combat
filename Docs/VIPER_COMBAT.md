@@ -2,7 +2,7 @@
 
 Viper V2 appearance accepted by the user. No new changes to its visual model in this atom.
 
-Open CombatSandbox mode Viper (9), or Air Combat > Sandbox > Viper. Existing prefab/projectile and Kestrel AC01 + AAM; R retries. Viper stores and settings are independent of other weapons. Visual source: Tools/Blender/build_viper.py, Resources/Blender/Viper.blend and Assets/_Project/Editor/ViperGeometry.json. V2 shape accepted; preserve existing prefab/material GUIDs. No campaign integration.
+Open CombatSandbox mode Viper (9), or Air Combat > Sandbox > Combat > Viper. Existing prefab/projectile and Kestrel AC01 + AAM; R retries. Viper stores and settings are independent of other weapons. Visual source: Tools/Blender/build_viper.py, Resources/Blender/Viper.blend and Assets/_Project/Editor/ViperGeometry.json. V2 shape accepted; preserve existing prefab/material GUIDs. No campaign integration.
 
 - Head-on start: player (0, Y78, -300), Viper (0, Y78, +300), then repeat passes until destroyed or player defeated. R resets health, stores, effects, and live rockets. Keep Y78 during the initial test; the existing altitude comparison hotkeys remain available.
 - Rocket 175 units/s, 2.7 s lifetime, 2 damage each; straight after release. Dedicated visuals and swept player-hitbox tests; already launched rockets survive Viper destruction. No shared weapon parameter changes. Wreck and radar reuse existing infrastructure.

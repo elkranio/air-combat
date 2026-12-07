@@ -16,12 +16,12 @@ namespace AirCombat
         private const string Art = Root + "Art/Environment/DC01_Carrier/";
         private const string MeshFolder = Art + "DC07_VTOL";
         private const string Source = Root + "Editor/Carrier01/DC07VtolGeometry.json";
-        private const string ScenePath = Root + "Scenes/DC07VtolSandbox.unity";
+        private const string ScenePath = Root + "Scenes/Sandboxes/DC07VtolSandbox.unity";
         [Serializable] private sealed class Slot { public string material; public int[] triangles; }
         [Serializable] private sealed class Model { public string name; public Vector3[] vertices; public Slot[] slots; }
         [Serializable] private sealed class Data { public Model[] models; }
 
-        [MenuItem("Air Combat/Sandbox/DC07b VTOL comparison")]
+        [MenuItem("Air Combat/Sandbox/Art/Carrier/DC07b VTOL comparison")]
         public static void OpenOrCreate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||
@@ -83,7 +83,7 @@ namespace AirCombat
             Selection.activeGameObject = displays[0].gameObject;
         }
 
-        [MenuItem("Air Combat/Sandbox/Rebuild DC07b VTOL models")]
+        [MenuItem("Air Combat/Authoring/Carrier/Rebuild DC07b VTOL models")]
         private static void Rebuild()
         {
             if (!EditorApplication.isPlayingOrWillChangePlaymode &&

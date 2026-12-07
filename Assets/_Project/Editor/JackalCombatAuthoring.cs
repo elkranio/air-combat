@@ -8,11 +8,11 @@ namespace AirCombat
 {
     internal static class JackalCombatAuthoring
     {
-        [MenuItem("Air Combat/Sandbox/Jackal")]
+        [MenuItem("Air Combat/Sandbox/Combat/Jackal")]
         private static void Install()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            const string path = "Assets/_Project/Scenes/CombatSandbox.unity";
+            const string path = "Assets/_Project/Scenes/Sandboxes/CombatSandbox.unity";
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Aircraft/Jackal.prefab");
             if (!prefab || !prefab.transform.Find("Visual/Nose cap")) { Debug.LogError("JACKAL06: accepted Jackal visual prefab missing."); return; }
             var scene = SceneManager.GetActiveScene();

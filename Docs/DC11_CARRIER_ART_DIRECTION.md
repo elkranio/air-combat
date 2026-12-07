@@ -19,7 +19,7 @@
 
 ## Стенд Unity
 
-Открыть `Air Combat → Sandbox → DC11 Carrier Comparison`, нажать Play и сфокусировать Game View. Можно открыть [сохранённую сцену](../Assets/_Project/Scenes/CarrierComparisonSandbox.unity) напрямую.
+Открыть `Air Combat → Sandbox → Art → Carrier → DC11 Carrier Comparison`, нажать Play и сфокусировать Game View. Можно открыть [сохранённую сцену](../Assets/_Project/Scenes/Sandboxes/CarrierComparisonSandbox.unity) напрямую.
 
 | Клавиша | Действие |
 |---|---|
@@ -48,6 +48,6 @@
 
 - **A** · [Исходник геометрии](../Assets/_Project/Editor/Carrier01/DC11NavalGeometry.cs) · [Префаб](../Assets/_Project/Prefabs/Environment/DC11_A_NavalCarrier.prefab)
 - **B** · [Исходник геометрии](../Assets/_Project/Editor/Carrier01/DC11AssaultGeometry.cs) · [Префаб](../Assets/_Project/Prefabs/Environment/DC11_B_AssaultCarrier.prefab)
-- `Air Combat → Sandbox → DC11 Bake Variants` обновляет меши, материалы и префабы вариантов. У каждого отдельная папка в `Art/Environment/DC11_Carriers`. Общий код строит сетки и сохраняет стандартную схему сокетов `GroupLift`, `LiftLower`, `VTOL_01…06`, `BridgeVisual`, `DefenseVisual_01…04` и `CellVisual_01…06`.
+- `Air Combat → Authoring → Carrier → DC11 Bake Variants` обновляет меши, материалы и префабы вариантов. У каждого отдельная папка в `Art/Environment/DC11_Carriers`. Общий код строит сетки и сохраняет стандартную схему сокетов `GroupLift`, `LiftLower`, `VTOL_01…06`, `BridgeVisual`, `DefenseVisual_01…04` и `CellVisual_01…06`.
 - Unity 6000.6.10f1 скомпилировала код, загрузила сцену и переключила все три модели в автоматизированном Play Mode. Для всех проверен ход платформы от Y14 до Y22 и обратно, синхронное движение всех шести VTOL, раздельные габариты самолётов и отсутствие пересечения объёма полного хода с неподвижными треугольниками корабля. Автоматический прогон вызывал обработчики управления напрямую.
 - В сравнении используются исходные DC01, Lynx, Harrier и общие материалы/освещение проекта. Меню сравнения открывает сохранённую сцену. Дальнейшая интеграция в M05 ждёт выбора модели.

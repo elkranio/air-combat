@@ -4,7 +4,7 @@
 
 ## Installation and review
 
-Apply patch; let Unity compile. In Edit Mode use `Air Combat > Sandbox > Airshow Grandstand (AS01)`. Opens the existing AirshowSandbox if necessary, bakes the new mesh/material assets and `Assets/_Project/Prefabs/Environment/AS01_Grandstand.prefab` if absent, and places one instance at (-66, 0, -882), yaw 90, facing the flight area. If the scene already contains an AS01 crowd, selects it instead. The existing scene is never regenerated or automatically saved. Move the prefab freely, duplicate it or rotate to test the actual camera. The static structure is visible in Edit Mode; the crowd appears in Play Mode. Save the scene and commit generated assets and metas after local acceptance. This is a placement study, not final venue layout. No Blender install required.
+Apply patch; let Unity compile. In Edit Mode use `Air Combat > Authoring > Legacy > Sandbox > Airshow Grandstand (AS01)`. Opens the existing AirshowSandbox if necessary, bakes the new mesh/material assets and `Assets/_Project/Prefabs/Environment/AS01_Grandstand.prefab` if absent, and places one instance at (-66, 0, -882), yaw 90, facing the flight area. If the scene already contains an AS01 crowd, selects it instead. The existing scene is never regenerated or automatically saved. Move the prefab freely, duplicate it or rotate to test the actual camera. The static structure is visible in Edit Mode; the crowd appears in Play Mode. Save the scene and commit generated assets and metas after local acceptance. This is a placement study, not final venue layout. No Blender install required.
 
 ## Geometry and animation
 

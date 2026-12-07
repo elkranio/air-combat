@@ -1,6 +1,6 @@
 # SERVICE03 — Atlas holding pattern
 
-SERVICE02 docking, release and +30-degree view accepted. No mesh, scene, shared flight/camera, or M05 changes. Use the existing bound AtlasSandbox; Play directly (or Air Combat > Sandbox > Atlas Docking (SERVICE02) to open it).
+SERVICE02 docking, release and +30-degree view accepted. No mesh, scene, shared flight/camera, or M05 changes. Use the existing bound AtlasSandbox; Play directly (or Air Combat > Authoring > Legacy > Sandbox > Atlas Docking (SERVICE02) to open it).
 
 Short sandbox route: authored Atlas spawn and heading define the local frame. 630-unit legs, radius 72 semicircular right turns, 45 u/s, 9-degree peak visual bank. First straight 14 s, each turn ~5.03 s, lap ~38.05 s. The analytic tangent path returns to exactly its start; no accumulated world-position drift, altitude change or in-place yaw. Curvature changes at the tangent joins; bank ramps to zero at both ends. These are deliberately short test legs, not M05 production tuning. Leg/radius/bank/reserve are in AtlasDocking Inspector; adjust outside Play Mode, then restart Play.
 

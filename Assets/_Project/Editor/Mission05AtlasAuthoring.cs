@@ -10,12 +10,12 @@ namespace AirCombat
     // SERVICE04: add only a scene instance and its binding to the existing M05.
     public static class Mission05AtlasAuthoring
     {
-        private const string ScenePath = "Assets/_Project/Scenes/Mission05_Airshow.unity";
+        private const string ScenePath = "Assets/_Project/Scenes/Missions/Mission05_Airshow.unity";
         private const string PrefabPath = "Assets/_Project/Prefabs/Aircraft/AT01_Atlas.prefab";
         private const float Leg = 2400f, CrossLeg = 2240f, Radius = 180f;
         private static readonly Vector3 RouteStart = new Vector3(-1300f, 92f, -1200f);
 
-        [MenuItem("Air Combat/Mission/M05 Bind Atlas (SERVICE04)")]
+        [MenuItem("Air Combat/Authoring/Legacy/Missions/M05 Bind Atlas (SERVICE04)")]
         private static void FromMenu()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||

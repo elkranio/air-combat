@@ -13,7 +13,7 @@ namespace AirCombat
     public static class ArchAuthoringProbe
     {
         private const string Root = "Assets/_Project/";
-        private const string ScenePath = Root+"Scenes/CombatSandbox.unity";
+        private const string ScenePath = Root+"Scenes/Sandboxes/CombatSandbox.unity";
 
         public static void Run()
         {

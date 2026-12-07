@@ -11,13 +11,13 @@ namespace AirCombat
     internal static class ViperCombatAuthoring
     {
         const string Root = "Assets/_Project/";
-        const string ScenePath = Root + "Scenes/CombatSandbox.unity";
+        const string ScenePath = Root + "Scenes/Sandboxes/CombatSandbox.unity";
         const string ViperPath = Root + "Prefabs/Aircraft/Viper.prefab";
         const string RocketPath = Root + "Prefabs/Aircraft/ViperRocket.prefab";
         const string Art = Root + "Art/Aircraft/Dominion/Viper";
         const string RocketArt = Art + "/Projectile";
 
-        [MenuItem("Air Combat/Sandbox/Viper")]
+        [MenuItem("Air Combat/Sandbox/Combat/Viper")]
         static void Install()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

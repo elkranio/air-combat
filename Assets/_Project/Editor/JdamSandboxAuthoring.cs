@@ -9,8 +9,8 @@ namespace AirCombat
     internal static class JdamSandboxAuthoring
     {
         private const string Root = "Assets/_Project/";
-        private const string ScenePath = Root+"Scenes/CombatSandbox.unity";
-        [MenuItem("Air Combat/Sandbox/JDAM")]
+        private const string ScenePath = Root+"Scenes/Sandboxes/CombatSandbox.unity";
+        [MenuItem("Air Combat/Sandbox/Combat/JDAM")]
         private static void Install()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;

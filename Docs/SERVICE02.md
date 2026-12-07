@@ -1,6 +1,6 @@
 # SERVICE02 — assisted airborne docking
 
-Atlas V1 accepted by user. No mesh/paint changes. Review in the existing AtlasSandbox, not M05. Apply patch, exit Play Mode and run `Air Combat > Sandbox > Atlas Docking (SERVICE02)` once. The existing scene is bound and saved in place: shared player/camera/session unchanged except for an aligned approach spawn, old F6/F7 visual controller disabled, new AtlasDocking component on FlightSession. Repeat menu calls do not overwrite tuning or recreate the scene.
+Atlas V1 accepted by user. No mesh/paint changes. Review in the existing AtlasSandbox, not M05. Apply patch, exit Play Mode and run `Air Combat > Authoring > Legacy > Sandbox > Atlas Docking (SERVICE02)` once. The existing scene is bound and saved in place: shared player/camera/session unchanged except for an aligned approach spawn, old F6/F7 visual controller disabled, new AtlasDocking component on FlightSession. Repeat menu calls do not overwrite tuning or recreate the scene.
 
 User accepted the initial docking pass. SERVICE02b rotates the saved sandbox Atlas and aligned Lynx approach by +30 degrees in world yaw, preserving the capture distance, flight altitude, and camera clearance. The camera yaw is unchanged. User accepted the oblique test, docking and belly release/departure as Good Enough. The next atom adds the holding route, not a redesign of the assisted sequence. No changes to the docking controller.
 

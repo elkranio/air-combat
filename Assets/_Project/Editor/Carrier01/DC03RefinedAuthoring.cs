@@ -17,9 +17,9 @@ namespace AirCombat
         private const string Name = "DC03b_StoryProp";
         private const string MeshPath = Art + Name + ".asset";
         private const string PrefabPath = Root + "Prefabs/Environment/" + Name + ".prefab";
-        private const string ScenePath = Root + "Scenes/DC03RefinedSandbox.unity";
+        private const string ScenePath = Root + "Scenes/Sandboxes/DC03RefinedSandbox.unity";
 
-        [MenuItem("Air Combat/Sandbox/DC03b story prop comparison")]
+        [MenuItem("Air Combat/Sandbox/Art/Carrier/DC03b story prop comparison")]
         public static void OpenOrCreate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode ||
@@ -64,7 +64,7 @@ namespace AirCombat
             Selection.activeGameObject = b;
         }
 
-        [MenuItem("Air Combat/Sandbox/Rebuild DC03b story prop")]
+        [MenuItem("Air Combat/Authoring/Carrier/Rebuild DC03b story prop")]
         private static void Rebuild()
         {
             if (!EditorApplication.isPlayingOrWillChangePlaymode &&
