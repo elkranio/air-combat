@@ -13,7 +13,7 @@ namespace AirCombat
         private const int SegmentCount = 12;
         private static readonly float[] Lengths = { 100f, 200f, 320f };
         private static readonly float[] Durations = { .35f, .55f, .8f };
-        private static readonly string[] Names = { "LINE", "DASH", "CHANNEL", "ZIP" };
+        private static readonly string[] Names = { "LINE", "DASH", "CHANNEL", "ZIP GROW", "ZIP" };
         private readonly PlayerHitPoints actor;
         private readonly GaussWeapon weapon;
         private readonly Material trail;
@@ -94,9 +94,9 @@ namespace AirCombat
                 Segment(0, start, start + Vector3.forward * visibleLength, width, alpha);
                 return;
             }
-            if (style == 3)
+            if (style == 3 || style == 4)
             {
-                DrawZip(start, u);
+                DrawZip(start, u, style == 3);
                 return;
             }
             for (int i = 0; i < SegmentCount; i++)
@@ -117,7 +117,7 @@ namespace AirCombat
         // Cosmetic A/B alternative to LINE. Two narrow parallel strokes
         // fade in at full display length, then converge into the original
         // single stroke. No changes to the cue clock or shot behavior.
-        private void DrawZip(Vector3 start, float u)
+        private void DrawZip(Vector3 start, float u, bool grow)
         {
             float close = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .82f, u));
             float fade = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .22f, u));
@@ -127,7 +127,11 @@ namespace AirCombat
             // Subtle separation: at the standard game scale the gap is
             // only a few pixels. Each half retains half the line width.
             float separation = Mathf.Lerp(1.05f, width * .25f, close);
-            Vector3 end = start + Vector3.forward * Lengths[length];
+            // The new visual comparison grows rapidly from the near end, then
+            // leaves the original convergence uninterrupted. ZIP is unchanged.
+            float reach = grow ? Mathf.Lerp(.25f, 1f,
+                Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .32f, u))) : 1f;
+            Vector3 end = start + Vector3.forward * (Lengths[length] * reach);
             if (merge < 1f)
             {
                 Vector3 side = Vector3.right * separation;

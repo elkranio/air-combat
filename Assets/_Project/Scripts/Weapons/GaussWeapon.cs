@@ -17,6 +17,7 @@ namespace AirCombat
         private float nextReady;
         private bool heldLastTick;
         private BallisticProjectile activeRound;
+        private bool opponentVisual;
 
         public string HudName => "GAUSS";
         public int FiredCount { get; private set; }
@@ -40,6 +41,7 @@ namespace AirCombat
         internal void ConfigureTrialOpponent(GaussWeapon source, Material opponentTrail)
         {
             coreMaterial = source.coreMaterial;
+            opponentVisual = true;
             trailMaterial = opponentTrail;
             range = source.range;
             visualTravelRate = source.visualTravelRate;
@@ -88,12 +90,21 @@ namespace AirCombat
             var slug = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             slug.name = "Solid visual core";
             slug.transform.SetParent(round.transform, false);
-            slug.transform.localScale = new Vector3(.8f, .8f, 8.4f);
+            slug.transform.localScale = opponentVisual
+                ? new Vector3(1.15f, 1.15f, 8.4f) : new Vector3(.8f, .8f, 8.4f);
             var collider = slug.GetComponent<Collider>();
             collider.enabled = false;
             Destroy(collider);
             var renderer = slug.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = coreMaterial;
+            if (opponentVisual)
+            {
+                // Pale solid core contrasts with the warm trail. Render-only,
+                // no shared material mutation and no change to the player shot.
+                var paint = new MaterialPropertyBlock();
+                paint.SetColor("_BaseColor", new Color(.95f, .94f, .88f, 1f));
+                renderer.SetPropertyBlock(paint);
+            }
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
 
