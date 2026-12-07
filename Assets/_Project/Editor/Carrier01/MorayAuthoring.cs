@@ -15,18 +15,20 @@ namespace AirCombat
         private const string CarrierArt = Root + "Art/Environment/DC01_Carrier/";
         private const string Art = Root + "Art/Environment/Moray/";
         private const string MeshPath = Art + "Moray.asset";
+        private const string LeftCoverPath = Art + "Moray_CoverLeft.asset";
+        private const string RightCoverPath = Art + "Moray_CoverRight.asset";
         private const string PrefabPath = Root + "Prefabs/Environment/Moray.prefab";
         private const string ScenePath = Root + "Scenes/Sandboxes/MoraySandbox.unity";
         private enum Ink { Dark, HullDark, Hull, Armor, Red, Glass, Panel }
 
-        [MenuItem("Air Combat/Authoring/Carrier/Rebuild Moray (SUB01)")]
+        [MenuItem("Air Combat/Authoring/Carrier/Rebuild Moray (SUB02)")]
         public static void Rebuild()
         {
             CheckEditor();
             Bake();
         }
 
-        [MenuItem("Air Combat/Sandbox/Art/Carrier/Moray (SUB01)")]
+        [MenuItem("Air Combat/Sandbox/Art/Carrier/Moray (SUB02)")]
         public static void OpenOrCreate()
         {
             CheckEditor();
@@ -64,7 +66,7 @@ namespace AirCombat
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new InvalidOperationException("SUB01: scene save failed.");
             Selection.activeGameObject = display;
-            Debug.Log("SUB01: Play / F6 gameplay scale / F7 rotate / F8 hide sea / R reset.");
+            Debug.Log("SUB02: Play / F6 scale / F7 rotate / F8 sea / F9 cover preview / R reset.");
         }
 
         private static GameObject Bake()
@@ -75,50 +77,50 @@ namespace AirCombat
             if (!AssetDatabase.IsValidFolder(Art.TrimEnd('/')))
                 AssetDatabase.CreateFolder(Root + "Art/Environment", "Moray");
             var b = new Builder();
-            // Broad faceted silhouette, stern -Z, bow +Z. Hull is a closed exterior.
+            // Fuller faceted upper hull, with a darker shoulder belt and a blunt wedge nose.
             b.Hull(new[] {
-                new Section(-10.2f, 1.9f, 1.1f, -1.1f),
-                new Section(-8.1f, 3.25f, 1.25f, -1.8f),
-                new Section(-3.8f, 3.9f, 1.35f, -2.05f),
-                new Section(4.0f, 3.8f, 1.35f, -2.05f),
-                new Section(7.5f, 2.85f, 1.18f, -1.65f),
-                new Section(10.8f, .34f, .55f, -.55f)
+                new Section(-10.2f, 2.20f, 1.42f, -1.35f),
+                new Section(-8.1f, 3.48f, 1.78f, -2.05f),
+                new Section(-3.8f, 4.12f, 2.10f, -2.55f),
+                new Section(4.0f, 3.98f, 2.02f, -2.48f),
+                new Section(7.5f, 2.95f, 1.58f, -1.85f),
+                new Section(10.8f, .60f, .72f, -.65f)
             });
-            // Central raised deck, continuous broad beveled surfaces instead of clutter.
-            b.Prism(new[] { P(-2.20f,-7.3f), P(-2.70f,-4.5f), P(-2.55f,4.0f), P(-1.85f,6.45f),
-                P(0f,8.35f), P(1.85f,6.45f), P(2.55f,4.0f), P(2.70f,-4.5f), P(2.20f,-7.3f) },
-                .70f, 1.85f, .20f, Ink.HullDark, Ink.Hull);
-            // Low, compact sculpted cabin, dark panoramic paint panel.
-            b.Prism(new[] { P(-1.55f,-5.75f), P(-1.85f,-4.6f), P(-1.70f,-2.25f), P(-.95f,-1.30f),
-                P(.95f,-1.30f), P(1.70f,-2.25f), P(1.85f,-4.6f), P(1.55f,-5.75f) },
-                1.80f, 3.05f, .28f, Ink.HullDark, Ink.Armor);
-            b.Prism(new[] { P(-1.15f,-3.15f), P(-.88f,-2.02f), P(.88f,-2.02f), P(1.15f,-3.15f) },
-                3.04f, 3.09f, 0f, Ink.Glass, Ink.Glass);
-            // Large readable painted decorative deck panels. No internal machinery.
-            b.Prism(new[] { P(-1.55f,.15f), P(-1.55f,3.8f), P(-.95f,4.75f), P(.95f,4.75f), P(1.55f,3.8f), P(1.55f,.15f) },
-                1.84f, 2.05f, .13f, Ink.HullDark, Ink.Panel);
-            b.Prism(new[] { P(-1.20f,1.92f), P(-1.20f,2.14f), P(1.20f,2.14f), P(1.20f,1.92f) },
-                2.05f, 2.07f, 0f, Ink.Dark, Ink.Dark);
-            b.Prism(new[] { P(-1.20f,3.20f), P(-1.20f,3.42f), P(1.20f,3.42f), P(1.20f,3.20f) },
-                2.05f, 2.07f, 0f, Ink.Dark, Ink.Dark);
+            // Low armored spine; less of the flat boat-deck appearance.
+            b.Prism(new[] { P(-2.16f,-7.55f), P(-2.84f,-5.0f), P(-2.85f,3.8f), P(-1.85f,6.45f),
+                P(0f,8.35f), P(1.85f,6.45f), P(2.85f,3.8f), P(2.84f,-5.0f), P(2.16f,-7.55f) },
+                1.12f, 2.35f, .30f, Ink.HullDark, Ink.Hull);
+            // Stronger angular sail with a broad foot and tapered crown.
+            b.Prism(new[] { P(-1.52f,-6.8f), P(-2.05f,-5.30f), P(-1.95f,-2.62f), P(-1.10f,-1.34f),
+                P(1.10f,-1.34f), P(1.95f,-2.62f), P(2.05f,-5.30f), P(1.52f,-6.8f) },
+                2.10f, 4.05f, .54f, Ink.HullDark, Ink.Armor);
+            b.Prism(new[] { P(-1.08f,-4.43f), P(-.80f,-2.95f), P(.80f,-2.95f), P(1.08f,-4.43f) },
+                4.04f, 4.11f, .06f, Ink.Glass, Ink.Glass);
+            b.Prism(new[] { P(-.88f,-5.80f), P(-.98f,-5.05f), P(.98f,-5.05f), P(.88f,-5.80f) },
+                4.04f, 4.16f, .08f, Ink.Dark, Ink.HullDark);
+            // Abstract dark display patch beneath the animated decorative lids.
+            // No internal geometry or functional equipment is modeled.
+            b.Prism(new[] { P(-1.58f,-.15f), P(-1.58f,3.65f), P(-1.12f,4.52f), P(1.12f,4.52f), P(1.58f,3.65f), P(1.58f,-.15f) },
+                2.30f, 2.43f, .04f, Ink.HullDark, Ink.Dark);
+            // Angular bow identity and broad cheek panels.
             b.Prism(new[] { P(-1.62f,5.48f), P(-1.35f,5.94f), P(1.35f,5.94f), P(1.62f,5.48f) },
-                1.85f, 1.89f, 0f, Ink.Red, Ink.Red);
-            // Twin stern shoulders, compact swept fins and mirrored red trim.
-            foreach (float s in new[] { -1f, 1f })
+                2.33f, 2.40f, 0f, Ink.Red, Ink.Red);
+            foreach (float side in new[] { -1f, 1f })
             {
-                b.Prism(new[] { P(s*2.35f,-8.2f), P(s*4.85f,-8.75f), P(s*5.15f,-7.65f), P(s*3.1f,-4.85f), P(s*2.6f,-5.1f) },
-                    -.40f, .72f, .12f, Ink.Dark, Ink.HullDark);
-                b.Prism(new[] { P(s*3.78f,-8.45f), P(s*4.36f,-8.58f), P(s*4.82f,-7.62f), P(s*4.44f,-7.08f) },
-                    .72f, .75f, 0f, Ink.Red, Ink.Red);
-                b.Prism(new[] { P(s*2.63f,-4.5f), P(s*3.2f,-4.5f), P(s*3.18f,-1.0f), P(s*2.65f,-.5f) },
-                    1.15f, 1.47f, .08f, Ink.HullDark, Ink.Armor);
+                b.Prism(new[] { P(side*2.35f,-8.2f), P(side*4.85f,-8.75f), P(side*5.15f,-7.65f), P(side*3.1f,-4.85f), P(side*2.6f,-5.1f) },
+                    -.35f, 1.05f, .22f, Ink.Dark, Ink.HullDark);
+                b.Prism(new[] { P(side*3.78f,-8.45f), P(side*4.36f,-8.58f), P(side*4.72f,-7.65f), P(side*4.36f,-7.25f) },
+                    1.04f, 1.10f, 0f, Ink.Red, Ink.Red);
+                b.Prism(new[] { P(side*2.48f,-5.6f), P(side*3.65f,-5.95f), P(side*3.92f,-3.3f), P(side*3.72f,1.10f), P(side*2.83f,3.25f), P(side*2.45f,.5f) },
+                    .72f, 2.02f, .22f, Ink.HullDark, Ink.Panel);
+                b.Prism(new[] { P(side*2.53f,2.38f), P(side*3.11f,2.68f), P(side*2.75f,3.58f), P(side*2.30f,3.17f) },
+                    1.65f, 2.03f, .04f, Ink.HullDark, Ink.Red);
             }
-            b.Prism(new[] { P(-1.55f,-7.1f), P(-1.55f,-6.15f), P(1.55f,-6.15f), P(1.55f,-7.1f) },
-                1.84f, 2.05f, .08f, Ink.HullDark, Ink.Dark);
-            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(MeshPath);
-            if (!mesh) { GuardNew(MeshPath); mesh = new Mesh { name = "Moray" }; AssetDatabase.CreateAsset(mesh, MeshPath); }
-            b.Write(mesh);
-            EditorUtility.SetDirty(mesh);
+            b.Prism(new[] { P(-1.48f,-7.40f), P(-1.48f,-6.85f), P(1.48f,-6.85f), P(1.48f,-7.40f) },
+                2.33f, 2.53f, .08f, Ink.HullDark, Ink.Dark);
+            var mesh = SaveMesh(b, MeshPath, "Moray");
+            var leftCover = BakeCover(-1f, LeftCoverPath, "CoverLeft");
+            var rightCover = BakeCover(1f, RightCoverPath, "CoverRight");
             if (!AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath)) GuardNew(PrefabPath);
             var preview = EditorSceneManager.NewPreviewScene();
             try
@@ -127,12 +129,48 @@ namespace AirCombat
                 SceneManager.MoveGameObjectToScene(obj, preview);
                 obj.GetComponent<MeshFilter>().sharedMesh = mesh;
                 obj.GetComponent<MeshRenderer>().sharedMaterials = palette;
+                AddCover(obj.transform, "CoverLeft", leftCover, palette);
+                AddCover(obj.transform, "CoverRight", rightCover, palette);
                 var prefab = PrefabUtility.SaveAsPrefabAsset(obj, PrefabPath);
                 if (!prefab) throw new InvalidOperationException("SUB01: prefab save failed.");
                 AssetDatabase.SaveAssets();
                 return prefab;
             }
             finally { EditorSceneManager.ClosePreviewScene(preview); }
+        }
+
+        private static Mesh SaveMesh(Builder builder, string path, string name)
+        {
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (!mesh)
+            {
+                GuardNew(path);
+                mesh = new Mesh { name = name };
+                AssetDatabase.CreateAsset(mesh, path);
+            }
+            builder.Write(mesh);
+            EditorUtility.SetDirty(mesh);
+            return mesh;
+        }
+
+        private static Mesh BakeCover(float side, string path, string name)
+        {
+            var b = new Builder();
+            b.Prism(new[] { P(side*.07f,-.10f), P(side*1.52f,-.10f), P(side*1.52f,3.62f),
+                P(side*1.08f,4.43f), P(side*.07f,4.43f) },
+                2.43f, 2.76f, .08f, Ink.HullDark, Ink.Panel);
+            // Broad visible marking moves with the entire lid.
+            b.Prism(new[] { P(side*.25f,3.48f), P(side*1.25f,3.48f), P(side*1.04f,3.88f), P(side*.25f,3.88f) },
+                2.75f, 2.80f, 0f, Ink.Red, Ink.Red);
+            return SaveMesh(b, path, name);
+        }
+
+        private static void AddCover(Transform parent, string name, Mesh mesh, Material[] palette)
+        {
+            var obj = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            obj.transform.SetParent(parent, false);
+            obj.GetComponent<MeshFilter>().sharedMesh = mesh;
+            obj.GetComponent<MeshRenderer>().sharedMaterials = palette;
         }
 
         private static Material WaterMaterial()
