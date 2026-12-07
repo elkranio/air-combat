@@ -35,7 +35,7 @@ namespace AirCombat
             var cameraPrefab = Require<GameObject>(Root + "Prefabs/Camera/ArcadeCameraRig.prefab");
             var lights = Require<GameObject>(Root + "Prefabs/Environment/CombatLightingRig.prefab");
             var hudPrefab = Require<GameObject>(Root + "Prefabs/UI/CombatHUD.prefab");
-            var target = Require<GameObject>(Root + "Prefabs/Aircraft/DC07_B_Harrier.prefab");
+            var target = Require<GameObject>(Root + "Prefabs/Aircraft/DC07_B_Harrier_Fighter.prefab");
             var groundPaint = Require<Material>(Root + "Art/Aircraft/Dominion/Jackal/ComparisonGround.mat");
             var core = Require<Material>(Root + "Art/Aircraft/Dominion/Jackal/Jackal_Steel.mat");
             var trail = Require<Material>(Root + "Art/Weapons/AC01_TracerCore.mat");

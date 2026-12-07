@@ -560,7 +560,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9659dbae8e64c28b9ca9e0b1fbf5018, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AirCombat.GaussSandboxEncounter
-  harrierVisual: {fileID: 6559498591076352793, guid: 88ec7e5124ba16442b5a05b0dadae845, type: 3}
+  harrierVisual: {fileID: 2248520078144856506, guid: 972490db11519a84eb6583cfe5534b00, type: 3}
   gauss: {fileID: 5338722}
   practiceHp: 20
 --- !u!4 &941699649
