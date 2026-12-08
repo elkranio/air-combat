@@ -55,7 +55,8 @@ namespace AirCombat
                 root.transform.SetParent(owner.transform, false);
                 var unit = root.AddComponent<MoraySandboxUnit>();
                 unit.Initialize(prefab, tuning, p, p, index, Fire, reserve.CanMove, revealSeconds);
-                slots[index] = unit; created[index] = true; units.Add(unit); radar.Register(unit);
+                slots[index] = unit; created[index] = true; units.Add(unit);
+                radar.Register(unit, discoveryPing: true);
             }
         }
 

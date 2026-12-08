@@ -77,7 +77,12 @@ namespace AirCombat
         {
             Layout();
             if (radar == null) return;
-            radar.Sample(detected);
+            // Neither the paused Tab snapshot nor a hidden cinematic HUD can
+            // consume a first-detection cue. Use the same mission pause gate.
+            if (MissionPause.IsTacticalMapPausedFor(gameObject.scene) ||
+                MissionPause.IsVisualReviewPausedFor(gameObject.scene))
+                radar.Sample(detected);
+            else radar.SampleForHud(detected, Time.deltaTime);
             SetVerticesDirty();
         }
 
@@ -139,6 +144,9 @@ namespace AirCombat
                     var contact = detected[i];
                     Vector2 offset = RelativeOnDisplay(contact.RelativePosition, displayRight, displayUp) * scale;
                     Vector2 at = center + offset;
+                    if (contact.InRange && contact.DiscoveryAge >= 0f)
+                        DrawDiscoveryPulse(mesh, center + Vector2.ClampMagnitude(offset, radius - 5.2f),
+                            center, radius, contact.DiscoveryAge);
                     if (contact.Kind == RadarContactType.Aircraft)
                     {
                         if (!contact.InRange)
@@ -275,18 +283,39 @@ namespace AirCombat
             Edge(sw, se); Edge(se, ne); Edge(ne, nw); Edge(nw, sw);
         }
 
-        private void ClippedThreatRing(VertexHelper mesh, Vector2 at, float threatRadius,
-            Vector2 radarCenter, float radarRadius)
+        private void DrawDiscoveryPulse(VertexHelper mesh, Vector2 at, Vector2 radarCenter,
+            float radarRadius, float age)
         {
-            Vector2 from = at + Vector2.right * threatRadius;
+            const float interval = .48f, duration = .38f;
+            if (age >= 2f * interval + duration) return;
+            int pulse = Mathf.FloorToInt(age / interval);
+            if (pulse < 0 || pulse >= 3) return;
+            float phase = (age - pulse * interval) / duration;
+            if (phase >= 1f) return;
+            // Small, warm-white accent on the existing contact, not a threat
+            // radius. Exactly three expanding/fading rings, no persistent UI.
+            float expansion = Mathf.Lerp(5.5f, 19f, phase);
+            float alpha = .94f * (1f - phase) * (1f - phase);
+            ClippedRing(mesh, at, expansion, radarCenter, radarRadius, 1.5f,
+                new Color(1f, .82f, .62f, alpha));
+        }
+
+        private void ClippedThreatRing(VertexHelper mesh, Vector2 at, float threatRadius,
+            Vector2 radarCenter, float radarRadius) =>
+            ClippedRing(mesh, at, threatRadius, radarCenter, radarRadius, 1.35f,
+                new Color(1f, .25f, .18f, .48f));
+
+        private void ClippedRing(VertexHelper mesh, Vector2 at, float ringRadius,
+            Vector2 radarCenter, float radarRadius, float width, Color tint)
+        {
+            Vector2 from = at + Vector2.right * ringRadius;
             for (int i = 1; i <= CircleSegments; i++)
             {
                 float angle = i * Mathf.PI * 2f / CircleSegments;
-                Vector2 to = at + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * threatRadius;
+                Vector2 to = at + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * ringRadius;
                 Vector2 a = from - radarCenter, b = to - radarCenter;
                 if (ClipSegmentToDisc(ref a, ref b, radarRadius - 1.5f))
-                    Segment(mesh, a + radarCenter, b + radarCenter, 1.35f,
-                        new Color(1f, .25f, .18f, .48f));
+                    Segment(mesh, a + radarCenter, b + radarCenter, width, tint);
                 from = to;
             }
         }

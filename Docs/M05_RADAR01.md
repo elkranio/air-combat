@@ -1,0 +1,11 @@
+# M05 RADAR01 — Moray first discovery
+
+2026-12-08 | User provisionally accepts the mixed 3+3+4 encounter with a caveat. A death during relaxed testing was attributed to player error, not unfair difficulty. Keep current balance; additional joint tests and fresh-player feedback remain necessary. Bomber evasion remains separate sandbox debt.
+
+- Only live M05 Moray registrations opt into discovery animation. Identity is the registered actor, not its radar kind or position. The ordinary HUD starts the cue on first visible, in-range dot detection after the deep-reserve delay. Coverage-only rings, debug Tab snapshots, out-of-range actors, and hidden deep reserves do not consume the cue. An actor can never restart it by changing state or returning to range. If it leaves range during the animation, remaining pulses are not shown; the short timer continues while flight is running.
+- Three expanding rings (5.5 to 19 radar-local pixels), .38s each, spaced .48s apart, approximately 1.34s total. Warm pale accent fades locally and is clipped to the radar disc using the existing segment clipper. Normal glyph, threat radius and detection rules are untouched. Visual-only: no audio, dialogue or world markers. Timing/color provisional.
+- Ordinary radar Sample remains read-only. HUD-only sampling advances the discovery clock and records first seen; tactical map and visual review pause do not advance it. Unregister removes per-contact state, last unregister resets the clock, so a new attempt gets new discoveries. No shared weapon or AI edits, no scene or prefab changes, no installer/rebake. SUB10 sandbox and M01–M04 do not opt in.
+
+## Local checks
+
+Play/R with Start After Atlas. Trigger a pair, observe three rings around each first in-range contact, including near radar rim. Confirm deep reserve remains invisible; if out of range, cue waits until actually detected. Leave/reenter range and watch surfacing/dive: no restart. Open Tab during an animation and close: resume without spending the cue while paused. Destroy one, R, repeat. Compare ordinary contacts and SUB10 sandbox unchanged. Full Unity compile/Play Mode and visual acceptance pending. First-discovery radio line and vulnerability teaching remain narrative debt.

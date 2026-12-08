@@ -40,9 +40,12 @@ namespace AirCombat
         public readonly bool InRange;
         public readonly Vector3 WorldPosition;
         public readonly bool HasMissileHeading;
+        // Negative means no discovery animation requested for this sample.
+        public readonly float DiscoveryAge;
 
         public RadarDetection(Vector2 relativePosition, float threatRadius, RadarContactType kind,
-            Vector2 heading, bool inRange, Vector3 worldPosition = default, bool hasMissileHeading = false)
+            Vector2 heading, bool inRange, Vector3 worldPosition = default, bool hasMissileHeading = false,
+            float discoveryAge = -1f)
         {
             RelativePosition = relativePosition;
             ThreatRadius = threatRadius;
@@ -51,6 +54,7 @@ namespace AirCombat
             InRange = inRange;
             WorldPosition = worldPosition;
             HasMissileHeading = hasMissileHeading;
+            DiscoveryAge = discoveryAge;
         }
     }
 
@@ -60,6 +64,10 @@ namespace AirCombat
         [SerializeField, Min(1f)] private float range = 460f;
 
         private readonly List<IRadarContact> contacts = new List<IRadarContact>();
+        // Opt-in actor identity, independent of submerged/surfaced contact kind.
+        // Registration owns the lifetime; sampling the tactical map never consumes a ping.
+        private readonly Dictionary<IRadarContact, float> discoveryFirstSeen = new Dictionary<IRadarContact, float>();
+        private float discoveryClock;
 
         public float Range => Mathf.Max(1f, range);
         // World-space heading; RadarHud transforms it through the presentation camera.
@@ -73,17 +81,35 @@ namespace AirCombat
             }
         }
 
-        public void Register(IRadarContact contact)
+        public void Register(IRadarContact contact) => Register(contact, false);
+
+        internal void Register(IRadarContact contact, bool discoveryPing)
         {
-            if (contact != null && !contacts.Contains(contact)) contacts.Add(contact);
+            if (contact == null || contacts.Contains(contact)) return;
+            contacts.Add(contact);
+            if (discoveryPing) discoveryFirstSeen.Add(contact, -1f);
         }
 
-        public void Unregister(IRadarContact contact) { contacts.Remove(contact); }
+        public void Unregister(IRadarContact contact)
+        {
+            contacts.Remove(contact);
+            if (contact != null) discoveryFirstSeen.Remove(contact);
+            if (discoveryFirstSeen.Count == 0) discoveryClock = 0f;
+        }
+
+        // Ordinary read-only samples never start or advance an animation.
+        public void Sample(List<RadarDetection> results) => SampleCore(results, false);
+
+        internal void SampleForHud(List<RadarDetection> results, float dt)
+        {
+            if (discoveryFirstSeen.Count != 0) discoveryClock += Mathf.Max(0f, dt);
+            SampleCore(results, true);
+        }
 
         // Aircraft and explicitly opted-in inbound threats get off-range bearings.
         // Ground defenses and legacy lab missiles remain sensor-limited.
         // X is world east (+X), Y is world north (+Z); presentation is separate.
-        public void Sample(List<RadarDetection> results)
+        private void SampleCore(List<RadarDetection> results, bool observeDiscovery)
         {
             results.Clear();
             float rangeSquared = Range * Range;
@@ -111,9 +137,15 @@ namespace AirCombat
                     Vector2 flat = new Vector2(forward.x, forward.z);
                     heading = flat.sqrMagnitude > .0001f ? flat.normalized : Vector2.zero;
                 }
+                float discoveryAge = -1f;
+                if (observeDiscovery && inRange && discoveryFirstSeen.TryGetValue(contact, out float firstSeen))
+                {
+                    if (firstSeen < 0f) discoveryFirstSeen[contact] = firstSeen = discoveryClock;
+                    discoveryAge = discoveryClock - firstSeen;
+                }
                 results.Add(new RadarDetection(new Vector2(delta.x, delta.z),
                     threatRadius, contact.RadarKind,
-                    heading, inRange, contact.RadarPosition, directionalMissile != null));
+                    heading, inRange, contact.RadarPosition, directionalMissile != null, discoveryAge));
             }
         }
     }
