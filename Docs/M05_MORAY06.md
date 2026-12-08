@@ -1,6 +1,6 @@
 # M05 MORAY06 — pursuit and commit experiment
 
-2026-12-08 | Master baseline `40b1b28d43760488c7d73286e67aed3982950734`. Patch delivered; Unity verification and balance acceptance pending.
+2026-12-08 | Master baseline `40b1b28d43760488c7d73286e67aed3982950734`. User playtest confirms sustained pressure (including defeat during relaxed play). Provisionally retain; remaining coast/retry/standalone regression checks not reported. A deliberate air-target-first run took about 60s with Moray still alive. Next [LAUNCH01](M05_LAUNCH01.md) timing review before adding the second wave.
 
 User observed after MORAY05: Moray catch up to the edge of attack range, then stop to surface while Lynx continues toward the bombers. Faster submerged travel alone did not keep them involved. Test this with the existing 3+3+4 wave before expanding it.
 

@@ -12,7 +12,7 @@ Scene filenames and GUIDs are unchanged. Move a scene and its `.meta` together. 
 
 - `Sandbox/Flight`: Airshow and Atlas.
 - `Sandbox/Combat`: existing Jackal, JDAM and Viper mode setup commands (they save CombatSandbox, as before).
-- `Sandbox/Art`: Bulwark and carrier family reviews.
+- `Sandbox/Art`: Bulwark and carrier family reviews; `Carrier/M05 Launch Timing (LAUNCH01)` creates the new M05CarrierLaunchSandbox once, then opens it on subsequent calls. Existing saved scenes are preserved.
 - `Authoring/Bulwark`, `Authoring/Carrier`, `Authoring/Atlas`: model rebuilding and DC11 setup.
 - `Authoring/Legacy`: historical one-time sandbox and mission authoring commands. Keep methods available, but do not rerun installers as part of normal testing.
 - `Missions`: map baking and shared settings audit. `Tools`: asset audits.

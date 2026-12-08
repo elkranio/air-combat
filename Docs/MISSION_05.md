@@ -16,7 +16,9 @@ MORAY04: remove static local/carrier spawn diamonds and their legends from Tab; 
 
 MORAY05 + checkpoint clock: M05-only submerged hunt speed is 1.25x Lynx cruise with provisional 315 deg/s yaw, via per-attempt tuning copy. Existing combat age is visible in the objectives HUD from actual/debug post-Atlas handoff, pauses with Tab, resets on R and holds on defeat. No scene rebake or SUB10 changes. User tested the speed change; pursuit still fails when the player flies away during surfacing. [Task](M05_MORAY05_TASK.md).
 
-MORAY06: test 1.75x cruise, 440 deg/s and an inner 80u commit radius; require projected launch distance inside the existing outer radius, and pursue moving projected points with four fixed offsets. SUB10 and the actual launch/attack cycle are unchanged. Local compile and playtest pending. [MORAY06](M05_MORAY06.md).
+MORAY06: test 1.75x cruise, 440 deg/s and an inner 80u commit radius; require projected launch distance inside the existing outer radius, and pursue moving projected points with four fixed offsets. SUB10 and the actual launch/attack cycle are unchanged. User reports sustained pressure and a fair-feeling defeat during relaxed flight; deliberate air-target-first clear took about 60s without destroying Moray. Keep the tuning provisionally. [MORAY06](M05_MORAY06.md).
+
+LAUNCH01: isolated DC01 second-wave timing review, six scenic aircraft (4 fighters + 2 bombers), temporary hangar cutaway, lowered loading, raised lift, staggered VTOL, asymmetric hover formation and two bomber departures. Analytical release times 18.31s / 20.21s / 21.41s; both bombers clear bow marker at 25.64s. Local Unity review pending; no M05 mission integration yet. Candidate prep start at 30–40s of checkpoint time. [LAUNCH01](M05_LAUNCH01.md).
 
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
@@ -34,7 +36,8 @@ A peaceful public display for civilian morale, inland from a protected coast. Pr
 | LIFECYCLE01 | User confirmed normal and F9-skipped opening. |
 | COMBAT01–MORAY04 | Playable 3+3+4, static offshore map, dynamic Moray allocation/hunt, discovery pings and tighter spawn. Provisional balance; see next task. |
 | MORAY05 + clock | User tested pursuit; speed alone insufficient. Clock retained. [Task](M05_MORAY05_TASK.md). |
-| MORAY06 | Predictive hunt/commit test; local verification pending. [MORAY06](M05_MORAY06.md). |
+| MORAY06 | User confirms sustained pressure; provisionally retain. [MORAY06](M05_MORAY06.md). |
+| LAUNCH01 | Carrier turnaround and 4+2 timing sandbox; visual/Unity review pending. [LAUNCH01](M05_LAUNCH01.md). |
 | Expand slice | Candidate later waves, carrier pressure, friendly final event. Playtest pacing before locking counts. |
 | Finish lifecycle | Staged map reveal, real checkpoint persistence, finale, regression and final polish. |
 
