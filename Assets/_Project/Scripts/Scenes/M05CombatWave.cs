@@ -34,6 +34,17 @@ namespace AirCombat
         private readonly Collider ground;
         private readonly CombatHitFeedback feedback;
         private M05MorayCombat liveMoray;
+        private M05FriendlyStrike strike;
+        internal bool StrikeFailed { get; private set; }
+        internal bool Succeeded { get; private set; }
+        internal MissionObjectiveRow StrikeObjective => strike != null ? strike.SortieObjective(age) : default;
+        internal MissionObjectiveRow BridgeObjective => strike != null ? strike.BridgeObjective : default;
+        internal bool TryGetMapStrike(int index, out Vector3 position, out Vector3 forward)
+        {
+            position=forward=default;
+            return strike != null && strike.TryMap(index,out position,out forward);
+        }
+        internal void TickSuccessVisual(float dt) => strike?.TickAfterSuccess(dt);
         internal int MorayDown => liveMoray != null ? liveMoray.Down : 0;
         internal int MoraySpawned => liveMoray != null ? liveMoray.Spawned : 0;
         internal int MapMorayCount => liveMoray != null ? M05MorayReserve.PairCount * 2 : 0;
@@ -71,6 +82,7 @@ namespace AirCombat
         }
         internal bool WaveCleared => Started && fighterDown == FighterTotal && bomberDown == BomberTotal && MorayDown == 4;
         internal string Status => $"BOMBERS {bomberDown}/{BomberTotal} | FIGHTERS {fighterDown}/{FighterTotal}";
+        internal string StrikeStatus => strike != null ? strike.Status : "SB02 NOT AVAILABLE";
         internal MissionObjectiveRow BomberObjective => MissionObjectiveRow.Counter("Intercept bombers", bomberDown, BomberTotal, true);
         internal MissionObjectiveRow FighterObjective => MissionObjectiveRow.Counter("Destroy fighters", fighterDown, FighterTotal, true);
         internal MissionObjectiveRow MorayObjective => MissionObjectiveRow.Counter("Destroy Moray", MorayDown, 4, true);
@@ -123,10 +135,12 @@ namespace AirCombat
             float speedRatio, float radius, float maneuverRange, float maneuverAngle, float maneuverPeriod,
             MeshFilter water, float morayZoneRadius, bool morayForeAft, GameObject morayPrefab,
             MoraySandboxTuning morayTuning, MoraySandboxRoundTuning morayRoundTuning, float revealSeconds,
-            float wave2Delay)
+            float wave2Delay, GameObject strikeArt, Material strikePlume)
         {
             if (Started) return true;
             if (!carrier || !runway) return false;
+            if (!M05FriendlyStrike.Valid(strikeArt,carrier))
+            { Debug.LogError("M05 STRIKE03: missing SB02 or A2 island/bridge bindings. Run InstallStrike.",owner); return false; }
             if (!morayPrefab || !morayPrefab.transform.Find("CoverLeft") || !morayPrefab.transform.Find("CoverRight") ||
                 !morayPrefab.transform.Find("MorayRound") || morayTuning == null || morayRoundTuning == null)
             { Debug.LogError("M05 MORAY02: missing Moray asset or tuning. Run M05CombatAuthoring.InstallMoray.", owner); return false; }
@@ -170,6 +184,7 @@ namespace AirCombat
                 player.CruiseSpeed, bomberSpeed, operation, out launch)) return false;
             secondWaveDelay = Mathf.Max(0f, wave2Delay);
             MorayReserve = reserve;
+            strike = new M05FriendlyStrike(owner,strikeArt,runway,carrier,altitude,player.CruiseSpeed,feedback,reserve,strikePlume);
             // One production source for MORAY06; copy rather than mutate SUB10 tuning.
             var huntTuning = profile.Apply(morayTuning, player.CruiseSpeed);
             liveMoray = new M05MorayCombat(owner, player.transform, playerHealth, radar, feedback,
@@ -258,10 +273,19 @@ namespace AirCombat
             launch.Tick(age - secondWaveDelay, ActivateSecondWave);
             MorayReserve.Tick(player.transform, view,
                 GroupCenter(false), GroupCenter(true));
-            liveMoray.TickUnits(dt, player.transform.forward * player.CurrentSpeed);
+            strike.Tick(dt,age);
+            liveMoray.TickUnits(dt, player.transform.forward * player.CurrentSpeed,strike);
             Physics.SyncTransforms();
             bomb.TickProjectiles(dt);
             liveMoray.TickRounds(dt);
+            if (strike.Resolved)
+            {
+                running=false;
+                StrikeFailed=!strike.BridgeDown;
+                Succeeded=strike.BridgeDown;
+                Debug.Log($"M05 STRIKE03: {(Succeeded ? "SUCCESS" : "FAILED")} | SB02 {strike.Returned} home / {strike.Down} down | checkpoint {age:F2}s",owner);
+                return false;
+            }
             float cueRange = CueRange();
             foreach (var u in units)
                 if (!u.Bomber && u.Health && u.Health.IsAlive)
@@ -347,6 +371,7 @@ namespace AirCombat
             running = equipped = false;
             launch?.Dispose(); launch = null;
             liveMoray?.Dispose(); liveMoray = null;
+            strike?.Dispose(); strike = null;
             MorayReserve = null;
             if (trigger) trigger.enabled = false;
             if (gauss) { gauss.ResetForTrial(Time.time); gauss.enabled = false; }
@@ -365,6 +390,7 @@ namespace AirCombat
         internal void Reset()
         {
             Stop(); Started = false; fighterDown = bomberDown = 0; age = 0f;
+            StrikeFailed = Succeeded = false;
             if (hud) hud.BindCombatLoadout(null, playerHealth);
         }
 

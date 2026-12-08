@@ -38,6 +38,8 @@ namespace AirCombat
         [SerializeField, Min(1f)] private float wingSpacing = 110f;
         [Header("M05 / Second combat wave (LAUNCH02)")]
         [SerializeField, Min(0f)] private float secondWaveDelay = 35f;
+        [Header("M05 / Friendly strike (STRIKE03)")]
+        [SerializeField] private GameObject friendlyStrikeArt;
         [Header("M05 / Moray combat (hunt profile on Moray prefab)")]
         [SerializeField, Min(1f)] private float morayZoneRadius = 400f;
         [Tooltip("Off = lateral (A), on = fore/aft (B), relative to Lynx at trigger.")]
@@ -74,6 +76,12 @@ namespace AirCombat
             return CombatStarted && combat.TryGetMapMoray(index, out position, out exposed, MapMorayReserve != null);
         }
         internal int MapHarrierCount => CombatStarted ? combat.MapAircraftCount : 0;
+        internal string MapStrikeStatus => CombatStarted ? combat.StrikeStatus : "";
+        internal bool TryGetMapStrike(int index,out Vector3 position,out Vector3 forward)
+        {
+            position=forward=default;
+            return CombatStarted && combat.TryGetMapStrike(index,out position,out forward);
+        }
         internal bool TryGetMapHarrier(int index, out Vector3 position, out Vector3 forward, out bool bomber)
         {
             if (CombatStarted) return combat.TryGetMapAircraft(index, out position, out forward, out bomber);
@@ -96,7 +104,7 @@ namespace AirCombat
         public float CruiseAltitude => courseStart ? courseStart.position.y : 78f;
         internal MissionBoundaryGuard Boundary => boundary;
         internal AirshowCourse MapCourse => CombatStarted ? null : course;
-        internal string MapPhase => phase == Phase.Failed ? "FAILED" : CombatStarted ? "DEFEND AIRFIELD" : phase.ToString().ToUpperInvariant();
+        internal string MapPhase => phase == Phase.Failed ? "FAILED" : phase == Phase.Succeeded ? "SUCCESS" : CombatStarted ? "DEFEND AIRFIELD" : phase.ToString().ToUpperInvariant();
         internal string MapBalloonStatus => debugShowSkipped ? "NOT SCORED (DEBUG)" : (exhibition?.Status ?? "BALLOONS 0/8");
         internal string CourseTimeHeadline
         {
@@ -128,7 +136,7 @@ namespace AirCombat
         [SerializeField, Range(1f, 85f)] private float entryHeadingTolerance = 15f;
         // Explicit asset dependencies for the shared runtime Shader.Find calls.
         [SerializeField] private Shader[] showShaders;
-        private enum Phase { Ready, Takeoff, Approach, Show, Complete, Failed }
+        private enum Phase { Ready, Takeoff, Approach, Show, Complete, Failed, Succeeded }
         private enum Recovery { None, Setup, Gate }
         private Phase phase;
         private Recovery recovery;
@@ -175,7 +183,7 @@ namespace AirCombat
         {
             Phase.Ready => PlayerEnginePhase.Ready,
             Phase.Takeoff => PlayerEnginePhase.Takeoff,
-            Phase.Failed => PlayerEnginePhase.Silent,
+            Phase.Failed or Phase.Succeeded => PlayerEnginePhase.Silent,
             Phase.Complete when atlasService && atlasService.MissionEngineSilent => PlayerEnginePhase.Silent,
             _ => PlayerEnginePhase.Flight
         };
@@ -431,6 +439,7 @@ namespace AirCombat
 #endif
             float dt = Time.deltaTime;
             if (phase == Phase.Failed || dt <= 0f) return;
+            if (phase == Phase.Succeeded) { combat?.TickSuccessVisual(dt); return; }
 #if UNITY_EDITOR
             // Skip Takeoff enters Approach directly; keep both isolated QA
             // shortcuts accessible before the real start gate has been crossed.
@@ -463,8 +472,17 @@ namespace AirCombat
                 TryStartStory();
 #endif
                 if (atlasService.MissionReleased && !CombatStarted) BeginCombat();
-                if (CombatStarted && combat.Tick(dt))
-                    Fail(flight.transform.position, "AIRFIELD REACHED BY BOMBER / MISSION FAILED", false, false);
+                if (phase == Phase.Failed) return;
+                if (CombatStarted)
+                {
+                    if (combat.Tick(dt))
+                        Fail(flight.transform.position, "AIRFIELD REACHED BY BOMBER / MISSION FAILED", false, false);
+                    else if (!health.IsAlive)
+                        Fail(flight.transform.position, "AIRCRAFT LOST", false, false);
+                    else if (combat.StrikeFailed)
+                        Fail(flight.transform.position,"FRIENDLY STRIKE LOST / BRIDGE INTACT",false,false);
+                    else if (combat.Succeeded) FinishStrike();
+                }
                 return;
             }
             var mouse = Mouse.current;
@@ -525,7 +543,7 @@ namespace AirCombat
             if (!combat.Begin(CruiseAltitude, operationBounds, bomberCarrierOffset, fighterLead,
                 wingSpacing, bomberSpeedRatio, bomberArrivalRadius,
                 bomberEvasionRange, bomberEvasionAngle, bomberEvasionPeriod, mapWater, morayZoneRadius, morayForeAft,
-                morayPrefab, morayTuning, morayRoundTuning, morayRevealSeconds, secondWaveDelay))
+                morayPrefab, morayTuning, morayRoundTuning, morayRevealSeconds, secondWaveDelay, friendlyStrikeArt, gaussTrail))
                 Fail(flight.transform.position, "COMBAT SETUP INVALID / CHECK CONSOLE", false, false);
         }
 
@@ -595,6 +613,18 @@ namespace AirCombat
             if (result == MissionFlightSafety.Result.BoundaryExit)
             { Fail(stop, "OPERATION AREA ABANDONED", false, true); return false; }
             return true;
+        }
+
+        private void FinishStrike()
+        {
+            phase=Phase.Succeeded;
+            flight.enabled=false; weapons.enabled=false;
+            fuel.Tick(false,0f);
+            if (flames) flames.SetManeuverFlames(false);
+            if (atlasService) atlasService.HaltMission();
+            boundary.Clear();
+            // Keep the accepted bridge wreck and final objective state until R.
+            Debug.Log("M05 STRIKE03: MISSION SUCCESS / R RETRY",this);
         }
 
         private void Fail(Vector3 stop, string reason, bool terrain, bool edge)
@@ -698,8 +728,9 @@ namespace AirCombat
 
             if (CombatStarted)
             {
-                MissionObjectivesView.Draw(combat.WaveCleared ? "WAVE CLEARED / R RETRY" : "DEFEND AIRFIELD",
-                    false, combat.BomberObjective, combat.FighterObjective, combat.MorayObjective, combat.CheckpointClock);
+                string combatInstruction=phase == Phase.Succeeded ? "MISSION SUCCESS / R RETRY" : combat.WaveCleared ? "STRIKE SUPPORT" : "DEFEND AIRFIELD / STRIKE SUPPORT";
+                MissionObjectivesView.Draw(combatInstruction,false, combat.BomberObjective, combat.FighterObjective,
+                    combat.MorayObjective, combat.StrikeObjective, combat.BridgeObjective, combat.CheckpointClock);
                 return;
             }
 

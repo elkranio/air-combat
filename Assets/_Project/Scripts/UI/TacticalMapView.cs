@@ -630,6 +630,18 @@ namespace AirCombat
                 float angle = Mathf.Atan2(heading.x, heading.y) * Mathf.Rad2Deg;
                 Rotate(Texture(new Rect(0,0,9,9), arrow, ink), p, -angle);
             }
+            // Friendly strike contacts are never registered as hostile radar aircraft.
+            for (int i=0;i<M05FriendlyStrike.Count;i++)
+            {
+                if (!mission.TryGetMapStrike(i,out Vector3 position,out Vector3 forward)) continue;
+                Vector2 uv=map.WorldToUV(position);
+                if (!Inside(uv)) continue;
+                Vector2 p=Point(rect,uv);
+                Vector2 heading=Display(new Vector2(forward.x,forward.z));
+                if (heading.sqrMagnitude < .0001f) { Diamond(p,5f,Cyan); continue; }
+                float angle=Mathf.Atan2(heading.x,heading.y)*Mathf.Rad2Deg;
+                Rotate(Texture(new Rect(0,0,12,12),arrow,Cyan),p,-angle);
+            }
         }
 
         // Snapshot the registered airborne contacts on each map open. Radar.Sample
@@ -742,9 +754,10 @@ namespace AirCombat
                 float left=rect.x+20, top=rect.y+15, width=rect.width-40;
                 if (show.CombatStarted)
                 {
-                    Text(new Rect(left,top,width,30),"M05 / DEFEND AIRFIELD",20,Ink,true);
+                    Text(new Rect(left,top,width,30),"M05 / "+show.MapPhase,20,Ink,true);
                     Text(new Rect(left,top+48,width,25),show.CombatMapStatus,14,Gold);
-                    Legend(left,top+100,Cyan,"Player / airfield / Atlas");
+                    Text(new Rect(left,top+73,width,25),show.MapStrikeStatus,14,Cyan);
+                    Legend(left,top+100,Cyan,"Player / airfield / Atlas / SB02");
                     Legend(left,top+135,Red,"Dominion carrier / fighters");
                     Legend(left,top+170,Gold,"Bombers");
                     Legend(left,top+205,RadarHud.BoundaryInk,"Operation boundary");

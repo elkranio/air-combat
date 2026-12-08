@@ -5,8 +5,8 @@ using Object = UnityEngine.Object;
 
 namespace AirCombat
 {
-    // Sandbox-only authored arcade presentation. No physics, guidance, damage
-    // query or shared weapon rules; the range lab owns actual aircraft outcomes.
+    // Shared authored arcade presentation for the sandbox and M05. No physics,
+    // guidance or damage query; the owning encounter decides the outcome.
     internal sealed class M05StrikeBombReview : IDisposable
     {
         private const float ClipSeconds = 1.8f;
@@ -26,6 +26,7 @@ namespace AirCombat
         private int releases, impacts;
         internal bool HasReleased => releases > 0;
         internal bool InFlight => releases > impacts;
+        internal bool BridgeDown => bridgeDown;
         internal string Status => $"BOMBS {releases}/2 | IMPACTS {impacts}/2 | BRIDGE {(bridgeDown ? "DESTROYED" : "INTACT")}";
         internal Vector3 CameraFocus
         {

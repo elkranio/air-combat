@@ -23,6 +23,7 @@ namespace AirCombat
         private readonly bool[] created = new bool[4];
         private readonly List<MoraySandboxUnit> units = new List<MoraySandboxUnit>(4);
         private readonly List<MoraySandboxRound> rounds = new List<MoraySandboxRound>();
+        private readonly Dictionary<MoraySandboxUnit, PlayerHitPoints> targets = new Dictionary<MoraySandboxUnit, PlayerHitPoints>(4);
         private bool disposed;
         internal int Spawned => units.Count;
         internal int Down
@@ -39,13 +40,24 @@ namespace AirCombat
             this.roundTuning = roundTuning; this.revealSeconds = Mathf.Max(0f, revealSeconds);
         }
 
-        internal void TickUnits(float dt, Vector3 playerVelocity)
+        internal void TickUnits(float dt, Vector3 playerVelocity, M05FriendlyStrike strike)
         {
             if (disposed || !health.IsAlive) return;
             // Existing units get the frame first. A newly allocated actor has
             // its full reveal delay rather than consuming the spawn frame.
             bool overWater = reserve.IsPlayerOverWater(player.position);
-            foreach (var u in units) if (u && u.Alive) u.Tick(dt, player.position, units, overWater, playerVelocity);
+            foreach (var u in units)
+            {
+                if (!u || !u.Alive) continue;
+                targets.TryGetValue(u,out var previous);
+                Vector3 velocity=Vector3.zero;
+                var priority=strike != null ? strike.Priority(previous,u.transform.position,out velocity) : null;
+                var target=priority ? priority : health;
+                if (target != previous)
+                    Debug.Log($"M05 MORAY08: {u.name} PRIORITY {(priority ? priority.name : "LYNX")}",owner);
+                targets[u]=target;
+                u.Tick(dt,target.transform.position,units,priority ? true : overWater,priority ? velocity : playerVelocity);
+            }
             for (int pair = 0; pair < M05MorayReserve.PairCount; pair++)
             for (int member = 0; member < 2; member++)
             {
@@ -63,10 +75,12 @@ namespace AirCombat
         private void Fire(MoraySandboxUnit shooter, Transform loaded)
         {
             if (disposed || !health.IsAlive || !loaded) return;
+            // TickUnits has already bound the current target for this actor.
+            if (!targets.TryGetValue(shooter,out var target) || !target || !target.IsAlive || !target.isActiveAndEnabled) return;
             var prop = Object.Instantiate(loaded.gameObject, loaded.position, loaded.rotation, owner.transform);
             prop.name = "M05 / independent Moray round";
             prop.SetActive(true);
-            rounds.Add(new MoraySandboxRound(prop.transform, shooter.transform, health, roundTuning,
+            rounds.Add(new MoraySandboxRound(prop.transform, shooter.transform, target, roundTuning,
                 null, p => feedback.EmitInterceptionBurst(p, Vector3.up)));
         }
 
@@ -75,7 +89,7 @@ namespace AirCombat
             if (disposed) return;
             for (int i = rounds.Count - 1; i >= 0; i--)
             {
-                if (health.IsAlive && rounds[i].Tick(dt)) continue;
+                if (health.IsAlive && rounds[i].HasActiveTarget && rounds[i].Tick(dt)) continue;
                 rounds[i].Dispose(); rounds.RemoveAt(i);
             }
         }

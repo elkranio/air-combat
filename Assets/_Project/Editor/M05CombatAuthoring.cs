@@ -127,6 +127,34 @@ namespace AirCombat
             Debug.Log($"M05 SEA01: carrier {carrier.position}, operation {next.width}x{next.height}, map rebaked. Existing Start After Atlas setting preserved.", mission);
         }
 
+        [MenuItem("Air Combat/Authoring/Missions/M05 Bind friendly strike (STRIKE03)")]
+        public static void InstallStrike()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
+                throw new InvalidOperationException("M05 STRIKE03: wait for compile and exit Play Mode.");
+            for (int i=0;i<SceneManager.sceneCount;i++)
+                if (SceneManager.GetSceneAt(i).isDirty)
+                    throw new InvalidOperationException("M05 STRIKE03: save or discard dirty scenes first.");
+            var art=Require<GameObject>(Root+"Prefabs/Chassis/SB02_StrikeWing.prefab");
+            Require<SceneAsset>(ScenePath);
+            var scene=SceneManager.GetActiveScene().path == ScenePath ? SceneManager.GetActiveScene() :
+                EditorSceneManager.OpenScene(ScenePath,OpenSceneMode.Single);
+            var mission=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<Mission05Airshow>(true)).Single();
+            var s=new SerializedObject(mission);
+            var carrier=s.FindProperty("waveCarrier").objectReferenceValue as Transform;
+            var chassis=art.GetComponent<JetChassis>();
+            var island=carrier ? carrier.Find("Island") : null;
+            if (!chassis || !chassis.HasRequiredSockets || !mission.MapRunway || !carrier || !carrier.Find("BridgeVisual") ||
+                !island || !island.GetComponent<MeshFilter>() || !island.GetComponent<MeshRenderer>())
+                throw new InvalidOperationException("M05 STRIKE03: invalid SB02 or A2 bindings.");
+            s.FindProperty("friendlyStrikeArt").objectReferenceValue=art;
+            s.ApplyModifiedProperties();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("M05 STRIKE03: save failed.");
+            Selection.activeGameObject=mission.gameObject;
+            Debug.Log("M05 STRIKE03: SB02 bound; existing checkpoint/debug flags preserved.",mission);
+        }
+
         private static T Require<T>(string path) where T : Object
         {
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);

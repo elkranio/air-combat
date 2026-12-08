@@ -44,7 +44,9 @@ STRIKEART04: STRIKEART03 visual review rejected. Wider, sharper SB02 planform wi
 
 STRIKEBOMB01: user confirms the range lab with SB02 internal bomb release and one-shot bridge damage works; redundant second impact and art polish retained for later review. [STRIKEBOMB01](M05_STRIKEBOMB01.md).
 
-CARRIERAA03: shared carrier AA scheduler explicitly restarts a fresh acquisition on an eligible replacement target in the same tick as loss of the current lock. No transferred progress or launch interval changes. Local retest pending. Next full sortie sandbox, M05 integration, existing Moray priority. [CARRIERAA03](M05_CARRIERAA01.md#carrieraa03--fresh-lock-on-target-loss).
+CARRIERAA03: shared carrier AA scheduler explicitly restarts a fresh acquisition on an eligible replacement target in the same tick as loss of the current lock. No transferred progress or launch interval changes. Local retest pending. [CARRIERAA03](M05_CARRIERAA01.md#carrieraa03--fresh-lock-on-target-loss).
+
+STRIKE03 / MORAY08: user skips the separate full-sortie sandbox and requests M05 integration directly. Two friendly SB02 spawn airborne over the runway at checkpoint 110s, use the accepted approach profile, drop once each and turn home. All surviving Moray prioritize an eligible SB02 over water, including the return leg. Both lost with intact bridge fails after pending drops settle; destroyed bridge succeeds when both aircraft have returned or been lost. Player and airfield failure retain precedence. [STRIKE03](M05_STRIKE03.md). Local compile/Play pending; carrier AA remains a separate integration atom.
 
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 

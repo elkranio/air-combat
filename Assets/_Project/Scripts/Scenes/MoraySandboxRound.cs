@@ -113,6 +113,9 @@ namespace AirCombat
             if (glow) glow.enabled = false;
         }
 
+        // M05 may remove a successfully returned aircraft without killing it.
+        internal bool HasActiveTarget => target && target.IsAlive && target.isActiveAndEnabled;
+
         internal bool Tick(float dt)
         {
             if (disposed || !prop || !target || !target.IsAlive) return false;
