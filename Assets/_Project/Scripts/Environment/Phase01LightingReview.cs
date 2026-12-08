@@ -62,6 +62,9 @@ namespace AirCombat
         private int foliageIndex = -1;
         private Phase01PostPreview postPreview;
         private int postIndex = -1;
+        private int cinematicIndex = -1;
+        private static readonly string[] CinematicNames =
+            { "0 - Clean Contrast control", "1 - Soft Cinematic", "2 - Balanced Cinematic", "3 - ACES control" };
         private static readonly string[] FoliageNames =
             { "0 - Arcade foliage control", "1 - Fresh Leaf", "2 - Deep Leaf", "3 - Cool Leaf" };
 
@@ -71,7 +74,7 @@ namespace AirCombat
         {
             if (!Application.isPlaying) return;
             sun = GetComponent<Light>();
-            if (IsActiveScene) SelectPostProcessing(0);
+            if (IsActiveScene) SelectCinematic(0);
         }
 
         private void CaptureBaseline()
@@ -92,7 +95,7 @@ namespace AirCombat
         private void Update()
         {
             if (!Application.isPlaying || !IsActiveScene) return;
-            if (!captured) SelectPostProcessing(0);
+            if (!captured) SelectCinematic(0);
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             int index = -1;
@@ -120,9 +123,30 @@ namespace AirCombat
                 else if (keyboard.cKey.isPressed) SelectComposition(index);
                 else if (keyboard.fKey.isPressed) SelectGroundIntegration(index);
                 else if (keyboard.lKey.isPressed) SelectFoliage(index);
-                else SelectPostProcessing(index);
+                else if (keyboard.pKey.isPressed) SelectPostProcessing(index);
+                else SelectCinematic(index);
             }
             if (keyboard.hKey.wasPressedThisFrame) showLegend = !showLegend;
+        }
+
+        // VISUAL12: exact VISUAL11/1 and /3 endpoints, with two brighter ACES grades.
+        public void SelectCinematic(int index)
+        {
+            if (!Application.isPlaying || !IsActiveScene || index < 0 || index > 3) return;
+            SelectPostProcessing(index == 0 ? 1 : 3);
+            if (postPreview == null || postIndex != (index == 0 ? 1 : 3)) return;
+            try
+            {
+                if (index == 1 || index == 2) postPreview.ApplyCinematic(index);
+                cinematicIndex = index;
+                Debug.Log("VISUAL12: " + CinematicNames[index], this);
+            }
+            catch (System.Exception ex)
+            {
+                ClearPostProcessing();
+                postIndex = 0;
+                Debug.LogError("VISUAL12: restored ungraded control: " + ex, this);
+            }
         }
 
         // VISUAL11: exact VISUAL10/2 nature baseline, vary only the camera post stack.
@@ -133,6 +157,7 @@ namespace AirCombat
                 terrainIndex != 10 || paletteIndex != 3 || selected != 1)
                 SelectFoliage(2);
             if (foliageIndex != 2 || forestFloor == null || floorIndex != 3 || selected != 1) return;
+            cinematicIndex = -1;
             try
             {
                 if (index > 0) postPreview ??= new Phase01PostPreview(gameObject.scene);
@@ -153,6 +178,7 @@ namespace AirCombat
             postPreview?.Dispose();
             postPreview = null;
             postIndex = -1;
+            cinematicIndex = -1;
         }
 
         // VISUAL10: fix the forest-floor strength for the foliage-only comparison.
@@ -392,16 +418,17 @@ namespace AirCombat
             if (!captured || !showLegend || !IsActiveScene) return;
             float width = Mathf.Min(690f, Screen.width - 16f);
             if (width <= 0f) return;
-            GUI.Box(new Rect(8f, 8f, width, 233f), GUIContent.none);
-            GUI.Label(new Rect(18f, 13f, width - 20f, 20f), postIndex >= 0
-                ? "VISUAL11 | " + Phase01PostPreview.Names[postIndex]
+            GUI.Box(new Rect(8f, 8f, width, 253f), GUIContent.none);
+            GUI.Label(new Rect(18f, 13f, width - 20f, 20f), cinematicIndex >= 0
+                ? "VISUAL12 | " + CinematicNames[cinematicIndex]
+                : postIndex >= 0 ? "VISUAL11 | " + Phase01PostPreview.Names[postIndex]
                 : foliageIndex >= 0 ? "VISUAL10 | " + FoliageNames[foliageIndex] + " | Floor 90%"
                 : floorIndex >= 0 ? "VISUAL09 | " + Phase01ForestFloorPreview.Names[floorIndex]
                 : woodlandIndex >= 0 ? WoodlandReviewName
                 : terrainIndex >= 0 ? TerrainReviewName
                 : "VISUAL02 | " + Phase01PalettePreview.Names[paletteIndex]);
             GUI.Label(new Rect(18f, 33f, width - 20f, 20f), "Light: " + CurrentName + " | Palette: " + Phase01PalettePreview.Names[paletteIndex]);
-            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Control | 1 Clean Contrast | 2 Neutral | 3 ACES | H Hide");
+            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Clean | 1 Soft | 2 Balanced | 3 ACES | H Hide");
             GUI.Label(new Rect(18f, 73f, width - 20f, 20f), "Ctrl+Shift+0-3: VISUAL04 | Ctrl+0-3: VISUAL03");
             GUI.Label(new Rect(18f, 93f, width - 20f, 20f), "Alt+0-3: palettes | Shift+0-3: lighting");
             GUI.Label(new Rect(18f, 113f, width - 20f, 20f), "Ctrl+Alt+0-3: VISUAL05 contrast");
@@ -410,6 +437,7 @@ namespace AirCombat
             GUI.Label(new Rect(18f, 173f, width - 20f, 20f), "Hold C + 0-3: VISUAL08 composition");
             GUI.Label(new Rect(18f, 193f, width - 20f, 20f), "Hold F + 0-3: VISUAL09 forest floor");
             GUI.Label(new Rect(18f, 213f, width - 20f, 20f), "Hold L + 0-3: VISUAL10 foliage");
+            GUI.Label(new Rect(18f, 233f, width - 20f, 20f), "Hold P + 0-3: VISUAL11 original post grades");
         }
     }
 
@@ -427,6 +455,7 @@ namespace AirCombat
         private Volume volume;
         private ColorAdjustments grading;
         private Tonemapping tonemapping;
+        private LiftGammaGain liftGammaGain;
         private bool disposed;
 
         internal Phase01PostPreview(Scene scene)
@@ -462,6 +491,8 @@ namespace AirCombat
                 profile.hideFlags = HideFlags.HideAndDontSave;
                 grading = profile.Add<ColorAdjustments>(true);
                 tonemapping = profile.Add<Tonemapping>(true);
+                liftGammaGain = profile.Add<LiftGammaGain>(true);
+                liftGammaGain.active = false;
                 grading.colorFilter.value = Color.white;
                 grading.hueShift.value = 0f;
                 grading.saturation.value = 0f;
@@ -493,6 +524,8 @@ namespace AirCombat
         {
             if (disposed || index < 0 || index >= Names.Length)
                 throw new System.ArgumentOutOfRangeException(nameof(index));
+            // Restore exact VISUAL11 behavior on all historical selections.
+            liftGammaGain.active = false;
             if (index == 0) { Restore(); return; }
             // Subtle clean contrast, highlight roll-off, then a different filmic curve.
             // Exposure offsets are artistic starting points, not calibrated matches.
@@ -503,6 +536,23 @@ namespace AirCombat
             cameraData.volumeLayerMask = 1 << ReviewLayer;
             holder.SetActive(true);
             cameraData.renderPostProcessing = true;
+        }
+
+        internal void ApplyCinematic(int index)
+        {
+            if (disposed || (index != 1 && index != 2))
+                throw new System.ArgumentOutOfRangeException(nameof(index));
+            // Both are ACES, not a blend of different tonemappers. The neutral RGB
+            // trackballs adjust luminance only; gain is unchanged for highlight roll-off.
+            // Soft is the brighter/open-shadow end, Balanced is closer to original ACES.
+            Apply(3);
+            bool soft = index == 1;
+            grading.postExposure.value = soft ? .48f : .38f;
+            grading.contrast.value = soft ? -4f : -2f;
+            liftGammaGain.lift.value = new Vector4(1f, 1f, 1f, soft ? .018f : .009f);
+            liftGammaGain.gamma.value = new Vector4(1f, 1f, 1f, soft ? .10f : .055f);
+            liftGammaGain.gain.value = new Vector4(1f, 1f, 1f, 0f);
+            liftGammaGain.active = true;
         }
 
         private void Restore()
