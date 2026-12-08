@@ -29,13 +29,22 @@ namespace AirCombat
         [SerializeField] private Material gaussCore, gaussTrail;
         [SerializeField, Min(1f)] private float bomberArrivalRadius = 110f;
         [SerializeField, Range(.1f, 1.5f)] private float bomberSpeedRatio = .82f;
-        [SerializeField, Min(1f)] private float bomberSpawnDistance = 2800f;
+        [Tooltip("Airborne bomber group center this far from the carrier toward the runway.")]
+        [SerializeField, Min(0f)] private float bomberCarrierOffset = 150f;
         [SerializeField, Min(1f)] private float fighterLead = 450f;
         [SerializeField, Min(1f)] private float wingSpacing = 110f;
         private AircraftRadar combatRadar;
         private M05CombatWave combat;
         internal bool CombatStarted => combat != null && combat.Started;
         internal string CombatMapStatus => combat != null ? combat.Status : "COMBAT UNAVAILABLE";
+        internal Transform MapCarrier => CombatStarted ? waveCarrier : null;
+        internal int MapHarrierCount => CombatStarted ? combat.MapAircraftCount : 0;
+        internal bool TryGetMapHarrier(int index, out Vector3 position, out Vector3 forward, out bool bomber)
+        {
+            if (CombatStarted) return combat.TryGetMapAircraft(index, out position, out forward, out bomber);
+            position = forward = default; bomber = false;
+            return false;
+        }
         private bool debugShowSkipped;
         internal Transform MapAtlas => atlasService ? atlasService.MapAircraft : null;
         [Header("Shared mission systems")]
@@ -478,9 +487,9 @@ namespace AirCombat
             if (CombatStarted || phase == Phase.Failed) return;
             if (combat == null)
             { Fail(flight.transform.position, "COMBAT LOADOUT UNAVAILABLE", false, false); return; }
-            combat.Equip();
-            combat.Begin(CruiseAltitude, operationBounds, bomberSpawnDistance, fighterLead,
-                wingSpacing, bomberSpeedRatio, bomberArrivalRadius);
+            if (!combat.Begin(CruiseAltitude, operationBounds, bomberCarrierOffset, fighterLead,
+                wingSpacing, bomberSpeedRatio, bomberArrivalRadius))
+                Fail(flight.transform.position, "COMBAT FORMATION INVALID / CHECK SEA01", false, false);
         }
 
 #if UNITY_EDITOR

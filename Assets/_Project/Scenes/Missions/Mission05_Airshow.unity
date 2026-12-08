@@ -21637,7 +21637,7 @@ MonoBehaviour:
   gaussTrail: {fileID: 2100000, guid: 6d26dc3d609a4e91bf92a56e7e0fa3a2, type: 2}
   bomberArrivalRadius: 110
   bomberSpeedRatio: 0.82
-  bomberSpawnDistance: 2800
+  bomberCarrierOffset: 150
   fighterLead: 450
   wingSpacing: 110
   hud: {fileID: 380364275}
@@ -21648,7 +21648,7 @@ MonoBehaviour:
     serializedVersion: 2
     x: -2000
     y: -2000
-    width: 4000
+    width: 7500
     height: 4000
   referenceGzip: {fileID: 4900000, guid: 458d85b42c69dce4baa26e48f1dd8d13, type: 3}
   referenceCommands: {fileID: 4900000, guid: 5db78c7a2c0cb704d95cf09da014c186, type: 3}
@@ -26159,7 +26159,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4117572258755736395, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 2650
+      value: 4800
       objectReference: {fileID: 0}
     - target: {fileID: 4117572258755736395, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
       propertyPath: m_LocalPosition.y
@@ -26167,7 +26167,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4117572258755736395, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 200
+      value: 400
       objectReference: {fileID: 0}
     - target: {fileID: 4117572258755736395, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
       propertyPath: m_LocalRotation.w

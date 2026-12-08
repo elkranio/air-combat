@@ -436,7 +436,8 @@ namespace AirCombat
             var mission05 = sources.Airshow;
             if (mission05 != null)
             {
-                DrawAirshowRoute(rect, mission05);
+                if (mission05.CombatStarted) DrawM05CombatContacts(rect, mission05);
+                else DrawAirshowRoute(rect, mission05);
                 var atlas = mission05.MapAtlas;
                 if (atlas && Inside(map.WorldToUV(atlas.position)))
                 {
@@ -570,6 +571,31 @@ namespace AirCombat
             Text(new Rect(compass.x-10,compass.y+12,20,20),"N",14,Ink,true,TextAnchor.MiddleCenter);
         }
 
+        // M05's own six live actors supply positions and role. The tactical map
+        // has full operation awareness; the ordinary radar remains unchanged.
+        private void DrawM05CombatContacts(Rect rect, Mission05Airshow mission)
+        {
+            var carrier = mission.MapCarrier;
+            if (carrier && Inside(map.WorldToUV(carrier.position)))
+            {
+                Vector2 p = Point(rect, carrier);
+                Diamond(p, 8f, Red);
+                Text(new Rect(p.x-134f,p.y-22f,124f,20f), "DOMINION CARRIER", 12, Red, true, TextAnchor.MiddleRight);
+            }
+            for (int i = 0; i < mission.MapHarrierCount; i++)
+            {
+                if (!mission.TryGetMapHarrier(i, out Vector3 position, out Vector3 forward, out bool bomber)) continue;
+                Vector2 uv = map.WorldToUV(position);
+                if (!Inside(uv)) continue;
+                Vector2 p = Point(rect, uv);
+                Vector2 heading = Display(new Vector2(forward.x, forward.z));
+                Color ink = bomber ? Gold : Red;
+                if (heading.sqrMagnitude < .0001f) { Diamond(p, 4f, ink); continue; }
+                float angle = Mathf.Atan2(heading.x, heading.y) * Mathf.Rad2Deg;
+                Rotate(Texture(new Rect(0,0,9,9), arrow, ink), p, -angle);
+            }
+        }
+
         // Snapshot the registered airborne contacts on each map open. Radar.Sample
         // includes aircraft outside sensor range; no new detection rules are needed.
         private void DrawAirContacts(Rect rect)
@@ -670,8 +696,10 @@ namespace AirCombat
                     Text(new Rect(left,top,width,30),"M05 / DEFEND AIRFIELD",20,Ink,true);
                     Text(new Rect(left,top+48,width,25),show.CombatMapStatus,14,Gold);
                     Legend(left,top+100,Cyan,"Player / airfield / Atlas");
-                    Legend(left,top+135,RadarHud.BoundaryInk,"Operation boundary");
-                    Text(new Rect(left,top+179,width,25),"Map pauses flight and timing.",14,Muted);
+                    Legend(left,top+135,Red,"Dominion carrier / fighters");
+                    Legend(left,top+170,Gold,"Bombers");
+                    Legend(left,top+205,RadarHud.BoundaryInk,"Operation boundary");
+                    Text(new Rect(left,top+249,width,25),"Map pauses flight and timing.",14,Muted);
                     return;
                 }
                 Text(new Rect(left,top,width,30),"M05 / COASTAL AIRSHOW",20,Ink,true);

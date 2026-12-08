@@ -1,5 +1,7 @@
 # M05 COMBAT01 — first mixed wave
 
+**SEA01 supersedes the original spawn distance and map limits below.** User cleared this first wave but reported insufficient timing margin. See [SEA01](M05_SEA01.md) for current offshore tuning and rebake.
+
 User confirmed the full and F9-skipped LIFECYCLE01 opening. This atom adds only the first playable combat beat; no Moray, later waves, map expansion or real checkpoint. Existing scene is edited by `AirCombat.M05CombatAuthoring.Install` after compilation (asset bindings only, no regeneration). First installation enables `Start After Atlas` on Mission05Airshow; subsequent calls preserve the flag. Play/R starts at a deterministic sample of the actual Atlas departure pose, with show/story explicitly skipped; F6 still retries the real show. Disable the flag for the full loop. Debug start takes priority over Skip Airshow/Skip Takeoff. Actual release and debug release enter the same combat wave.
 
 ## First pass tuning

@@ -4,7 +4,7 @@
 
 ## Resume here — M05 assembly
 
-**NEXT: local COMBAT01 playtest.** User confirmed both normal and skipped LIFECYCLE01. Install COMBAT01 via `M05CombatAuthoring.Install`, then Play/R with `Start After Atlas` enabled for the first 3+3 wave. LMB Gauss / RMB BOMB03; intercept all three bombers before any reaches the runway circle, fight three existing Gauss Harriers. Uncheck Start After Atlas to test real show/story/release/rearm. No checkpoint system, Moray or later wave yet. [Combat](Docs/M05_COMBAT01.md) / [Lifecycle](Docs/M05_LIFECYCLE01.md) / [M05 plan](Docs/MISSION_05.md).
+**NEXT: SEA01 offshore combat retest.** User cleared COMBAT01 3+3 but reported too little bomber deadline margin. Run `M05CombatAuthoring.ExpandSea` after compile: move Dominion to X4800/Z400, expose the existing sea to X5500 for all phases temporarily, and rebake Tab. Airborne trios spawn relative to the actual carrier; live map distinguishes fighters, bombers and carrier. Play/R with Start After Atlas; measure clear time and bomber margin. Full opening/cinematic regression still required after moving carrier. Dynamic map reveal, Moray, further waves and checkpoint persistence remain deferred. [SEA01](Docs/M05_SEA01.md) / [Combat](Docs/M05_COMBAT01.md) / [Lifecycle](Docs/M05_LIFECYCLE01.md) / [M05 plan](Docs/MISSION_05.md).
 
 Water research is parked: WATERLAB11 mode 7 and Dual Strong mode 3 remain comparison candidates for final environment polish only; WATER09 in M04/M05 stays unchanged.
 

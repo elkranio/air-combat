@@ -36,6 +36,19 @@ namespace AirCombat
         private float age, bomberSpeed, arrivalRadius;
         private Vector3 destination;
         internal bool Started { get; private set; }
+        // Read-only tactical-map snapshot, including aircraft outside local radar range.
+        internal int MapAircraftCount => units.Count;
+        internal bool TryGetMapAircraft(int index, out Vector3 position, out Vector3 forward, out bool bomber)
+        {
+            position = forward = default; bomber = false;
+            if (index < 0 || index >= units.Count) return false;
+            var unit = units[index];
+            if (!unit.Root || !unit.Root.activeInHierarchy || !unit.Health || !unit.Health.IsAlive) return false;
+            position = unit.Root.transform.position;
+            forward = unit.Root.transform.forward;
+            bomber = unit.Bomber;
+            return true;
+        }
         internal bool WaveCleared => Started && fighterDown == GroupSize && bomberDown == GroupSize;
         internal string Status => $"BOMBERS {bomberDown}/{GroupSize} | FIGHTERS {fighterDown}/{GroupSize}";
         internal MissionObjectiveRow BomberObjective => MissionObjectiveRow.Counter("Intercept bombers", bomberDown, GroupSize, true);
@@ -75,32 +88,44 @@ namespace AirCombat
             equipped = true;
         }
 
-        internal void Begin(float altitude, Rect operation, float spawnDistance, float lead, float spacing,
+        internal bool Begin(float altitude, Rect operation, float carrierOffset, float lead, float spacing,
             float speedRatio, float radius)
         {
-            if (Started) return;
-            Equip();
+            if (Started) return true;
+            if (!carrier || !runway) return false;
             destination = runway.position; destination.y = altitude;
-            // Fixed incoming arc from the authored carrier side. The current
-            // carrier itself is outside the playable boundary; spawn the two
-            // already airborne trios inside it at the manual handoff.
+            // Staged airborne groups at the real carrier, not a fixed distance
+            // from the runway. Moving the carrier moves the whole formation.
             Vector3 origin = carrier.position; origin.y = altitude;
-            Vector3 outbound = (origin - destination).normalized;
-            Vector3 side = Vector3.Cross(Vector3.up, outbound);
-            float far = Mathf.Max(350f, spawnDistance);
-            float near = Mathf.Max(250f, far - Mathf.Max(1f, lead));
+            Vector3 toRunway = destination - origin;
+            float offset = Mathf.Max(0f, carrierOffset), separation = Mathf.Max(1f, lead);
+            if (toRunway.magnitude <= offset + separation + Mathf.Max(1f, radius) + 100f)
+            {
+                Debug.LogError("M05 SEA01: carrier too close to the runway for the formation.", owner);
+                return false;
+            }
+            Vector3 inbound = toRunway.normalized;
+            Vector3 side = Vector3.Cross(Vector3.up, inbound);
+            Vector3 Position(float along, float lateral) => origin + inbound * along + side * lateral;
+            bool Inside(Vector3 p) => p.x >= operation.xMin + 100f && p.x <= operation.xMax - 100f &&
+                p.z >= operation.yMin + 100f && p.z <= operation.yMax - 100f;
+            // Validate every spawn before creating anything. Clamping a wing
+            // to a boundary silently changes its spacing and travel time.
             for (int i = 0; i < GroupSize; i++)
             {
                 float lateral = (i - 1) * spacing;
-                Spawn(false, Position(near, lateral), destination);
-                Spawn(true, Position(far, lateral), destination);
+                if (!Inside(Position(offset + separation, lateral)) || !Inside(Position(offset, lateral)))
+                {
+                    Debug.LogError("M05 SEA01: formation outside operation bounds. Check carrier and wing offsets.", owner);
+                    return false;
+                }
             }
-            Vector3 Position(float along, float lateral)
+            Equip();
+            for (int i = 0; i < GroupSize; i++)
             {
-                Vector3 p = destination + outbound * along + side * lateral;
-                p.x = Mathf.Clamp(p.x, operation.xMin + 100f, operation.xMax - 100f);
-                p.z = Mathf.Clamp(p.z, operation.yMin + 100f, operation.yMax - 100f);
-                return p;
+                float lateral = (i - 1) * spacing;
+                Spawn(false, Position(offset + separation, lateral), destination);
+                Spawn(true, Position(offset, lateral), destination);
             }
             bomberSpeed = Mathf.Max(1f, player.CruiseSpeed * speedRatio);
             arrivalRadius = Mathf.Max(1f, radius);
@@ -108,7 +133,9 @@ namespace AirCombat
             Physics.SyncTransforms();
             // Actual release owns flight authority. Only the mission enables input.
             trigger.enabled = true;
-            Debug.Log($"M05 COMBAT01: 3+3 airborne | LMB {trigger.PrimaryHudStatus?.HudName} | RMB {trigger.SecondaryHudStatus?.HudName}", owner);
+            float arrivalSeconds = (toRunway.magnitude - offset - arrivalRadius) / bomberSpeed;
+            Debug.Log($"M05 SEA01: 3+3 from carrier {origin} | first bomber ETA {arrivalSeconds:F1}s | LMB {trigger.PrimaryHudStatus?.HudName} | RMB {trigger.SecondaryHudStatus?.HudName}", owner);
+            return true;
         }
 
         private void Spawn(bool isBomber, Vector3 position, Vector3 target)

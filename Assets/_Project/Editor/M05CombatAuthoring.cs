@@ -47,6 +47,62 @@ namespace AirCombat
             Debug.Log("M05 COMBAT01: saved asset bindings. Start After Atlas is enabled on first install; uncheck for the full loop.", mission);
         }
 
+        [MenuItem("Air Combat/Authoring/Missions/M05 Open offshore combat area (SEA01)")]
+        public static void ExpandSea()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
+                throw new InvalidOperationException("M05 SEA01: wait for compile and exit Play Mode.");
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (SceneManager.GetSceneAt(i).isDirty)
+                    throw new InvalidOperationException("M05 SEA01: save or discard dirty scenes first.");
+            Require<SceneAsset>(ScenePath);
+            var scene = SceneManager.GetActiveScene().path == ScenePath ? SceneManager.GetActiveScene() :
+                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var roots = scene.GetRootGameObjects();
+            var mission = roots.SelectMany(r => r.GetComponentsInChildren<Mission05Airshow>(true)).Single();
+            var view = roots.SelectMany(r => r.GetComponentsInChildren<TacticalMapView>(true)).Single();
+            var carrier = roots.Single(r => r.name == "M05 / Dominion carrier exterior (C01)").transform;
+            var s = new SerializedObject(mission);
+            if (s.FindProperty("waveCarrier").objectReferenceValue != carrier ||
+                !s.FindProperty("harrierFighter").objectReferenceValue || !s.FindProperty("harrierBomber").objectReferenceValue)
+                throw new InvalidOperationException("M05 SEA01: install COMBAT01 bindings first.");
+            if (!mission.MapGround || !mission.MapWater || !mission.MapRunway || !mission.MapWater.sharedMesh)
+                throw new InvalidOperationException("M05 SEA01: missing coast, sea or runway.");
+            var waterRenderer = mission.MapWater.GetComponent<Renderer>();
+            if (!waterRenderer) throw new InvalidOperationException("M05 SEA01: missing water renderer.");
+            // Preserve all inland and north/south limits. Only use the existing
+            // eastern sea mesh; leave at least 250 units of visible surround.
+            Rect old = mission.OperationBounds;
+            Rect next = Rect.MinMaxRect(old.xMin, old.yMin, 5500f, old.yMax);
+            Bounds ground = mission.MapGround.bounds, sea = waterRenderer.bounds;
+            if (ground.min.x > next.xMin - 250f || ground.max.x < next.xMax + 250f ||
+                ground.min.z > next.yMin - 250f || ground.max.z < next.yMax + 250f ||
+                sea.max.x < next.xMax + 250f || sea.min.z > next.yMin - 250f || sea.max.z < next.yMax + 250f)
+                throw new InvalidOperationException("M05 SEA01: existing mesh does not cover the expanded region and surround.");
+            var position = new Vector3(4800f, carrier.position.y, 400f);
+            if (!next.Contains(new Vector2(position.x, position.z)) || position.x < sea.min.x + 250f ||
+                position.x > sea.max.x - 250f || position.z < sea.min.z + 250f || position.z > sea.max.z - 250f)
+                throw new InvalidOperationException("M05 SEA01: carrier destination not safely within sea and operation bounds.");
+            Undo.RecordObject(carrier, "Move Dominion carrier offshore");
+            carrier.position = position;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(carrier);
+            s.FindProperty("operationBounds").rectValue = next;
+            // Initialize the replacement field on the old serialized scene once.
+            if (old.xMax < 5499f) s.FindProperty("bomberCarrierOffset").floatValue = 150f;
+            s.ApplyModifiedProperties();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("M05 SEA01: save failed.");
+            // Use the canonical M05 static bake and fingerprint; the carrier
+            // and Harriers are live overlays, never baked into the texture.
+            MissionAutoMap.Refresh(view, true);
+            if (view.GeographyData == null || view.GeographyData.WorldBounds != next)
+                throw new InvalidOperationException("M05 SEA01: baked map extent mismatch.");
+            if (scene.isDirty && !EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException("M05 SEA01: map binding save failed.");
+            Selection.activeGameObject = mission.gameObject;
+            Debug.Log($"M05 SEA01: carrier {carrier.position}, operation {next.width}x{next.height}, map rebaked. Existing Start After Atlas setting preserved.", mission);
+        }
+
         private static T Require<T>(string path) where T : Object
         {
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);
