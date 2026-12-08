@@ -78,11 +78,18 @@ namespace AirCombat
 
         private bool IsActiveScene => gameObject.scene == SceneManager.GetActiveScene();
 
+        // Editor bake gate: do not persist a partially restored or failed preview.
+        public bool IsApprovedFinalGradeActive => Application.isPlaying && IsActiveScene && captured
+            && finalGradeIndex == 1 && exposureIndex == 2 && postIndex == 3 && postPreview != null
+            && foliageIndex == 2 && floorIndex == 3 && woodlandIndex == 7
+            && terrainIndex == 10 && paletteIndex == 3 && selected == 1;
+        public Volume ApprovedPreviewVolume => IsApprovedFinalGradeActive ? postPreview.ActiveVolume : null;
+
         private void OnEnable()
         {
             if (!Application.isPlaying) return;
             sun = GetComponent<Light>();
-            if (IsActiveScene) SelectFinalGrade(0);
+            if (IsActiveScene) SelectFinalGrade(1);
         }
 
         private void CaptureBaseline()
@@ -103,7 +110,7 @@ namespace AirCombat
         private void Update()
         {
             if (!Application.isPlaying || !IsActiveScene) return;
-            if (!captured) SelectFinalGrade(0);
+            if (!captured) SelectFinalGrade(1);
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             int index = -1;
@@ -511,6 +518,7 @@ namespace AirCombat
         private GameObject holder;
         private VolumeProfile profile;
         private Volume volume;
+        internal Volume ActiveVolume => volume;
         private ColorAdjustments grading;
         private Tonemapping tonemapping;
         private LiftGammaGain liftGammaGain;

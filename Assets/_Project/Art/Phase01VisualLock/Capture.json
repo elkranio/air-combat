@@ -1,0 +1,605 @@
+{
+    "sourceHash": "2A402C1A66F4E7E445F5913527E326E923970EB2DED98F587B4AA1702BDD9113",
+    "sunPath": [
+        "0:Daylight"
+    ],
+    "cameraPath": [
+        "0:Main Camera"
+    ],
+    "sunRotation": {
+        "x": -0.3482271134853363,
+        "y": 0.38312670588493347,
+        "z": -0.1586962789297104,
+        "w": -0.8406945466995239
+    },
+    "sun": {
+        "r": 1.0,
+        "g": 0.8863000273704529,
+        "b": 0.7451000213623047,
+        "a": 1.0
+    },
+    "sky": {
+        "r": 0.5799999833106995,
+        "g": 0.6499999761581421,
+        "b": 0.7300000190734863,
+        "a": 1.0
+    },
+    "equator": {
+        "r": 0.3499999940395355,
+        "g": 0.4000000059604645,
+        "b": 0.44999998807907104,
+        "a": 1.0
+    },
+    "ground": {
+        "r": 0.25,
+        "g": 0.27000001072883606,
+        "b": 0.28999999165534973,
+        "a": 1.0
+    },
+    "intensity": 1.4199999570846558,
+    "shadow": 0.7799999713897705,
+    "ambientIntensity": 1.0,
+    "ambientMode": 1,
+    "volumeMask": 1073741824,
+    "post": true,
+    "bindings": [
+        {
+            "hierarchy": [
+                "0:01  Terrain and woodland",
+                "0:East windbreak"
+            ],
+            "bakedMesh": "Assets/_Project/Art/Phase01VisualLock/Meshes/East_windbreak.asset",
+            "vertices": 9384,
+            "subMeshes": 6,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/000_PineDeep__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/001_Pine__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/002_PineTip__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/003_Broadleaf__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/004_BroadleafTip__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/005_Bark__VISUAL02_.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:01  Terrain and woodland",
+                "0:Meadow and faceted terrain"
+            ],
+            "bakedMesh": "Assets/_Project/Art/Phase01VisualLock/Meshes/Meadow_and_faceted_terrain.asset",
+            "vertices": 9936,
+            "subMeshes": 20,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/006_Meadow__VISUAL03_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/007_MeadowLight__VISUAL03_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/008_MeadowDeep__VISUAL03_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/009_Verge__VISUAL03_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/010_Moss__VISUAL03_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/011_Hill__VISUAL03_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/012_Meadow__VISUAL09_1_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/013_Meadow__VISUAL09_2_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/014_Meadow__VISUAL09_3_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/015_MeadowLight__VISUAL09_1_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/016_MeadowLight__VISUAL09_2_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/017_MeadowLight__VISUAL09_3_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/018_MeadowDeep__VISUAL09_1_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/019_MeadowDeep__VISUAL09_2_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/020_MeadowDeep__VISUAL09_3_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/021_Moss__VISUAL09_1_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/022_Moss__VISUAL09_2_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/023_Moss__VISUAL09_3_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/024_Hill__VISUAL09_1_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/025_Hill__VISUAL09_2_.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:01  Terrain and woodland",
+                "0:Meadow shrubs and exposed stone"
+            ],
+            "bakedMesh": "",
+            "vertices": 5130,
+            "subMeshes": 4,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/026_GrassDry__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/027_Fern__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/028_Stone__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/029_StoneLight__VISUAL02_.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:01  Terrain and woodland",
+                "0:North ridge woodland"
+            ],
+            "bakedMesh": "Assets/_Project/Art/Phase01VisualLock/Meshes/North_ridge_woodland.asset",
+            "vertices": 29340,
+            "subMeshes": 6,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/000_PineDeep__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/001_Pine__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/002_PineTip__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/003_Broadleaf__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/004_BroadleafTip__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/005_Bark__VISUAL02_.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:01  Terrain and woodland",
+                "0:South meadow woodland"
+            ],
+            "bakedMesh": "Assets/_Project/Art/Phase01VisualLock/Meshes/South_meadow_woodland.asset",
+            "vertices": 25926,
+            "subMeshes": 6,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/000_PineDeep__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/001_Pine__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/002_PineTip__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/003_Broadleaf__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/004_BroadleafTip__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/005_Bark__VISUAL02_.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:01  Terrain and woodland",
+                "0:West windbreak"
+            ],
+            "bakedMesh": "Assets/_Project/Art/Phase01VisualLock/Meshes/West_windbreak.asset",
+            "vertices": 9336,
+            "subMeshes": 6,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/000_PineDeep__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/001_Pine__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/002_PineTip__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/003_Broadleaf__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/004_BroadleafTip__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/005_Bark__VISUAL02_.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:02  Runway and movement area",
+                "0:Bold movement markings and parking bays"
+            ],
+            "bakedMesh": "",
+            "vertices": 864,
+            "subMeshes": 4,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/030_Joint.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/031_Rubber.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/032_White.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/033_Yellow.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:02  Runway and movement area",
+                "0:Movement area lamps"
+            ],
+            "bakedMesh": "",
+            "vertices": 6108,
+            "subMeshes": 4,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/032_White.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/034_Red.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/035_BlueLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:02  Runway and movement area",
+                "0:Movement area surface"
+            ],
+            "bakedMesh": "",
+            "vertices": 144,
+            "subMeshes": 6,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/037_Tarmac__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/038_TarmacCool__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/039_TarmacWarm__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/040_Shoulder__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/041_Concrete__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/042_ConcreteLight__VISUAL02_.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:03  Hangars and flight operations",
+                "0:Airfield operations"
+            ],
+            "bakedMesh": "",
+            "vertices": 960,
+            "subMeshes": 9,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/042_ConcreteLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/043_Wall__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/044_WallShade__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/045_Roof__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/046_RoofLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/047_Door.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/048_GlassLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/049_GlassDark.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:03  Hangars and flight operations",
+                "0:Apron floodlight masts"
+            ],
+            "bakedMesh": "",
+            "vertices": 456,
+            "subMeshes": 3,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/042_ConcreteLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/032_White.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:03  Hangars and flight operations",
+                "0:Control tower"
+            ],
+            "bakedMesh": "",
+            "vertices": 1114,
+            "subMeshes": 12,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/042_ConcreteLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/043_Wall__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/044_WallShade__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/045_Roof__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/046_RoofLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/050_RoofSeam__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/047_Door.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/051_Glass.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/048_GlassLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/049_GlassDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/052_Orange.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:03  Hangars and flight operations",
+                "0:Fuel farm and pump cabinet"
+            ],
+            "bakedMesh": "",
+            "vertices": 528,
+            "subMeshes": 7,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/041_Concrete__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/042_ConcreteLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/044_WallShade__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/046_RoofLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/053_Equipment.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/052_Orange.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:03  Hangars and flight operations",
+                "0:H01  Maintenance hangar"
+            ],
+            "bakedMesh": "",
+            "vertices": 1542,
+            "subMeshes": 13,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/042_ConcreteLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/043_Wall__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/044_WallShade__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/045_Roof__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/046_RoofLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/050_RoofSeam__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/054_Interior.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/047_Door.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/048_GlassLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/049_GlassDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/053_Equipment.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/052_Orange.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:03  Hangars and flight operations",
+                "0:H02  West shelter"
+            ],
+            "bakedMesh": "",
+            "vertices": 960,
+            "subMeshes": 9,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/042_ConcreteLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/043_Wall__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/044_WallShade__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/045_Roof__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/046_RoofLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/050_RoofSeam__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/047_Door.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/052_Orange.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:03  Hangars and flight operations",
+                "0:H03  East shelter"
+            ],
+            "bakedMesh": "",
+            "vertices": 960,
+            "subMeshes": 9,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/042_ConcreteLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/043_Wall__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/044_WallShade__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/045_Roof__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/046_RoofLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/050_RoofSeam__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/047_Door.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/052_Orange.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:03  Hangars and flight operations",
+                "0:Hangar fascia and protected door edges"
+            ],
+            "bakedMesh": "",
+            "vertices": 432,
+            "subMeshes": 3,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/033_Yellow.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/052_Orange.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:03  Hangars and flight operations",
+                "0:Perimeter fencing and access gate"
+            ],
+            "bakedMesh": "",
+            "vertices": 4776,
+            "subMeshes": 2,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/044_WallShade__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:03  Hangars and flight operations",
+                "0:Service staging and windsock hardstand"
+            ],
+            "bakedMesh": "",
+            "vertices": 280,
+            "subMeshes": 6,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/039_TarmacWarm__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/042_ConcreteLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/032_White.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/033_Yellow.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/052_Orange.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:04  Flightline and ground equipment",
+                "0:Chocks cargo and airside barriers"
+            ],
+            "bakedMesh": "",
+            "vertices": 1296,
+            "subMeshes": 5,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/046_RoofLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/047_Door.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/053_Equipment.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/052_Orange.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:04  Flightline and ground equipment",
+                "0:East tow tractor"
+            ],
+            "bakedMesh": "",
+            "vertices": 480,
+            "subMeshes": 8,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/032_White.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/046_RoofLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/049_GlassDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/053_Equipment.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/052_Orange.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/055_Tire.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/056_JetLight.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:04  Flightline and ground equipment",
+                "0:Interceptor 01"
+            ],
+            "bakedMesh": "",
+            "vertices": 958,
+            "subMeshes": 10,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/034_Red.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/057_GreenLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/051_Glass.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/049_GlassDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/055_Tire.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/058_Jet.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/056_JetLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/059_JetDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/060_Canopy.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/061_Flash.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:04  Flightline and ground equipment",
+                "0:Interceptor 02"
+            ],
+            "bakedMesh": "",
+            "vertices": 958,
+            "subMeshes": 10,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/034_Red.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/057_GreenLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/051_Glass.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/049_GlassDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/055_Tire.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/058_Jet.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/056_JetLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/059_JetDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/060_Canopy.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/061_Flash.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:04  Flightline and ground equipment",
+                "0:Interceptor 03"
+            ],
+            "bakedMesh": "",
+            "vertices": 958,
+            "subMeshes": 10,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/034_Red.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/057_GreenLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/051_Glass.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/049_GlassDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/055_Tire.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/058_Jet.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/056_JetLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/059_JetDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/060_Canopy.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/061_Flash.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:04  Flightline and ground equipment",
+                "0:Interceptor 04"
+            ],
+            "bakedMesh": "",
+            "vertices": 958,
+            "subMeshes": 10,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/034_Red.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/057_GreenLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/051_Glass.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/049_GlassDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/055_Tire.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/058_Jet.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/056_JetLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/059_JetDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/060_Canopy.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/061_Flash.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:04  Flightline and ground equipment",
+                "0:Interceptor 05"
+            ],
+            "bakedMesh": "",
+            "vertices": 958,
+            "subMeshes": 10,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/034_Red.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/057_GreenLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/051_Glass.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/049_GlassDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/055_Tire.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/058_Jet.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/056_JetLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/059_JetDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/060_Canopy.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/061_Flash.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:04  Flightline and ground equipment",
+                "0:Interceptor 06  Maintenance"
+            ],
+            "bakedMesh": "",
+            "vertices": 958,
+            "subMeshes": 10,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/034_Red.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/057_GreenLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/051_Glass.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/049_GlassDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/055_Tire.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/058_Jet.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/056_JetLight.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/059_JetDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/060_Canopy.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/061_Flash.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:04  Flightline and ground equipment",
+                "0:Service tow tractor"
+            ],
+            "bakedMesh": "",
+            "vertices": 480,
+            "subMeshes": 8,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/032_White.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/046_RoofLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/049_GlassDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/053_Equipment.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/052_Orange.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/055_Tire.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/056_JetLight.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:04  Flightline and ground equipment",
+                "0:West tow tractor"
+            ],
+            "bakedMesh": "",
+            "vertices": 480,
+            "subMeshes": 8,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/032_White.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/046_RoofLight__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/049_GlassDark.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/053_Equipment.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/052_Orange.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/055_Tire.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/056_JetLight.mat"
+            ]
+        },
+        {
+            "hierarchy": [
+                "0:04  Flightline and ground equipment",
+                "0:Windsock and mast"
+            ],
+            "bakedMesh": "",
+            "vertices": 280,
+            "subMeshes": 4,
+            "materials": [
+                "Assets/_Project/Art/Phase01VisualLock/Materials/041_Concrete__VISUAL02_.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/032_White.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/036_Frame.mat",
+                "Assets/_Project/Art/Phase01VisualLock/Materials/052_Orange.mat"
+            ]
+        }
+    ]
+}
