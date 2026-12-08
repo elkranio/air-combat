@@ -1,5 +1,7 @@
 # VISUAL13 — ACES exposure-only refinement
 
+Result: both selected /2 ACES Daylight (+0.55 EV) as the base. One final micro-polish in [VISUAL14](VISUAL14.md), then stop static global grade iteration. Hold E + 0–3 to revisit VISUAL13.
+
 2026-12-09 | Based on master `010efff9a78ce1709f15ac1d783f31086e83e3de`. VISUAL12/2 is flatter than the preferred original ACES (/3), which is slightly dark. Isolate exposure before attempting any additional tonal shaping. Keep all accepted nature, light, geometry, materials, AA and URP settings unchanged.
 
 Play Mode in Phase01_Airfield_Working: 0–3 / numpad, H hides legend. T + 0–3 returns to VISUAL12; P + 0–3 returns to VISUAL11. Earlier shortcuts unchanged. CLI: `SelectExposure(int)` on Phase01LightingReview. No installer.

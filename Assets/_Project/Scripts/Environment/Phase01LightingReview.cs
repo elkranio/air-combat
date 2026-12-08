@@ -64,6 +64,10 @@ namespace AirCombat
         private int postIndex = -1;
         private int cinematicIndex = -1;
         private int exposureIndex = -1;
+        private int finalGradeIndex = -1;
+        private static readonly string[] FinalGradeNames =
+            { "0 - Daylight control (VISUAL13/2)", "1 - Daylight Clear",
+              "2 - Daylight Open", "3 - Daylight Vivid" };
         private static readonly string[] ExposureNames =
             { "0 - ACES Original (+0.25 EV)", "1 - ACES Bright (+0.40 EV)",
               "2 - ACES Daylight (+0.55 EV)", "3 - ACES Sunny (+0.70 EV)" };
@@ -78,7 +82,7 @@ namespace AirCombat
         {
             if (!Application.isPlaying) return;
             sun = GetComponent<Light>();
-            if (IsActiveScene) SelectExposure(0);
+            if (IsActiveScene) SelectFinalGrade(0);
         }
 
         private void CaptureBaseline()
@@ -99,7 +103,7 @@ namespace AirCombat
         private void Update()
         {
             if (!Application.isPlaying || !IsActiveScene) return;
-            if (!captured) SelectExposure(0);
+            if (!captured) SelectFinalGrade(0);
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             int index = -1;
@@ -129,9 +133,30 @@ namespace AirCombat
                 else if (keyboard.lKey.isPressed) SelectFoliage(index);
                 else if (keyboard.pKey.isPressed) SelectPostProcessing(index);
                 else if (keyboard.tKey.isPressed) SelectCinematic(index);
-                else SelectExposure(index);
+                else if (keyboard.eKey.isPressed) SelectExposure(index);
+                else SelectFinalGrade(index);
             }
             if (keyboard.hKey.wasPressedThisFrame) showLegend = !showLegend;
+        }
+
+        // VISUAL14: final micro-adjustments around the accepted VISUAL13/2.
+        public void SelectFinalGrade(int index)
+        {
+            if (!Application.isPlaying || !IsActiveScene || index < 0 || index > 3) return;
+            SelectExposure(2);
+            if (postPreview == null || postIndex != 3 || exposureIndex != 2) return;
+            try
+            {
+                postPreview.ApplyFinalGrade(index);
+                finalGradeIndex = index;
+                Debug.Log("VISUAL14: " + FinalGradeNames[index], this);
+            }
+            catch (System.Exception ex)
+            {
+                ClearPostProcessing();
+                postIndex = 0;
+                Debug.LogError("VISUAL14: restored ungraded control: " + ex, this);
+            }
         }
 
         // VISUAL13: exact ACES control and exposure-only variants.
@@ -184,6 +209,7 @@ namespace AirCombat
             if (foliageIndex != 2 || forestFloor == null || floorIndex != 3 || selected != 1) return;
             cinematicIndex = -1;
             exposureIndex = -1;
+            finalGradeIndex = -1;
             try
             {
                 if (index > 0) postPreview ??= new Phase01PostPreview(gameObject.scene);
@@ -206,6 +232,7 @@ namespace AirCombat
             postIndex = -1;
             cinematicIndex = -1;
             exposureIndex = -1;
+            finalGradeIndex = -1;
         }
 
         // VISUAL10: fix the forest-floor strength for the foliage-only comparison.
@@ -445,9 +472,10 @@ namespace AirCombat
             if (!captured || !showLegend || !IsActiveScene) return;
             float width = Mathf.Min(690f, Screen.width - 16f);
             if (width <= 0f) return;
-            GUI.Box(new Rect(8f, 8f, width, 273f), GUIContent.none);
-            GUI.Label(new Rect(18f, 13f, width - 20f, 20f), exposureIndex >= 0
-                ? "VISUAL13 | " + ExposureNames[exposureIndex]
+            GUI.Box(new Rect(8f, 8f, width, 293f), GUIContent.none);
+            GUI.Label(new Rect(18f, 13f, width - 20f, 20f), finalGradeIndex >= 0
+                ? "VISUAL14 | " + FinalGradeNames[finalGradeIndex]
+                : exposureIndex >= 0 ? "VISUAL13 | " + ExposureNames[exposureIndex]
                 : cinematicIndex >= 0 ? "VISUAL12 | " + CinematicNames[cinematicIndex]
                 : postIndex >= 0 ? "VISUAL11 | " + Phase01PostPreview.Names[postIndex]
                 : foliageIndex >= 0 ? "VISUAL10 | " + FoliageNames[foliageIndex] + " | Floor 90%"
@@ -456,7 +484,7 @@ namespace AirCombat
                 : terrainIndex >= 0 ? TerrainReviewName
                 : "VISUAL02 | " + Phase01PalettePreview.Names[paletteIndex]);
             GUI.Label(new Rect(18f, 33f, width - 20f, 20f), "Light: " + CurrentName + " | Palette: " + Phase01PalettePreview.Names[paletteIndex]);
-            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Original | 1 Bright | 2 Daylight | 3 Sunny | H Hide");
+            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Control | 1 Clear | 2 Open | 3 Vivid | H Hide");
             GUI.Label(new Rect(18f, 73f, width - 20f, 20f), "Ctrl+Shift+0-3: VISUAL04 | Ctrl+0-3: VISUAL03");
             GUI.Label(new Rect(18f, 93f, width - 20f, 20f), "Alt+0-3: palettes | Shift+0-3: lighting");
             GUI.Label(new Rect(18f, 113f, width - 20f, 20f), "Ctrl+Alt+0-3: VISUAL05 contrast");
@@ -467,6 +495,7 @@ namespace AirCombat
             GUI.Label(new Rect(18f, 213f, width - 20f, 20f), "Hold L + 0-3: VISUAL10 foliage");
             GUI.Label(new Rect(18f, 233f, width - 20f, 20f), "Hold P + 0-3: VISUAL11 original post grades");
             GUI.Label(new Rect(18f, 253f, width - 20f, 20f), "Hold T + 0-3: VISUAL12 cinematic grades");
+            GUI.Label(new Rect(18f, 273f, width - 20f, 20f), "Hold E + 0-3: VISUAL13 exposure");
         }
     }
 
@@ -555,6 +584,7 @@ namespace AirCombat
                 throw new System.ArgumentOutOfRangeException(nameof(index));
             // Restore exact VISUAL11 behavior on all historical selections.
             liftGammaGain.active = false;
+            grading.saturation.value = 0f;
             if (index == 0) { Restore(); return; }
             // Subtle clean contrast, highlight roll-off, then a different filmic curve.
             // Exposure offsets are artistic starting points, not calibrated matches.
@@ -574,6 +604,28 @@ namespace AirCombat
             // SelectPostProcessing(3) has already restored the exact ACES control.
             // Change exposure alone: no lifted blacks, contrast, hue or saturation tweaks.
             grading.postExposure.value = index == 0 ? .25f : index == 1 ? .40f : index == 2 ? .55f : .70f;
+        }
+
+        internal void ApplyFinalGrade(int index)
+        {
+            if (disposed || index < 0 || index > 3)
+                throw new System.ArgumentOutOfRangeException(nameof(index));
+            // Caller restored the exact ACES Daylight control. No cumulative grading.
+            // Keep the ACES curve and contrast intact; offsets are intentionally tiny.
+            if (index == 0) return;
+            if (index == 1)
+            {
+                grading.postExposure.value = .61f;
+                return;
+            }
+            bool vivid = index == 3;
+            grading.postExposure.value = vivid ? .58f : .55f;
+            liftGammaGain.lift.value = new Vector4(1f, 1f, 1f, vivid ? .002f : .003f);
+            liftGammaGain.gamma.value = new Vector4(1f, 1f, 1f, vivid ? .015f : .025f);
+            liftGammaGain.gain.value = new Vector4(1f, 1f, 1f, 0f);
+            liftGammaGain.active = true;
+            // A tiny global chroma test, not a green tint or a material recolor.
+            grading.saturation.value = vivid ? 1.5f : 0f;
         }
 
         internal void ApplyCinematic(int index)
