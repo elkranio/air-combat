@@ -32,6 +32,8 @@ CARRIERAA01/02: isolated A2 AA sandbox reuses BOMB04, four 3-HP modules and one 
 
 STRIKE01: user accepted CARRIERAA02; isolated spectator range review of two original Kestrels (1 HP each, 75% Lynx cruise, 2s gap) on the real M05 runway-to-bridge line. Default farthest-only AA, selectable all-four and no-AA control. Shared cyclic controller and unchanged DC11 loadout. Provisional release line 135u before bridge, no real friendly missile; log actual down/release crossing. [STRIKE01](M05_STRIKE01.md).
 
+STRIKE02: STRIKE01 farthest-only killed the lead but the trailing aircraft crossed the release line before being destroyed. User approved 90% Lynx cruise and a fixed 450u-to-135u attack run at 50% Lynx cruise, with existing maneuver plumes and unchanged AA. Both aircraft preserve their 2s time gap, continue straight, and return to cruise after the provisional release. Saved lab values updated; playtest whether both are down BEFORE release. No sortie integration yet. [STRIKE02](M05_STRIKE01.md#strike02--attack-run-current-test).
+
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
 ## Current show baseline and next work

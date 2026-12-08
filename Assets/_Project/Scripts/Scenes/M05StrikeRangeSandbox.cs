@@ -4,8 +4,8 @@ using UnityEngine.Rendering;
 
 namespace AirCombat
 {
-    // STRIKE01: game-only review of the existing DC11 AA against two straight
-    // flying friendly aircraft. No strike weapon, AI, player or mission state.
+    // STRIKE02: straight scripted approach with a positional attack-run phase.
+    // Same live DC11 AA; no strike weapon, AI, player or mission state.
     [DisallowMultipleComponent, DefaultExecutionOrder(-70)]
     public sealed class M05StrikeRangeSandbox : MonoBehaviour
     {
@@ -15,7 +15,9 @@ namespace AirCombat
         [SerializeField] private Camera view;
         [SerializeField] private Vector3 runway, bridge;
         [SerializeField, Min(1f)] private float lynxCruise = 70f;
-        [SerializeField, Range(.1f, 1f)] private float speedRatio = .75f;
+        [SerializeField, Range(.1f, 1f)] private float speedRatio = .90f;
+        [SerializeField, Range(.1f, 1f)] private float attackSpeedRatio = .50f;
+        [SerializeField, Min(1f)] private float attackStartDistance = 450f;
         [SerializeField, Min(0f)] private float departureGap = 2f;
         [SerializeField, Min(1f)] private float releaseDistance = 135f;
         [SerializeField, Min(0f)] private float approachMargin = 160f;
@@ -23,6 +25,7 @@ namespace AirCombat
         private readonly CarrierAaSandboxSite[] sites = new CarrierAaSandboxSite[4];
         private readonly Transform[] sockets = new Transform[4];
         private readonly PlayerHitPoints[] aircraft = new PlayerHitPoints[2];
+        private readonly AfterburnerVfx[] maneuverVfx = new AfterburnerVfx[2];
         private readonly float[] along = new float[2], deathTime = new float[2];
         private readonly bool[] passedRelease = new bool[2];
         private readonly LineRenderer[] deathMarks = new LineRenderer[2];
@@ -32,11 +35,37 @@ namespace AirCombat
         private Material guideMaterial;
         private System.Func<int, PlayerHitPoints> chooseTarget;
         private Vector3 course, aim, lateral;
-        private float startAlong, runwayAlong, endAlong;
+        private float startAlong, runwayAlong, endAlong, startFlightTime;
         private int farthest, mode = 1;
         private bool bound, finished;
         private float Speed => Mathf.Max(1f, lynxCruise * speedRatio);
-        private float Gap => Speed * Mathf.Max(0f, departureGap);
+        private float AttackSpeed => Mathf.Clamp(lynxCruise * attackSpeedRatio, 1f, Speed);
+        private float DepartureGap => Mathf.Max(0f, departureGap);
+        private float Gap => Speed * DepartureGap;
+        private float AttackStart => Mathf.Max(runwayAlong, -Mathf.Max(attackStartDistance, releaseDistance));
+        private float AttackEnd => Mathf.Max(AttackStart, -releaseDistance);
+        private bool InAttack(float distance) => distance >= AttackStart && distance < AttackEnd;
+
+        // The inverse of DistanceAtTime. A shared route clock preserves the
+        // actual two-second departure gap even when only one aircraft slows.
+        private float FlightTimeAt(float distance)
+        {
+            float before = Mathf.Max(0f, Mathf.Min(distance, AttackStart) - runwayAlong);
+            float attack = Mathf.Max(0f, Mathf.Min(distance, AttackEnd) - AttackStart);
+            float after = Mathf.Max(0f, distance - AttackEnd);
+            return before / Speed + attack / AttackSpeed + after / Speed;
+        }
+
+        private float DistanceAtTime(float seconds)
+        {
+            seconds = Mathf.Max(0f, seconds);
+            float cruiseSeconds = (AttackStart - runwayAlong) / Speed;
+            if (seconds < cruiseSeconds) return runwayAlong + seconds * Speed;
+            seconds -= cruiseSeconds;
+            float attackSeconds = (AttackEnd - AttackStart) / AttackSpeed;
+            if (seconds < attackSeconds) return AttackStart + seconds * AttackSpeed;
+            return AttackEnd + (seconds - attackSeconds) * Speed;
+        }
 
 #if UNITY_EDITOR
         public void Configure(Transform ship, GameObject art, CarrierAaLoadout profile, Camera camera,
@@ -79,7 +108,8 @@ namespace AirCombat
             { Debug.LogError("STRIKE01: route never intersects carrier AA coverage.", this); return; }
             // Skip the long M05 cruise, not its geometry or separation. Both
             // aircraft have already departed, exactly departureGap seconds apart.
-            startAlong = Mathf.Max(runwayAlong + Gap, firstEntry - approachMargin);
+            startAlong = Mathf.Max(DistanceAtTime(DepartureGap), firstEntry - approachMargin);
+            startFlightTime = FlightTimeAt(startAlong);
             endAlong = loadout.EngagementRange + 300f;
             for (int i = 0; i < sites.Length; i++)
             {
@@ -103,6 +133,14 @@ namespace AirCombat
             cycle = new CarrierAaFireCycle(sites, sockets, loadout, null, warning);
             chooseTarget = NearestEligible;
             CreateGuides();
+            if (guideMaterial)
+                for (int i = 0; i < aircraft.Length; i++)
+                {
+                    var chassis = aircraft[i].GetComponentInChildren<JetChassis>();
+                    if (!chassis || !chassis.EngineLeft || !chassis.EngineRight) continue;
+                    maneuverVfx[i] = aircraft[i].gameObject.AddComponent<AfterburnerVfx>();
+                    maneuverVfx[i].ConfigureScriptedManeuver(chassis, guideMaterial);
+                }
             bound = true;
             Restart(1);
         }
@@ -131,14 +169,16 @@ namespace AirCombat
             }
             for (int i = 0; i < aircraft.Length; i++)
             {
-                along[i] = startAlong - Gap*i; deathTime[i] = -1f; passedRelease[i] = false;
+                along[i] = DistanceAtTime(startFlightTime - DepartureGap*i);
+                deathTime[i] = -1f; passedRelease[i] = false;
                 var actor = aircraft[i];
                 actor.transform.SetPositionAndRotation(At(along[i]), Quaternion.LookRotation(course, Vector3.up));
                 actor.gameObject.SetActive(true); actor.ResetHealth();
+                if (maneuverVfx[i]) maneuverVfx[i].SetScriptedManeuver(InAttack(along[i]));
                 if (deathMarks[i]) deathMarks[i].enabled = false;
             }
             Physics.SyncTransforms(); FrameCamera();
-            Debug.Log($"STRIKE01: {ModeName} | speed {Speed:F1} | separation {Gap:F1} | farthest slot {farthest+1:00} | M05 leg {-runwayAlong:F1}u | release {releaseDistance:F1}u before bridge | skipped {(startAlong-runwayAlong)/Speed:F2}s of lead cruise", this);
+            Debug.Log($"STRIKE02: {ModeName} | cruise {Speed:F1}u/s | attack {AttackSpeed:F1}u/s | gap {DepartureGap:F1}s | farthest slot {farthest+1:00} | M05 leg {-runwayAlong:F1}u | attack {-AttackStart:F1}u to {-AttackEnd:F1}u before bridge | runway to release {FlightTimeAt(AttackEnd):F2}s | skipped {startFlightTime:F2}s", this);
         }
         private string ModeName => mode == 1 ? $"FARTHEST ONLY / {farthest+1:00}" : mode == 2 ? "ALL FOUR" : "AA OFF";
         private void Update()
@@ -158,13 +198,20 @@ namespace AirCombat
             for (int i = 0; i < aircraft.Length; i++)
             {
                 if (!aircraft[i].IsAlive) continue;
-                // Even the lead aircraft keeps moving until the trailing survivor clears.
-                along[i] += Speed*dt;
+                // Position is a pure function of each aircraft's route time.
+                // No AA state, steering or missile outcome influences its speed.
+                float previous = along[i];
+                float routeTime = startFlightTime + cycle.Clock + dt - DepartureGap*i;
+                along[i] = DistanceAtTime(routeTime);
                 aircraft[i].transform.position = At(along[i]);
+                if (maneuverVfx[i]) maneuverVfx[i].SetScriptedManeuver(InAttack(along[i]));
+                if (previous < AttackStart && along[i] >= AttackStart)
+                    Debug.Log($"STRIKE02: {aircraft[i].name} ATTACK RUN at lab t={FlightTimeAt(AttackStart)-startFlightTime+DepartureGap*i:F2}s | {AttackSpeed:F1}u/s", this);
                 if (!passedRelease[i] && along[i] >= -releaseDistance)
                 {
                     passedRelease[i] = true;
-                    Debug.Log($"STRIKE01: {aircraft[i].name} REACHED RELEASE LINE at lab t={cycle.Clock+dt:F2}s | from runway {(along[i]-runwayAlong)/Speed:F2}s of cruise", this);
+                    float releaseTime = FlightTimeAt(-releaseDistance);
+                    Debug.Log($"STRIKE02: {aircraft[i].name} REACHED RELEASE LINE at lab t={releaseTime-startFlightTime+DepartureGap*i:F2}s | from runway {releaseTime:F2}s | continuing at {Speed:F1}u/s", this);
                 }
                 if (along[i] < endAlong) allDone = false;
             }
@@ -172,7 +219,7 @@ namespace AirCombat
             if (allDone)
             {
                 finished = true; cycle.Stop();
-                Debug.Log($"STRIKE01: FINISHED | {ModeName} | shots {cycle.Shots} | A {Result(0)} | B {Result(1)}", this);
+                Debug.Log($"STRIKE02: FINISHED | {ModeName} | shots {cycle.Shots} | A {Result(0)} | B {Result(1)}", this);
                 return;
             }
             cycle.Tick(dt, chooseTarget);
@@ -191,7 +238,7 @@ namespace AirCombat
                 deathMarks[i].SetPosition(1, p+lateral*10f);
                 deathMarks[i].enabled = true;
             }
-            Debug.Log($"STRIKE01: {health.name} DOWN at lab t={deathTime[i]:F2}s | {along[i]+releaseDistance:+0.0;-0.0;0.0}u relative to release (negative = before) | cruise t={(along[i]-runwayAlong)/Speed:F2}s | world {health.transform.position}", this);
+            Debug.Log($"STRIKE02: {health.name} DOWN at lab t={deathTime[i]:F2}s | {along[i]+releaseDistance:+0.0;-0.0;0.0}u relative to release (negative = before) | from runway {FlightTimeAt(along[i]):F2}s | world {health.transform.position}", this);
             health.gameObject.SetActive(false);
         }
         private void LateUpdate() { if (bound && !finished) FrameCamera(); }
@@ -202,9 +249,10 @@ namespace AirCombat
             int rear = aircraft[1].IsAlive ? 1 : aircraft[0].IsAlive ? 0 : -1;
             if (rear < 0) return;
             float aspect = Mathf.Max(.4f, view.aspect);
-            view.orthographicSize = Mathf.Max(80f, Mathf.Max((Gap*Mathf.Abs(course.x)+40f)/(1.5f*aspect), Gap*Mathf.Abs(course.z)*.7f));
+            float separation = aircraft[0].IsAlive && aircraft[1].IsAlive ? Mathf.Max(0f, along[0]-along[1]) : 0f;
+            view.orthographicSize = Mathf.Max(80f, Mathf.Max((separation*Mathf.Abs(course.x)+40f)/(1.5f*aspect), separation*Mathf.Abs(course.z)*.7f));
             float halfWidth = view.orthographicSize * aspect;
-            Vector3 focus = aircraft[rear].transform.position + Vector3.right*(halfWidth*.76f) + Vector3.forward*(course.z*Gap*.5f);
+            Vector3 focus = aircraft[rear].transform.position + Vector3.right*(halfWidth*.76f) + Vector3.forward*(course.z*separation*.5f);
             Quaternion rotation = Quaternion.Euler(50f,0f,0f);
             view.transform.SetPositionAndRotation(focus-rotation*Vector3.forward*380f, rotation);
         }
@@ -215,6 +263,9 @@ namespace AirCombat
             guideMaterial = new Material(shader) { name = "STRIKE01 / review guides" };
             var route = Line("M05 flight line", new Color(.55f,.80f,.85f,.55f), .38f);
             route.SetPosition(0, runway); route.SetPosition(1, At(endAlong+Gap));
+            var attack = Line("Attack run begins", new Color(.2f,.92f,.95f,.95f), .9f);
+            attack.SetPosition(0, At(AttackStart)-lateral*20f);
+            attack.SetPosition(1, At(AttackStart)+lateral*20f);
             var release = Line("Release line / no actual shot", new Color(1f,.77f,.24f,.95f), 1.1f);
             release.SetPosition(0, At(-releaseDistance)-lateral*25f);
             release.SetPosition(1, At(-releaseDistance)+lateral*25f);
@@ -234,16 +285,16 @@ namespace AirCombat
         }
         private string Result(int i) => deathTime[i] >= 0f
             ? $"DOWN t={deathTime[i]:F1}s | release {along[i]+releaseDistance:+0.0;-0.0;0.0}u | {(passedRelease[i] ? "AFTER" : "BEFORE")}"
-            : $"LIVE | release {along[i]+releaseDistance:+0.0;-0.0;0.0}u | {(passedRelease[i] ? "CROSSED" : "NOT YET")}";
+            : $"LIVE | {(InAttack(along[i]) ? "ATTACK" : passedRelease[i] ? "EXIT" : "CRUISE")} {(InAttack(along[i]) ? AttackSpeed : Speed):F1}u/s | release {along[i]+releaseDistance:+0.0;-0.0;0.0}u | {(passedRelease[i] ? "CROSSED" : "NOT YET")}";
         private void OnGUI()
         {
             if (!bound || Event.current.type != EventType.Repaint) return;
             GUI.Box(new Rect(12f,12f,630f,145f), GUIContent.none);
-            GUI.Label(new Rect(22f,16f,600f,22f), "STRIKE01 / 1 farthest AA | 2 all AA | 3 off | R retry");
-            GUI.Label(new Rect(22f,39f,600f,22f), $"{ModeName} | {Speed:F1}u/s | gap {Gap:F1}u | t={cycle.Clock:F1}s | shots {cycle.Shots}");
+            GUI.Label(new Rect(22f,16f,600f,22f), "STRIKE02 / 1 farthest AA | 2 all AA | 3 off | R retry");
+            GUI.Label(new Rect(22f,39f,600f,22f), $"{ModeName} | {Speed:F1}/{AttackSpeed:F1}u/s | gap {DepartureGap:F1}s | t={cycle.Clock:F1}s | shots {cycle.Shots}");
             GUI.Label(new Rect(22f,62f,600f,22f), "A: "+Result(0));
             GUI.Label(new Rect(22f,85f,600f,22f), "B: "+Result(1));
-            GUI.Label(new Rect(22f,108f,600f,22f), finished ? "FINISHED / R retry" : "Gold line = release point; continue straight. Negative distance = before release.");
+            GUI.Label(new Rect(22f,108f,600f,22f), finished ? "FINISHED / R retry" : "Cyan = attack start | Gold = release | Red = down | Negative = before release");
         }
         private void OnDisable() => cycle?.Stop();
         private void OnDestroy()

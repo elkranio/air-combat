@@ -22,15 +22,33 @@ namespace AirCombat
         private Mesh maneuverMesh;
         private bool wasManeuvering;
         private bool maneuverFlames;
+        private bool scriptedTight;
 
         // Optional maneuver visual override; never changes boost fuel or thrust.
         public void SetManeuverFlames(bool active) { maneuverFlames = active; }
         public void BindChassis(JetChassis visualChassis) { chassis = visualChassis; }
 
+        // Scripted aircraft may reuse the actual S-mode plume presentation
+        // without acquiring an Afterburner or any player flight/input component.
+        internal void ConfigureScriptedManeuver(JetChassis visualChassis, Material material)
+        {
+            chassis = visualChassis;
+            effectMaterial = material;
+            CreatePlumes();
+        }
+
+        internal void SetScriptedManeuver(bool active) => scriptedTight = active;
+
         private void Awake()
         {
+            if (afterburner == null) return;
+            CreatePlumes();
+        }
+
+        private void CreatePlumes()
+        {
             bool useSockets = chassis != null && chassis.EngineLeft != null && chassis.EngineRight != null;
-            if (afterburner == null || effectMaterial == null || (!useSockets && nozzlePositions == null)) return;
+            if (plumes != null || effectMaterial == null || (!useSockets && nozzlePositions == null)) return;
             flameMesh = BuildFlame();
             plumes = new Transform[useSockets ? 2 : nozzlePositions.Length];
             for (int i = 0; i < plumes.Length; i++)
@@ -54,7 +72,7 @@ namespace AirCombat
             if (plumes == null) return;
             // Only an actual powered S request, not the key itself, drives these
             // smaller jets. Legacy Q/E retains the original straight boost effect.
-            bool tight = !maneuverFlames && afterburner != null && afterburner.IsManeuvering;
+            bool tight = scriptedTight || (!maneuverFlames && afterburner != null && afterburner.IsManeuvering);
             bool active = tight || maneuverFlames || (afterburner != null && afterburner.IsActive);
             if (tight && maneuverMesh == null)
             {
@@ -95,6 +113,7 @@ namespace AirCombat
         private void OnDisable()
         {
             maneuverFlames = false;
+            scriptedTight = false;
             if (plumes != null)
                 foreach (var plume in plumes)
                 {

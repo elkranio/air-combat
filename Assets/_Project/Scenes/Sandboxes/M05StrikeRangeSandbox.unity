@@ -479,7 +479,9 @@ MonoBehaviour:
   runway: {x: -5960, y: 0.052, z: -1830}
   bridge: {x: 44.62744, y: 25.400002, z: -27.566956}
   lynxCruise: 70
-  speedRatio: 0.75
+  speedRatio: 0.9
+  attackSpeedRatio: 0.5
+  attackStartDistance: 450
   departureGap: 2
   releaseDistance: 135
   approachMargin: 160

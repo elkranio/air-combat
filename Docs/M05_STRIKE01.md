@@ -2,6 +2,15 @@
 
 2026-12-08 | Master baseline `553ed458432ad605e34530f0022f8f4724542b5b`. User accepted CARRIERAA02 and requests an isolated spectator test of two friendly aircraft. Test actual missile outcomes; do not script deaths, force a hit, or assume eventual deaths are sufficient if an aircraft already crossed the release line.
 
+## STRIKE02 — attack run (current test)
+
+2026-12-08 | Master `dfa71a7720fa675e09f8a7107791c1ea9521cd52`. STRIKE01 farthest-only playtest: lead Kestrel destroyed, second crossed the release line at lab t=12.79s / 116.85s from runway; a missile missed its approach and the second aircraft was destroyed after crossing. Both must be destroyed BEFORE release for this scenario to pass. User approved a positional attack-run slowdown, not an AA range change or a slower whole route.
+
+- Cruise and exit: 90% Lynx cruise (63u/s); attack: 50% Lynx cruise (35u/s), from 450u before the bridge to the existing 135u release line. Both speed changes are instantaneous in this range experiment. Slowdown is independent of AA state, including mode 3. Continue straight after the hypothetical release at 63u/s, with no actual weapon or turn.
+- Two-second departure gap is retained by evaluating the same piecewise route against each aircraft's own time. Cruise separation 126u; while both are on the attack run 70u. Camera uses actual separation. Cyan transverse line marks attack entry, gold release, red destruction. HUD reports phase/speed; console uses elapsed route time including the slower segment rather than dividing total distance by cruise speed. Reuse S-mode nozzle plumes on the Kestrel chassis only through an opt-in visual API; no fuel, flight input or player changes.
+- The 315u attack segment takes 9s at 35u/s. Using the baseline farthest-site entry approximately 381u before bridge, that circle gives about 7.03s until release. These are geometry/time calculations, not a guarantee of intercept. The 2.5s carrier AA cadence, missiles, range, HP and target choice are unchanged.
+- Patch updates the saved sandbox serialization as well as script defaults; no installer or scene recreation needed. Test modes 1/2/3 and R; inspect the actual DOWN and REACHED RELEASE LINE logs. No Unity compile or playtest by patch author. Historical STRIKE01 setup and measurements below describe the previous 75% constant-speed run, not the current configuration.
+
 ## Install and controls
 
 Apply/check patch and compile. Exit Play Mode and save dirty scenes. Invoke `AirCombat.M05StrikeRangeAuthoring.OpenOrCreate()` in clean Edit Mode. It creates `Assets/_Project/Scenes/Sandboxes/M05StrikeRangeSandbox.unity` once, or opens the existing saved scene. Commit the new scene and meta. No modifications to the saved M05 scene, the existing AA sandbox scene, the DC11 loadout/projectile or Picket assets.
