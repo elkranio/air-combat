@@ -61,7 +61,7 @@ namespace AirCombat
         {
             if (!Application.isPlaying) return;
             sun = GetComponent<Light>();
-            if (IsActiveScene) SelectGreen(0);
+            if (IsActiveScene) SelectContrast(0);
         }
 
         private void CaptureBaseline()
@@ -82,7 +82,7 @@ namespace AirCombat
         private void Update()
         {
             if (!Application.isPlaying || !IsActiveScene) return;
-            if (!captured) SelectGreen(0);
+            if (!captured) SelectContrast(0);
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             int index = -1;
@@ -92,17 +92,27 @@ namespace AirCombat
             else if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) index = 3;
             if (index >= 0)
             {
-                if (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed)
+                bool shift = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
+                bool ctrl = keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed;
+                if (ctrl && shift) SelectGreen(index);
+                else if (shift)
                 {
                     // Historical light comparison always uses the original material palette.
                     SelectPalette(0);
                     SelectPreset(index);
                 }
                 else if (keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed) SelectPalette(index);
-                else if (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed) SelectTerrain(index);
-                else SelectGreen(index);
+                else if (ctrl) SelectTerrain(index);
+                else SelectContrast(index);
             }
             if (keyboard.hKey.wasPressedThisFrame) showLegend = !showLegend;
+        }
+
+        // VISUAL05: exact Lush control and three small local contrast steps.
+        public void SelectContrast(int index)
+        {
+            if (index < 0 || index > 3) return;
+            SelectTerrain(index + 7);
         }
 
         // VISUAL04 compares colors only, starting from the exact VISUAL03 Natural Green.
@@ -113,7 +123,7 @@ namespace AirCombat
         }
 
         // Ground-only trials: all other objects retain Arcade Contrast under Golden Daylight.
-        // Indices 0-3 retain VISUAL03; 4-6 are VISUAL04 alternatives on the original mesh.
+        // Indices 0-3 retain VISUAL03, 4-6 VISUAL04, 7-10 VISUAL05; only 2/3 redistribute faces.
         public void SelectTerrain(int index)
         {
             if (!Application.isPlaying || !IsActiveScene || index < 0 || index >= Phase01TerrainPreview.Names.Length) return;
@@ -184,7 +194,8 @@ namespace AirCombat
 
         private string TerrainReviewName => terrainIndex == 1
             ? "VISUAL04 | 0 - Natural Green"
-            : (terrainIndex >= 4 ? "VISUAL04 | " : "VISUAL03 | ") + Phase01TerrainPreview.Names[terrainIndex];
+            : (terrainIndex >= 7 ? "VISUAL05 | " : terrainIndex >= 4 ? "VISUAL04 | " : "VISUAL03 | ")
+                + Phase01TerrainPreview.Names[terrainIndex];
 
         private void RestoreSun()
         {
@@ -228,9 +239,9 @@ namespace AirCombat
                 ? TerrainReviewName
                 : "VISUAL02 | " + Phase01PalettePreview.Names[paletteIndex]);
             GUI.Label(new Rect(18f, 33f, width - 20f, 20f), "Light: " + CurrentName + " | Palette: " + Phase01PalettePreview.Names[paletteIndex]);
-            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Natural | 1 Fresh | 2 Lush | 3 Rich | H Hide");
-            GUI.Label(new Rect(18f, 73f, width - 20f, 20f), "Ctrl+0-3: VISUAL03 terrain | Alt+0-3: palettes");
-            GUI.Label(new Rect(18f, 93f, width - 20f, 20f), "Shift+0-3: lighting");
+            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Lush | 1 Subtle | 2 Medium | 3 Punchy | H Hide");
+            GUI.Label(new Rect(18f, 73f, width - 20f, 20f), "Ctrl+Shift+0-3: VISUAL04 | Ctrl+0-3: VISUAL03");
+            GUI.Label(new Rect(18f, 93f, width - 20f, 20f), "Alt+0-3: palettes | Shift+0-3: lighting");
         }
     }
 
@@ -348,11 +359,15 @@ namespace AirCombat
         internal static readonly string[] Names =
         {
             "0 - Arcade control", "1 - Natural Green", "2 - Organic Landscape", "3 - Soft Terrain",
-            "1 - Fresh", "2 - Lush", "3 - Rich"
+            "1 - Fresh", "2 - Lush", "3 - Rich",
+            "0 - Lush Base", "1 - Lush Contrast S", "2 - Lush Contrast M", "3 - Lush Contrast L"
         };
 
         private static readonly string[] ExpectedSlots =
             { "Meadow", "MeadowLight", "MeadowDeep", "Verge", "Moss", "Hill" };
+        // Shared by historical VISUAL04/2 and VISUAL05/0 for an exact control.
+        private static readonly uint[] LushColors =
+            { 0x709B58, 0x7FA665, 0x63904F, 0x83A36A, 0x57864B, 0x688E58 };
         private static readonly uint[][] GroundColors =
         {
             new uint[] { 0x768F5C, 0x819965, 0x698257, 0x849568, 0x607950, 0x6E825F },
@@ -360,8 +375,14 @@ namespace AirCombat
             new uint[] { 0x778B60, 0x809068, 0x6B8058, 0x7E9066, 0x637753, 0x718263 },
             // VISUAL04: original face assignments, progressively greener material colors.
             new uint[] { 0x72965F, 0x7EA069, 0x67895A, 0x819C6B, 0x5D8052, 0x6B8961 }, // Fresh
-            new uint[] { 0x709B58, 0x7FA665, 0x63904F, 0x83A36A, 0x57864B, 0x688E58 }, // Lush
-            new uint[] { 0x668E55, 0x80A468, 0x567B49, 0x789A64, 0x4F7447, 0x64845A }  // Rich
+            LushColors, // Lush
+            new uint[] { 0x668E55, 0x80A468, 0x567B49, 0x789A64, 0x4F7447, 0x64845A }, // Rich
+            // VISUAL05: fixed Meadow; expand each slot's RGB luma distance from it
+            // by 15/30/45% (half-strength Verge), scaling channels together to preserve hue.
+            LushColors, // Exact Lush Base
+            new uint[] { 0x709B58, 0x80A866, 0x628E4E, 0x84A46B, 0x558249, 0x678C57 }, // Subtle
+            new uint[] { 0x709B58, 0x82AA67, 0x608C4D, 0x84A56B, 0x527F47, 0x658A56 }, // Medium
+            new uint[] { 0x709B58, 0x83AC69, 0x5F8A4C, 0x85A66C, 0x507B45, 0x648955 }  // Punchy
         };
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly int LegacyColor = Shader.PropertyToID("_Color");

@@ -2,6 +2,8 @@
 
 2026-12-09 | Based on master `5a03d3a09e8cd7ec611cedad741a0217c6231465`. User preferred VISUAL03 Natural Green: its polygon color spots give the ground life. Organic/Soft were less convincing; the grass is still too olive/washed out. Refine only the six ground colors, not the distribution, geometry, vegetation, architecture, vehicles, lighting or post-processing. Golden Daylight and Arcade Contrast objects stay fixed.
 
+Review outcome: Lush has the preferred natural green, while Rich has more expressive polygon contrast and less perceived overall tint. User requests a small contrast-only pass around Lush, not another palette search. VISUAL05 is now active; Ctrl+Shift+0–3 accesses the historical VISUAL04 comparison. See [VISUAL05](VISUAL05.md).
+
 ## Review
 
 Open the existing Phase01_Airfield_Working scene, enter Play Mode and focus Game View. Initial view 0 is exact VISUAL03 variant 1. Plain number row or numpad selects the new comparison.
