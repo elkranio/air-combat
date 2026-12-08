@@ -1,0 +1,11 @@
+# M05 MORAY03 — open-water hunt
+
+2026-12-08 | User reports Moray appear stationary; proposes hunt over water and wait over land. The existing code does assign each boat a 370u home circle (the allocated spawn is home), so a fast Lynx can immediately leave the hunt area. Green/purple debug marks are original allocations and do not move. This is a plausible contributor to the report, not a reproduced Unity freeze.
+
+- M05 passes a shared per-tick player-over-water flag derived from real water triangles and seabed height; no hardcoded coast. All revealed living Moray, including carrier fallback, hunt throughout the navigable sea, ignoring home radius. Over land they hold their current valid position and cooldown still advances. Existing active surface/dive sequence finishes, but the launch beat is skipped if player is over land; previously fired rounds are not removed. Hidden reserve delay remains unchanged.
+- Preserve SUB10 speeds (32 hunt, 19 sandbox patrol), turn rate, attack radius, cooldown, HP and existing round values. M05 retains the hull clearance, depth and operation-edge segment validation. At an obstruction, choose a safe local heading with bounded turning rather than returning to spawn. This is local steering, not a global navigation solver. Player can still outrun Moray on a straight pass; no speed buff in this atom.
+- With Show Moray Debug enabled, Tab displays all revealed live Moray positions (including out of ordinary radar range), alongside the unchanged static allocation markers. With debug off, ordinary range limits apply. No change to radar detection, no deep-reserve reveal before its delay. No scene changes or installer required. Sandbox passes no flag and retains bounded patrol/hunt and original attack cycle.
+
+## Local checks
+
+Play/R with Start After Atlas. Trigger a pair and close/reopen Tab several times: live hollow marks must move while the green/purple spawn marks stay fixed. Fly beyond 370u over water, verify pursuit persists. Cross onto land and verify submerged boats hold position and do not initiate an attack; reenter water and verify hunt resumes. Test a coastal pass, surfacing/attack and bomb kill, both allocations/fallback, Tab pause, R cleanup, and original MorayFlightSandbox. Unity compilation and runtime validation pending. RADAR01 remains next.

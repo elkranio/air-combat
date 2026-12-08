@@ -165,6 +165,18 @@ namespace AirCombat
             return true;
         }
 
+        // The player may fly over shallow water that is not navigable for a
+        // Moray. Classify by actual water footprint and bed, not spawn margins.
+        internal bool IsPlayerOverWater(Vector3 player)
+        {
+            Vector3 p = new Vector3(player.x, waterY, player.z);
+            if (!WaterContains(p)) return false;
+            Bounds bounds = ground.bounds;
+            Vector3 from = new Vector3(p.x, Mathf.Max(bounds.max.y, waterY) + 1f, p.z);
+            return ground.Raycast(new Ray(from, Vector3.down), out RaycastHit hit,
+                from.y - bounds.min.y + 1f) && waterY - hit.point.y > .05f;
+        }
+
         private bool TryWater(Vector3 candidate, out Vector3 p)
         {
             p = new Vector3(candidate.x, waterY, candidate.z);

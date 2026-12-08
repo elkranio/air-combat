@@ -1,5 +1,7 @@
 # M05 MORAY02 — live reserve actors
 
+**Superseded in M05 by [MORAY03](M05_MORAY03.md) for hunt range, land waiting and debug contact reach.** The original allocation, actor and cycle baseline below remains historical.
+
 User accepted the MORAY01 lateral allocation as a first pass; while closing with the fighter group, Moray can end up behind Lynx. Keep that default. Exit Play, compile, run `AirCombat.M05CombatAuthoring.InstallMoray()` via delayCall; it only binds the existing Moray prefab to the saved M05, preserves settings and refuses dirty scenes. No regeneration or rebake required (normal auto-map may refresh the fingerprint).
 
 - The two pairs use the existing one-shot reserve and fixed slot identity. Allocation spawns each actor once; death cannot respawn it. Carrier fallback remains part of the four-unit budget. M05 drives existing SUB10 unit and round code through a launch delegate; no second session, bomb launcher or input source. Existing sandbox overload, movement and reveal timing remain unchanged. Preserve SUB10 tuning and surfaced BOMB03 damage. No fighter/bomber retuning.

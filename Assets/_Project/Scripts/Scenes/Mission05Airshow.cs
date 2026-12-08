@@ -69,7 +69,7 @@ namespace AirCombat
         internal bool TryGetMapMoray(int index, out Vector3 position, out bool exposed)
         {
             position = default; exposed = false;
-            return CombatStarted && combat.TryGetMapMoray(index, out position, out exposed);
+            return CombatStarted && combat.TryGetMapMoray(index, out position, out exposed, MapMorayReserve != null);
         }
         internal int MapHarrierCount => CombatStarted ? combat.MapAircraftCount : 0;
         internal bool TryGetMapHarrier(int index, out Vector3 position, out Vector3 forward, out bool bomber)

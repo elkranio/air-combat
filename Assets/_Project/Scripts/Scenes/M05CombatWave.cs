@@ -35,10 +35,10 @@ namespace AirCombat
         internal int MorayDown => liveMoray != null ? liveMoray.Down : 0;
         internal int MoraySpawned => liveMoray != null ? liveMoray.Spawned : 0;
         internal int MapMorayCount => liveMoray != null ? M05MorayReserve.PairCount * 2 : 0;
-        internal bool TryGetMapMoray(int index, out Vector3 position, out bool exposed)
+        internal bool TryGetMapMoray(int index, out Vector3 position, out bool exposed, bool debugFullRange)
         {
             position = default; exposed = false;
-            return liveMoray != null && liveMoray.TryGetContact(index, out position, out exposed);
+            return liveMoray != null && liveMoray.TryGetContact(index, out position, out exposed, debugFullRange);
         }
         internal M05MorayReserve MorayReserve { get; private set; }
         private readonly GameObject fighterArt, bomberArt;

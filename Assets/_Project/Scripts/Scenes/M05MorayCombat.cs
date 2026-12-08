@@ -44,7 +44,8 @@ namespace AirCombat
             if (disposed || !health.IsAlive) return;
             // Existing units get the frame first. A newly allocated actor has
             // its full reveal delay rather than consuming the spawn frame.
-            foreach (var u in units) if (u && u.Alive) u.Tick(dt, player.position, units);
+            bool overWater = reserve.IsPlayerOverWater(player.position);
+            foreach (var u in units) if (u && u.Alive) u.Tick(dt, player.position, units, overWater);
             for (int pair = 0; pair < M05MorayReserve.PairCount; pair++)
             for (int member = 0; member < 2; member++)
             {
@@ -78,9 +79,9 @@ namespace AirCombat
             }
         }
 
-        // Ordinary map awareness matches the accepted range-limited radar.
-        // Debug allocation markers are a separate layer and not live contacts.
-        internal bool TryGetContact(int index, out Vector3 position, out bool exposed)
+        // Normal Tab follows radar reach. Editor debug can inspect all revealed
+        // live actors, without exposing deep reserve or changing actual radar.
+        internal bool TryGetContact(int index, out Vector3 position, out bool exposed, bool debugFullRange)
         {
             position = default; exposed = false;
             if (index < 0 || index >= slots.Length) return false;
@@ -88,7 +89,7 @@ namespace AirCombat
             if (!unit || !unit.IsRadarVisible) return false;
             Vector3 delta = unit.RadarPosition - player.position; delta.y = 0f;
             float reach = radar.Range + unit.RadarThreatRadius;
-            if (delta.sqrMagnitude > reach * reach) return false;
+            if (!debugFullRange && delta.sqrMagnitude > reach * reach) return false;
             position = unit.RadarPosition; exposed = unit.Vulnerable; return true;
         }
 

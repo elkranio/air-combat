@@ -4,7 +4,7 @@
 
 ## Resume here — M05 assembly
 
-**NEXT: MORAY02 live mixed-wave retest.** User accepts MORAY01 lateral allocation for now (Moray often behind Lynx after closing with fighters). Install `M05CombatAuthoring.InstallMoray`, then Play/R with Start After Atlas. Four live SUB10 actors, same two moving zones and fallback budget, 1.25s deep reveal and existing initial cooldown. A/B `Moray Fore Aft` off/on. Check water-only movement, radar, surface/BOMB03, retry, and combined balance. Next RADAR01 (three discovery pings, once per actor). Bomber weave remains a nonfactor; revisit separately in sandbox. [MORAY02](Docs/M05_MORAY02.md) / [MORAY01](Docs/M05_MORAY01.md) / [BOMBER02](Docs/M05_BOMBER02.md) / [SEA01](Docs/M05_SEA01.md). Full opening/cinematic regression, dynamic map reveal and checkpoint persistence deferred.
+**NEXT: MORAY03 hunt retest.** User reports Moray appear stationary after allocation. Existing SUB10 radius (370u) and static debug spawn marks are distinct from live positions. M05 now hunts across navigable water, waits in place over land, finishes any active surface cycle without starting new attacks over land; already launched rounds remain independent. Debug Tab shows all revealed live contacts, not just those in radar range. Sandbox behavior unchanged. Retest chase/shore/retry, then RADAR01 pings and joint balance. [MORAY03](Docs/M05_MORAY03.md) / [MORAY02](Docs/M05_MORAY02.md) / [MORAY01](Docs/M05_MORAY01.md) / [BOMBER02](Docs/M05_BOMBER02.md) / [SEA01](Docs/M05_SEA01.md). Full opening/cinematic regression, dynamic map reveal and checkpoint persistence deferred.
 
 Water research is parked: WATERLAB11 mode 7 and Dual Strong mode 3 remain comparison candidates for final environment polish only; WATER09 in M04/M05 stays unchanged.
 

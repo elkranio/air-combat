@@ -40,7 +40,8 @@ namespace AirCombat
         private int index, hp;
         private float age, readyIn, patrolAngle;
         private State state;
-        private bool hunting;
+        private bool hunting, waitingForWater;
+        private Vector3 coastAvoidance;
         private int launches;
 
         public override CombatTargetDomain Domain => CombatTargetDomain.Ground;
@@ -52,7 +53,7 @@ namespace AirCombat
         public RadarContactType RadarKind => Vulnerable ? RadarContactType.GroundDefense : RadarContactType.MoraySubmerged;
         internal int Launches => launches;
         internal string Status => !Alive ? "DOWN" : state == State.Hidden ?
-            $"{(hunting ? "HUNT" : "PATROL")} {readyIn:F1}" : state.ToString().ToUpperInvariant();
+            $"{(waitingForWater ? "WAIT" : hunting ? "HUNT" : "PATROL")} {readyIn:F1}" : state.ToString().ToUpperInvariant();
 
         internal void Initialize(GameObject prefab, MoraySandboxTuning settings, Vector3 center, Vector3 position, int slot, MoraySandboxEncounter owner)
         {
@@ -79,7 +80,8 @@ namespace AirCombat
         {
             hp = Mathf.Max(1, tuning.hp); age = 0f; launches = 0;
             readyIn = 1.5f + 2f * index; patrolAngle = 120f * index;
-            state = State.Hidden; hunting = false; revealRemaining = revealDelay;
+            state = State.Hidden; hunting = waitingForWater = false; revealRemaining = revealDelay;
+            coastAvoidance = Vector3.zero;
             transform.SetPositionAndRotation(ClampToArea(start), Quaternion.Euler(0f, patrolAngle, 0f));
             Covers(0f); loadedRound.gameObject.SetActive(true); SetDepth(Depth); hitbox.enabled = false;
         }
@@ -92,7 +94,10 @@ namespace AirCombat
 
         private static Vector3 Flat(Vector3 value) { value.y = 0f; return value; }
 
-        internal void Tick(float dt, Vector3 player, IReadOnlyList<MoraySandboxUnit> others)
+        // Null preserves SUB10 sandbox's original bounded patrol/hunt. M05
+        // supplies the player's water state once per tick for unrestricted hunt.
+        internal void Tick(float dt, Vector3 player, IReadOnlyList<MoraySandboxUnit> others,
+            bool? openWaterHunt = null)
         {
             if (!Alive) return;
             // Deep reserve is neither visible nor attack-capable. The ordinary
@@ -103,10 +108,17 @@ namespace AirCombat
                 return;
             }
             readyIn = Mathf.Max(0f, readyIn - dt);
-            if (state != State.Hidden) { TickCycle(dt); return; }
+            waitingForWater = openWaterHunt == false;
+            if (state != State.Hidden) { TickCycle(dt, !waitingForWater); return; }
             Vector3 here = transform.position;
             Vector3 delta = Flat(player - here);
-            hunting = Flat(player - home).sqrMagnitude <= tuning.areaRadius * tuning.areaRadius;
+            hunting = openWaterHunt ?? (Flat(player - home).sqrMagnitude <= tuning.areaRadius * tuning.areaRadius);
+            if (waitingForWater)
+            {
+                // Stay at the current valid water position. Cooldown continues.
+                coastAvoidance = Vector3.zero;
+                return;
+            }
             float range = Mathf.Max(1f, tuning.engagementRange);
             float spacing = Mathf.Max(1f, tuning.separation);
             float minSurface = Mathf.Clamp(tuning.minimumSurfaceDistance, 0f, range);
@@ -137,22 +149,47 @@ namespace AirCombat
                 wish = wish.sqrMagnitude > .01f ? -wish : transform.right;
             Vector3 desired = wish.normalized + repel * 1.8f;
             if (desired.sqrMagnitude < .0001f) desired = transform.forward;
-            Vector3 heading = Vector3.RotateTowards(transform.forward, desired.normalized,
-                Mathf.Max(1f, tuning.turnRate) * Mathf.Deg2Rad * dt, 0f);
-            heading = Flat(heading).normalized;
+            float speed = hunting ? tuning.submergedSpeed : tuning.patrolSpeed;
+            float travel = Mathf.Max(0f, speed) * dt;
+            float turn = Mathf.Max(1f, tuning.turnRate) * Mathf.Deg2Rad * dt;
+            Vector3 previousHeading = transform.forward;
+            Vector3 desiredHeading = Flat(desired).normalized;
+            // M05 can follow anywhere in the navigable sea. A short lookahead
+            // is used only while avoiding a blocked shore/operation edge.
+            if (openWaterHunt.HasValue && coastAvoidance.sqrMagnitude > .01f)
+            {
+                if (canMove == null || canMove(here, here + desiredHeading * Mathf.Max(16f, travel)))
+                    coastAvoidance = Vector3.zero;
+                else desiredHeading = coastAvoidance;
+            }
+            Vector3 heading = Flat(Vector3.RotateTowards(previousHeading, desiredHeading, turn, 0f)).normalized;
             if (heading.sqrMagnitude < .001f) return;
             transform.rotation = Quaternion.LookRotation(heading, Vector3.up);
-            float speed = hunting ? tuning.submergedSpeed : tuning.patrolSpeed;
-            Vector3 next = ClampToArea(here + heading * Mathf.Max(0f, speed) * dt);
-            // The sandbox has no coast; M05 supplies a checked water segment.
-            // If blocked, turn back toward home while still submerged.
+            Vector3 next = here + heading * travel;
+            if (!openWaterHunt.HasValue) next = ClampToArea(next);
             if (canMove != null && !canMove(here, next))
             {
-                Vector3 safe = Flat(home - here);
-                if (safe.sqrMagnitude < .01f) return;
-                next = ClampToArea(here + safe.normalized * Mathf.Max(0f, speed) * dt);
-                if (!canMove(here, next)) return;
-                transform.rotation = Quaternion.LookRotation(safe.normalized, Vector3.up);
+                if (openWaterHunt.HasValue)
+                {
+                    // Find a nearby valid course, not a return to the spawn.
+                    // Remember it until the direct heading is navigable again.
+                    coastAvoidance = FindWaterHeading(here, Flat(desired).normalized, previousHeading, Mathf.Max(16f, travel));
+                    if (coastAvoidance.sqrMagnitude < .01f) return;
+                    heading = Flat(Vector3.RotateTowards(previousHeading, coastAvoidance, turn, 0f)).normalized;
+                    if (heading.sqrMagnitude < .001f) return;
+                    transform.rotation = Quaternion.LookRotation(heading, Vector3.up);
+                    next = here + heading * travel;
+                    // May rotate in place at an edge; never step onto land.
+                    if (!canMove(here, next)) return;
+                }
+                else
+                {
+                    Vector3 safe = Flat(home - here);
+                    if (safe.sqrMagnitude < .01f) return;
+                    next = ClampToArea(here + safe.normalized * travel);
+                    if (!canMove(here, next)) return;
+                    transform.rotation = Quaternion.LookRotation(safe.normalized, Vector3.up);
+                }
             }
             // Do not worsen existing overlap or cross a neighbor's minimum spacing.
             foreach (var other in others)
@@ -165,7 +202,23 @@ namespace AirCombat
             transform.position = next;
         }
 
-        private void TickCycle(float dt)
+        private Vector3 FindWaterHeading(Vector3 here, Vector3 desired, Vector3 previous, float probe)
+        {
+            if (desired.sqrMagnitude < .01f) desired = Flat(previous).normalized;
+            if (canMove(here, here + desired * probe)) return desired;
+            for (int step = 1; step <= 6; step++)
+            {
+                Vector3 a = Quaternion.AngleAxis(30f * step, Vector3.up) * desired;
+                Vector3 b = Quaternion.AngleAxis(-30f * step, Vector3.up) * desired;
+                // Prefer less turning if both candidates are equivalent.
+                if (Vector3.Dot(b, previous) > Vector3.Dot(a, previous)) { Vector3 swap = a; a = b; b = swap; }
+                if (canMove(here, here + a * probe)) return a;
+                if (canMove(here, here + b * probe)) return b;
+            }
+            return Vector3.zero;
+        }
+
+        private void TickCycle(float dt, bool allowLaunch)
         {
             float before = age;
             age = Mathf.Min(CycleEnd, age + dt);
@@ -176,7 +229,7 @@ namespace AirCombat
             {
                 state = State.Exposed; hitbox.enabled = true; SetDepth(0f);
             }
-            if (before < SurfaceBeat + LaunchBeat && age >= SurfaceBeat + LaunchBeat)
+            if (allowLaunch && before < SurfaceBeat + LaunchBeat && age >= SurfaceBeat + LaunchBeat)
             {
                 // The in-shaft model remains on the boat. The fired visual is
                 // owned by the encounter, so sinking or destroying the boat

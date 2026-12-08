@@ -8,6 +8,8 @@ MORAY01: user reports evasive weaving is a nonfactor; retain it and revisit in a
 
 MORAY02: live SUB10 units and rounds now consume the reserved slots; lateral/fore-aft Inspector comparison, delayed reveal, water-only movement and radar contacts. Install bindings and playtest the 3+3+4 encounter. See [MORAY02](M05_MORAY02.md). RADAR01 discovery pings and narrative remain deferred.
 
+MORAY03: M05-only open-water hunt, stationary wait over land, coastal steering and debug full-range live contacts. [MORAY03](M05_MORAY03.md). SUB10 sandbox unchanged; radar pings remain next.
+
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
 ## Current show baseline and next work
