@@ -119,7 +119,7 @@ namespace AirCombat
             float speedRatio, float radius, float maneuverRange, float maneuverAngle, float maneuverPeriod,
             MeshFilter water, float morayZoneRadius, bool morayForeAft, GameObject morayPrefab,
             MoraySandboxTuning morayTuning, MoraySandboxRoundTuning morayRoundTuning, float revealSeconds,
-            float morayHuntSpeedRatio, float morayHuntTurnRate)
+            float morayHuntSpeedRatio, float morayHuntTurnRate, float morayAttackCommitRange)
         {
             if (Started) return true;
             if (!carrier || !runway) return false;
@@ -159,9 +159,9 @@ namespace AirCombat
             var reserve = new M05MorayReserve(owner, ground, water, operation, morayZoneRadius, morayForeAft);
             if (!reserve.Prepare(origin, inbound)) return false;
             MorayReserve = reserve;
-            // MORAY05: per-attempt M05 override; preserve serialized SUB10 tuning.
+            // MORAY06: per-attempt M05 override; preserve serialized SUB10 tuning.
             var huntTuning = morayTuning.WithHuntTuning(player.CruiseSpeed * Mathf.Max(.01f, morayHuntSpeedRatio),
-                morayHuntTurnRate);
+                morayHuntTurnRate, morayAttackCommitRange);
             liveMoray = new M05MorayCombat(owner, player.transform, playerHealth, radar, feedback,
                 reserve, morayPrefab, huntTuning, morayRoundTuning, revealSeconds);
             Equip();
@@ -182,7 +182,7 @@ namespace AirCombat
             trigger.enabled = true;
             float arrivalSeconds = (toRunway.magnitude - offset - arrivalRadius) / bomberSpeed;
             Debug.Log($"M05 SEA01: 3+3 from carrier {origin} | straight-line bomber ETA {arrivalSeconds:F1}s | LMB {trigger.PrimaryHudStatus?.HudName} | RMB {trigger.SecondaryHudStatus?.HudName}", owner);
-            Debug.Log($"M05 MORAY05: hunt {huntTuning.submergedSpeed:F1}u/s | cruise {player.CruiseSpeed:F1}u/s | yaw {huntTuning.turnRate:F1}deg/s", owner);
+            Debug.Log($"M05 MORAY06: hunt {huntTuning.submergedSpeed:F1}u/s | cruise {player.CruiseSpeed:F1}u/s | yaw {huntTuning.turnRate:F1}deg/s | commit {huntTuning.attackCommitRange:F1}u | outer {huntTuning.engagementRange:F1}u", owner);
             return true;
         }
 
@@ -234,7 +234,7 @@ namespace AirCombat
             if (reached) { running = false; return true; }
             MorayReserve.Tick(player.transform, view,
                 GroupCenter(false), GroupCenter(true));
-            liveMoray.TickUnits(dt);
+            liveMoray.TickUnits(dt, player.transform.forward * player.CurrentSpeed);
             Physics.SyncTransforms();
             bomb.TickProjectiles(dt);
             liveMoray.TickRounds(dt);

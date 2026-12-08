@@ -39,13 +39,13 @@ namespace AirCombat
             this.roundTuning = roundTuning; this.revealSeconds = Mathf.Max(0f, revealSeconds);
         }
 
-        internal void TickUnits(float dt)
+        internal void TickUnits(float dt, Vector3 playerVelocity)
         {
             if (disposed || !health.IsAlive) return;
             // Existing units get the frame first. A newly allocated actor has
             // its full reveal delay rather than consuming the spawn frame.
             bool overWater = reserve.IsPlayerOverWater(player.position);
-            foreach (var u in units) if (u && u.Alive) u.Tick(dt, player.position, units, overWater);
+            foreach (var u in units) if (u && u.Alive) u.Tick(dt, player.position, units, overWater, playerVelocity);
             for (int pair = 0; pair < M05MorayReserve.PairCount; pair++)
             for (int member = 0; member < 2; member++)
             {

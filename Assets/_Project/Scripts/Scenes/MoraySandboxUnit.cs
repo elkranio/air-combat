@@ -18,11 +18,17 @@ namespace AirCombat
         [Min(1f)] public float separation = 40f;
         [Min(1)] public int hp = 3;
 
-        internal MoraySandboxTuning WithHuntTuning(float speed, float yaw)
+        // Runtime-only override. Zero leaves the SUB10 commit behavior intact.
+        internal float attackCommitRange;
+
+        internal MoraySandboxTuning WithHuntTuning(float speed, float yaw, float commitRange)
         {
             var copy = (MoraySandboxTuning)MemberwiseClone();
             copy.submergedSpeed = Mathf.Max(1f, speed);
             copy.turnRate = Mathf.Max(1f, yaw);
+            float range = Mathf.Max(1f, copy.engagementRange);
+            copy.attackCommitRange = Mathf.Clamp(commitRange,
+                Mathf.Max(1f, Mathf.Clamp(copy.minimumSurfaceDistance, 0f, range)), range);
             return copy;
         }
     }
@@ -105,7 +111,7 @@ namespace AirCombat
         // Null preserves SUB10 sandbox's original bounded patrol/hunt. M05
         // supplies the player's water state once per tick for unrestricted hunt.
         internal void Tick(float dt, Vector3 player, IReadOnlyList<MoraySandboxUnit> others,
-            bool? openWaterHunt = null)
+            bool? openWaterHunt = null, Vector3 playerVelocity = default)
         {
             if (!Alive) return;
             // Deep reserve is neither visible nor attack-capable. The ordinary
@@ -130,6 +136,13 @@ namespace AirCombat
             float range = Mathf.Max(1f, tuning.engagementRange);
             float spacing = Mathf.Max(1f, tuning.separation);
             float minSurface = Mathf.Clamp(tuning.minimumSurfaceDistance, 0f, range);
+            // MORAY06: in M05, do not stop at the edge of the outer ring.
+            // Use the existing authored rise-to-launch duration, not a second timer.
+            bool predictiveHunt = openWaterHunt.HasValue && tuning.attackCommitRange > 0f;
+            float commitRange = predictiveHunt ? tuning.attackCommitRange : range;
+            Vector3 projectedDelta = predictiveHunt
+                ? delta + Flat(playerVelocity) * (SurfaceBeat + LaunchBeat) : delta;
+            bool launchInRange = !predictiveHunt || projectedDelta.sqrMagnitude <= range * range;
             bool room = true;
             Vector3 repel = Vector3.zero;
             foreach (var other in others)
@@ -141,8 +154,8 @@ namespace AirCombat
                 if (distance < spacing * 2f)
                     repel += (distance > .01f ? away / distance : transform.right) * (1f - distance / (spacing * 2f));
             }
-            if (hunting && readyIn <= 0f && delta.sqrMagnitude <= range * range &&
-                delta.sqrMagnitude >= minSurface * minSurface && room)
+            if (hunting && readyIn <= 0f && delta.sqrMagnitude <= commitRange * commitRange &&
+                delta.sqrMagnitude >= minSurface * minSurface && room && launchInRange)
             {
                 // Commit to the existing surface and launch cycle.
                 state = State.Rising; age = 0f;
@@ -152,8 +165,16 @@ namespace AirCombat
             patrolAngle = Mathf.Repeat(patrolAngle + dt * 12f, 360f);
             Vector3 patrol = home + Quaternion.Euler(0f, patrolAngle, 0f) * Vector3.forward * (tuning.areaRadius * .63f);
             Vector3 wish = hunting ? delta : Flat(patrol - here);
-            // Avoid piling up at one coordinate while the aircraft loops overhead.
-            if (hunting && wish.magnitude < minSurface)
+            if (hunting && predictiveHunt)
+            {
+                // Four stable, deterministic offsets around the moving projected
+                // position. No per-frame random target or change to the launch cycle.
+                Vector3 offset = Quaternion.Euler(0f, 45f + 90f * index, 0f) * Vector3.forward;
+                wish = projectedDelta + offset * (commitRange * .75f);
+            }
+            // Preserve SUB10's original close-range avoidance. M05's offset
+            // target and existing separation checks handle the close approach.
+            else if (hunting && wish.magnitude < minSurface)
                 wish = wish.sqrMagnitude > .01f ? -wish : transform.right;
             Vector3 desired = wish.normalized + repel * 1.8f;
             if (desired.sqrMagnitude < .0001f) desired = transform.forward;

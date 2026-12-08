@@ -36,11 +36,13 @@ namespace AirCombat
         [SerializeField, Min(0f)] private float bomberCarrierOffset = 150f;
         [SerializeField, Min(1f)] private float fighterLead = 450f;
         [SerializeField, Min(1f)] private float wingSpacing = 110f;
-        [Header("M05 / Moray combat (MORAY05)")]
+        [Header("M05 / Moray combat (MORAY06)")]
         [Tooltip("Submerged hunt speed relative to Lynx cruise; overrides nested submergedSpeed in M05 only.")]
-        [SerializeField, Min(.01f)] private float morayHuntSpeedRatio = 1.25f;
+        [SerializeField, Min(.01f)] private float morayHuntSpeedRatio = 1.75f;
         [Tooltip("Submerged steering degrees per second; overrides nested turnRate in M05 only.")]
-        [SerializeField, Min(1f)] private float morayHuntTurnRate = 315f;
+        [SerializeField, Min(1f)] private float morayHuntTurnRate = 440f;
+        [Tooltip("Inner distance for committing to the surface cycle. The projected launch distance must also be inside engagementRange.")]
+        [SerializeField, Min(1f)] private float morayAttackCommitRange = 80f;
         [SerializeField, Min(1f)] private float morayZoneRadius = 400f;
         [Tooltip("Off = lateral (A), on = fore/aft (B), relative to Lynx at trigger.")]
         [SerializeField] private bool morayForeAft;
@@ -528,7 +530,7 @@ namespace AirCombat
                 wingSpacing, bomberSpeedRatio, bomberArrivalRadius,
                 bomberEvasionRange, bomberEvasionAngle, bomberEvasionPeriod, mapWater, morayZoneRadius, morayForeAft,
                 morayPrefab, morayTuning, morayRoundTuning, morayRevealSeconds,
-                morayHuntSpeedRatio, morayHuntTurnRate))
+                morayHuntSpeedRatio, morayHuntTurnRate, morayAttackCommitRange))
                 Fail(flight.transform.position, "COMBAT SETUP INVALID / CHECK CONSOLE", false, false);
         }
 
