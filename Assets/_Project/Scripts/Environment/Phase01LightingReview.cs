@@ -54,6 +54,8 @@ namespace AirCombat
         private Phase01PalettePreview palette;
         private Phase01TerrainPreview terrain;
         private int terrainIndex = -1;
+        private Phase01WoodlandPreview woodland;
+        private int woodlandIndex = -1;
 
         private bool IsActiveScene => gameObject.scene == SceneManager.GetActiveScene();
 
@@ -61,7 +63,7 @@ namespace AirCombat
         {
             if (!Application.isPlaying) return;
             sun = GetComponent<Light>();
-            if (IsActiveScene) SelectContrast(0);
+            if (IsActiveScene) SelectWoodland(0);
         }
 
         private void CaptureBaseline()
@@ -82,7 +84,7 @@ namespace AirCombat
         private void Update()
         {
             if (!Application.isPlaying || !IsActiveScene) return;
-            if (!captured) SelectContrast(0);
+            if (!captured) SelectWoodland(0);
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             int index = -1;
@@ -94,7 +96,9 @@ namespace AirCombat
             {
                 bool shift = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
                 bool ctrl = keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed;
-                if (ctrl && shift) SelectGreen(index);
+                bool alt = keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed;
+                if (ctrl && alt) SelectContrast(index);
+                else if (ctrl && shift) SelectGreen(index);
                 else if (shift)
                 {
                     // Historical light comparison always uses the original material palette.
@@ -103,9 +107,31 @@ namespace AirCombat
                 }
                 else if (keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed) SelectPalette(index);
                 else if (ctrl) SelectTerrain(index);
-                else SelectContrast(index);
+                else SelectWoodland(index);
             }
             if (keyboard.hKey.wasPressedThisFrame) showLegend = !showLegend;
+        }
+
+        // VISUAL06: keep the accepted light, objects and ground; vary only woodland.
+        public void SelectWoodland(int index)
+        {
+            if (!Application.isPlaying || !IsActiveScene || index < 0 || index > 3) return;
+            SelectContrast(3);
+            if (terrainIndex != 10) return;
+            try
+            {
+                if (index > 0) woodland ??= new Phase01WoodlandPreview(gameObject.scene);
+                woodland?.Apply(index);
+                woodlandIndex = index;
+                Debug.Log("VISUAL06: " + Phase01WoodlandPreview.Names[index], this);
+            }
+            catch (System.Exception ex)
+            {
+                woodland?.Dispose();
+                woodland = null;
+                woodlandIndex = 0;
+                Debug.LogError("VISUAL06: restored original woodland: " + ex, this);
+            }
         }
 
         // VISUAL05: exact Lush control and three small local contrast steps.
@@ -153,6 +179,8 @@ namespace AirCombat
         {
             if (!Application.isPlaying || !IsActiveScene || index < 0 || index > 3) return;
             if (!captured) CaptureBaseline();
+            woodland?.Restore();
+            woodlandIndex = -1;
             terrain?.Restore();
             terrainIndex = -1;
             if (selected != 1) SelectPreset(1);
@@ -217,6 +245,9 @@ namespace AirCombat
 
         private void OnDisable()
         {
+            woodland?.Dispose();
+            woodland = null;
+            woodlandIndex = -1;
             terrain?.Dispose();
             terrain = null;
             terrainIndex = -1;
@@ -234,14 +265,16 @@ namespace AirCombat
             if (!captured || !showLegend || !IsActiveScene) return;
             float width = Mathf.Min(690f, Screen.width - 16f);
             if (width <= 0f) return;
-            GUI.Box(new Rect(8f, 8f, width, 113f), GUIContent.none);
-            GUI.Label(new Rect(18f, 13f, width - 20f, 20f), terrainIndex >= 0
-                ? TerrainReviewName
+            GUI.Box(new Rect(8f, 8f, width, 133f), GUIContent.none);
+            GUI.Label(new Rect(18f, 13f, width - 20f, 20f), woodlandIndex >= 0
+                ? "VISUAL06 | " + Phase01WoodlandPreview.Names[woodlandIndex]
+                : terrainIndex >= 0 ? TerrainReviewName
                 : "VISUAL02 | " + Phase01PalettePreview.Names[paletteIndex]);
             GUI.Label(new Rect(18f, 33f, width - 20f, 20f), "Light: " + CurrentName + " | Palette: " + Phase01PalettePreview.Names[paletteIndex]);
-            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Lush | 1 Subtle | 2 Medium | 3 Punchy | H Hide");
+            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Original | 1 Woodland | 2 Mixed | 3 Richness | H Hide");
             GUI.Label(new Rect(18f, 73f, width - 20f, 20f), "Ctrl+Shift+0-3: VISUAL04 | Ctrl+0-3: VISUAL03");
             GUI.Label(new Rect(18f, 93f, width - 20f, 20f), "Alt+0-3: palettes | Shift+0-3: lighting");
+            GUI.Label(new Rect(18f, 113f, width - 20f, 20f), "Ctrl+Alt+0-3: VISUAL05 contrast");
         }
     }
 

@@ -2,6 +2,8 @@
 
 2026-12-09 | Based on master `d9f09f64bc75ea291504248aeec10cd9885870be`. User likes VISUAL04 Rich's stronger polygon spots and lack of perceived uniform tint, but also Lush's natural green. Compare Lush against three small contrast-only steps before choosing a working terrain palette. No additional art or environment changes.
 
+**Review outcome:** user and assistant select 3 (Lush Contrast L) as Good Enough working ground. Keep the polygon contrast and natural green; stop tuning grass for now. Proceed to [VISUAL06](VISUAL06.md) vegetation without changing the accepted ground or light.
+
 ## Review
 
 Open the existing Phase01_Airfield_Working scene and enter Play Mode. Focus Game View. Initial view 0 is exact VISUAL04/2 Lush. Number row or numpad 0–3 switches the following variants under Golden Daylight and Arcade Contrast objects.
