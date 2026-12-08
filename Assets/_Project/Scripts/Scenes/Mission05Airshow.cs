@@ -36,6 +36,8 @@ namespace AirCombat
         [SerializeField, Min(0f)] private float bomberCarrierOffset = 150f;
         [SerializeField, Min(1f)] private float fighterLead = 450f;
         [SerializeField, Min(1f)] private float wingSpacing = 110f;
+        [Header("M05 / Second combat wave (LAUNCH02)")]
+        [SerializeField, Min(0f)] private float secondWaveDelay = 35f;
         [Header("M05 / Moray combat (MORAY06)")]
         [Tooltip("Submerged hunt speed relative to Lynx cruise; overrides nested submergedSpeed in M05 only.")]
         [SerializeField, Min(.01f)] private float morayHuntSpeedRatio = 1.75f;
@@ -530,7 +532,7 @@ namespace AirCombat
                 wingSpacing, bomberSpeedRatio, bomberArrivalRadius,
                 bomberEvasionRange, bomberEvasionAngle, bomberEvasionPeriod, mapWater, morayZoneRadius, morayForeAft,
                 morayPrefab, morayTuning, morayRoundTuning, morayRevealSeconds,
-                morayHuntSpeedRatio, morayHuntTurnRate, morayAttackCommitRange))
+                morayHuntSpeedRatio, morayHuntTurnRate, morayAttackCommitRange, secondWaveDelay))
                 Fail(flight.transform.position, "COMBAT SETUP INVALID / CHECK CONSOLE", false, false);
         }
 

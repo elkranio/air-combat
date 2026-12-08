@@ -20,7 +20,9 @@ MORAY06: test 1.75x cruise, 440 deg/s and an inner 80u commit radius; require pr
 
 LAUNCH01: isolated DC01 second-wave timing review, six scenic aircraft (4 fighters + 2 bombers), temporary hangar cutaway, lowered loading, raised lift, staggered VTOL, asymmetric hover formation and two bomber departures. Analytical release times 18.31s / 20.21s / 21.41s; both bombers clear bow marker at 25.64s. User accepted the timing sandbox. No M05 mission integration yet. [LAUNCH01](M05_LAUNCH01.md).
 
-HANGAR01: the saved M05 uses DC11 A2, not LAUNCH01’s older DC01. Prepare A2 with real aft shaft opening, fixed internal floor/roof/walls and six hidden taxi spawn sockets; migrate only the carrier in the existing timing sandbox. Local install/review pending. Next separate atom integrates the accepted 4+2 sequence at 35.0s after checkpoint, then test early carrier approach and bomb damage edge cases. [HANGAR01](M05_HANGAR01.md).
+HANGAR01: real A2 hangar, aft passage and six hidden taxi sockets installed in master. [HANGAR01](M05_HANGAR01.md).
+
+LAUNCH02: integrate 4 fighters + 2 bombers from actual A2 at checkpoint age 35s. Same visual roots become existing combat actors after each airborne acceleration; total objectives 7 fighters, 5 bombers, 4 Moray. Original reserve zones remain wave-one-only. Compile and combined playtest pending; deck damage and carrier PVO deferred. [LAUNCH02](M05_LAUNCH02.md).
 
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
@@ -40,8 +42,8 @@ A peaceful public display for civilian morale, inland from a protected coast. Pr
 | MORAY05 + clock | User tested pursuit; speed alone insufficient. Clock retained. [Task](M05_MORAY05_TASK.md). |
 | MORAY06 | User confirms sustained pressure; provisionally retain. [MORAY06](M05_MORAY06.md). |
 | LAUNCH01 | Carrier turnaround and 4+2 timing sandbox accepted by user. [LAUNCH01](M05_LAUNCH01.md). |
-| HANGAR01 | Real A2 hangar, taxi entrance and six spawn sockets; local installation/review pending. [HANGAR01](M05_HANGAR01.md). |
-| Second wave | Integrate LAUNCH01 at 35.0s checkpoint age, then destruction/early-carrier edge cases. |
+| HANGAR01 | Real A2 hangar, taxi entrance and six spawn sockets installed. [HANGAR01](M05_HANGAR01.md). |
+| LAUNCH02 | Integrated 4+2 at 35.0s; compile and playtest pending. Then destruction/early-carrier edge cases. [LAUNCH02](M05_LAUNCH02.md). |
 | Expand slice | Candidate later waves, carrier pressure, friendly final event. Playtest pacing before locking counts. |
 | Finish lifecycle | Staged map reveal, real checkpoint persistence, finale, regression and final polish. |
 

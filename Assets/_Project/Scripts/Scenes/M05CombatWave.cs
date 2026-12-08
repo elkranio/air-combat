@@ -5,11 +5,13 @@ using Object = UnityEngine.Object;
 
 namespace AirCombat
 {
-    // One mission-owned fictional arcade wave. No scene actors or input while
+    // Mission-owned fictional arcade waves. No scene actors or input while
     // the show/story is active. The sandbox flight/shot logic is reused as-is.
     internal sealed class M05CombatWave : IDisposable
     {
         private const int GroupSize = 3, AircraftHp = 20;
+        private const int FighterTotal = GroupSize + M05CarrierLaunch.FighterCount;
+        private const int BomberTotal = GroupSize + M05CarrierLaunch.BomberCount;
         private sealed class Unit
         {
             internal GameObject Root;
@@ -17,7 +19,7 @@ namespace AirCombat
             internal RadarAirContact Contact;
             internal HarrierFlight Flight;
             internal DominionGaussTrial Gun;
-            internal bool Bomber;
+            internal bool Bomber, SecondWave;
             internal Transform Visual;
             internal float EvasionPhase, EvasionWeight, Bank;
         }
@@ -44,7 +46,9 @@ namespace AirCombat
         private readonly GameObject fighterArt, bomberArt;
         private readonly GaussWeapon gauss;
         private readonly ArcadeBombLauncher bomb;
-        private readonly List<Unit> units = new List<Unit>(GroupSize * 2);
+        private readonly List<Unit> units = new List<Unit>(FighterTotal + BomberTotal);
+        private M05CarrierLaunch launch;
+        private float secondWaveDelay;
         private bool equipped, running;
         private int fighterDown, bomberDown;
         private float age, bomberSpeed, arrivalRadius;
@@ -65,10 +69,10 @@ namespace AirCombat
             bomber = unit.Bomber;
             return true;
         }
-        internal bool WaveCleared => Started && fighterDown == GroupSize && bomberDown == GroupSize && MorayDown == 4;
-        internal string Status => $"BOMBERS {bomberDown}/{GroupSize} | FIGHTERS {fighterDown}/{GroupSize}";
-        internal MissionObjectiveRow BomberObjective => MissionObjectiveRow.Counter("Intercept bombers", bomberDown, GroupSize, true);
-        internal MissionObjectiveRow FighterObjective => MissionObjectiveRow.Counter("Destroy fighters", fighterDown, GroupSize, true);
+        internal bool WaveCleared => Started && fighterDown == FighterTotal && bomberDown == BomberTotal && MorayDown == 4;
+        internal string Status => $"BOMBERS {bomberDown}/{BomberTotal} | FIGHTERS {fighterDown}/{FighterTotal}";
+        internal MissionObjectiveRow BomberObjective => MissionObjectiveRow.Counter("Intercept bombers", bomberDown, BomberTotal, true);
+        internal MissionObjectiveRow FighterObjective => MissionObjectiveRow.Counter("Destroy fighters", fighterDown, FighterTotal, true);
         internal MissionObjectiveRow MorayObjective => MissionObjectiveRow.Counter("Destroy Moray", MorayDown, 4, true);
         internal MissionObjectiveRow CheckpointClock
         {
@@ -119,7 +123,7 @@ namespace AirCombat
             float speedRatio, float radius, float maneuverRange, float maneuverAngle, float maneuverPeriod,
             MeshFilter water, float morayZoneRadius, bool morayForeAft, GameObject morayPrefab,
             MoraySandboxTuning morayTuning, MoraySandboxRoundTuning morayRoundTuning, float revealSeconds,
-            float morayHuntSpeedRatio, float morayHuntTurnRate, float morayAttackCommitRange)
+            float morayHuntSpeedRatio, float morayHuntTurnRate, float morayAttackCommitRange, float wave2Delay)
         {
             if (Started) return true;
             if (!carrier || !runway) return false;
@@ -158,6 +162,10 @@ namespace AirCombat
             Physics.SyncTransforms();
             var reserve = new M05MorayReserve(owner, ground, water, operation, morayZoneRadius, morayForeAft);
             if (!reserve.Prepare(origin, inbound)) return false;
+            bomberSpeed = Mathf.Max(1f, player.CruiseSpeed * speedRatio);
+            if (!M05CarrierLaunch.TryCreate(owner, carrier, fighterArt, bomberArt, altitude,
+                player.CruiseSpeed, bomberSpeed, operation, out launch)) return false;
+            secondWaveDelay = Mathf.Max(0f, wave2Delay);
             MorayReserve = reserve;
             // MORAY06: per-attempt M05 override; preserve serialized SUB10 tuning.
             var huntTuning = morayTuning.WithHuntTuning(player.CruiseSpeed * Mathf.Max(.01f, morayHuntSpeedRatio),
@@ -171,7 +179,6 @@ namespace AirCombat
                 Spawn(false, Position(offset + separation, lateral), destination);
                 Spawn(true, Position(offset, lateral), destination);
             }
-            bomberSpeed = Mathf.Max(1f, player.CruiseSpeed * speedRatio);
             arrivalRadius = Mathf.Max(1f, radius);
             evasionRange = Mathf.Max(1f, maneuverRange);
             evasionAngle = Mathf.Clamp(maneuverAngle, 0f, 25f);
@@ -183,6 +190,7 @@ namespace AirCombat
             float arrivalSeconds = (toRunway.magnitude - offset - arrivalRadius) / bomberSpeed;
             Debug.Log($"M05 SEA01: 3+3 from carrier {origin} | straight-line bomber ETA {arrivalSeconds:F1}s | LMB {trigger.PrimaryHudStatus?.HudName} | RMB {trigger.SecondaryHudStatus?.HudName}", owner);
             Debug.Log($"M05 MORAY06: hunt {huntTuning.submergedSpeed:F1}u/s | cruise {player.CruiseSpeed:F1}u/s | yaw {huntTuning.turnRate:F1}deg/s | commit {huntTuning.attackCommitRange:F1}u | outer {huntTuning.engagementRange:F1}u", owner);
+            Debug.Log($"M05 LAUNCH02: prepare at {secondWaveDelay:F2}s | fighter departure {secondWaveDelay + launch.FighterDeparture:F2}s | last bomber airborne {secondWaveDelay + launch.LastBomberAirborne:F2}s", owner);
             return true;
         }
 
@@ -194,6 +202,18 @@ namespace AirCombat
             root.transform.SetPositionAndRotation(position, Quaternion.LookRotation(target - position, Vector3.up));
             var visual = Object.Instantiate(prefab, root.transform, false);
             visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            Activate(root, visual.transform, isBomber, false, (units.Count / 2) * (2f * Mathf.PI / GroupSize));
+        }
+
+        private void ActivateSecondWave(GameObject root, Transform visual, bool isBomber, int slot)
+        {
+            Activate(root, visual, isBomber, true, slot * (Mathf.PI * .5f));
+            Debug.Log($"M05 LAUNCH02: combat handoff at checkpoint {age:F2}s: {root.name}", owner);
+        }
+
+        private void Activate(GameObject root, Transform visual, bool isBomber, bool secondWave, float evasionPhase)
+        {
+            var prefab = isBomber ? bomberArt : fighterArt;
             root.AddComponent<AircraftTeam>().SetSide(AircraftSide.Hostile);
             var hp = root.AddComponent<PlayerHitPoints>();
             hp.InstallHitbox(); hp.ConfigureAircraftHealth(AircraftHp);
@@ -201,14 +221,13 @@ namespace AirCombat
             var box = root.GetComponent<BoxCollider>(); box.center = bounds.center; box.size = bounds.size;
             var unit = new Unit
             {
-                Root = root, Health = hp, Bomber = isBomber, Visual = visual.transform,
+                Root = root, Health = hp, Bomber = isBomber, SecondWave = secondWave, Visual = visual,
                 Contact = root.AddComponent<RadarAirContact>(),
-                // Spawn order is fighter/bomber pairs. Stable phase per wing, reset on R.
-                EvasionPhase = (units.Count / 2) * (2f * Mathf.PI / GroupSize)
+                EvasionPhase = evasionPhase
             };
             if (!isBomber)
             {
-                unit.Flight = new HarrierFlight(root.transform, visual.transform, player.transform, player.CruiseSpeed);
+                unit.Flight = new HarrierFlight(root.transform, visual, player.transform, player.CruiseSpeed);
                 unit.Gun = new DominionGaussTrial(hp, gauss);
             }
             units.Add(unit); radar.Register(unit.Contact); hp.Damaged += OnDamaged;
@@ -232,6 +251,9 @@ namespace AirCombat
             }
             Physics.SyncTransforms();
             if (reached) { running = false; return true; }
+            // Transfer after iterating existing aircraft, so a newly handed-off
+            // actor cannot be advanced by a full extra combat frame.
+            launch.Tick(age - secondWaveDelay, ActivateSecondWave);
             MorayReserve.Tick(player.transform, view,
                 GroupCenter(false), GroupCenter(true));
             liveMoray.TickUnits(dt, player.transform.forward * player.CurrentSpeed);
@@ -280,14 +302,14 @@ namespace AirCombat
             return (toTarget - step * fraction).sqrMagnitude <= arrivalRadius * arrivalRadius;
         }
 
-        // A zone follows only surviving members of its own group.
+        // MORAY01 zones remain bound to the first wave, not reinforcements.
         internal Vector3? GroupCenter(bool bomber)
         {
             Vector3 sum = Vector3.zero;
             int count = 0;
             foreach (var u in units)
             {
-                if (u.Bomber != bomber || !u.Health || !u.Health.IsAlive || !u.Root.activeInHierarchy) continue;
+                if (u.SecondWave || u.Bomber != bomber || !u.Health || !u.Health.IsAlive || !u.Root.activeInHierarchy) continue;
                 sum += u.Root.transform.position;
                 count++;
             }
@@ -321,6 +343,7 @@ namespace AirCombat
         internal void Stop()
         {
             running = equipped = false;
+            launch?.Dispose(); launch = null;
             liveMoray?.Dispose(); liveMoray = null;
             MorayReserve = null;
             if (trigger) trigger.enabled = false;
