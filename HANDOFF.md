@@ -2,9 +2,9 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — VISUAL06
+## RESUME HERE — VISUAL07
 
-VISUAL05/3 Lush Contrast L accepted as the working ground reference by user and assistant; keep Golden Daylight and Arcade Contrast objects. VISUAL06 starts from this locked combination with original vegetation on 0, clustered Woodland on 1, Mixed Forest on 2 and Natural Richness on 3. No source mesh or material edits. Review screenshots before choosing vegetation. [VISUAL06](Docs/VISUAL06.md).
+VISUAL05/3 Lush Contrast L accepted as the working ground reference by user and assistant; keep Golden Daylight and Arcade Contrast objects. VISUAL06/0 won decisively: procedural trees were too small, and understory read as visual noise. Retain the original tree models and scale. VISUAL07 compares only placement/density: 0 original, 1 Groves (same target count), 2 Woodland (+50%), 3 Dense Forest (+100%). Reuses original tree vertices, normals, UVs and submesh assignments; no source mesh or material edits. Review screenshots and actual counts/clearances before choosing. [VISUAL07](Docs/VISUAL07.md) / [VISUAL06](Docs/VISUAL06.md).
 
 RENDER01: project-wide `ArcadeCombat_URP` (MSAA 4x, render scale 1), no scene-owned URP overrides. The working airfield, missions, sandboxes and ArtLab inherit the same asset. User confirmed the working airfield opens and looks clean under the production renderer; full mission/build regression is still pending. [RENDER01](Docs/RENDER01.md).
 

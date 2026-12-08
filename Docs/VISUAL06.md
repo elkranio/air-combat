@@ -1,5 +1,7 @@
 # VISUAL06 — woodland and understory comparison
 
+Review outcome: original 0 won decisively. New trees are too small at game distance and the extra shrubs create noise. Keep original authored silhouettes and dimensions; the grouping idea is worth testing independently. Superseded by [VISUAL07](VISUAL07.md); historical variants now use Ctrl+Alt+Shift+0–3.
+
 2026-12-09 | Base master `076749c3dcbf3dbe5281867c71b55c59b49da240`. User and assistant chose VISUAL05/3 Lush Contrast L: a compromise on polygon contrast and minimal perceived green tint. Keep Golden Daylight, Arcade Contrast objects, and the original terrain face assignments. This is a working visual reference, not a final mission rollout.
 
 Open the existing Phase01_Airfield_Working scene, enter Play Mode and focus Game View. Use number row or numpad, with identical camera and resolution for screenshots.

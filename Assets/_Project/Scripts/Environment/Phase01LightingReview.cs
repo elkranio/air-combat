@@ -97,7 +97,8 @@ namespace AirCombat
                 bool shift = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
                 bool ctrl = keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed;
                 bool alt = keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed;
-                if (ctrl && alt) SelectContrast(index);
+                if (ctrl && alt && shift) SelectWoodland(index);
+                else if (ctrl && alt) SelectContrast(index);
                 else if (ctrl && shift) SelectGreen(index);
                 else if (shift)
                 {
@@ -105,17 +106,24 @@ namespace AirCombat
                     SelectPalette(0);
                     SelectPreset(index);
                 }
-                else if (keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed) SelectPalette(index);
+                else if (alt) SelectPalette(index);
                 else if (ctrl) SelectTerrain(index);
-                else SelectWoodland(index);
+                else SelectDensity(index);
             }
             if (keyboard.hKey.wasPressedThisFrame) showLegend = !showLegend;
         }
 
-        // VISUAL06: keep the accepted light, objects and ground; vary only woodland.
+        // VISUAL07: same original trees, new placement/density only.
+        public void SelectDensity(int index)
+        {
+            if (index < 0 || index > 3) return;
+            SelectWoodland(index == 0 ? 0 : index + 3);
+        }
+
+        // VISUAL06 indices 1-3 are retained; VISUAL07 uses 4-6 and the shared control 0.
         public void SelectWoodland(int index)
         {
-            if (!Application.isPlaying || !IsActiveScene || index < 0 || index > 3) return;
+            if (!Application.isPlaying || !IsActiveScene || index < 0 || index >= Phase01WoodlandPreview.Names.Length) return;
             SelectContrast(3);
             if (terrainIndex != 10) return;
             try
@@ -123,16 +131,19 @@ namespace AirCombat
                 if (index > 0) woodland ??= new Phase01WoodlandPreview(gameObject.scene);
                 woodland?.Apply(index);
                 woodlandIndex = index;
-                Debug.Log("VISUAL06: " + Phase01WoodlandPreview.Names[index], this);
+                Debug.Log(WoodlandReviewName, this);
             }
             catch (System.Exception ex)
             {
                 woodland?.Dispose();
                 woodland = null;
                 woodlandIndex = 0;
-                Debug.LogError("VISUAL06: restored original woodland: " + ex, this);
+                Debug.LogError("Woodland review: restored original woodland: " + ex, this);
             }
         }
+
+        private string WoodlandReviewName => (woodlandIndex > 0 && woodlandIndex < 4 ? "VISUAL06 | " : "VISUAL07 | ")
+            + Phase01WoodlandPreview.Names[woodlandIndex];
 
         // VISUAL05: exact Lush control and three small local contrast steps.
         public void SelectContrast(int index)
@@ -265,16 +276,17 @@ namespace AirCombat
             if (!captured || !showLegend || !IsActiveScene) return;
             float width = Mathf.Min(690f, Screen.width - 16f);
             if (width <= 0f) return;
-            GUI.Box(new Rect(8f, 8f, width, 133f), GUIContent.none);
+            GUI.Box(new Rect(8f, 8f, width, 153f), GUIContent.none);
             GUI.Label(new Rect(18f, 13f, width - 20f, 20f), woodlandIndex >= 0
-                ? "VISUAL06 | " + Phase01WoodlandPreview.Names[woodlandIndex]
+                ? WoodlandReviewName
                 : terrainIndex >= 0 ? TerrainReviewName
                 : "VISUAL02 | " + Phase01PalettePreview.Names[paletteIndex]);
             GUI.Label(new Rect(18f, 33f, width - 20f, 20f), "Light: " + CurrentName + " | Palette: " + Phase01PalettePreview.Names[paletteIndex]);
-            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Original | 1 Woodland | 2 Mixed | 3 Richness | H Hide");
+            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Original | 1 Groves | 2 Woodland | 3 Dense Forest | H Hide");
             GUI.Label(new Rect(18f, 73f, width - 20f, 20f), "Ctrl+Shift+0-3: VISUAL04 | Ctrl+0-3: VISUAL03");
             GUI.Label(new Rect(18f, 93f, width - 20f, 20f), "Alt+0-3: palettes | Shift+0-3: lighting");
             GUI.Label(new Rect(18f, 113f, width - 20f, 20f), "Ctrl+Alt+0-3: VISUAL05 contrast");
+            GUI.Label(new Rect(18f, 133f, width - 20f, 20f), "Ctrl+Alt+Shift+0-3: VISUAL06 (rejected small trees)");
         }
     }
 

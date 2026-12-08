@@ -8,9 +8,9 @@
 - Phase 02 = M06–M10, a different biome. Follow the same five-mission / new-biome structure for subsequent phases. Later biome order, total phase count and exact missions remain undecided.
 - Gameplay of M01–M05 is the prototype reference, not a final balance lock. Fix genuine player-facing blockers and clarity/balance issues discovered in playtests; do not invent new systems just to extend the slice.
 
-## Start here: VISUAL06
+## Start here: VISUAL07
 
-Working visual reference accepted: Golden Daylight (VISUAL01/A), Arcade Contrast objects (VISUAL02/3), Lush Contrast L ground (VISUAL05/3) with original polygon spots. Preserve this combination during [VISUAL06 woodland comparison](VISUAL06.md). No production rollout or final in-flight acceptance yet.
+Working visual reference accepted: Golden Daylight (VISUAL01/A), Arcade Contrast objects (VISUAL02/3), Lush Contrast L ground (VISUAL05/3) with original polygon spots. VISUAL06/0 won: keep original tree silhouettes and scale. Reject miniature procedural trees and excess understory. [VISUAL07](VISUAL07.md) tests placement and density only by reusing the authored geometry. No production rollout or final in-flight acceptance yet.
 
 RENDER01 makes `ArcadeCombat_URP` the shared production profile for the workbench and missions (4x MSAA, scale 1). The old standalone airfield override is retired. Reassess the actual image before accepting the palette or light. [Rendering policy and validation](RENDER01.md).
 

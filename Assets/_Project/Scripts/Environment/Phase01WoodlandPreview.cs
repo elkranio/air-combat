@@ -11,7 +11,8 @@ namespace AirCombat
     internal sealed class Phase01WoodlandPreview
     {
         internal static readonly string[] Names =
-            { "0 - Original woodland", "1 - Woodland", "2 - Mixed Forest", "3 - Natural Richness" };
+            { "0 - Original woodland", "1 - Woodland", "2 - Mixed Forest", "3 - Natural Richness",
+              "1 - Groves", "2 - Woodland density", "3 - Dense Forest" };
         private static readonly string[] RegionNames =
             { "North ridge woodland", "South meadow woodland", "West windbreak", "East windbreak" };
         private static readonly string[] MaterialNames =
@@ -21,7 +22,9 @@ namespace AirCombat
             internal MeshFilter Filter;
             internal Mesh Original;
             internal Bounds Bounds;
-            internal readonly Mesh[] Variants = new Mesh[4];
+            internal readonly Mesh[] Variants = new Mesh[7];
+            internal List<AuthoredTree> Trees;
+            internal List<Site> Sites;
         }
         private readonly Region[] regions = new Region[4];
         private readonly List<Bounds> exclusion = new List<Bounds>();
@@ -83,11 +86,12 @@ namespace AirCombat
 
         internal void Apply(int index)
         {
-            if (index < 0 || index > 3) throw new ArgumentOutOfRangeException(nameof(index));
+            if (index < 0 || index >= Names.Length) throw new ArgumentOutOfRangeException(nameof(index));
             if (index == 0) { Restore(); return; }
             // Complete all generation before swapping any live mesh.
             for (int i = 0; i < regions.Length; i++)
-                if (!regions[i].Variants[index]) regions[i].Variants[index] = Build(i, index);
+                if (!regions[i].Variants[index]) regions[i].Variants[index] = index <= 3
+                    ? Build(i, index) : BuildDensity(i, index - 3);
             foreach (var r in regions) r.Filter.sharedMesh = r.Variants[index];
         }
 
@@ -101,6 +105,171 @@ namespace AirCombat
             Restore();
             foreach (var r in regions)
                 if (r != null) foreach (var mesh in r.Variants) if (mesh) Object.Destroy(mesh);
+        }
+
+        // The saved meshes contain contiguous authored trees. Each begins with 30
+        // bark vertices, followed by its crown. Validate that assumption before reuse.
+        private sealed class AuthoredTree
+        {
+            internal int Start, End;
+            internal Vector3 Anchor;
+            internal readonly List<int>[] Faces = { new List<int>(), new List<int>(), new List<int>(),
+                new List<int>(), new List<int>(), new List<int>() };
+        }
+
+        private struct Site
+        {
+            internal Vector3 Position;
+            internal float Score;
+            internal int Order;
+        }
+
+        private static List<AuthoredTree> ExtractTrees(Mesh source)
+        {
+            if (!source.isReadable || source.subMeshCount != 6)
+                throw new InvalidOperationException("Expected readable authored six-slot woodland.");
+            var vertices = source.vertices;
+            var bark = new SortedSet<int>(source.GetTriangles(5));
+            var starts = new List<int>();
+            int previous = -2, run = 0;
+            foreach (int i in bark)
+            {
+                if (i != previous + 1)
+                {
+                    if (run != 0 && run != 30) throw new InvalidOperationException("Unexpected bark run.");
+                    starts.Add(i);
+                    run = 0;
+                }
+                run++;
+                previous = i;
+            }
+            if (run != 30 || starts.Count == 0 || starts[0] != 0)
+                throw new InvalidOperationException("Unexpected authored tree layout.");
+            var trees = new List<AuthoredTree>(starts.Count);
+            var owner = new int[vertices.Length];
+            for (int i = 0; i < starts.Count; i++)
+            {
+                int start = starts[i], end = i + 1 < starts.Count ? starts[i + 1] : vertices.Length;
+                if (end - start != 90 && end - start != 138)
+                    throw new InvalidOperationException("Unexpected authored tree vertex count.");
+                var trunk = new Bounds(vertices[start], Vector3.zero);
+                for (int v = start; v < start + 30; v++) trunk.Encapsulate(vertices[v]);
+                trees.Add(new AuthoredTree { Start = start, End = end,
+                    Anchor = new Vector3(trunk.center.x, trunk.min.y, trunk.center.z) });
+                for (int v = start; v < end; v++) owner[v] = i;
+            }
+            for (int slot = 0; slot < 6; slot++)
+            {
+                var indices = source.GetTriangles(slot);
+                for (int i = 0; i < indices.Length; i += 3)
+                {
+                    int a = indices[i], b = indices[i+1], c = indices[i+2];
+                    int tree = owner[a];
+                    if (owner[b] != tree || owner[c] != tree)
+                        throw new InvalidOperationException("Triangle crosses authored tree boundary.");
+                    var faces = trees[tree].Faces[slot];
+                    faces.Add(a); faces.Add(b); faces.Add(c);
+                }
+            }
+            return trees;
+        }
+
+        private List<Site> BuildSites(int region)
+        {
+            var b = regions[region].Bounds;
+            var random = new System.Random(17007 + region * 137);
+            var sites = new List<Site>();
+            const float step = 2.15f;
+            for (float x = b.min.x + step * .5f; x < b.max.x; x += step)
+            for (float z = b.min.z + step * .5f; z < b.max.z; z += step)
+            {
+                float px = x + Range(random, -.92f, .92f), pz = z + Range(random, -.92f, .92f);
+                float jitter = Range(random, 0f, .23f);
+                if (!TrySite(region, px, pz, out var p)) continue;
+                float cluster = Mathf.PerlinNoise(px * .035f + 32.8f, pz * .035f + 63.1f);
+                float broad = Mathf.PerlinNoise(px * .012f + 17.4f, pz * .012f + 81.7f);
+                sites.Add(new Site { Position = p, Score = .72f * cluster + .28f * broad + jitter,
+                    Order = sites.Count });
+            }
+            sites.Sort((a, bSite) => { int c = bSite.Score.CompareTo(a.Score);
+                return c != 0 ? c : a.Order.CompareTo(bSite.Order); });
+            return sites;
+        }
+
+        private Mesh BuildDensity(int region, int variant)
+        {
+            var r = regions[region];
+            r.Trees ??= ExtractTrees(r.Original);
+            r.Sites ??= BuildSites(region);
+            int target = variant == 1 ? r.Trees.Count : variant == 2
+                ? Mathf.RoundToInt(r.Trees.Count * 1.5f) : r.Trees.Count * 2;
+            float spacing = variant == 1 ? 3.5f : variant == 2 ? 2.85f : 2.3f;
+            var positions = new List<Vector3>(target);
+            foreach (var site in r.Sites)
+            {
+                bool separated = true;
+                foreach (var p in positions)
+                {
+                    float dx = p.x - site.Position.x, dz = p.z - site.Position.z;
+                    if (dx * dx + dz * dz < spacing * spacing) { separated = false; break; }
+                }
+                if (!separated) continue;
+                positions.Add(site.Position);
+                if (positions.Count >= target) break;
+            }
+            if (positions.Count == 0) throw new InvalidOperationException("No valid density sites: " + RegionNames[region]);
+            if (positions.Count < target)
+                Debug.LogWarning($"VISUAL07 {RegionNames[region]}: clearance/spacing limited count to {positions.Count}/{target}.");
+
+            // Shuffle authored templates deterministically. Groves uses each exactly once
+            // when enough sites exist; denser versions cycle the same full-size library.
+            var order = new List<AuthoredTree>(r.Trees);
+            var random = new System.Random(17071 + region * 31);
+            for (int i = order.Count - 1; i > 0; i--)
+            {
+                int j = random.Next(i + 1);
+                var t = order[i]; order[i] = order[j]; order[j] = t;
+            }
+            var sourceVertices = r.Original.vertices;
+            var sourceNormals = r.Original.normals;
+            var sourceUV = r.Original.uv;
+            if (sourceNormals.Length != sourceVertices.Length || sourceUV.Length != sourceVertices.Length)
+                throw new InvalidOperationException("Authored woodland vertex channels changed.");
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var uv = new List<Vector2>();
+            var faces = new List<int>[6];
+            for (int i = 0; i < faces.Length; i++) faces[i] = new List<int>();
+            for (int i = 0; i < positions.Count; i++)
+            {
+                var tree = order[i % order.Count];
+                // Translation only: preserve the entire authored silhouette, dimensions,
+                // face normals, UVs and material assignments, including trunk geometry.
+                Vector3 delta = positions[i] - Vector3.up * .10f - tree.Anchor;
+                int first = vertices.Count;
+                for (int v = tree.Start; v < tree.End; v++)
+                {
+                    vertices.Add(sourceVertices[v] + delta);
+                    normals.Add(sourceNormals[v]);
+                    uv.Add(sourceUV[v]);
+                }
+                for (int slot = 0; slot < faces.Length; slot++)
+                    foreach (int v in tree.Faces[slot]) faces[slot].Add(first + v - tree.Start);
+            }
+            var mesh = new Mesh { name = RegionNames[region] + " (VISUAL07 " + variant + ")",
+                hideFlags = HideFlags.HideAndDontSave, indexFormat = IndexFormat.UInt32 };
+            try
+            {
+                mesh.SetVertices(vertices);
+                mesh.SetNormals(normals);
+                mesh.SetUVs(0, uv);
+                mesh.subMeshCount = faces.Length;
+                for (int slot = 0; slot < faces.Length; slot++) mesh.SetTriangles(faces[slot], slot, false);
+                mesh.RecalculateBounds();
+                Debug.Log($"VISUAL07 {RegionNames[region]}: {positions.Count}/{target} trees, {r.Trees.Count} authored templates, {mesh.vertexCount} vertices.");
+                return mesh;
+            }
+            catch { Object.Destroy(mesh); throw; }
         }
 
         private Mesh Build(int region, int variant)
