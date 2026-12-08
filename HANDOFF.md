@@ -2,7 +2,7 @@
 
 2026-12-08 | Master; Unity 6000.6.10f1 / URP. Small verifiable atoms; patch + docs, local compile/Play Mode, commit green. Preserve saved scenes; no regeneration. M01–M04 gameplay frozen. M05 is the first-act climax, not a template for the size of every later mission.
 
-**Current priority — PLAYTEST BOMB04, then CARRIERAA01.** User reports the bomb cross disappears over the carrier. BOMB04 gives M05 a query-only real A2 surface shared by bomb prediction and impact; no new physics colliders, damage receivers or scene changes. Test deck/lift/bridge/sea, then build isolated 4-slot cyclic carrier AA with 3s between shots, Picket range 430u and one-bomb modules. Two friendly strike aircraft, target priority for existing Moray over sea and final bridge strike follow; no additional Moray. This queue supersedes the earlier carrier-PVO deferral. [BOMB04 / finale queue](Docs/M05_BOMB04.md).
+**Current priority — PLAYTEST CARRIERAA01 / BOMB04.** CARRIERAA01 code and generated sandbox are on master and compiled green per user; Play Mode not yet tested. West approach update matches saved M05 carrier yaw 74 deg and Lynx starts (-710,78,0) heading +X, about 2.8s to coverage. Apply, compile and call `AirCombat.M05CarrierAaSandboxAuthoring.UpdateApproach()` in clean Edit Mode; save/commit sandbox scene and map. Review BOMB04 cross/impact, four live 430u rings, shared 3s launch cadence and one-bomb modules. Then CARRIERAA02 tuning, two friendly strike aircraft, existing Moray priority over sea, finale integration and balance. No additional Moray. [CARRIERAA01](Docs/M05_CARRIERAA01.md) / [BOMB04](Docs/M05_BOMB04.md).
 
 ## Resume here — M05 assembly
 

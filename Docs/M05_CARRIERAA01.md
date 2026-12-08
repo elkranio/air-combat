@@ -4,7 +4,7 @@
 
 ## Install / review
 
-Apply/check patch, compile, save dirty scenes and exit Play Mode; call `AirCombat.M05CarrierAaSandboxAuthoring.OpenOrCreate()` in Edit Mode. It creates `Assets/_Project/Scenes/Sandboxes/M05CarrierAASandbox.unity` and its `M05CarrierAASandbox_Map.asset` once, or opens the existing saved scene on later calls. Commit both generated assets and metas after local review. Play: WASD, LMB Gauss, RMB BOMB04, Tab map, R retry. Normal damage, no invulnerability. The carrier is at the origin facing +Z; Lynx starts (0,78,-700), heading +Z, about 195.96u outside the nearest 430u circle (about 2.8s at 70u/s on the straight approach). The 2000u square map is a local review chart, not a flight boundary. No extra enemy aircraft or Moray.
+Apply/check patch, compile, save dirty scenes and exit Play Mode; call `AirCombat.M05CarrierAaSandboxAuthoring.OpenOrCreate()` in Edit Mode. It creates `Assets/_Project/Scenes/Sandboxes/M05CarrierAASandbox.unity` and its `M05CarrierAASandbox_Map.asset` once, or opens the existing saved scene on later calls. Commit both generated assets and metas after local review. Play: WASD, LMB Gauss, RMB BOMB04, Tab map, R retry. Normal damage, no invulnerability. The carrier is at the origin with yaw 74 deg (matching saved M05). Lynx starts (-710,78,0), heading +X from the west, about 196u of straight flight before the first 430u circle (about 2.8s at 70u/s). Existing scenes: after compilation call `AirCombat.M05CarrierAaSandboxAuthoring.UpdateApproach()` to update the saved poses and redraw the existing hull chart in place. Commit the scene and map asset changes. No combat tuning changes. The 2000u square map is a local review chart, not a flight boundary. No extra enemy aircraft or Moray.
 
 ## Game rules
 
