@@ -14,6 +14,7 @@ namespace AirCombat
         private EnemyMissileStressTest threats;
         private Transform samPlayer;
         private SurfaceToAirLauncher[] samSites;
+        private System.Func<EnemyMissileStressTest.WarningCue?> samCue;
         private Texture2D missileIcon;
         [Header("Short vector / reference pixels at 720p")]
         [SerializeField, Min(0f)] private float hullGap = 38f;
@@ -27,6 +28,7 @@ namespace AirCombat
             threats = source;
             samPlayer = null;
             samSites = null;
+            samCue = null;
         }
 
         public void BindSam(Camera camera, Transform player, SurfaceToAirLauncher[] sites)
@@ -35,6 +37,17 @@ namespace AirCombat
             threats = null;
             samPlayer = player;
             samSites = sites;
+            samCue = null;
+        }
+
+        // Single coordinated SAM group; legacy launchers retain their own binding.
+        internal void BindSamCue(Camera camera, Transform player, System.Func<EnemyMissileStressTest.WarningCue?> source)
+        {
+            view = camera;
+            threats = null;
+            samPlayer = player;
+            samSites = null;
+            samCue = source;
         }
 
         private bool CollectWarnings(out Vector3 playerPosition)
@@ -42,8 +55,15 @@ namespace AirCombat
             if (threats != null) return threats.CollectWarnings(warnings, out playerPosition);
             warnings.Clear();
             playerPosition = default;
-            if (samPlayer == null || samSites == null) return false;
+            if (samPlayer == null) return false;
             playerPosition = samPlayer.position;
+            if (samCue != null)
+            {
+                var cue = samCue();
+                if (cue.HasValue) warnings.Add(cue.Value);
+                return warnings.Count > 0;
+            }
+            if (samSites == null) return false;
             foreach (var site in samSites)
             {
                 if (site == null || !site.IsRadarVisible || site.PrelaunchWarningStarted < 0f) continue;

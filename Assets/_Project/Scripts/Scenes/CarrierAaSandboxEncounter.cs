@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace AirCombat
 {
@@ -11,9 +10,7 @@ namespace AirCombat
         [SerializeField] private Transform carrier;
         [SerializeField] private Collider sea;
         [SerializeField] private GaussWeapon gauss;
-        [SerializeField] private SurfaceToAirMissile picketRound;
-        [SerializeField, Min(.1f)] private float shotInterval = 3f;
-        [SerializeField, Min(.1f)] private float acquisitionSeconds = 2f;
+        [SerializeField] private CarrierAaLoadout loadout;
         private readonly CarrierAaSandboxSite[] sites = new CarrierAaSandboxSite[4];
         private readonly Transform[] sockets = new Transform[4];
         private readonly List<SurfaceToAirMissile> rounds = new List<SurfaceToAirMissile>();
@@ -24,11 +21,10 @@ namespace AirCombat
         private PlayerWeaponTrigger input;
         private CombatHitFeedback feedback;
         private ArcadeBombLauncher bomb;
-        private LineRenderer cue;
-        private Material cueMaterial;
         private SamWarningAudio warning;
-        private int cursor, selected = -1, shots;
+        private int cursor, selected = -1, shots, beepsRemaining;
         private float clock, earliestFire, acquiredAt, nextBeep;
+        private float warningStartedAt = -1f, warningStartedWorld = -1f;
         private string lastShot = "NONE";
         private bool bound, defeated;
 
@@ -39,16 +35,16 @@ namespace AirCombat
         public string DebugStatus => !bound ? "NOT BOUND" : defeated ? "LYNX DOWN / R RETRY" :
             $"AA {Remaining}/4 | SHOTS {shots} | {(selected >= 0 ? $"LOCK {selected+1:00}" : "WAIT")} | {bomb.Status}";
 #if UNITY_EDITOR
-        public void Configure(Transform ship, Collider surface, GaussWeapon primary, SurfaceToAirMissile projectile)
-        { carrier = ship; sea = surface; gauss = primary; picketRound = projectile; }
+        public void Configure(Transform ship, Collider surface, GaussWeapon primary, CarrierAaLoadout profile)
+        { carrier = ship; sea = surface; gauss = primary; loadout = profile; }
 #endif
         public void Bind(JetAssembly aircraft, Camera camera, AircraftRadar sensor, PlayerHitPoints hp, float halfExtent)
         {
             if (bound) return;
-            if (!carrier || !sea || !gauss || !picketRound || !aircraft || !camera || !sensor || !hp ||
+            if (!carrier || !sea || !gauss || !loadout || !loadout.IsConfigured || !aircraft || !camera || !sensor || !hp ||
                 !aircraft.TryGetComponent(out flight) || !aircraft.TryGetComponent(out input) ||
                 !aircraft.TryGetComponent<AircraftTeam>(out var team))
-            { Debug.LogError("CARRIERAA01: incomplete sandbox binding.", this); return; }
+            { Debug.LogError("CARRIERAA02: incomplete sandbox binding. Run M05CarrierAaSandboxAuthoring.InstallLoadout in Edit Mode.", this); return; }
             var modules = new MeshFilter[4];
             for (int i = 0; i < sites.Length; i++)
             {
@@ -69,20 +65,11 @@ namespace AirCombat
             for (int i = 0; i < sites.Length; i++)
             {
                 sites[i] = modules[i].gameObject.AddComponent<CarrierAaSandboxSite>();
-                sites[i].Initialize(modules[i].sharedMesh.bounds);
+                sites[i].Initialize(modules[i].sharedMesh.bounds, loadout);
                 radar.Register(sites[i]);
             }
-            var shader = Shader.Find("AirCombat/SandboxEffect");
-            if (shader)
-            {
-                cueMaterial = new Material(shader) { name = "CARRIERAA01 / acquisition" };
-                cue = new GameObject("CARRIERAA01 / selected slot cue").AddComponent<LineRenderer>();
-                cue.transform.SetParent(transform, false);
-                cue.sharedMaterial = cueMaterial;
-                cue.useWorldSpace = true; cue.loop = true; cue.positionCount = 32;
-                cue.startWidth = cue.endWidth = .9f;
-                cue.shadowCastingMode = ShadowCastingMode.Off; cue.receiveShadows = false;
-            }
+            // The same red, player-local bearing vector and three-pulse audio as Picket.
+            gameObject.AddComponent<EnemyMissileThreatHud>().BindSamCue(camera, aircraft.transform, CurrentWarning);
             warning = new SamWarningAudio(gameObject);
             bound = true;
             Restart();
@@ -92,7 +79,8 @@ namespace AirCombat
             if (!sites[slot] || !sites[slot].Alive) return false;
             Vector3 delta = player.transform.position - sites[slot].transform.position;
             delta.y = 0f;
-            return delta.sqrMagnitude <= CarrierAaSandboxSite.Coverage * CarrierAaSandboxSite.Coverage;
+            float range = sites[slot].RadarThreatRadius;
+            return delta.sqrMagnitude <= range * range;
         }
         private void Update()
         {
@@ -108,41 +96,48 @@ namespace AirCombat
             if (selected >= 0 && !Eligible(selected)) CancelAcquisition();
             // Single owner of cadence. Start the next lock during the global
             // interval; a lost lock cannot cause a burst of catch-up shots.
-            float acquire = Mathf.Max(.1f, acquisitionSeconds);
+            float lead = loadout.PrelaunchWarningSeconds;
+            float acquire = Mathf.Max(loadout.AcquisitionSeconds, lead);
             if (selected < 0 && clock >= earliestFire - acquire)
             {
                 for (int step = 0; step < sites.Length; step++)
                 {
                     int slot = (cursor + step) % sites.Length;
                     if (!Eligible(slot)) continue;
-                    selected = slot; acquiredAt = clock; nextBeep = clock;
+                    selected = slot; acquiredAt = clock;
                     break;
                 }
             }
             if (selected < 0) return;
-            ShowCue(selected);
-            if (clock >= nextBeep && warning != null && warning.CanPlay)
-            { warning.Play(); nextBeep = clock + .4f; }
-            if (clock >= earliestFire && clock - acquiredAt >= acquire)
+            // Picket-style silent lock, followed by three short pulses. A lost
+            // target cancels both the audio and bearing, never fires early.
+            if (warningStartedAt < 0f && clock >= earliestFire - lead && clock - acquiredAt >= acquire - lead)
+            {
+                warningStartedAt = clock; warningStartedWorld = Time.time;
+                beepsRemaining = 3; nextBeep = clock;
+            }
+            if (warningStartedAt >= 0f && beepsRemaining > 0 && clock >= nextBeep)
+            {
+                warning?.Play(); beepsRemaining--;
+                nextBeep = clock + MissileWarningTiming.PulsePeriod;
+            }
+            if (clock >= earliestFire && clock - acquiredAt >= acquire && warningStartedAt >= 0f &&
+                clock - warningStartedAt >= lead && beepsRemaining == 0)
             {
                 int slot = selected;
                 Fire(slot);
                 cursor = (slot + 1) % sites.Length;
-                earliestFire = clock + Mathf.Max(.1f, shotInterval);
+                earliestFire = clock + loadout.ShotInterval;
                 CancelAcquisition();
             }
         }
-        private void ShowCue(int slot)
+        private EnemyMissileStressTest.WarningCue? CurrentWarning()
         {
-            if (!cue) return;
-            var center = sockets[slot].position + Vector3.up * .5f;
-            for (int i = 0; i < cue.positionCount; i++)
-            {
-                float angle = i * (2f * Mathf.PI / cue.positionCount);
-                cue.SetPosition(i, center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 8f);
-            }
-            cue.startColor = cue.endColor = new Color(1f, .52f, .14f, .6f + .4f * Mathf.Abs(Mathf.Sin(clock*12f)));
-            cue.enabled = true;
+            if (!bound || defeated || !health || !health.IsAlive || selected < 0 || warningStartedAt < 0f || !Eligible(selected))
+                return null;
+            Vector3 bearing = sites[selected].transform.position;
+            bearing.y = player.transform.position.y;
+            return new EnemyMissileStressTest.WarningCue(bearing, warningStartedWorld);
         }
         private void Fire(int slot)
         {
@@ -151,7 +146,7 @@ namespace AirCombat
             if (direction.sqrMagnitude < .01f) direction = Vector3.up;
             Quaternion rotation = Quaternion.LookRotation(direction.normalized,
                 Mathf.Abs(Vector3.Dot(direction.normalized, Vector3.up)) > .98f ? Vector3.forward : Vector3.up);
-            var shot = Instantiate(picketRound, muzzle.position, rotation);
+            var shot = Instantiate(loadout.MissilePrefab, muzzle.position, rotation);
             shot.Launch(player.transform, health, radar, sites[slot].transform, report => lastShot = report);
             shot.BeginAngledLaunch(rotation);
             rounds.Add(shot); shots++;
@@ -161,7 +156,8 @@ namespace AirCombat
         private void CancelAcquisition()
         {
             selected = -1;
-            if (cue) cue.enabled = false;
+            warningStartedAt = warningStartedWorld = -1f;
+            beepsRemaining = 0;
             warning?.Stop();
         }
         private void ClearRounds()
@@ -209,7 +205,6 @@ namespace AirCombat
         {
             if (radar) foreach (var site in sites) if (site) radar.Unregister(site);
             warning?.Dispose();
-            if (cueMaterial) Destroy(cueMaterial);
         }
     }
 }

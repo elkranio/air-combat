@@ -6,12 +6,13 @@ namespace AirCombat
     [DisallowMultipleComponent]
     public sealed class CarrierAaSandboxSite : DamageableTarget, IRadarContact
     {
-        public const float Coverage = 430f;
         private BoxCollider hitbox;
         private int hp;
+        private CarrierAaLoadout loadout;
         internal bool Alive => hp > 0;
-        internal void Initialize(Bounds bounds)
+        internal void Initialize(Bounds bounds, CarrierAaLoadout profile)
         {
+            loadout = profile;
             hitbox = gameObject.AddComponent<BoxCollider>();
             hitbox.center = bounds.center;
             hitbox.size = bounds.size;
@@ -19,13 +20,13 @@ namespace AirCombat
         }
         internal void ResetSite()
         {
-            hp = 3;
+            hp = loadout.ModuleHp;
             gameObject.SetActive(true);
             hitbox.enabled = true;
         }
         public override CombatTargetDomain Domain => CombatTargetDomain.Ground;
         public Vector3 RadarPosition => transform.position;
-        public float RadarThreatRadius => Coverage;
+        public float RadarThreatRadius => loadout ? loadout.EngagementRange : 0f;
         public bool IsRadarVisible => Alive && isActiveAndEnabled;
         public RadarContactType RadarKind => RadarContactType.GroundDefense;
         public override bool ApplyDamage(Vector3 point, int damage)

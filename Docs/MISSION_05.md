@@ -28,7 +28,7 @@ LAUNCH02: integrate 4 fighters + 2 bombers from actual A2 at checkpoint age 35s.
 
 BOMB04: fix cross and actual bomb surface contact on the saved A2 carrier using its visible native mesh triangles, including the moving lift. M05 only; no scene changes. Next CARRIERAA01 sandbox (4 cyclic slots, 3s interval, Picket range, one-bomb modules), then friendly strike sortie, Moray priority and finale integration. No additional Moray. [BOMB04 / current queue](M05_BOMB04.md).
 
-CARRIERAA01: isolated A2 AA sandbox reuses BOMB04, four 3-HP modules and one cyclic scheduler (430u per site, 3s minimum shot interval, Picket missile). Short approach, live Tab/radar contacts, R reset. Local compile and playtest pending; no M05 AA integration. [CARRIERAA01](M05_CARRIERAA01.md).
+CARRIERAA01/02: isolated A2 AA sandbox reuses BOMB04, four 3-HP modules and one cyclic scheduler (430u per site, 2.5s minimum shot interval). CARRIERAA02 uses a standalone DC11 missile and carrier loadout, Picket-style three-pulse audio and red player-local warning, no orange ring. West approach, live Tab/radar contacts, R reset. InstallLoadout migrates the saved lab; playtest pending. No M05 AA integration. [CARRIERAA01/02](M05_CARRIERAA01.md).
 
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 

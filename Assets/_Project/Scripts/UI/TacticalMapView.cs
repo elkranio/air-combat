@@ -19,7 +19,16 @@ namespace AirCombat
             [HideInInspector, Min(0f)] public float radius; // Legacy planning fallback only.
             public string label;
             public SurfaceToAirLauncher Launcher => site != null ? site.GetComponent<SurfaceToAirLauncher>() : null;
-            public float Radius => Launcher != null ? Launcher.RadarThreatRadius : radius;
+            public float Radius
+            {
+                get
+                {
+                    var launcher = Launcher;
+                    if (launcher != null) return launcher.RadarThreatRadius;
+                    var carrierSite = site != null ? site.GetComponent<CarrierAaSandboxSite>() : null;
+                    return carrierSite != null ? carrierSite.RadarThreatRadius : radius;
+                }
+            }
             public bool Visible => site != null && site.gameObject.activeInHierarchy &&
                 (Launcher == null || Launcher.IsRadarVisible);
         }

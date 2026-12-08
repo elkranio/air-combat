@@ -750,9 +750,7 @@ MonoBehaviour:
   carrier: {fileID: 912390679}
   sea: {fileID: 1030933624}
   gauss: {fileID: 690991233}
-  picketRound: {fileID: 1779592964779880733, guid: d10f88d96b7721c4aa0b97e99032c38d, type: 3}
-  shotInterval: 3
-  acquisitionSeconds: 2
+  loadout: {fileID: 11400000, guid: 440a5caec93dac143b91bd3a543bb02c, type: 2}
 --- !u!4 &1840917336
 Transform:
   m_ObjectHideFlags: 0

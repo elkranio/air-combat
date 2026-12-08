@@ -13,6 +13,9 @@ namespace AirCombat
         private const string Root = "Assets/_Project/";
         private const string ScenePath = Root + "Scenes/Sandboxes/M05CarrierAASandbox.unity";
         private const string MapPath = Root + "Scenes/Sandboxes/M05CarrierAASandbox_Map.asset";
+        private const string SourceMissilePath = Root + "Prefabs/Enemies/SAM01_PicketMissile.prefab";
+        private const string MissilePath = Root + "Prefabs/Enemies/DC11_CarrierAA_Missile.prefab";
+        private const string LoadoutPath = Root + "Settings/DC11_CarrierAA_Loadout.asset";
         private const float Extent = 1000f;
         private const float CarrierYaw = 74f; // Saved M05 A2 exterior orientation.
         private static readonly Vector3 LynxStart = new Vector3(-710f,78f,0f);
@@ -42,8 +45,8 @@ namespace AirCombat
             var water = Require<Material>(Root+"Art/Environment/Mission05_Airshow/Sea.mat");
             var core = Require<Material>(Root+"Art/Aircraft/Dominion/Jackal/Jackal_Steel.mat");
             var trail = Require<Material>(Root+"Art/Weapons/AC01_TracerCore.mat");
-            var missile = Require<GameObject>(Root+"Prefabs/Enemies/SAM01_PicketMissile.prefab").GetComponent<SurfaceToAirMissile>();
-            if (!missile || !shipPrefab.transform.Find("Hull") || !playerPrefab.GetComponent<JetAssembly>() ||
+            var loadout = EnsureLoadout();
+            if (!loadout.IsConfigured || !shipPrefab.transform.Find("Hull") || !playerPrefab.GetComponent<JetAssembly>() ||
                 !playerPrefab.GetComponent<FlightController>() || !playerPrefab.GetComponent<PlayerWeaponTrigger>() ||
                 !playerPrefab.GetComponent<AircraftRadar>() || !playerPrefab.GetComponent<PlayerHitPoints>() ||
                 !cameraPrefab.GetComponent<CombatCameraRig>() || !hudPrefab.GetComponent<CombatHud>())
@@ -83,7 +86,7 @@ namespace AirCombat
             PrefabUtility.InstantiatePrefab(lightPrefab, scene);
             var hud = (GameObject)PrefabUtility.InstantiatePrefab(hudPrefab, scene);
             var root = new GameObject("CARRIERAA01 / flight session");
-            root.AddComponent<CarrierAaSandboxEncounter>().Configure(ship.transform, plane.GetComponent<Collider>(), gauss, missile);
+            root.AddComponent<CarrierAaSandboxEncounter>().Configure(ship.transform, plane.GetComponent<Collider>(), gauss, loadout);
             var session = root.AddComponent<FlightSession>();
             session.Configure(player.GetComponent<JetAssembly>(), camera.GetComponent<CombatCameraRig>(), Extent);
             session.ConfigureHud(hud.GetComponent<CombatHud>(), Array.Empty<RadarAirContact>());
@@ -93,7 +96,7 @@ namespace AirCombat
             mapSettings.ApplyModifiedPropertiesWithoutUndo();
             var sites = new TacticalMapView.PlannedSam[4];
             for (int i = 0; i < sites.Length; i++) sites[i] = new TacticalMapView.PlannedSam
-            { site = ship.transform.Find($"DefenseModule_{i+1:00}"), radius = CarrierAaSandboxSite.Coverage, label = $"{i+1:00}" };
+            { site = ship.transform.Find($"DefenseModule_{i+1:00}"), radius = loadout.EngagementRange, label = $"{i+1:00}" };
             // A static sandbox sea chart, not a terrain obstacle bake. Live AA
             // coverage and positions use the existing TacticalMapView overlays.
             var chart = MakeChart(ship.transform);
@@ -111,6 +114,63 @@ namespace AirCombat
             EditorUtility.SetDirty(map); AssetDatabase.SaveAssets();
             Selection.activeGameObject = root;
             Debug.Log("CARRIERAA01: saved M05CarrierAASandbox. Play / RMB BOMB / Tab map / R retry.", root);
+        }
+
+        // Create a standalone copy once, then never copy/reseed over a tuned asset.
+        private static CarrierAaLoadout EnsureLoadout()
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<CarrierAaLoadout>(LoadoutPath);
+            if (existing)
+            {
+                if (!existing.IsConfigured || AssetDatabase.GetAssetPath(existing.MissilePrefab.gameObject) != MissilePath)
+                    throw new InvalidOperationException("CARRIERAA02: loadout must reference the independent DC11 missile.");
+                return existing;
+            }
+            if (File.Exists(LoadoutPath) || File.Exists(LoadoutPath+".meta"))
+                throw new InvalidOperationException("CARRIERAA02: unimported loadout exists.");
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(MissilePath))
+            {
+                if (File.Exists(MissilePath) || File.Exists(MissilePath+".meta") || !AssetDatabase.CopyAsset(SourceMissilePath, MissilePath))
+                    throw new InvalidOperationException("CARRIERAA02: independent missile copy failed.");
+                AssetDatabase.ImportAsset(MissilePath, ImportAssetOptions.ForceSynchronousImport);
+            }
+            var missile = Require<GameObject>(MissilePath).GetComponent<SurfaceToAirMissile>();
+            if (!missile) throw new InvalidOperationException("CARRIERAA02: independent missile missing component.");
+            var profile = ScriptableObject.CreateInstance<CarrierAaLoadout>();
+            profile.SetMissileForAuthoring(missile);
+            AssetDatabase.CreateAsset(profile, LoadoutPath);
+            AssetDatabase.SaveAssets();
+            return profile;
+        }
+
+        // Migrate only the loadout binding of the existing saved lab. No map
+        // rebake, pose reset, or modification of the Picket or carrier art assets.
+        public static void InstallLoadout()
+        {
+            OpenOrCreate();
+            var scene = SceneManager.GetActiveScene();
+            if (scene.path != ScenePath) throw new InvalidOperationException("CARRIERAA02: wrong active scene.");
+            CarrierAaSandboxEncounter encounter = null;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                var candidate = root.GetComponent<CarrierAaSandboxEncounter>();
+                if (!candidate) continue;
+                if (encounter) throw new InvalidOperationException("CARRIERAA02: duplicate encounter.");
+                encounter = candidate;
+            }
+            if (!encounter) throw new InvalidOperationException("CARRIERAA02: missing encounter.");
+            var profile = EnsureLoadout();
+            var settings = new SerializedObject(encounter);
+            var property = settings.FindProperty("loadout");
+            if (property.objectReferenceValue != profile)
+            {
+                property.objectReferenceValue = profile;
+                settings.ApplyModifiedPropertiesWithoutUndo();
+                EditorSceneManager.MarkSceneDirty(scene);
+                if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new InvalidOperationException("CARRIERAA02: scene save failed.");
+            }
+            Selection.activeObject = profile;
+            Debug.Log("CARRIERAA02: independent carrier loadout installed. Play / R retry.", encounter);
         }
 
         // Update the existing saved lab in place, keeping its tuning and asset identities.
