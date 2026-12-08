@@ -273,11 +273,16 @@ namespace AirCombat
             if (cannonLoadout == null || !cannonLoadout.isActiveAndEnabled ||
                 (cannonHealth != null && !cannonHealth.IsAlive) ||
                 MissionPause.IsTacticalMapPausedFor(cannonLoadout.gameObject.scene)) return;
-            var cannon = (cannonLoadout.UsesDualSlots
-                ? cannonLoadout.PrimaryHudStatus : cannonLoadout.SelectedHudStatus) as AutocannonWeapon;
-            if (cannonLoadout.UsesDualSlots && cannon == null)
-                cannon = cannonLoadout.SecondaryHudStatus as AutocannonWeapon;
-            if (cannon == null || !cannon.TryGetAimPoint(cannonSightDistance, out Vector3 point)) return;
+            var primary = cannonLoadout.UsesDualSlots ? cannonLoadout.PrimaryHudStatus : cannonLoadout.SelectedHudStatus;
+            var cannon = primary as AutocannonWeapon;
+            Vector3 point;
+            if (primary is GaussWeapon gauss) point = gauss.AimPoint(53f);
+            else
+            {
+                if (cannonLoadout.UsesDualSlots && cannon == null)
+                    cannon = cannonLoadout.SecondaryHudStatus as AutocannonWeapon;
+                if (cannon == null || !cannon.TryGetAimPoint(cannonSightDistance, out point)) return;
+            }
             Vector3 projected = viewCamera.WorldToScreenPoint(point);
             Vector2 screen = new Vector2(projected.x, projected.y);
             if (projected.z <= viewCamera.nearClipPlane || projected.z >= viewCamera.farClipPlane ||

@@ -25,6 +25,14 @@ namespace AirCombat
         private static ITriggeredWeapon ActiveWeapon(MonoBehaviour component) =>
             component != null && component.isActiveAndEnabled ? component as ITriggeredWeapon : null;
 
+        // Runtime rearm: cease the old slots before replacing the primary.
+        internal void EquipDualSlots(MonoBehaviour primary, MonoBehaviour secondary)
+        {
+            ConfigureDualSlots(secondary);
+            weaponComponent = primary;
+            RefreshWeapons();
+        }
+
         // Explicit loadout binding: never infer a second slot from child ordering.
         public void ConfigureDualSlots(MonoBehaviour secondary)
         {

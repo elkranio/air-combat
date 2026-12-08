@@ -4,7 +4,7 @@
 
 ## Resume here — M05 assembly
 
-**NEXT: validate LIFECYCLE01 in the saved M05 scene.** Editor Play now wires show FINISH → Atlas capture/hold → C05d combined cinematic → release and manual control. F9 skips only the automatic story; R resets the whole attempt. Test normal and skipped playback. Next atom: persistent Inspector-only post-release start, not a save/checkpoint system. Then prototype bomber role and first mixed 3+3 with Gauss + BOMB03. [Lifecycle](Docs/M05_LIFECYCLE01.md) / [Objectives](Docs/OBJECTIVES01.md) / [M05 plan](Docs/MISSION_05.md).
+**NEXT: local COMBAT01 playtest.** User confirmed both normal and skipped LIFECYCLE01. Install COMBAT01 via `M05CombatAuthoring.Install`, then Play/R with `Start After Atlas` enabled for the first 3+3 wave. LMB Gauss / RMB BOMB03; intercept all three bombers before any reaches the runway circle, fight three existing Gauss Harriers. Uncheck Start After Atlas to test real show/story/release/rearm. No checkpoint system, Moray or later wave yet. [Combat](Docs/M05_COMBAT01.md) / [Lifecycle](Docs/M05_LIFECYCLE01.md) / [M05 plan](Docs/MISSION_05.md).
 
 Water research is parked: WATERLAB11 mode 7 and Dual Strong mode 3 remain comparison candidates for final environment polish only; WATER09 in M04/M05 stays unchanged.
 

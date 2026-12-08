@@ -154,6 +154,23 @@ namespace AirCombat
         }
 
 #if UNITY_EDITOR
+        // A deterministic sample of the actual post-departure pose on the
+        // eastbound straight. No fake time/score or persistent checkpoint.
+        internal Pose DebugCompleteMissionRelease()
+        {
+            if (!MissionObjectiveAvailable) throw new System.InvalidOperationException("M05: Atlas not bound.");
+            routeDistance = holding.Leg + holding.Arc * .5f + holding.CrossLeg * .45f;
+            ApplyRoutePose();
+            phase = Phase.Complete; completedCycles = 1;
+            missionCaptureEnabled = false; missionStoryRelease = true; ownsFlight = false;
+            elapsed = 0f; reason = "FLIGHT CONTROL RESTORED (DEBUG)";
+            SetDoors(0f, 0f); UpdateGuides(false);
+            Vector3 p = atlas.TransformPoint(berth.localPosition + Vector3.forward * departureLead);
+            p.y = cruiseAltitude;
+            previousPlayer = p; resetFrame = Time.frameCount;
+            return new Pose(p, atlas.rotation);
+        }
+
         internal Pose DebugApproachPose()
         {
             Vector3 p = rearMouth.position - atlas.forward * (farDistance + 12f);

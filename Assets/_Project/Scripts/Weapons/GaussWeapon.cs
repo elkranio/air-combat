@@ -26,15 +26,13 @@ namespace AirCombat
         public float Readiness01(float now) => isActiveAndEnabled
             ? Mathf.Clamp01(1f - (nextReady - now) / Mathf.Max(.1f, cooldown)) : 0f;
 
-#if UNITY_EDITOR
         public void ConfigureArt(Material core, Material trail)
         {
             coreMaterial = core;
             trailMaterial = trail;
         }
-#endif
 
-        // A sandbox-only opponent may reuse the accepted arcade shot visual.
+        // Reuse the accepted arcade shot visual for hostile aircraft.
         // Never mutate the source weapon or its shared material assets.
         internal Material TrialTrailMaterial => trailMaterial;
 

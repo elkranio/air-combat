@@ -17,6 +17,12 @@ namespace AirCombat
 
         public TargetMarkerHud Marker => targetMarker;
 
+        internal void BindCombatLoadout(PlayerWeaponTrigger source, PlayerHitPoints health)
+        {
+            if (weaponDisplay != null) weaponDisplay.Bind(source);
+            if (targetMarker != null) targetMarker.BindCannonSight(source, health);
+        }
+
         internal void BindPrimaryWeaponStatus(IWeaponHudStatus source)
         {
             if (weaponDisplay != null) weaponDisplay.BindPrimaryStatus(source);

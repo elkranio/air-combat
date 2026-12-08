@@ -665,6 +665,15 @@ namespace AirCombat
             {
                 Solid(rect,new Color(.075f,.115f,.13f));
                 float left=rect.x+20, top=rect.y+15, width=rect.width-40;
+                if (show.CombatStarted)
+                {
+                    Text(new Rect(left,top,width,30),"M05 / DEFEND AIRFIELD",20,Ink,true);
+                    Text(new Rect(left,top+48,width,25),show.CombatMapStatus,14,Gold);
+                    Legend(left,top+100,Cyan,"Player / airfield / Atlas");
+                    Legend(left,top+135,RadarHud.BoundaryInk,"Operation boundary");
+                    Text(new Rect(left,top+179,width,25),"Map pauses flight and timing.",14,Muted);
+                    return;
+                }
                 Text(new Rect(left,top,width,30),"M05 / COASTAL AIRSHOW",20,Ink,true);
                 Text(new Rect(left,top+48,width,25),"STAIRCASE / " + show.MapPhase,16,Cyan,true);
                 Text(new Rect(left,top+82,width,25),show.CourseTimeHeadline,14,Ink);

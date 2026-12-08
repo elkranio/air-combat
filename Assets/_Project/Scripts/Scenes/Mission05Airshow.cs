@@ -20,7 +20,22 @@ namespace AirCombat
 #if UNITY_EDITOR
         [Tooltip("Editor only: Play/R start after the show, aligned behind Atlas. F6 still retries the actual show.")]
         [SerializeField] private bool skipAirshow;
+        [Tooltip("Editor only: Play/R start at the completed Atlas departure. F6 still retries the show.")]
+        [SerializeField] private bool startAfterAtlas;
 #endif
+        [Header("M05 / First combat wave")]
+        [SerializeField] private GameObject harrierFighter, harrierBomber;
+        [SerializeField] private Transform waveCarrier;
+        [SerializeField] private Material gaussCore, gaussTrail;
+        [SerializeField, Min(1f)] private float bomberArrivalRadius = 110f;
+        [SerializeField, Range(.1f, 1.5f)] private float bomberSpeedRatio = .82f;
+        [SerializeField, Min(1f)] private float bomberSpawnDistance = 2800f;
+        [SerializeField, Min(1f)] private float fighterLead = 450f;
+        [SerializeField, Min(1f)] private float wingSpacing = 110f;
+        private AircraftRadar combatRadar;
+        private M05CombatWave combat;
+        internal bool CombatStarted => combat != null && combat.Started;
+        internal string CombatMapStatus => combat != null ? combat.Status : "COMBAT UNAVAILABLE";
         private bool debugShowSkipped;
         internal Transform MapAtlas => atlasService ? atlasService.MapAircraft : null;
         [Header("Shared mission systems")]
@@ -36,8 +51,8 @@ namespace AirCombat
         public Rect OperationBounds => operationBounds;
         public float CruiseAltitude => courseStart ? courseStart.position.y : 78f;
         internal MissionBoundaryGuard Boundary => boundary;
-        internal AirshowCourse MapCourse => course;
-        internal string MapPhase => phase.ToString().ToUpperInvariant();
+        internal AirshowCourse MapCourse => CombatStarted ? null : course;
+        internal string MapPhase => phase == Phase.Failed ? "FAILED" : CombatStarted ? "DEFEND AIRFIELD" : phase.ToString().ToUpperInvariant();
         internal string MapBalloonStatus => debugShowSkipped ? "NOT SCORED (DEBUG)" : (exhibition?.Status ?? "BALLOONS 0/8");
         internal string CourseTimeHeadline
         {
@@ -64,7 +79,7 @@ namespace AirCombat
         internal Vector3? RecoveryNavigationTarget => bound && isActiveAndEnabled && phase == Phase.Show && recovery != Recovery.None
             ? recoveryTarget : (Vector3?)null;
         internal Vector3? NavigationTarget => ApproachNavigationTarget ?? RecoveryNavigationTarget ??
-            (phase == Phase.Complete && atlasService ? atlasService.MissionNavigationTarget : null);
+            (phase == Phase.Complete && atlasService && !CombatStarted ? atlasService.MissionNavigationTarget : null);
         [SerializeField] private TextAsset referenceGzip, referenceCommands, balloonLayout;
         [SerializeField, Range(1f, 85f)] private float entryHeadingTolerance = 15f;
         // Explicit asset dependencies for the shared runtime Shader.Find calls.
@@ -171,6 +186,7 @@ namespace AirCombat
         public void Bind(JetAssembly aircraft, Camera camera, AircraftRadar radar,
             PlayerHitPoints playerHealth, float halfExtent)
         {
+            combatRadar = radar;
             flight = aircraft.GetComponent<FlightController>();
             fuel = aircraft.GetComponent<Afterburner>();
             weapons = aircraft.GetComponent<PlayerWeaponTrigger>();
@@ -223,6 +239,10 @@ namespace AirCombat
             if (!feedback) feedback = gameObject.AddComponent<CombatHitFeedback>();
             feedback.Bind(view, mapGround ? mapGround.GetComponent<MeshFilter>() : null);
             feedback.Track(health, true);
+            if (atlasService && harrierFighter && harrierBomber && gaussCore && gaussTrail && mapRunway && mapGround && waveCarrier)
+                combat = new M05CombatWave(this, flight, weapons, health, view, combatRadar, feedback, hud,
+                    mapGround.GetComponent<Collider>(), mapRunway, waveCarrier, harrierFighter, harrierBomber, gaussCore, gaussTrail);
+            else Debug.LogError("M05 COMBAT01: missing combat references. Run M05CombatAuthoring.Install in Edit Mode.", this);
             if (hud)
             {
                 hud.BindOperationBoundary(boundary);
@@ -246,6 +266,7 @@ namespace AirCombat
             storyState = StoryState.Unavailable;
 #endif
             MissionPause.Release(this);
+            combat?.Reset();
             boundary.Clear();
             failure = null;
             debugShowSkipped = false;
@@ -286,6 +307,21 @@ namespace AirCombat
                 EnterApproach();
             }
 #if UNITY_EDITOR
+            else if (startAfterAtlas && atlasService && combat != null)
+            {
+                var pose = atlasService.DebugCompleteMissionRelease();
+                flight.transform.SetPositionAndRotation(pose.position, pose.rotation);
+                EnterApproach();
+                if (phase != Phase.Failed)
+                {
+                    debugShowSkipped = true;
+                    course.MarkCompleteForDebug();
+                    storyState = StoryState.Skipped;
+                    phase = Phase.Complete;
+                    BeginPostShowService();
+                    BeginCombat();
+                }
+            }
             else if (skipAirshow && atlasService)
             {
                 var pose = atlasService.DebugApproachPose();
@@ -382,6 +418,9 @@ namespace AirCombat
 #if UNITY_EDITOR
                 TryStartStory();
 #endif
+                if (atlasService.MissionReleased && !CombatStarted) BeginCombat();
+                if (CombatStarted && combat.Tick(dt))
+                    Fail(flight.transform.position, "AIRFIELD REACHED BY BOMBER / MISSION FAILED", false, false);
                 return;
             }
             var mouse = Mouse.current;
@@ -434,6 +473,16 @@ namespace AirCombat
             atlasService.EnableMissionCapture();
         }
 
+        private void BeginCombat()
+        {
+            if (CombatStarted || phase == Phase.Failed) return;
+            if (combat == null)
+            { Fail(flight.transform.position, "COMBAT LOADOUT UNAVAILABLE", false, false); return; }
+            combat.Equip();
+            combat.Begin(CruiseAltitude, operationBounds, bomberSpawnDistance, fighterLead,
+                wingSpacing, bomberSpeedRatio, bomberArrivalRadius);
+        }
+
 #if UNITY_EDITOR
         private void TryStartStory()
         {
@@ -467,6 +516,9 @@ namespace AirCombat
                 return;
             }
             storyState = skipped ? StoryState.Skipped : StoryState.Finished;
+            // Install weapons before the belly opens; the trigger stays disabled
+            // until the actual manual handoff.
+            combat?.Equip();
             Debug.Log(skipped ? "M05 story skipped (debug); release authorized." :
                 "M05 story complete; release authorized.", this);
         }
@@ -503,6 +555,7 @@ namespace AirCombat
         {
             flight.transform.position = stop;
             phase = Phase.Failed; failure = reason;
+            combat?.Stop();
             if (atlasService) atlasService.HaltMission();
 #if UNITY_EDITOR
             CancelStory();
@@ -593,6 +646,13 @@ namespace AirCombat
             if (phase == Phase.Failed)
             {
                 MissionObjectivesView.Draw(failure + " / R RETRY", true);
+                return;
+            }
+
+            if (CombatStarted)
+            {
+                MissionObjectivesView.Draw(combat.WaveCleared ? "WAVE CLEARED / R RETRY" : "DEFEND AIRFIELD",
+                    false, combat.BomberObjective, combat.FighterObjective);
                 return;
             }
 
@@ -737,6 +797,7 @@ namespace AirCombat
 
         private void OnDisable()
         {
+            combat?.Stop();
             if (atlasService) atlasService.HaltMission();
 #if UNITY_EDITOR
             CancelStory();
@@ -749,6 +810,7 @@ namespace AirCombat
 
         private void OnDestroy()
         {
+            combat?.Dispose(); combat = null;
             if (hud)
             {
                 hud.BindNavigationTarget(null);

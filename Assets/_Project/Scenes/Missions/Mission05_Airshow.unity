@@ -14325,7 +14325,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 611595460606994884, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: infiniteAfterburner
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5909889966356477815, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       propertyPath: m_Enabled
@@ -21629,6 +21629,17 @@ MonoBehaviour:
   courseStart: {fileID: 1416814828}
   atlasService: {fileID: 208102694}
   skipAirshow: 0
+  startAfterAtlas: 1
+  harrierFighter: {fileID: 2248520078144856506, guid: 972490db11519a84eb6583cfe5534b00, type: 3}
+  harrierBomber: {fileID: 2728001168634119034, guid: 235deaeeef04be14e83312c152bc15da, type: 3}
+  waveCarrier: {fileID: 1345671739}
+  gaussCore: {fileID: 2100000, guid: 43a2cfbad4668774aa3380f96aa2c99c, type: 2}
+  gaussTrail: {fileID: 2100000, guid: 6d26dc3d609a4e91bf92a56e7e0fa3a2, type: 2}
+  bomberArrivalRadius: 110
+  bomberSpeedRatio: 0.82
+  bomberSpawnDistance: 2800
+  fighterLead: 450
+  wingSpacing: 110
   hud: {fileID: 380364275}
   mapGround: {fileID: 1085180513}
   mapWater: {fileID: 1568769406}
@@ -22603,6 +22614,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1344778478}
   m_Mesh: {fileID: -2432090755550338912, guid: a8bdfe594dbb70244b73fa75d4a2013d, type: 3}
+--- !u!4 &1345671739 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4117572258755736395, guid: 4e242b95cf232c04fa3784b4e2b99811, type: 3}
+  m_PrefabInstance: {fileID: 1572235680}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1347540643
 GameObject:
   m_ObjectHideFlags: 0

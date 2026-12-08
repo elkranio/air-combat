@@ -8,6 +8,6 @@ Role art: `DC07_B_Harrier_Fighter.prefab` (cool lighter slate) and `DC07_B_Harri
 
 Magnetron and Burst Pods were rejected and detached in VTOL06a. They are not active gameplay. Cleanup deletes their standalone trial classes and metas only if project-wide name/GUID search finds no other references; otherwise report and retain. Historical prototypes recoverable from Git. Do not restore them to the live encounter automatically.
 
-Next: independent bomber role/objective beat, then mixed post-cinematic M05 slice. Keep fighter baseline until combined feedback. Full Unity regression not newly run in this cleanup.
+COMBAT01 now reuses the accepted fighter and weapon code in M05 with the first bomber role; see [COMBAT01](M05_COMBAT01.md). Keep fighter baseline until combined feedback. Full Unity regression not newly run in this cleanup.
 
 Historical atom chronology and exact trial variants: https://github.com/elkranio/air-combat/blob/60cde2706fa14843683f344c91228f4e1f7eb416/Docs/GAUSS01.md
