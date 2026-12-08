@@ -12,6 +12,8 @@
 
 RENDER01 makes `ArcadeCombat_URP` the shared production profile for the workbench and missions (4x MSAA, scale 1). The old standalone airfield override is retired. Reassess the actual image before accepting the palette or light. [Rendering policy and validation](RENDER01.md).
 
+VISUAL01 adds an in-Play-Mode lighting comparison on the existing Daylight: 0 original, 1 Golden Daylight, 2 Premium Military, 3 Arcade Cinematic, H hide/show the label. Same geometry, palette, camera, renderer and post-processing. Compare before choosing a production target; none of the alternatives is approved. [Lighting review](VISUAL01.md).
+
 Open `Assets/_Project/Scenes/Polish/Phase01_Airfield_Working.unity`. The second Codex airfield is the current working reference, not approved final art. POLISH_PREP01 preserves the scene and private package GUIDs, rotates the four authored environment groups +30 degrees about Y, and leaves camera/daylight untouched. Review from the fixed north-up gameplay camera (50-degree pitch); assess composition, legibility, silhouette, scale and visual hierarchy. The yaw is a provisional review setting.
 
 1. Compare existing palette/materials and lighting at gameplay scale. Agree on a coherent Phase 01 visual direction, then record the actual accepted reference/settings here. Do not spend a pass polishing every small mesh before the overall image works.

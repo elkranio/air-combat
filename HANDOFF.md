@@ -4,7 +4,9 @@
 
 ## RESUME HERE — VISUAL01
 
-RENDER01: project-wide `ArcadeCombat_URP` (MSAA 4x, render scale 1), no scene-owned URP overrides. The working airfield, missions, sandboxes and ArtLab inherit the same asset. Review the airfield image again under the production renderer; Unity verification is pending. [RENDER01](Docs/RENDER01.md).
+RENDER01: project-wide `ArcadeCombat_URP` (MSAA 4x, render scale 1), no scene-owned URP overrides. The working airfield, missions, sandboxes and ArtLab inherit the same asset. User confirmed the working airfield opens and looks clean under the production renderer; full mission/build regression is still pending. [RENDER01](Docs/RENDER01.md).
+
+VISUAL01 lighting review: Play the working airfield, focus Game View, press 1/2/3 for Golden Daylight / Premium Military / Arcade Cinematic, 0 for original, H to hide the label. Compare screenshots before choosing a direction. The scene-local review changes only sun and ambient, and starts from the original on every play. [VISUAL01](Docs/VISUAL01.md). Runtime verification and art acceptance pending.
 
 Open `Assets/_Project/Scenes/Polish/Phase01_Airfield_Working.unity` (Codex airfield variant 2, formerly Verdant Airfield - Arcade). POLISH_PREP01 promotes the saved scene without regenerating it, preserves its art/render package and GUIDs, rotates the four environment roots +30 degrees about Y, leaves camera and daylight unchanged, and retires variants 1 and 3. Check the migrated scene in Unity before editing. The angle and visual quality are working, not final. Next: review the overall image/palette/light from the actual game camera, agree on a visual target, then reuse it across Phase 01. [Phase 01 polish](Docs/PHASE01_POLISH.md) / [Scene layout](Docs/SCENE_LAYOUT.md).
 
