@@ -74,6 +74,9 @@ namespace AirCombat
             return Mathf.Min(.998f, Mathf.Clamp01(1f - (nextShotAt - weaponTime) / cooldown));
         }
 
+        internal int ScoredHits => hits;
+        internal int ScoringTargetCount => targets.Length;
+        internal float ScoredBonus => hits * bonus;
         internal string ShotFeedback => weaponTime < feedbackUntil ? feedback : "";
 
         internal string WeaponStatus

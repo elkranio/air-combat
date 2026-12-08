@@ -59,6 +59,12 @@ namespace AirCombat
         private float missionCruiseAltitude;
         internal Transform MapAircraft => bound ? atlas : null;
         internal bool MissionEngineSilent => ownsFlight && phase == Phase.Service;
+        internal bool MissionObjectiveAvailable => bound && missionManaged && !missionHalted && isActiveAndEnabled;
+        internal bool MissionDocked => MissionObjectiveAvailable && (completedCycles > 0 ||
+            phase == Phase.Service || phase == Phase.Drop || phase == Phase.Depart || phase == Phase.Complete);
+        internal bool MissionReleaseStarted => MissionDocked && (completedCycles > 0 || phase == Phase.Drop ||
+            phase == Phase.Depart || phase == Phase.Complete);
+        internal bool MissionReleased => MissionObjectiveAvailable && completedCycles > 0;
         internal string MissionStatus => missionHalted ? "ATLAS / UNAVAILABLE" :
             !missionCaptureEnabled ? "ATLAS / HOLDING" : "ATLAS / " + reason;
         internal Vector3? MissionNavigationTarget

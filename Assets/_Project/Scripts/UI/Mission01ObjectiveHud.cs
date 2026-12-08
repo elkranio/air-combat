@@ -2,47 +2,33 @@ using UnityEngine;
 
 namespace AirCombat
 {
-    // Mission01's objective overlay. Reads current unit state; owns no gameplay.
+    // M01 adapter; preserves the existing runtime attach point and script GUID.
     [DisallowMultipleComponent]
     public sealed class Mission01ObjectiveHud : MonoBehaviour
     {
-        private Mission01ReconEncounter primary;
+        private Mission01LaunchSequence mission;
         private OverlordTarget secondary;
 
-        internal static void Attach(Mission01LaunchSequence mission)
+        internal static void Attach(Mission01LaunchSequence owner)
         {
-            var view = mission.GetComponent<Mission01ObjectiveHud>();
-            if (view == null) view = mission.gameObject.AddComponent<Mission01ObjectiveHud>();
-            view.primary = mission.GetComponent<Mission01ReconEncounter>();
-            view.secondary = mission.OptionalTarget;
+            var view = owner.GetComponent<Mission01ObjectiveHud>();
+            if (view == null) view = owner.gameObject.AddComponent<Mission01ObjectiveHud>();
+            view.mission = owner;
+            view.secondary = owner.OptionalTarget;
         }
 
         private void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
-            if (primary != null && primary.isActiveAndEnabled && primary.InFlight)
-                DrawPrimary(primary.PrimaryProgress);
-            if (secondary != null && secondary.isActiveAndEnabled && secondary.FlightActive &&
-                secondary.ObjectiveState != ObjectiveTargetState.Pending)
-                DrawSecondary(secondary.ObjectiveState);
-        }
-
-        private static void DrawPrimary(ObjectiveProgress progress)
-        {
-            var style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Mathf.Clamp(Screen.height * .022f, 15, 25)), fontStyle = FontStyle.Bold };
-            string label = progress.Complete ? $"RECON COMPLETE  /  {progress.Destroyed} OF {progress.Total}" : $"RECON  /  {progress.Destroyed} OF {progress.Total}";
-            style.normal.textColor = new Color(.05f, .07f, .08f, .9f); GUI.Label(new Rect(21, 21, 440, 40), label, style);
-            style.normal.textColor = progress.Complete ? new Color(.58f, .94f, .76f) : Color.white; GUI.Label(new Rect(20, 20, 440, 40), label, style);
-        }
-
-        private static void DrawSecondary(ObjectiveTargetState state)
-        {
-            var style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Mathf.Clamp(Screen.height * .019f, 13, 22)), fontStyle = FontStyle.Bold };
-            string message = "SECONDARY / OVERLORD / " + ObjectiveStatusText.For(state);
-            style.normal.textColor = new Color(.05f,.07f,.08f,.9f);
-            GUI.Label(new Rect(21, 56, 620, 35), message, style);
-            style.normal.textColor = state == ObjectiveTargetState.Destroyed ? new Color(.58f,.94f,.76f) : state == ObjectiveTargetState.Escaped ? new Color(1f,.52f,.4f) : new Color(.97f,.74f,.36f);
-            GUI.Label(new Rect(20, 55, 620, 35), message, style);
+            if (!mission || !mission.isActiveAndEnabled || mission.State != Mission01LaunchSequence.Phase.Flight ||
+                Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            var progress = mission.PrimaryProgress;
+            var primary = new MissionObjectiveRow("Destroy Watchers", progress.Complete ? MissionObjectiveState.Complete :
+                progress.IsReady ? MissionObjectiveState.Active : MissionObjectiveState.Unavailable,
+                progress.IsReady ? $"{progress.Destroyed}/{progress.Total}" : null);
+            var optional = secondary != null && secondary.ObjectiveState != ObjectiveTargetState.Pending
+                ? MissionObjectiveRow.Target("Destroy Overlord", secondary.ObjectiveState) : default;
+            var recovery = progress.Complete ? new MissionObjectiveRow("Return to base", MissionObjectiveState.Active) : default;
+            MissionObjectivesView.Draw(null, false, primary, optional, recovery);
         }
     }
 }

@@ -49,7 +49,6 @@ namespace AirCombat
         private Camera view;
         private Bounds groundBounds;
         private float startedAt = -1f;
-        private GUIStyle label;
         internal Transform StationRoot => stationRoot;
         internal int TankCount => entries == null ? 0 : entries.Length;
         internal bool TryGetTankPosition(int index, out Vector3 position)
@@ -246,17 +245,22 @@ namespace AirCombat
                 e.tank.gameObject.SetActive(false);
         }
 
-        private void OnGUI()
+        // Read actual target damage and irreversible escape; crew retreat is
+        // presentation, not a second destruction event. No new mission gate.
+        internal MissionObjectiveRow ReadOptionalObjective()
         {
-            if (actors == null || !launch || !launch.FlightActive || MissionPause.IsTacticalMapPausedFor(gameObject.scene) || Event.current.type != EventType.Repaint) return;
-            if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 14, alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
-            string text = startedAt < 0f ? $"STATION TEST | EVAC IN {Mathf.Max(0f, evacuationDelay-launch.FlightElapsed):F1}s" :
-                $"STATION TEST | T1 {actors[0].state} / T2 {actors[1].state} / T3 {actors[2].state}";
-#if UNITY_EDITOR
-            if (startedAt < 0f) text += " | F3 start";
-#endif
-            var rect = new Rect((Screen.width - 510f) * .5f, 86f, 510f, 28f);
-            GUI.Box(rect, GUIContent.none); GUI.Label(rect, text, label);
+            if (actors == null || !launch)
+                return new MissionObjectiveRow("Stop evacuation", MissionObjectiveState.Unavailable, optional: true);
+            int destroyed = 0;
+            bool escaped = false;
+            foreach (var actor in actors)
+            {
+                if (actor.state == State.Escaped) escaped = true;
+                else if (actor.target.IsDestroyed) destroyed++;
+            }
+            string countdown = startedAt < 0f ? $"{Mathf.CeilToInt(Mathf.Max(0f, evacuationDelay - launch.FlightElapsed))}s" : null;
+            return MissionObjectiveRow.Counter("Stop evacuation", destroyed, actors.Length, true,
+                optional: true, failed: escaped, activeNote: countdown);
         }
     }
 }

@@ -168,7 +168,8 @@ namespace AirCombat
         private void OnGUI()
         {
             if (!bound || !bridge || MissionPause.IsTacticalMapPausedFor(gameObject.scene) || Event.current.type != EventType.Repaint) return;
-            if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = Color.white } };
+            if (phase == Phase.Flight && !recoveryAvailable) return; // Normal objectives are in the shared panel.
+            if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
             string status = phase switch
             {
                 Phase.Ready => "PRESS W TO TAKE OFF",
@@ -180,9 +181,10 @@ namespace AirCombat
                     (landing.ApproachAligned ? "HOLD COURSE / LANDING CAPTURE" : "ALIGN WITH LANDING CORRIDOR") :
                     "SHIPS CLEARED / RETURN TO BASE") : $"FLIGHT {elapsed:F1}s / BRIDGE {BridgeDistance:F0}u"
             };
-            if (phase == Phase.Flight && !recoveryAvailable && arrivedAt >= 0f) status += $" / ARRIVAL {arrivedAt:F1}s";
-            GUI.Box(new Rect(12f, 126f, 420f, 30f), GUIContent.none);
-            GUI.Label(new Rect(20f, 129f, 410f, 24f), status, label);
+            float width = Mathf.Min(Screen.width - 24f, 460f);
+            var rect = new Rect((Screen.width - width) * .5f, Screen.height * .76f, width, 30f);
+            GUI.Box(rect, GUIContent.none);
+            GUI.Label(rect, status, label);
         }
     }
 }

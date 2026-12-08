@@ -88,6 +88,8 @@ namespace AirCombat
         private float timeC2 = -1f, timeBetweenC = -1f;
         private string failure;
         private GUIStyle textStyle, pointStyle;
+        [SerializeField, Tooltip("Restore the original route/debug panel instead of the compact objectives.")]
+        private bool showObjectiveDiagnostics;
 
         public Rect OperationBounds => operationBounds;
         public Vector3 PointA => a;
@@ -593,6 +595,31 @@ namespace AirCombat
                 GUI.Label(new Rect(22f, 64f, 670f, 22f), $"NURS pitch {nurs.RangePitch:F1} deg | {(rangeAimAtCargo ? "LAB AIM" : "NORMAL")}", textStyle);
                 return;
             }
+            if (showObjectiveDiagnostics || assaultTrialActive || baseTrialActive) DrawLegacyDiagnostics();
+            else DrawObjectivePanel();
+            DrawPoint(a, "A"); DrawPoint(b, "B"); DrawPoint(c, twoPartRoute ? "C1" : "C");
+            if (twoPartRoute) DrawPoint(c2, "C2");
+            DrawLandingStatus();
+        }
+
+        private void DrawObjectivePanel()
+        {
+            if (phase == Phase.Landing || phase == Phase.Landed) return;
+            if (phase == Phase.Failed) { MissionObjectivesView.Draw(failure + " / R RETRY", true); return; }
+            var pickets = MissionObjectiveRow.Counter("Destroy Pickets", convoy != null ? ConvoyMarchPreview.Count - convoy.AliveCount : 0,
+                ConvoyMarchPreview.Count, convoy != null);
+            var depot = MissionObjectiveRow.Counter("Destroy supply depot", DestroyedWarehouses, RequiredWarehouseCount,
+                warehouses.Count == RequiredWarehouseCount);
+            var cargo = cargoEvacuation != null && cargoEvacuation.Active
+                ? MissionObjectiveRow.Counter("Intercept cargo", cargoEvacuation.DestroyedCargo, 2, true,
+                    optional: true, failed: cargoEvacuation.Failed, resolved: cargoEvacuation.Succeeded) : default;
+            var recovery = PrimaryComplete ? new MissionObjectiveRow("Return to base", MissionObjectiveState.Active) : default;
+            string instruction = phase == Phase.Ready ? "W takeoff  |  TAB map" : phase == Phase.Takeoff ? "TAKEOFF" : null;
+            MissionObjectivesView.Draw(instruction, false, pickets, depot, cargo, recovery);
+        }
+
+        private void DrawLegacyDiagnostics()
+        {
             GUI.Box(new Rect(12f, 12f, 490f, 239f), GUIContent.none);
             GUI.Label(new Rect(22f, 18f, 470f, 22f), assaultTrialActive ? $"BD06 BASE ASSAULT / {elapsed:F1}s | R retry" : baseTrialActive ? $"BD04 BASE TRIAL / {elapsed:F1}s | R retry" : $"M02 / {phase}   {elapsed:F1}s airborne", textStyle);
             GUI.Label(new Rect(22f, 41f, 470f, 22f), twoPartRoute ?
@@ -623,9 +650,6 @@ namespace AirCombat
                 GUI.Label(new Rect(22f, y + 27f, 600f, 22f), cargoEvacuation.SecondStatus(sortieTime), textStyle);
                 GUI.Label(new Rect(22f, y + 50f, 600f, 22f), cargoEvacuation.Status, textStyle);
             }
-            DrawPoint(a, "A"); DrawPoint(b, "B"); DrawPoint(c, twoPartRoute ? "C1" : "C");
-            if (twoPartRoute) DrawPoint(c2, "C2");
-            DrawLandingStatus();
         }
 
         private void DrawLandingStatus()

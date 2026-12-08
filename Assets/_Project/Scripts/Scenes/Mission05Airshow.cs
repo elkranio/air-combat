@@ -98,7 +98,6 @@ namespace AirCombat
         private AirshowCourseVisuals visuals;
         private AirshowExhibition exhibition;
         private AirshowEntryPresentation entry;
-        private GUIStyle label;
         private bool bound;
 #if UNITY_EDITOR
         private const float QuickRetryDistance = 100f;
@@ -515,59 +514,54 @@ namespace AirCombat
         {
             if (!bound || Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
             entry.DrawGo();
-            if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = Color.white } };
-            bool briefing = phase == Phase.Ready && Time.time < guidanceUntil;
-            bool approachNotice = phase == Phase.Approach && Time.time < guidanceUntil;
-            float height = phase == Phase.Approach ? 128f : briefing ? 104f :
-                phase == Phase.Ready || phase == Phase.Takeoff ? 56f : 128f;
-            GUI.Box(new Rect(12f, 12f, 510f, height), GUIContent.none);
-            string title = phase switch
+            if (phase == Phase.Failed)
             {
-                Phase.Ready => "AIRSHOW / W TAKE OFF",
-                Phase.Takeoff => "AIRSHOW / TAKEOFF",
-                Phase.Approach => approachNotice ? "APPROACH THE COURSE" : "AIRSHOW / APPROACH",
-                Phase.Show => CourseTimeHeadline,
-                Phase.Failed => failure + " / R RETRY",
-                _ => CourseTimeHeadline
-            };
-            label.normal.textColor = course.Outside ? new Color(1f, .32f, .25f) : Color.white;
-            GUI.Label(new Rect(22f, 16f, 490f, 24f), title, label);
-            label.normal.textColor = Color.white;
-            if (phase == Phase.Ready || phase == Phase.Takeoff)
-            {
-                if (briefing)
-                {
-                    GUI.Label(new Rect(22f, 40f, 490f, 24f), "Follow the cyan marker after takeoff.", label);
-                    GUI.Label(new Rect(22f, 64f, 490f, 24f), "Enter from the south and fly through the gates.", label);
-                    GUI.Label(new Rect(22f, 88f, 490f, 24f), "LMB show pulse after takeoff  |  Tab map", label);
-                }
-                else GUI.Label(new Rect(22f, 40f, 490f, 24f), "A/D steer  |  Tab map", label);
+                MissionObjectivesView.Draw(failure + " / R RETRY", true);
                 return;
             }
-            if (phase == Phase.Approach)
+
+            var courseState = debugShowSkipped ? MissionObjectiveState.Skipped : course.Complete ? MissionObjectiveState.Complete :
+                course.Started ? MissionObjectiveState.Active : MissionObjectiveState.Pending;
+            string courseValue = debugShowSkipped ? "DEBUG" : course.Complete ? $"{course.AdjustedTime:F2}s" :
+                $"{course.NextSection}/{course.SectionCount}";
+            var show = new MissionObjectiveRow("Complete airshow", courseState, courseValue);
+            var balloonState = debugShowSkipped ? MissionObjectiveState.Skipped :
+                exhibition.ScoredHits == exhibition.ScoringTargetCount ? MissionObjectiveState.Complete :
+                course.Complete ? MissionObjectiveState.Incomplete : course.Started ? MissionObjectiveState.Active : MissionObjectiveState.Pending;
+            var balloons = new MissionObjectiveRow("Pop balloons", balloonState, debugShowSkipped ? null :
+                $"{exhibition.ScoredHits}/{exhibition.ScoringTargetCount}  -{exhibition.ScoredBonus:F0}s", true);
+
+            bool postShow = phase == Phase.Complete;
+            bool atlasAvailable = atlasService && atlasService.MissionObjectiveAvailable;
+            bool docked = atlasAvailable && atlasService.MissionDocked;
+            bool released = atlasAvailable && atlasService.MissionReleased;
+            var dock = postShow ? new MissionObjectiveRow("Dock with Atlas", !atlasAvailable ? MissionObjectiveState.Unavailable :
+                docked ? MissionObjectiveState.Complete : MissionObjectiveState.Active) : default;
+            // Do not infer completion of the disconnected cinematic from the Atlas timer.
+            // The next lifecycle atom replaces this explicit placeholder with its actual state.
+            var cinematic = docked ? new MissionObjectiveRow("Attack cinematic", MissionObjectiveState.Unavailable, "NOT LINKED") : default;
+            var release = docked ? new MissionObjectiveRow("Release from Atlas", released ? MissionObjectiveState.Complete :
+                atlasService.MissionReleaseStarted ? MissionObjectiveState.Active : MissionObjectiveState.Pending) : default;
+
+            string instruction;
+            if (phase == Phase.Ready)
+                instruction = Time.time < guidanceUntil ? "W takeoff. Follow cyan marker; enter course from south." : "W takeoff  |  TAB map";
+            else if (phase == Phase.Takeoff) instruction = "TAKEOFF";
+            else if (phase == Phase.Approach)
+                instruction = ApproachGuidance() + "\n" + (Time.time < entryRejectionUntil ? "ALIGN WITH THE START GATE" : "Time starts at entry") + " | LMB practice (no credit)";
+            else if (phase == Phase.Show)
             {
-                GUI.Label(new Rect(22f, 40f, 490f, 24f), ApproachGuidance(), label);
-                string entryHelp = Time.time < entryRejectionUntil
-                    ? "ALIGN WITH THE START GATE  |  Tab map"
-                    : "Time starts at the gate  |  Tab map";
-                GUI.Label(new Rect(22f, 64f, 490f, 24f), entryHelp, label);
-                GUI.Label(new Rect(22f, 88f, 490f, 24f), "LMB practice shots  |  No time credit", label);
-                GUI.Label(new Rect(22f, 112f, 490f, 24f), "A/D steer  |  W boost  |  S tight turn  |  Shift precision", label);
-                return;
+                instruction = ShowGuidance() + $"\nACTUAL {course.ActualTime:F2}s | PENALTY +{course.OutsidePenalty:F2}s";
+                if (course.Outside) instruction += $" | OUT ×{course.OutsideTimeMultiplier:0.##}";
+                if (!string.IsNullOrEmpty(exhibition.ShotFeedback)) instruction += " | " + exhibition.ShotFeedback;
             }
-            string detail = phase == Phase.Show ? ShowGuidance() :
-                phase == Phase.Failed ? CourseTimeHeadline : phase == Phase.Complete
-                    ? (atlasService ? atlasService.MissionStatus : "Exhibition finished — free flight") :
-                "A/D steer | W boost | S tight | Shift precision";
-            GUI.Label(new Rect(22f, 40f, 490f, 24f), detail, label);
-            string balloonStatus = MapBalloonStatus;
-            if (phase == Phase.Show && !string.IsNullOrEmpty(exhibition.ShotFeedback))
-                balloonStatus += " | " + exhibition.ShotFeedback;
-            GUI.Label(new Rect(22f, 64f, 490f, 24f), balloonStatus, label);
-            GUI.Label(new Rect(22f, 88f, 490f, 24f), CourseTimeBreakdown, label);
-            string retry = debugShowSkipped ? "R retry rendezvous | F6 retry show" :
-                cheats && cheats.SkipTakeoff ? "R retry at takeoff end" : "R retry from runway";
-            GUI.Label(new Rect(22f, 112f, 490f, 24f), retry + " | TAB map", label);
+            else
+            {
+                instruction = released ? "FLIGHT CONTROL RESTORED" : atlasAvailable ? atlasService.MissionStatus : "Exhibition finished — free flight";
+                if (debugShowSkipped) instruction += "\nR retry rendezvous | F6 retry show";
+                else instruction += $"\nACTUAL {course.ActualTime:F2}s | PENALTY +{course.OutsidePenalty:F2}s";
+            }
+            MissionObjectivesView.Draw(instruction, phase == Phase.Show && course.Outside, show, balloons, dock, cinematic, release);
         }
 
         private Vector3 ApproachSetup => courseStart.position - courseStart.forward * ApproachSetupDistance;

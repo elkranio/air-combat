@@ -42,6 +42,7 @@ namespace AirCombat
         private M04StationEvacuation station;
         private Material rocketHull, rocketFx;
         private GameObject boatRoot;
+        private M04Cm02FlightReview storyObjective;
         private bool bound, ready, defeated;
         private int shots, hits, destroyed;
         private float patrolTravel;
@@ -104,7 +105,22 @@ namespace AirCombat
             station = GetComponent<M04StationEvacuation>();
             if (station && !station.Bind(camera, groundMesh, feedback))
             { Debug.LogError("TANK04: missing station binding.", this); return; }
+            if (launch)
+                foreach (var review in FindObjectsByType<M04Cm02FlightReview>())
+                    if (review.gameObject.scene == gameObject.scene && review.ObjectiveAirfield == launch)
+                    { storyObjective = review; break; }
             bound = true;
+        }
+
+        private void OnGUI()
+        {
+            if (!bound || !ready || !launch || !launch.SortieActive || defeated || Event.current.type != EventType.Repaint ||
+                MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            var primary = storyObjective ? storyObjective.ReadPrimaryObjective() :
+                new MissionObjectiveRow("Protect Flamingo", MissionObjectiveState.Unavailable);
+            var ships = MissionObjectiveRow.Counter("Clear ships for RTB", destroyed, boats.Count, boats.Count > 0);
+            var tanks = station ? station.ReadOptionalObjective() : default;
+            MissionObjectivesView.Draw(null, false, primary, ships, tanks);
         }
 
         private void Start() { Restart(); }

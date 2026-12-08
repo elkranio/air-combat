@@ -1,6 +1,6 @@
 # M05 — Airshow
 
-2026-12-08 | First-act finale in development. Noncombat show, Atlas motion and rough cinematic storyboard accepted; Gauss/Harrier and Moray SUB10 accepted provisionally in isolated sandboxes. M04 frozen. Next: assemble the first post-cinematic combat slice, not another round of isolated tuning. Real story transition, rearm, expanded map, checkpoint, combined combat and finale remain unimplemented.
+2026-12-08 | First-act finale in development. Noncombat show, Atlas motion and rough cinematic storyboard accepted; Gauss/Harrier and Moray SUB10 accepted provisionally in isolated sandboxes. M04 frozen. Next: review shared objectives, then wire the rough show → docking → cinematic → release loop, then assemble post-cinematic combat. Real story transition, rearm, expanded map, checkpoint, combined combat and finale remain unimplemented. See [OBJECTIVES01](OBJECTIVES01.md).
 
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
@@ -14,10 +14,12 @@ A peaceful public display for civilian morale, inland from a protected coast. Pr
 
 | Next | Deliverable |
 | --- | --- |
+| OBJECTIVES01 review | One compact objective renderer for all five missions; validate HUD only, no new phase transitions. |
+| Rough opening lifecycle | Actual finish → Atlas docking/hold → rough attack sequence → release/control; preserve score and retry. |
 | Bomber / objective prototype | Reuse accepted Harrier bomber paint, test the simple game objective beat separately. |
 | First combat slice | Debug start after cinematic, Gauss + BOMB03, one mixed wave; test combined player pressure and retry. |
 | Expand slice | Candidate later waves, Moray and carrier pressure, friendly final event. Playtest pacing before locking counts. |
-| Lifecycle | Connect Atlas hold/cinematic/rearm/release, map expansion, checkpoint and actual show-result preservation; polish last. |
+| Finish lifecycle | Rearm, map expansion, checkpoint and final polish after working rough loop/combat. |
 
 ## SERVICE04 — current saved scene and controls
 

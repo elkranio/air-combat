@@ -4,7 +4,9 @@
 
 ## Resume here — M05 assembly
 
-**NEXT: first playable post-cinematic combat slice.** Stop iterating accepted isolated toys before combined review. Prototype bomber role and objective beat, then assemble one 3+3 wave in a debug post-cinematic start, with Gauss + BOMB03, shared flight/HUD and R retry. Add subsequent encounters and naval/escort phases in small atoms; balance in context. No full lifecycle/checkpoint integration until the slice works. [M05 plan](Docs/MISSION_05.md).
+**NEXT: rough opening lifecycle.** First review OBJECTIVES01 (shared compact objectives in M01–M05), then connect actual show completion → Atlas capture/hold → accepted attack cinematic → Atlas release and manual control. Preserve the actual score and skip/debug semantics; do not make a short placeholder hold count as cinematic completion. No checkpoint, rearm or final polish required for the first rough loop. Then prototype the bomber role and assemble the first mixed 3+3 post-cinematic encounter with Gauss + BOMB03. [Objectives](Docs/OBJECTIVES01.md) / [M05 plan](Docs/MISSION_05.md).
+
+Water research is parked: WATERLAB11 mode 7 and Dual Strong mode 3 remain comparison candidates for final environment polish only; WATER09 in M04/M05 stays unchanged.
 
 **Accepted or provisionally frozen:**
 

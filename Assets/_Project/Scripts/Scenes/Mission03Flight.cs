@@ -85,6 +85,8 @@ namespace AirCombat
         private SortieStatistics statistics;
         private SortieResult results;
         private GUIStyle messageStyle;
+        [SerializeField, Tooltip("Restore the wave/recon/interceptor diagnostic overlay instead of objectives.")]
+        private bool showObjectiveDiagnostics;
         private float sortieTime, waveResolvedAt;
         private string SortieTiming => waveResolvedAt >= 0f
             ? $"SORTIE {sortieTime:F1}s / WAVES RESOLVED {waveResolvedAt:F1}s"
@@ -462,7 +464,8 @@ namespace AirCombat
                 SortieResultsView.Draw(results);
                 return;
             }
-            if (phase == Phase.Flight && wave != null)
+            if (phase == Phase.Flight && !showObjectiveDiagnostics) DrawObjectivePanel();
+            if (phase == Phase.Flight && wave != null && showObjectiveDiagnostics)
             {
                 float width = Mathf.Min(960f, Screen.width - 24f);
                 GUI.Box(new Rect((Screen.width - width) * .5f, 12f, width, 30f), wave.Status + (escort != null ? $" | WARDENS {escort.AliveCount}/2" : ""));
@@ -497,6 +500,21 @@ namespace AirCombat
             messageStyle.normal.textColor = phase == Phase.Failed
                 ? new Color(1f, .40f, .32f) : Color.white;
             GUI.Label(rect, message, messageStyle);
+        }
+
+        private void DrawObjectivePanel()
+        {
+            // Preview state only: the final M03 victory / RTB policy is still undecided.
+            var incoming = MissionObjectiveRow.Counter("Intercept Sparrows", wave?.DestroyedCount ?? 0, wave?.TargetCount ?? 0,
+                wave != null, resolved: wave != null && wave.IsComplete);
+            var recon = overlord != null ? MissionObjectiveRow.Target("Destroy Overlord", overlord.ObjectiveState, hp: overlord.IsAlive ? overlord.HitPoints : (int?)null) :
+                new MissionObjectiveRow("Destroy Overlord", overlordSpawnAttempted ? MissionObjectiveState.Unavailable : MissionObjectiveState.Pending,
+                    overlordSpawnAttempted ? null : $"{Mathf.CeilToInt(Mathf.Max(0f, Mission03WavePreview.SecondWaveAt - sortieTime))}s", true);
+            var response = !interceptorAttempted ? default : interceptorStarted && interceptors != null
+                ? MissionObjectiveRow.Counter("Destroy interceptors", interceptors.DestroyedCount, 2, true,
+                    optional: true, resolved: interceptorResolved)
+                : new MissionObjectiveRow("Destroy interceptors", MissionObjectiveState.Unavailable, optional: true);
+            MissionObjectivesView.Draw(null, false, incoming, recon, response);
         }
 
         private void OnDisable()

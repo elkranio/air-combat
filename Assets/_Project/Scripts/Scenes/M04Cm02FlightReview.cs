@@ -25,6 +25,24 @@ namespace AirCombat
         [SerializeField, Min(3.2f)] private float reviewResolveSeconds = 3.2f;
         [SerializeField] private bool showLaunchInset = true;
 
+        internal M04AirfieldLaunch ObjectiveAirfield => launch;
+        internal MissionObjectiveRow ReadPrimaryObjective()
+        {
+#if UNITY_EDITOR
+            if (isActiveAndEnabled && distances != null && launch && launch.SortieActive)
+            {
+                if (!running || !timedReview)
+                    return new MissionObjectiveRow("Protect Flamingo", MissionObjectiveState.Active,
+                        $"LAUNCH {Mathf.CeilToInt(Mathf.Max(0f, sortieLaunchDelay - launch.FlightElapsed))}s");
+                if (intercepted) return new MissionObjectiveRow("Protect Flamingo", MissionObjectiveState.Failed, "LOST");
+                if (passed) return new MissionObjectiveRow("Protect Flamingo", MissionObjectiveState.Complete, "ARRIVED");
+                return new MissionObjectiveRow("Protect Flamingo", MissionObjectiveState.Active,
+                    $"{(cueActive ? "AT RISK" : "ETA")} {Mathf.CeilToInt(Mathf.Max(0f, VisualDuration - elapsed))}s");
+            }
+#endif
+            return new MissionObjectiveRow("Protect Flamingo", MissionObjectiveState.Unavailable);
+        }
+
 #if UNITY_EDITOR
         private ArcadeCameraFollow follow;
         private bool running, cameraOwned, followWasEnabled, airborneReview;
@@ -563,6 +581,9 @@ namespace AirCombat
                 GUI.Label(new Rect(box.x + 4f, box.y + 2f, iw, 20f), insetLabel);
                 GUI.DrawTexture(new Rect(box.x + 4f, box.y + 24f, iw, ih), insetTexture, ScaleMode.StretchToFill);
             }
+            // The mission's shared panel owns live objective text; retain PiP
+            // above and the parked standalone review below.
+            if (launch.SortieActive && launch.GetComponent<M04ShipTrial>()) return;
             if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
             if (launch.SortieActive)
             {
