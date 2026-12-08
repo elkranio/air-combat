@@ -99,6 +99,12 @@ namespace AirCombat
         private AirshowExhibition exhibition;
         private AirshowEntryPresentation entry;
         private bool bound;
+        private enum StoryState { Unavailable, Pending, Playing, Finished, Skipped, Failed }
+        private StoryState storyState;
+#if UNITY_EDITOR
+        private M05CarrierOpeningReview storyReview;
+        private bool restoreStoryHud;
+#endif
 #if UNITY_EDITOR
         private const float QuickRetryDistance = 100f;
         private AirshowReplayCursor qaReplay;
@@ -233,7 +239,11 @@ namespace AirCombat
         {
             if (!bound) return;
 #if UNITY_EDITOR
+            CancelStory();
+            storyState = StoryState.Pending;
             StopQa();
+#else
+            storyState = StoryState.Unavailable;
 #endif
             MissionPause.Release(this);
             boundary.Clear();
@@ -262,7 +272,13 @@ namespace AirCombat
             exhibition.Restart();
             entry.Reset();
             if (hud) hud.BindPrimaryWeaponStatus(exhibition);
+#if UNITY_EDITOR
+            if (atlasService) atlasService.ResetMission(waitForStory: true);
+#else
+            // C05d currently loads editor-only art. Preserve the pre-existing
+            // non-editor service test; never report its story as completed.
             if (atlasService) atlasService.ResetMission();
+#endif
             if (airborneStart.HasValue)
             {
                 var pose = airborneStart.Value;
@@ -361,7 +377,13 @@ namespace AirCombat
             // Free flight after the result is still subject to the same
             // operation boundary. The completed score itself never changes.
             if (phase == Phase.Failed || (!wasQa && !CheckSafety())) return;
-            if (phase == Phase.Complete && atlasService) return;
+            if (phase == Phase.Complete && atlasService)
+            {
+#if UNITY_EDITOR
+                TryStartStory();
+#endif
+                return;
+            }
             var mouse = Mouse.current;
             // QA advances the same projectile in each fixed replay step; never
             // advance it again by the outer frame delta or accept manual LMB.
@@ -412,6 +434,58 @@ namespace AirCombat
             atlasService.EnableMissionCapture();
         }
 
+#if UNITY_EDITOR
+        private void TryStartStory()
+        {
+            if (storyState != StoryState.Pending || !atlasService.MissionWaitingForStory) return;
+            // The accepted C05d review host is installed on M05 Play by its
+            // existing editor-only scene initializer. No scene rebuild or new prefab.
+            foreach (var candidate in FindObjectsByType<M05CarrierOpeningReview>())
+                if (candidate.gameObject.scene == gameObject.scene)
+                { storyReview = candidate; break; }
+            storyState = StoryState.Playing;
+            if (!storyReview || !storyReview.TryBeginMissionStory(StoryEnded))
+            {
+                storyReview = null;
+                storyState = StoryState.Failed;
+                Debug.LogError("M05 story: could not start accepted storyboard. R retries; release remains locked.", this);
+                return;
+            }
+            restoreStoryHud = hud && hud.gameObject.activeSelf;
+            if (restoreStoryHud) hud.gameObject.SetActive(false);
+        }
+
+        private void StoryEnded(bool completed, bool skipped)
+        {
+            storyReview = null;
+            RestoreStoryHud();
+            if (storyState != StoryState.Playing) return;
+            if (!completed || !atlasService || !atlasService.AuthorizeMissionRelease())
+            {
+                storyState = StoryState.Failed;
+                Debug.LogError("M05 story: interrupted or release authorization failed. R retries.", this);
+                return;
+            }
+            storyState = skipped ? StoryState.Skipped : StoryState.Finished;
+            Debug.Log(skipped ? "M05 story skipped (debug); release authorized." :
+                "M05 story complete; release authorized.", this);
+        }
+
+        private void RestoreStoryHud()
+        {
+            if (restoreStoryHud && hud && hud.gameObject.scene.isLoaded) hud.gameObject.SetActive(true);
+            restoreStoryHud = false;
+        }
+
+        private void CancelStory()
+        {
+            var active = storyReview;
+            storyReview = null;
+            if (active) active.CancelMissionStory();
+            RestoreStoryHud();
+        }
+#endif
+
         private bool CheckSafety()
         {
             if (!health.IsAlive)
@@ -431,6 +505,7 @@ namespace AirCombat
             phase = Phase.Failed; failure = reason;
             if (atlasService) atlasService.HaltMission();
 #if UNITY_EDITOR
+            CancelStory();
             StopQa();
 #endif
             flight.enabled = false; weapons.enabled = false;
@@ -513,6 +588,7 @@ namespace AirCombat
         private void OnGUI()
         {
             if (!bound || Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            if (storyState == StoryState.Playing) return;
             entry.DrawGo();
             if (phase == Phase.Failed)
             {
@@ -537,9 +613,17 @@ namespace AirCombat
             bool released = atlasAvailable && atlasService.MissionReleased;
             var dock = postShow ? new MissionObjectiveRow("Dock with Atlas", !atlasAvailable ? MissionObjectiveState.Unavailable :
                 docked ? MissionObjectiveState.Complete : MissionObjectiveState.Active) : default;
-            // Do not infer completion of the disconnected cinematic from the Atlas timer.
-            // The next lifecycle atom replaces this explicit placeholder with its actual state.
-            var cinematic = docked ? new MissionObjectiveRow("Attack cinematic", MissionObjectiveState.Unavailable, "NOT LINKED") : default;
+            var cinematicState = storyState switch
+            {
+                StoryState.Pending => MissionObjectiveState.Pending,
+                StoryState.Playing => MissionObjectiveState.Active,
+                StoryState.Finished => MissionObjectiveState.Complete,
+                StoryState.Skipped => MissionObjectiveState.Skipped,
+                StoryState.Failed => MissionObjectiveState.Failed,
+                _ => MissionObjectiveState.Unavailable
+            };
+            var cinematic = docked ? new MissionObjectiveRow("Attack cinematic", cinematicState,
+                storyState == StoryState.Unavailable ? "EDITOR ONLY" : null) : default;
             var release = docked ? new MissionObjectiveRow("Release from Atlas", released ? MissionObjectiveState.Complete :
                 atlasService.MissionReleaseStarted ? MissionObjectiveState.Active : MissionObjectiveState.Pending) : default;
 
@@ -558,6 +642,7 @@ namespace AirCombat
             else
             {
                 instruction = released ? "FLIGHT CONTROL RESTORED" : atlasAvailable ? atlasService.MissionStatus : "Exhibition finished — free flight";
+                if (storyState == StoryState.Failed) instruction = "CUTSCENE FAILED / R RETRY";
                 if (debugShowSkipped) instruction += "\nR retry rendezvous | F6 retry show";
                 else instruction += $"\nACTUAL {course.ActualTime:F2}s | PENALTY +{course.OutsidePenalty:F2}s";
             }
@@ -653,6 +738,9 @@ namespace AirCombat
         private void OnDisable()
         {
             if (atlasService) atlasService.HaltMission();
+#if UNITY_EDITOR
+            CancelStory();
+#endif
             MissionPause.Release(this);
             boundary?.Clear();
             entry?.Reset();

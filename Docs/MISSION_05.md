@@ -1,6 +1,6 @@
 # M05 — Airshow
 
-2026-12-08 | First-act finale in development. Noncombat show, Atlas motion and rough cinematic storyboard accepted; Gauss/Harrier and Moray SUB10 accepted provisionally in isolated sandboxes. M04 frozen. Next: review shared objectives, then wire the rough show → docking → cinematic → release loop, then assemble post-cinematic combat. Real story transition, rearm, expanded map, checkpoint, combined combat and finale remain unimplemented. See [OBJECTIVES01](OBJECTIVES01.md).
+2026-12-08 | First-act finale in development. Noncombat show, Atlas motion and rough cinematic storyboard accepted; Gauss/Harrier and Moray SUB10 accepted provisionally in isolated sandboxes. M04 frozen. LIFECYCLE01 connects the rough opening in editor Play; local acceptance pending. Next: Inspector post-release start, then post-cinematic combat. Player-build story promotion, rearm, expanded map, checkpoint, combined combat and finale remain unimplemented. See [LIFECYCLE01](M05_LIFECYCLE01.md). See [OBJECTIVES01](OBJECTIVES01.md).
 
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
@@ -15,7 +15,8 @@ A peaceful public display for civilian morale, inland from a protected coast. Pr
 | Next | Deliverable |
 | --- | --- |
 | OBJECTIVES01 review | One compact objective renderer for all five missions; validate HUD only, no new phase transitions. |
-| Rough opening lifecycle | Actual finish → Atlas docking/hold → rough attack sequence → release/control; preserve score and retry. |
+| LIFECYCLE01 review | Editor Play finish → dock → actual C05d → release; test normal, F9 skip, R and frozen score. |
+| Post-release start | Persistent Inspector debug flag for immediate combat iteration on Play/R; no checkpoint persistence. |
 | Bomber / objective prototype | Reuse accepted Harrier bomber paint, test the simple game objective beat separately. |
 | First combat slice | Debug start after cinematic, Gauss + BOMB03, one mixed wave; test combined player pressure and retry. |
 | Expand slice | Candidate later waves, Moray and carrier pressure, friendly final event. Playtest pacing before locking counts. |
@@ -25,7 +26,7 @@ A peaceful public display for civilian morale, inland from a protected coast. Pr
 
 Open the saved scene for ordinary play. Skip Takeoff is on and Skip Airshow is off, so editor Play/R begin on approach. Turn both skips off to launch with W. Enabling `Mission05Airshow > M05 / Atlas rendezvous > Skip Airshow` starts Play/R aligned 122 units behind RearMouth at Y78 with the show unscored. F6 with Mission Cheats enabled retries the show. F7/F8 are pre-entry QA controls.
 
-Atlas patrols continuously at 45 u/s, 1520/1010-unit straights and R180 quarter turns around the inland show and runway (ROUTE02, centerline X -1450..-80, Z -1700..180, at least 225 units from the effective show corridor); no deadline for the show. Tab shows its actual position and heading and pauses movement. Capture and rear opening unlock after FINISH; existing navigation leads to Atlas. The accepted 0.5 s alignment, climb clearance and remaining-straight guard are retained. The test cycle boards, pauses for service, releases through the belly and hands back normal flight. The real show result stays frozen; show weapon/HUD are suspended. AtlasSandbox retains the short stadium and separate F6/F7/F8 route tests. See [SERVICE04](SERVICE04.md) for parameters and acceptance/regression checklist.
+Atlas patrols continuously at 45 u/s, 1520/1010-unit straights and R180 quarter turns around the inland show and runway (ROUTE02, centerline X -1450..-80, Z -1700..180, at least 225 units from the effective show corridor); no deadline for the show. Tab shows its actual position and heading and pauses movement. Capture and rear opening unlock after FINISH; existing navigation leads to Atlas. The accepted 0.5 s alignment, climb clearance and remaining-straight guard are retained. LIFECYCLE01 boards, holds Atlas on the capture straight with doors closed, plays the existing C05d combined storyboard on its unscaled clock, restores the camera and releases through the belly. F9 skips only the automatic story in editor Play. One docking per M05 attempt; AtlasSandbox still repeats. No actual rearm or persistent checkpoint yet. The real show result stays frozen; show weapon/HUD are suspended. AtlasSandbox retains the short stadium and separate F6/F7/F8 route tests. See [SERVICE04](SERVICE04.md) for parameters and acceptance/regression checklist.
 
 ## AS07 — exhibition weapon
 

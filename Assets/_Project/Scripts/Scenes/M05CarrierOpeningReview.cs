@@ -25,6 +25,24 @@ namespace AirCombat
         private Quaternion previousShipRotation;
         private bool liftCaptured, shipCaptured, reviewing, paused, scenicCaptured;
         private float reviewAge;
+        // Non-null only during the automatic mission playback. Manual F5
+        // review still owns its existing scrub/replay controls.
+        private Action<bool, bool> missionStoryEnded;
+
+        internal bool TryBeginMissionStory(Action<bool, bool> ended)
+        {
+            if (ended == null || reviewing || !BeginReview()) return false;
+            missionStoryEnded = ended;
+            return true;
+        }
+
+        internal void CancelMissionStory()
+        {
+            if (missionStoryEnded == null) return;
+            // Retry/teardown is not a successful cinematic completion.
+            missionStoryEnded = null;
+            EndReview();
+        }
         private const float OpeningHold = .6f;
         private const float LiftDuration = 2.2f;
         private const float DepartureHold = .2f;
@@ -83,6 +101,18 @@ namespace AirCombat
                 EndReview();
                 return;
             }
+            if (missionStoryEnded != null)
+            {
+                // The story runs without scrub/replay controls, using the
+                // unscaled clock while gameplay is paused. Only F9 skips it.
+                if (focused && keys.f9Key.wasPressedThisFrame)
+                    EndReview(storyCompleted: true, storySkipped: true);
+                else if (reviewAge >= FullDuration)
+                    EndReview(storyCompleted: true);
+                else
+                    reviewAge = Mathf.Min(FullDuration, reviewAge + Time.unscaledDeltaTime);
+                return;
+            }
             if (focused && keys.f5Key.wasPressedThisFrame)
             {
                 if (reviewing) EndReview(); else BeginReview();
@@ -107,13 +137,23 @@ namespace AirCombat
         private void LateUpdate()
         {
             if (!reviewing) return;
-            SampleCombinedSequence(reviewAge);
+            if (missionStoryEnded == null)
+            {
+                SampleCombinedSequence(reviewAge);
+                return;
+            }
+            try { SampleCombinedSequence(reviewAge); }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex, this);
+                EndReview();
+            }
         }
 
-        private void BeginReview()
+        private bool BeginReview()
         {
             if (!MissionPause.CanOpenTacticalMap ||
-                !MissionPause.TryAcquire(this, MissionPause.Reason.VisualReview)) return;
+                !MissionPause.TryAcquire(this, MissionPause.Reason.VisualReview)) return false;
             try
             {
                 BuildTableau();
@@ -122,11 +162,13 @@ namespace AirCombat
                 coastReview.BeginCombinedReview();
                 reviewing = true;
                 Debug.Log("M05C05d: combined visual storyboard ready.", this);
+                return true;
             }
             catch (Exception ex)
             {
                 EndReview();
                 Debug.LogException(ex, this);
+                return false;
             }
         }
 
@@ -210,9 +252,16 @@ namespace AirCombat
         private void SampleCombinedSequence(float at)
         {
             SampleSequence(Mathf.Min(at, SequenceDuration));
-            if (!coastReview || !coastReview.SampleCombinedReview(Mathf.Max(0f, at - CoastalStart),
-                out var coastalPosition, out var coastalSize) || at <= SequenceDuration)
+            Vector3 coastalPosition = default;
+            float coastalSize = 0f;
+            bool sampled = coastReview && coastReview.SampleCombinedReview(Mathf.Max(0f, at - CoastalStart),
+                out coastalPosition, out coastalSize);
+            if (!sampled || at <= SequenceDuration)
             {
+                // A failed coastal stage must not be reported as a played story.
+                // Start() may not yet have run on the first frame; allow that.
+                if (!sampled && missionStoryEnded != null && at > SequenceDuration)
+                    throw new InvalidOperationException("M05 story: coastal storyboard unavailable.");
                 ApplyCarrierView();
                 return;
             }
@@ -284,8 +333,10 @@ namespace AirCombat
                 1.10f * Mathf.Max((maxY - minY) * .5f, (maxX - minX) * .5f / aspect));
         }
 
-        private void EndReview()
+        private void EndReview(bool storyCompleted = false, bool storySkipped = false)
         {
+            var ended = missionStoryEnded;
+            missionStoryEnded = null;
             reviewing = false;
             if (coastReview) coastReview.EndCombinedReview();
             coastReview = null;
@@ -315,12 +366,15 @@ namespace AirCombat
             lift = null;
             coverPreview = null;
             MissionPause.Release(this);
+            // Release camera, staged objects and pause before handing authority back.
+            ended?.Invoke(storyCompleted, storySkipped);
         }
 
         private void OnGUI()
         {
             if (!reviewing) return;
             GUI.Label(new Rect(Mathf.Max(12f, Screen.width - 660f), Screen.height - 36f, 648f, 24f),
+                missionStoryEnded != null ? "M05 / F9 SKIP CUTSCENE (DEBUG)" :
                 $"C05d / {reviewAge:F1}/{FullDuration:F1}s   ·   F5 Exit   ·   F12 Replay   ·   Space Pause   ·   Arrows Scrub");
         }
 

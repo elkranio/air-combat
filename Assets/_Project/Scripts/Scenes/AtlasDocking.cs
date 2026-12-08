@@ -56,7 +56,19 @@ namespace AirCombat
         private float routeDistance;
         private int completedCycles;
         private bool missionManaged, missionCaptureEnabled, missionHalted;
+        private bool missionStoryHold, missionStoryRelease;
         private float missionCruiseAltitude;
+        // Mission owns story completion; Atlas owns the physical capture and release.
+        internal bool MissionWaitingForStory => MissionObjectiveAvailable && missionStoryHold &&
+            !missionStoryRelease && ownsFlight && phase == Phase.Service;
+
+        internal bool AuthorizeMissionRelease()
+        {
+            if (!MissionWaitingForStory) return false;
+            missionStoryRelease = true;
+            reason = "PREPARING RELEASE";
+            return true;
+        }
         internal Transform MapAircraft => bound ? atlas : null;
         internal bool MissionEngineSilent => ownsFlight && phase == Phase.Service;
         internal bool MissionObjectiveAvailable => bound && missionManaged && !missionHalted && isActiveAndEnabled;
@@ -112,10 +124,11 @@ namespace AirCombat
             Bind(aircraft, camera, radar, playerHealth, halfExtent);
         }
 
-        internal void ResetMission()
+        internal void ResetMission(bool waitForStory = false)
         {
             if (!bound || !missionManaged) return;
             missionCaptureEnabled = false; missionHalted = false;
+            missionStoryHold = waitForStory; missionStoryRelease = false;
             ResetRouteState();
             SetDoors(0f, 0f);
             UpdateGuides(false);
@@ -123,7 +136,7 @@ namespace AirCombat
 
         internal void EnableMissionCapture()
         {
-            if (!bound || !missionManaged || missionHalted || missionCaptureEnabled) return;
+            if (!bound || !missionManaged || missionHalted || missionCaptureEnabled || completedCycles > 0) return;
             missionCaptureEnabled = true;
             aligned = 0f; wasEligible = false;
             previousPlayer = flight.transform.position;
@@ -278,6 +291,14 @@ namespace AirCombat
 #if UNITY_EDITOR
             if (!missionManaged && TryDebugRouteJump()) return;
 #endif
+            // Stay on the same straight during the story, including the frame
+            // before pause acquisition and any failed/interrupted review.
+            // This preserves the capture-time clearance for the later release.
+            if (MissionWaitingForStory)
+            {
+                previousPlayer = flight.transform.position;
+                return;
+            }
             // Sample by travelled distance, not accumulated world position. The
             // loop closes exactly, even after many laps and a variable frame rate.
             routeDistance = Mathf.Repeat(routeDistance + atlasSpeed * dt, holding.Length);
@@ -297,13 +318,20 @@ namespace AirCombat
             else if (phase == Phase.Complete)
             {
                 elapsed += dt;
-                SetDoors(Smooth((elapsed - .6f) / .6f), 1f - Smooth(elapsed / .6f));
-                // The lab is repeatable without resetting the moving aircraft.
-                // Close the belly first, then reopen the rear for the next pass.
+                SetDoors(missionManaged ? 0f : Smooth((elapsed - .6f) / .6f), 1f - Smooth(elapsed / .6f));
                 if (elapsed >= 1.2f)
                 {
-                    phase = Phase.Approach; aligned = elapsed = 0f; wasEligible = false;
-                    reason = "APPROACH FROM ASTERN";
+                    // M05 has one rendezvous per sortie. The sandbox remains repeatable.
+                    if (missionManaged)
+                    {
+                        missionCaptureEnabled = false;
+                        SetDoors(0f, 0f);
+                    }
+                    else
+                    {
+                        phase = Phase.Approach; aligned = elapsed = 0f; wasEligible = false;
+                        reason = "APPROACH FROM ASTERN";
+                    }
                     UpdateGuides(false);
                 }
             }
@@ -410,7 +438,7 @@ namespace AirCombat
                         p.z = AtlasDockingPath.Hermite(climbEnd.z, berth.localPosition.z, EntrySpeed, 0f, entrySeconds, u);
                         break;
                     case Phase.Service:
-                        SetDoors(1f - Smooth(u / .32f), Smooth((u - .50f) / .50f));
+                        SetDoors(missionManaged && missionStoryHold ? 0f : 1f - Smooth(u / .32f), Smooth((u - .50f) / .50f));
                         break;
                     case Phase.Drop:
                         // Drop through the fully open belly, vertically first.
@@ -429,7 +457,17 @@ namespace AirCombat
                 switch (phase)
                 {
                     case Phase.Climb: phase = Phase.Enter; reason = "ENTERING BAY"; break;
-                    case Phase.Enter: phase = Phase.Service; reason = "SERVICE / PLACEHOLDER"; break;
+                    case Phase.Enter:
+                        phase = Phase.Service;
+                        if (MissionWaitingForStory)
+                        {
+                            reason = "DOCKED / STORY HOLD";
+                            SetDoors(0f, 0f);
+                            // Do not spend leftover dt on service before the story.
+                            return;
+                        }
+                        reason = "SERVICE / PLACEHOLDER";
+                        break;
                     case Phase.Service: phase = Phase.Drop; reason = "BELLY RELEASE"; SetDoors(0f, 1f); break;
                     case Phase.Drop: phase = Phase.Depart; reason = "DEPARTING"; break;
                     case Phase.Depart:
