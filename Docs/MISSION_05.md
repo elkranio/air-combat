@@ -1,6 +1,6 @@
 # M05 — Airshow
 
-2026-12-08 | User confirmed LIFECYCLE01 normal and skipped opening. COMBAT01 adds Inspector post-release start, real Gauss + BOMB03 rearm and the first mixed 3+3 wave; user cleared the first wave but with too little time margin. SEA01 moves the carrier offshore, exposes the existing sea for combat testing and rebakes Tab; the final staged map expansion is deferred. Any surviving bomber entering the authored runway arrival circle fails the mission. Moray, further waves, checkpoint persistence and player-build story promotion deferred. [SEA01](M05_SEA01.md). [COMBAT01](M05_COMBAT01.md) / [LIFECYCLE01](M05_LIFECYCLE01.md) / [OBJECTIVES01](OBJECTIVES01.md).
+2026-12-08 | User confirmed LIFECYCLE01 normal and skipped opening. COMBAT01 adds Inspector post-release start, real Gauss + BOMB03 rearm and the first mixed 3+3 wave; user cleared the first wave but with too little time margin. SEA01 moves the carrier offshore, exposes the existing sea for combat testing and rebakes Tab; the final staged map expansion is deferred. Any surviving bomber entering the authored runway arrival circle fails the mission. Live Moray and radar discovery now integrated (below); further waves, checkpoint persistence and player-build story promotion deferred. [SEA01](M05_SEA01.md). [COMBAT01](M05_COMBAT01.md) / [LIFECYCLE01](M05_LIFECYCLE01.md) / [OBJECTIVES01](OBJECTIVES01.md).
 
 BOMBER02: user reports SEA01 fighter encounter is manageable; slow bombers 10% and add shallow proximity-dependent course deviations. Next: one-shot moving group zones, four Moray allocated in pairs, placement A/B, radar discovery pings, combined balance. See [BOMBER02](M05_BOMBER02.md). No Moray added in this atom.
 
@@ -13,6 +13,8 @@ MORAY03: M05-only open-water hunt, stationary wait over land, coastal steering a
 RADAR01: user provisionally accepts the 3+3+4 balance with a caveat, including a fair-feeling defeat during relaxed testing. Keep current tuning. Add three visual discovery rings per M05 Moray on first in-range HUD observation. [RADAR01](M05_RADAR01.md). Narrative explanation and further joint testing remain separate.
 
 MORAY04: remove static local/carrier spawn diamonds and their legends from Tab; retain live Moray contacts, pending-zone rings and debug counters. Local spawn radii reduced 20% to 240/288/336u; carrier fallback lateral offset reduced to 256u (longitudinal positions unchanged). Water, clearance, offscreen and separation checks unchanged. Retest both placements; no rebake or installer.
+
+**NEXT (not implemented): MORAY05 + checkpoint clock.** Moray cannot follow the migrating air fight at 32u/s, so later cleanup becomes a separate easy encounter. Test M05-only submerged hunt at 1.25x Lynx cruise and provisional 315 deg/s yaw, preserving all other combat tuning. Add elapsed time in the objectives HUD from actual/debug post-Atlas handoff. Implement immediately per [task](M05_MORAY05_TASK.md); this is not a completion claim.
 
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
@@ -28,9 +30,10 @@ A peaceful public display for civilian morale, inland from a protected coast. Pr
 | --- | --- |
 | OBJECTIVES01 review | One compact objective renderer for all five missions; validate HUD only, no new phase transitions. |
 | LIFECYCLE01 | User confirmed normal and F9-skipped opening. |
-| COMBAT01 | Inspector post-release start, actual Gauss + BOMB03 and one 3+3 wave. Local validation pending. |
-| Expand slice | Candidate later waves, Moray and carrier pressure, friendly final event. Playtest pacing before locking counts. |
-| Finish lifecycle | Rearm, map expansion, checkpoint and final polish after working rough loop/combat. |
+| COMBAT01–MORAY04 | Playable 3+3+4, static offshore map, dynamic Moray allocation/hunt, discovery pings and tighter spawn. Provisional balance; see next task. |
+| MORAY05 + clock | **Next, not implemented.** [Task](M05_MORAY05_TASK.md). |
+| Expand slice | Candidate later waves, carrier pressure, friendly final event. Playtest pacing before locking counts. |
+| Finish lifecycle | Staged map reveal, real checkpoint persistence, finale, regression and final polish. |
 
 ## SERVICE04 — current saved scene and controls
 
