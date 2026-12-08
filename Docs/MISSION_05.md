@@ -12,6 +12,8 @@ MORAY03: M05-only open-water hunt, stationary wait over land, coastal steering a
 
 RADAR01: user provisionally accepts the 3+3+4 balance with a caveat, including a fair-feeling defeat during relaxed testing. Keep current tuning. Add three visual discovery rings per M05 Moray on first in-range HUD observation. [RADAR01](M05_RADAR01.md). Narrative explanation and further joint testing remain separate.
 
+MORAY04: remove static local/carrier spawn diamonds and their legends from Tab; retain live Moray contacts, pending-zone rings and debug counters. Local spawn radii reduced 20% to 240/288/336u; carrier fallback lateral offset reduced to 256u (longitudinal positions unchanged). Water, clearance, offscreen and separation checks unchanged. Retest both placements; no rebake or installer.
+
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
 ## Current show baseline and next work

@@ -10,7 +10,7 @@ namespace AirCombat
         internal const int PairCount = 2;
         internal enum Allocation { Pending, Local, Carrier }
         private const float MinDepth = 20f, EdgeMargin = 180f, MinSeparation = 120f;
-        private static readonly float[] LocalRadii = { 300f, 360f, 420f };
+        private static readonly float[] LocalRadii = { 240f, 288f, 336f };
         private static readonly float[] LocalAngles = { 0f, 15f, -15f, 30f, -30f, 45f, -45f };
         private readonly MonoBehaviour owner;
         private readonly Collider ground;
@@ -52,7 +52,7 @@ namespace AirCombat
             for (int pair = 0; pair < PairCount; pair++)
             for (int member = 0; member < 2; member++)
             {
-                Vector3 p = carrier + inbound * (280f + 360f * pair) + side * (member == 0 ? -320f : 320f);
+                Vector3 p = carrier + inbound * (280f + 360f * pair) + side * (member == 0 ? -256f : 256f);
                 if (!TryWater(p, out fallback[pair, member]) || !HasClearance(fallback[pair, member]))
                 { Debug.LogError($"M05 MORAY01: invalid carrier reserve point {pair}:{member} at {p}.", owner); return false; }
             }

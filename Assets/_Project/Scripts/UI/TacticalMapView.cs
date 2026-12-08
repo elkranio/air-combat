@@ -592,20 +592,6 @@ namespace AirCombat
         // has full operation awareness; the ordinary radar remains unchanged.
         private void DrawM05CombatContacts(Rect rect, Mission05Airshow mission)
         {
-            var reserve = mission.MapMorayReserve;
-            if (reserve != null)
-            {
-                for (int pair = 0; pair < M05MorayReserve.PairCount; pair++)
-                for (int member = 0; member < 2; member++)
-                {
-                    if (!reserve.TryGetPosition(pair, member, out Vector3 position)) continue;
-                    Vector2 uv = map.WorldToUV(position);
-                    if (!Inside(uv)) continue;
-                    Vector2 p = Point(rect, uv);
-                    Color ink = reserve.State(pair) == M05MorayReserve.Allocation.Local ? new Color(.38f,.94f,.65f) : new Color(.77f,.60f,1f);
-                    Diamond(p, 5f, ink);
-                }
-            }
             for (int i = 0; i < mission.MapMorayCount; i++)
             {
                 if (!mission.TryGetMapMoray(i, out Vector3 at, out bool exposed)) continue;
@@ -747,12 +733,10 @@ namespace AirCombat
                     if (reserve != null)
                     {
                         Solid(new Rect(left,top+333,width,1),new Color(.23f,.34f,.35f));
-                        Text(new Rect(left,top+345,width,25),"MORAY03 / DEBUG ONLY",16,Ink,true);
+                        Text(new Rect(left,top+345,width,25),"MORAY / DEBUG ONLY",16,Ink,true);
                         Text(new Rect(left,top+375,width,25),$"F {reserve.State(0)}  /  B {reserve.State(1)}",14,Ink);
                         Text(new Rect(left,top+405,width,25),$"Allocated {reserve.AllocatedCount}/4",14,Muted);
-                        Legend(left,top+440,new Color(.38f,.94f,.65f),"Initial local spawn");
-                        Legend(left,top+475,new Color(.77f,.60f,1f),"Initial carrier spawn");
-                        Text(new Rect(left,top+510,width,25),"Live contacts shown beyond radar range",14,Muted);
+                        Text(new Rect(left,top+440,width,25),"Live contacts shown beyond radar range",14,Muted);
                     }
                     return;
                 }
