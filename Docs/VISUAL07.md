@@ -1,5 +1,7 @@
 # VISUAL07 — authored trees, density and placement
 
+Review outcome: 2 preferred for the airfield, 3 useful for dense forest, but neither accepted as final airfield composition. Proceed to [VISUAL08](VISUAL08.md); historical comparison now hold D + 0–3.
+
 2026-12-09 | Base master `2fe1d1b31d54a0abd5cecc09cf12f33a078d9b81`. VISUAL06/0 won decisively. New procedural trees were too small and shrubs became visual noise. Preserve the authored models, dimensions and silhouette; test clustering and density only. Keep the approved light, object palette, Lush Contrast L terrain, existing polygon assignments, camera and original shrubs/stone mesh unchanged.
 
 Open Phase01_Airfield_Working and enter Play Mode; focus Game View. Use 0–3, H hides the legend. No installer.

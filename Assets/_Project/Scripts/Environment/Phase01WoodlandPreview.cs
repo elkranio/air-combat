@@ -12,7 +12,8 @@ namespace AirCombat
     {
         internal static readonly string[] Names =
             { "0 - Original woodland", "1 - Woodland", "2 - Mixed Forest", "3 - Natural Richness",
-              "1 - Groves", "2 - Woodland density", "3 - Dense Forest" };
+              "1 - Groves", "2 - Woodland density", "3 - Dense Forest",
+              "1 - Soft Edges", "2 - Airfield Frame", "3 - Wild Mosaic" };
         private static readonly string[] RegionNames =
             { "North ridge woodland", "South meadow woodland", "West windbreak", "East windbreak" };
         private static readonly string[] MaterialNames =
@@ -22,7 +23,7 @@ namespace AirCombat
             internal MeshFilter Filter;
             internal Mesh Original;
             internal Bounds Bounds;
-            internal readonly Mesh[] Variants = new Mesh[7];
+            internal readonly Mesh[] Variants = new Mesh[Names.Length];
             internal List<AuthoredTree> Trees;
             internal List<Site> Sites;
         }
@@ -91,7 +92,7 @@ namespace AirCombat
             // Complete all generation before swapping any live mesh.
             for (int i = 0; i < regions.Length; i++)
                 if (!regions[i].Variants[index]) regions[i].Variants[index] = index <= 3
-                    ? Build(i, index) : BuildDensity(i, index - 3);
+                    ? Build(i, index) : index <= 6 ? BuildDensity(i, index - 3) : BuildComposition(i, index - 6);
             foreach (var r in regions) r.Filter.sharedMesh = r.Variants[index];
         }
 
@@ -221,8 +222,142 @@ namespace AirCombat
             if (positions.Count < target)
                 Debug.LogWarning($"VISUAL07 {RegionNames[region]}: clearance/spacing limited count to {positions.Count}/{target}.");
 
-            // Shuffle authored templates deterministically. Groves uses each exactly once
-            // when enough sites exist; denser versions cycle the same full-size library.
+            return EmitAuthored(region, positions, target, "VISUAL07", variant);
+        }
+
+        // VISUAL08: retain the original models and the VISUAL07/2 count budget, but
+        // compose woodland as cores, fringes and rare solitary trees instead of a
+        // single ranked scatter. Frame redistributes the same budget toward the ridge.
+        private Mesh BuildComposition(int region, int variant)
+        {
+            var r = regions[region];
+            r.Trees ??= ExtractTrees(r.Original);
+            r.Sites ??= BuildSites(region);
+            int target = Mathf.RoundToInt(r.Trees.Count * 1.5f);
+            if (variant == 2)
+            {
+                // Region order: north, south, west, east. Total target 590,
+                // matching the control (230 + 207 + 76 + 76 = 589, within one tree).
+                float multiplier = region == 0 ? 1.8f : region == 1 ? 1.2f : 1.45f;
+                target = Mathf.RoundToInt(r.Trees.Count * multiplier);
+            }
+            var ranked = new List<Site>(r.Sites.Count);
+            foreach (var originalSite in r.Sites)
+            {
+                Site site = originalSite;
+                Vector3 p = site.Position;
+                if (variant == 2)
+                {
+                    // Broad masses behind the buildings; keep the foreground looser.
+                    float broad = Mathf.PerlinNoise(p.x * .019f + 84.2f, p.z * .019f + 19.8f);
+                    float far = region == 0 ? Mathf.InverseLerp(r.Bounds.min.z, r.Bounds.max.z, p.z)
+                        : region == 1 ? Mathf.InverseLerp(r.Bounds.max.z, r.Bounds.min.z, p.z)
+                        : Mathf.InverseLerp(r.Bounds.min.z, r.Bounds.max.z, p.z);
+                    site.Score = originalSite.Score * .48f + broad * .42f + far * .10f;
+                }
+                else if (variant == 3)
+                {
+                    // Warped, lower-frequency patches for larger irregular silhouettes,
+                    // with some finer variation for small groves and gaps.
+                    float warp = (Mathf.PerlinNoise(p.x * .014f + 39.1f, p.z * .014f + 62.7f) - .5f) * 24f;
+                    float mass = Mathf.PerlinNoise((p.x + warp) * .023f + 13.3f,
+                        (p.z - warp) * .023f + 87.6f);
+                    site.Score = mass * .72f + originalSite.Score * .28f;
+                }
+                ranked.Add(site);
+            }
+            ranked.Sort(CompareSites);
+            var positions = new List<Vector3>(target);
+            var used = new HashSet<int>();
+            float coreShare = variant == 1 ? .72f : variant == 2 ? .77f : .65f;
+            int coreTarget = Mathf.RoundToInt(target * coreShare);
+            float coreSpacing = variant == 1 ? 2.65f : variant == 2 && region == 0 ? 2.4f : 2.65f;
+            foreach (var site in ranked)
+            {
+                if (positions.Count >= coreTarget) break;
+                if (!Separated(positions, site.Position, coreSpacing)) continue;
+                positions.Add(site.Position);
+                used.Add(site.Order);
+            }
+            if (positions.Count == 0) throw new InvalidOperationException("No valid composition cores: " + RegionNames[region]);
+            var cores = new List<Vector3>(positions);
+            var fringe = new List<Site>();
+            foreach (var site in ranked)
+            {
+                if (used.Contains(site.Order)) continue;
+                float distance = NearestDistance(cores, site.Position);
+                if (distance < 3.5f || distance > 13f) continue;
+                Site edge = site;
+                // Prefer a ring just outside the core, modulated by the original field.
+                edge.Score = site.Score * .55f + Mathf.Clamp01(1f - Mathf.Abs(distance - 6.5f) / 7f) * .45f;
+                fringe.Add(edge);
+            }
+            fringe.Sort(CompareSites);
+            int solitaryTarget = Mathf.RoundToInt(target * (variant == 3 ? .10f : .06f));
+            int fringeTarget = target - solitaryTarget;
+            foreach (var site in fringe)
+            {
+                if (positions.Count >= fringeTarget) break;
+                if (!Separated(positions, site.Position, 3.6f)) continue;
+                positions.Add(site.Position);
+                used.Add(site.Order);
+            }
+            int solitaryCount = 0;
+            foreach (var site in ranked)
+            {
+                if (positions.Count >= target || solitaryCount >= solitaryTarget) break;
+                if (used.Contains(site.Order) || !Separated(positions, site.Position, 7.5f)) continue;
+                positions.Add(site.Position);
+                used.Add(site.Order);
+                solitaryCount++;
+            }
+            // Fill only if the terrain/exclusion geometry did not support the desired
+            // fringe or solitary allocation. Never shrink trees or relax site safety.
+            foreach (var site in ranked)
+            {
+                if (positions.Count >= target) break;
+                if (used.Contains(site.Order) || !Separated(positions, site.Position, 2.85f)) continue;
+                positions.Add(site.Position);
+                used.Add(site.Order);
+            }
+            if (positions.Count < target)
+                Debug.LogWarning($"VISUAL08 {RegionNames[region]}: clearance/spacing limited count to {positions.Count}/{target}.");
+            Debug.Log($"VISUAL08 {RegionNames[region]}: {cores.Count} core trees, {solitaryCount} solitary trees; total {positions.Count}/{target}.");
+            return EmitAuthored(region, positions, target, "VISUAL08", variant);
+        }
+
+        private static int CompareSites(Site a, Site b)
+        {
+            int c = b.Score.CompareTo(a.Score);
+            return c != 0 ? c : a.Order.CompareTo(b.Order);
+        }
+
+        private static bool Separated(List<Vector3> positions, Vector3 candidate, float spacing)
+        {
+            float sq = spacing * spacing;
+            foreach (var p in positions)
+            {
+                float dx = p.x - candidate.x, dz = p.z - candidate.z;
+                if (dx * dx + dz * dz < sq) return false;
+            }
+            return true;
+        }
+
+        private static float NearestDistance(List<Vector3> positions, Vector3 candidate)
+        {
+            float best = float.PositiveInfinity;
+            foreach (var p in positions)
+            {
+                float dx = p.x - candidate.x, dz = p.z - candidate.z;
+                best = Mathf.Min(best, dx * dx + dz * dz);
+            }
+            return Mathf.Sqrt(best);
+        }
+
+        private Mesh EmitAuthored(int region, List<Vector3> positions, int target, string review, int variant)
+        {
+            var r = regions[region];
+            // Same deterministic template shuffle and translation-only geometry as VISUAL07.
             var order = new List<AuthoredTree>(r.Trees);
             var random = new System.Random(17071 + region * 31);
             for (int i = order.Count - 1; i > 0; i--)
@@ -256,7 +391,7 @@ namespace AirCombat
                 for (int slot = 0; slot < faces.Length; slot++)
                     foreach (int v in tree.Faces[slot]) faces[slot].Add(first + v - tree.Start);
             }
-            var mesh = new Mesh { name = RegionNames[region] + " (VISUAL07 " + variant + ")",
+            var mesh = new Mesh { name = RegionNames[region] + " (" + review + " " + variant + ")",
                 hideFlags = HideFlags.HideAndDontSave, indexFormat = IndexFormat.UInt32 };
             try
             {
@@ -266,7 +401,7 @@ namespace AirCombat
                 mesh.subMeshCount = faces.Length;
                 for (int slot = 0; slot < faces.Length; slot++) mesh.SetTriangles(faces[slot], slot, false);
                 mesh.RecalculateBounds();
-                Debug.Log($"VISUAL07 {RegionNames[region]}: {positions.Count}/{target} trees, {r.Trees.Count} authored templates, {mesh.vertexCount} vertices.");
+                Debug.Log($"{review} {RegionNames[region]}: {positions.Count}/{target} trees, {r.Trees.Count} authored templates, {mesh.vertexCount} vertices.");
                 return mesh;
             }
             catch { Object.Destroy(mesh); throw; }

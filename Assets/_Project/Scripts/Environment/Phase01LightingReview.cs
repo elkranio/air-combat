@@ -63,7 +63,7 @@ namespace AirCombat
         {
             if (!Application.isPlaying) return;
             sun = GetComponent<Light>();
-            if (IsActiveScene) SelectWoodland(0);
+            if (IsActiveScene) SelectComposition(0);
         }
 
         private void CaptureBaseline()
@@ -84,7 +84,7 @@ namespace AirCombat
         private void Update()
         {
             if (!Application.isPlaying || !IsActiveScene) return;
-            if (!captured) SelectWoodland(0);
+            if (!captured) SelectComposition(0);
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             int index = -1;
@@ -108,9 +108,17 @@ namespace AirCombat
                 }
                 else if (alt) SelectPalette(index);
                 else if (ctrl) SelectTerrain(index);
-                else SelectDensity(index);
+                else if (keyboard.dKey.isPressed) SelectDensity(index);
+                else SelectComposition(index);
             }
             if (keyboard.hKey.wasPressedThisFrame) showLegend = !showLegend;
+        }
+
+        // VISUAL08: exact VISUAL07/2 control and three composition refinements.
+        public void SelectComposition(int index)
+        {
+            if (index < 0 || index > 3) return;
+            SelectWoodland(index == 0 ? 5 : index + 6);
         }
 
         // VISUAL07: same original trees, new placement/density only.
@@ -120,7 +128,7 @@ namespace AirCombat
             SelectWoodland(index == 0 ? 0 : index + 3);
         }
 
-        // VISUAL06 indices 1-3 are retained; VISUAL07 uses 4-6 and the shared control 0.
+        // VISUAL06 uses 1-3, VISUAL07 4-6, VISUAL08 7-9; original 0 is retained.
         public void SelectWoodland(int index)
         {
             if (!Application.isPlaying || !IsActiveScene || index < 0 || index >= Phase01WoodlandPreview.Names.Length) return;
@@ -142,8 +150,10 @@ namespace AirCombat
             }
         }
 
-        private string WoodlandReviewName => (woodlandIndex > 0 && woodlandIndex < 4 ? "VISUAL06 | " : "VISUAL07 | ")
-            + Phase01WoodlandPreview.Names[woodlandIndex];
+        private string WoodlandReviewName => woodlandIndex == 5
+            ? "VISUAL08 | 0 - Woodland control (VISUAL07/2)"
+            : (woodlandIndex >= 7 ? "VISUAL08 | " : woodlandIndex > 0 && woodlandIndex < 4 ? "VISUAL06 | " : "VISUAL07 | ")
+                + Phase01WoodlandPreview.Names[woodlandIndex];
 
         // VISUAL05: exact Lush control and three small local contrast steps.
         public void SelectContrast(int index)
@@ -276,17 +286,18 @@ namespace AirCombat
             if (!captured || !showLegend || !IsActiveScene) return;
             float width = Mathf.Min(690f, Screen.width - 16f);
             if (width <= 0f) return;
-            GUI.Box(new Rect(8f, 8f, width, 153f), GUIContent.none);
+            GUI.Box(new Rect(8f, 8f, width, 173f), GUIContent.none);
             GUI.Label(new Rect(18f, 13f, width - 20f, 20f), woodlandIndex >= 0
                 ? WoodlandReviewName
                 : terrainIndex >= 0 ? TerrainReviewName
                 : "VISUAL02 | " + Phase01PalettePreview.Names[paletteIndex]);
             GUI.Label(new Rect(18f, 33f, width - 20f, 20f), "Light: " + CurrentName + " | Palette: " + Phase01PalettePreview.Names[paletteIndex]);
-            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Original | 1 Groves | 2 Woodland | 3 Dense Forest | H Hide");
+            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Control | 1 Soft Edges | 2 Airfield Frame | 3 Wild Mosaic | H Hide");
             GUI.Label(new Rect(18f, 73f, width - 20f, 20f), "Ctrl+Shift+0-3: VISUAL04 | Ctrl+0-3: VISUAL03");
             GUI.Label(new Rect(18f, 93f, width - 20f, 20f), "Alt+0-3: palettes | Shift+0-3: lighting");
             GUI.Label(new Rect(18f, 113f, width - 20f, 20f), "Ctrl+Alt+0-3: VISUAL05 contrast");
             GUI.Label(new Rect(18f, 133f, width - 20f, 20f), "Ctrl+Alt+Shift+0-3: VISUAL06 (rejected small trees)");
+            GUI.Label(new Rect(18f, 153f, width - 20f, 20f), "Hold D + 0-3: VISUAL07 density");
         }
     }
 
