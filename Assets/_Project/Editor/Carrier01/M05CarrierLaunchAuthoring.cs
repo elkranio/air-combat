@@ -83,7 +83,7 @@ namespace AirCombat
             OpenOrCreate();
             var scene = SceneManager.GetActiveScene();
             if (scene.path != ScenePath) throw new InvalidOperationException("HANGAR01: review scene not open.");
-            var controllers = Object.FindObjectsByType<M05CarrierLaunchSandbox>(FindObjectsInactive.Include,FindObjectsSortMode.None);
+            var controllers = Object.FindObjectsByType<M05CarrierLaunchSandbox>(FindObjectsInactive.Include);
             if (controllers.Length != 1) throw new InvalidOperationException("HANGAR01: expected one review controller.");
             var controller = controllers[0];
             var serialized = new SerializedObject(controller);

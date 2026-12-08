@@ -88,7 +88,7 @@ namespace AirCombat
                     Matrix4x4[] batch=matrices[i];
                     if (offset>0) { Array.Copy(batch,offset,drawBuffer,0,count); batch=drawBuffer; }
                     Graphics.DrawMeshInstanced(partMesh,0,palette[i],batch,count,null,
-                        ShadowCastingMode.Off,true,gameObject.layer,null,LightProbeUsage.Off,null);
+                        ShadowCastingMode.Off,true,gameObject.layer,null,LightProbeUsage.Off);
                 }
         }
 

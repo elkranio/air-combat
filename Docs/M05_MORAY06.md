@@ -9,6 +9,8 @@ User observed after MORAY05: Moray catch up to the edge of attack range, then st
 - While submerged, the desired point follows the projected position plus a stable per-slot offset (four diagonals, radius 75% of the inner range, 60u by default). No per-frame RNG. Actual movement continues through existing water, coast, operation bounds and separation checks. Wait over land as before. Continuous boost may still outrun the units; desired positions may be blocked by coastline. Test this rather than assume it is solved.
 - SUB10 sandbox still uses its original bounded hunt, range and movement. M05 timer unchanged. No M01–M04 changes.
 
+WARNINGS01: remove the unused LightProbeProxyVolume argument from crowd instancing, use the unsorted FindObjectsByType overload for the carrier review, and trim the new prefab component's empty name. No tuning or behavior change; clean recompilation pending.
+
 ## Local acceptance
 
 Apply/check patch and compile. Start After Atlas, R; confirm MORAY06 log shows expected effective speed, yaw, commit and outer radius. Observe Tab during fighter combat and a long bomber pursuit; after catching up Moray should no longer immediately surface at 165u. Check that they still get valid surface windows and can be destroyed with BOMB03, especially in tight turns or near coast; test land wait, no duplicates, retry and unchanged SUB10. Do not equate stricter commit with more actual attacks until playtested. If they rarely surface, revisit the inner annulus and projected-distance gate before increasing speed again.
