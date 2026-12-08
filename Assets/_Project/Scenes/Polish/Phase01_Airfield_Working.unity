@@ -895,7 +895,6 @@ GameObject:
   m_Component:
   - component: {fileID: 660478554}
   - component: {fileID: 660478553}
-  - component: {fileID: 660478552}
   m_Layer: 0
   m_Name: Daylight
   m_TagString: Untagged
@@ -903,19 +902,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &660478552
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 660478551}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 051543c90bea92b41902f49fdee5a92c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: VerdantAirfieldArcade.Rendering::VerdantAirfieldArcade.AirfieldRenderProfile
-  profile: {fileID: 11400000, guid: 34f8607905d7c8c42b77684c2965927f, type: 2}
 --- !u!108 &660478553
 Light:
   m_ObjectHideFlags: 0

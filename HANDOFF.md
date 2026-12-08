@@ -4,6 +4,8 @@
 
 ## RESUME HERE — VISUAL01
 
+RENDER01: project-wide `ArcadeCombat_URP` (MSAA 4x, render scale 1), no scene-owned URP overrides. The working airfield, missions, sandboxes and ArtLab inherit the same asset. Review the airfield image again under the production renderer; Unity verification is pending. [RENDER01](Docs/RENDER01.md).
+
 Open `Assets/_Project/Scenes/Polish/Phase01_Airfield_Working.unity` (Codex airfield variant 2, formerly Verdant Airfield - Arcade). POLISH_PREP01 promotes the saved scene without regenerating it, preserves its art/render package and GUIDs, rotates the four environment roots +30 degrees about Y, leaves camera and daylight unchanged, and retires variants 1 and 3. Check the migrated scene in Unity before editing. The angle and visual quality are working, not final. Next: review the overall image/palette/light from the actual game camera, agree on a visual target, then reuse it across Phase 01. [Phase 01 polish](Docs/PHASE01_POLISH.md) / [Scene layout](Docs/SCENE_LAYOUT.md).
 
 Campaign phases are five missions per biome: M01–M05 first biome, M06–M10 different biome, subsequent groups follow suit. Record military throughline ideas in [Campaign narrative](Docs/CAMPAIGN_NARRATIVE.md), personal/relationship intermissions in [Crew dialogue](Docs/CREW_DIALOGUE.md). Both are placeholders; do not start story implementation now. Tone: grounded, warm, light humor, relatable relationships and earned heartfelt moments. Visual proof/footage first, then approach the sound collaborator; no audio commitment assumed.

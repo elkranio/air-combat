@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 namespace AirCombat.ArtLab
@@ -8,25 +7,14 @@ namespace AirCombat.ArtLab
     [DisallowMultipleComponent, RequireComponent(typeof(Camera))]
     public sealed class ArtLabStaticViews : MonoBehaviour
     {
-        [SerializeField] private UniversalRenderPipelineAsset pipeline;
-        private RenderPipelineAsset previous;
-        private bool ownsPipeline;
 #if UNITY_EDITOR
-        public void Configure(UniversalRenderPipelineAsset asset) { pipeline = asset; }
+        // Compatibility with legacy authoring callers; the project owns URP.
+        public void Configure(UniversalRenderPipelineAsset asset) { }
 #endif
         private void OnEnable()
         {
             if (!Application.isPlaying) return;
             SetView(1);
-            if (pipeline == null) return;
-            previous = QualitySettings.renderPipeline;
-            QualitySettings.renderPipeline = pipeline;
-            ownsPipeline = true;
-        }
-        private void OnDisable()
-        {
-            if (ownsPipeline && QualitySettings.renderPipeline == pipeline) QualitySettings.renderPipeline = previous;
-            ownsPipeline = false;
         }
         // One static comparison camera: production pitch and zoom, lab-only oblique yaw.
         // Retain the argument for the original foundation authoring API.

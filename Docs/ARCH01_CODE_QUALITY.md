@@ -166,6 +166,8 @@ The dense segment put 128 ignored colliders before the ship. The sweep received 
 
 ### Render-profile ownership
 
+**Historical decision, superseded by RENDER01.** The independent airfield comparison is retired. Production missions, sandboxes and art workbenches now inherit one global profile; the current contract and pending regression are in [RENDER01](RENDER01.md).
+
 Each airfield variant has a scene-local type, render-pipeline asset and rendering assembly with automatic referencing disabled. The staging tool derives both variants from Verdant with package-local namespaces and editor/rendering files. Sharing a runtime type would add a dependency and require a serialized migration across those independently staged folders. [Variant staging](../Tools/Archive/AirfieldVariants/Stage-AirfieldVariants.ps1)
 
 **KEEP.** The three authored airfield scenes applied their own override when loaded alone. Adding another variant gave the override back to the host quality level, including when the additive variant became active. Unloading the original scene activated the remaining standalone profile. Disabling or unloading the profile returned the incoming quality override. Exiting Play Mode restored the editor setting. No changes were justified for the three scene-local implementations.

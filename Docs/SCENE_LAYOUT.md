@@ -10,9 +10,11 @@
 
 ## Current visual reference
 
+All owned scenes inherit the project production URP. Legacy private renderer assets are inactive references, not scene dependencies; see [RENDER01](RENDER01.md). No scene-local pipeline switching.
+
 `Assets/_Project/Scenes/Polish/Phase01_Airfield_Working.unity` is the accepted second airfield variant (Verdant Airfield - Arcade), now the editable Phase 01 reference, NOT final art. Its scene GUID `6b0374522dde9794c819f1d730a4c7c3` and all retained asset GUIDs are unchanged. Terrain/woodland, movement area, hangars and flightline root groups share a +30 degree world-Y rotation around their existing origin. Camera and daylight are unchanged. Open the saved scene; do not rebuild it from historical authoring scripts. [Polish workflow](PHASE01_POLISH.md).
 
-Variants 1 (VerdantAirfield) and 3 (GremlinDispatch) and their private art/render packages are retired. Old staging and preview tools are archived under `Tools/Archive/AirfieldVariants/` as historical material only. The regression render probe now tests the single retained study and a neutral host. No Build Settings or mission/sandbox contents changed by this migration.
+Variants 1 (VerdantAirfield) and 3 (GremlinDispatch) and their private art/render packages are retired. Old staging and preview tools are archived under `Tools/Archive/AirfieldVariants/` as historical material only. The regression render probe now checks the global profile across the retained study and campaign. No Build Settings or mission/sandbox contents changed by this migration.
 
 ## Menus and assets
 

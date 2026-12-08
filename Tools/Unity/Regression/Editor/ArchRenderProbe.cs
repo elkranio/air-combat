@@ -1,13 +1,12 @@
 using System;
 using System.Collections;
-using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
-using Object = UnityEngine.Object;
 
 namespace AirCombat
 {
@@ -67,69 +66,69 @@ namespace AirCombat
                 EditorApplication.Exit(1);
                 return;
             }
-            Debug.Log("ARCH RENDER PASS: single ownership, additive host policy, unload, disable and editor restore.");
+            Debug.Log("ARCH RENDER PASS: shared production URP, MSAA, scene transitions and editor restore.");
             EditorApplication.Exit(0);
         }
 
         private static IEnumerator Verify()
         {
-            RenderPipelineAsset original = QualitySettings.renderPipeline;
-            var load = Load(WorkingPath, LoadSceneMode.Single);
+            const string assetPath = "Assets/_Project/Settings/ArcadeCombat_URP.asset";
+            var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(assetPath);
+            Require(asset != null, "Missing production URP asset.");
+            Require(asset.msaaSampleCount == 4 && Mathf.Approximately(asset.renderScale, 1f),
+                "Production URP must use MSAA 4x and render scale 1.");
+            Require(GraphicsSettings.defaultRenderPipeline == asset, "Graphics Settings is not using production URP.");
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+                Require(QualitySettings.GetRenderPipelineAssetAt(i) == null, "Quality tier overrides production URP: " + QualitySettings.names[i]);
+            AssertPipeline(asset, "neutral host");
+
+            var load = Load(WorkingPath, LoadSceneMode.Additive);
             while (!load.isDone) yield return null;
             yield return null;
             Scene working = SceneManager.GetSceneByPath(WorkingPath);
-            var profile = FindProfile(working);
-            RenderPipelineAsset asset = ProfileOf(profile);
-            Require(asset && QualitySettings.renderPipeline == asset, "Working airfield did not acquire its standalone profile.");
-            profile.enabled = false;
-            Require(QualitySettings.renderPipeline == original, "Disable did not restore the incoming quality override.");
-            profile.enabled = true;
-            Require(QualitySettings.renderPipeline == asset, "Re-enable did not acquire the standalone override.");
+            Require(working.IsValid() && SceneManager.SetActiveScene(working), "Could not activate additive working airfield.");
+            yield return null;
+            AssertPipeline(asset, "additive working airfield");
+            Require(working.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Camera>(true))
+                .Any(camera => camera.enabled && camera.allowMSAA), "Working airfield camera does not allow MSAA.");
+            Scene host = Enumerable.Range(0, SceneManager.sceneCount).Select(SceneManager.GetSceneAt)
+                .First(scene => scene != working);
+            Require(SceneManager.SetActiveScene(host), "Could not restore neutral host.");
+            var unload = SceneManager.UnloadSceneAsync(working);
+            while (!unload.isDone) yield return null;
+            yield return null;
+            AssertPipeline(asset, "after additive unload");
 
-            Scene host = SceneManager.CreateScene("ARCH neutral render host");
-            Require(SceneManager.SetActiveScene(host), "Could not activate the neutral host.");
-            yield return null;
-            Require(QualitySettings.renderPipeline == original, "Adding a neutral host did not release the study override.");
-            Require(SceneManager.SetActiveScene(working), "Could not activate the additive study.");
-            yield return null;
-            Require(QualitySettings.renderPipeline == original, "Active additive study displaced the incoming quality override.");
-            var unloadHost = SceneManager.UnloadSceneAsync(host);
-            while (!unloadHost.isDone) yield return null;
-            yield return null;
-            Require(SceneManager.sceneCount == 1 && QualitySettings.renderPipeline == asset, "Study did not reacquire its standalone override.");
-
-            host = SceneManager.CreateScene("ARCH neutral render host 2");
-            Require(SceneManager.SetActiveScene(host), "Could not activate the second neutral host.");
-            var unloadStudy = SceneManager.UnloadSceneAsync(working);
-            while (!unloadStudy.isDone) yield return null;
-            yield return null;
-            Require(SceneManager.sceneCount == 1 && QualitySettings.renderPipeline == original, "Unloading the study did not restore its host profile.");
-            var additive = Load(WorkingPath, LoadSceneMode.Additive);
-            while (!additive.isDone) yield return null;
-            yield return null;
-            working = SceneManager.GetSceneByPath(WorkingPath);
-            Require(working.IsValid() && ProfileOf(FindProfile(working)) == asset, "Additive study has an invalid profile binding.");
-            Require(QualitySettings.renderPipeline == original, "Additive load displaced the incoming quality override.");
-            Require(SceneManager.SetActiveScene(working), "Could not activate the loaded additive study.");
-            yield return null;
-            Require(QualitySettings.renderPipeline == original, "Active additive study displaced its host profile.");
-            Require(SceneManager.SetActiveScene(host), "Could not restore neutral host as active scene.");
-            unloadStudy = SceneManager.UnloadSceneAsync(working);
-            while (!unloadStudy.isDone) yield return null;
-            yield return null;
-            Require(SceneManager.sceneCount == 1 && QualitySettings.renderPipeline == original, "Additive unload changed the host profile.");
-            Debug.Log("ARCH RENDER Phase01 working airfield: standalone and additive contracts passed.");
+            string[] paths = {
+                WorkingPath,
+                "Assets/_Project/ArtLab/ArtLab_HighEndLowPoly.unity",
+                "Assets/_Project/Scenes/Missions/Mission01_FirstSortie.unity",
+                "Assets/_Project/Scenes/Missions/Mission02_ConvoyInterdiction.unity",
+                "Assets/_Project/Scenes/Missions/Mission03_SparrowInterception.unity",
+                "Assets/_Project/Scenes/Missions/Mission04_BridgeOperation.unity",
+                "Assets/_Project/Scenes/Missions/Mission05_Airshow.unity",
+                "Assets/_Project/Scenes/Sandboxes/CombatSandbox.unity"
+            };
+            foreach (string path in paths)
+            {
+                load = Load(path, LoadSceneMode.Single);
+                while (!load.isDone) yield return null;
+                yield return null;
+                yield return null;
+                AssertPipeline(asset, path);
+                Debug.Log("ARCH RENDER shared: " + path);
+            }
         }
 
         private static AsyncOperation Load(string path, LoadSceneMode mode) =>
             EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(mode));
 
-        private static Behaviour FindProfile(Scene scene) =>
-            scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Behaviour>(true))
-                .Single(component => component && component.GetType().Name == "AirfieldRenderProfile");
-
-        private static RenderPipelineAsset ProfileOf(Behaviour profile) =>
-            (RenderPipelineAsset)new SerializedObject(profile).FindProperty("profile").objectReferenceValue;
+        private static void AssertPipeline(UniversalRenderPipelineAsset expected, string context)
+        {
+            Require(QualitySettings.renderPipeline == null, "Scene installed a quality override: " + context);
+            Require(GraphicsSettings.defaultRenderPipeline == expected && GraphicsSettings.currentRenderPipeline == expected,
+                "Scene displaced the production URP: " + context);
+        }
 
         private static void Require(bool good, string message)
         {

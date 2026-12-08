@@ -4870,7 +4870,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8701001000040008000000000000002, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AirCombat.ArtLab.ArtLabStaticViews
-  pipeline: {fileID: 11400000, guid: 225214ab793caa24fa8504be8adab704, type: 2}
 --- !u!114 &460129995
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -13,18 +13,15 @@ namespace AirCombat
     {
         public enum LightingTime { Day, Sunset, NearNight }
 
-        [SerializeField] private UniversalRenderPipelineAsset pipeline;
         [SerializeField] private LightingTime timeOfDay = LightingTime.Day;
         [SerializeField, Range(-180f, 180f)] private float azimuth = 52f;
         [SerializeField, Range(-10f, 10f)] private float elevationOffset = -10f;
         [SerializeField, Range(.1f, 2f)] private float ambientMultiplier = 1f;
 
         private Light sun;
-        private RenderPipelineAsset previousPipeline;
         private Light previousSun;
         private AmbientMode previousAmbientMode;
         private Color previousAmbientLight;
-        private bool ownsPipeline;
         private bool ownsEnvironment;
         private LightingTime lastTime;
         private float lastAzimuth, lastElevationOffset, lastAmbientMultiplier;
@@ -39,7 +36,7 @@ namespace AirCombat
 #if UNITY_EDITOR
         public void ConfigureAuthoring(UniversalRenderPipelineAsset asset)
         {
-            pipeline = asset;
+            // Legacy authoring parameter retained for existing callers; Graphics Settings owns URP.
             sun = GetComponent<Light>();
             sun.type = LightType.Directional;
             sun.shadows = LightShadows.Soft;
@@ -54,19 +51,10 @@ namespace AirCombat
         private void OnEnable()
         {
             if (!Application.isPlaying) return;
-            if (pipeline == null)
-            {
-                Debug.LogError("CombatLightingRig: missing shared URP pipeline.", this);
-                enabled = false;
-                return;
-            }
-            previousPipeline = QualitySettings.renderPipeline;
             previousSun = RenderSettings.sun;
             previousAmbientMode = RenderSettings.ambientMode;
             previousAmbientLight = RenderSettings.ambientLight;
             ownsEnvironment = true;
-            QualitySettings.renderPipeline = pipeline;
-            ownsPipeline = true;
             sun = GetComponent<Light>();
             applied = false;
             ApplyLighting();
@@ -136,9 +124,6 @@ namespace AirCombat
                 RenderSettings.ambientLight = previousAmbientLight;
             }
             ownsEnvironment = false;
-            if (ownsPipeline && QualitySettings.renderPipeline == pipeline)
-                QualitySettings.renderPipeline = previousPipeline;
-            ownsPipeline = false;
         }
     }
 }
