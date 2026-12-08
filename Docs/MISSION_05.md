@@ -36,6 +36,8 @@ STRIKE02: STRIKE01 farthest-only killed the lead but the trailing aircraft cross
 
 STRIKEART01: user reports STRIKE02 farthest-only acceptance (lead down 95.4u before release). Static Gannet strike-airframe and separate large round visual review, with Lynx scale reference. Working name and art pending review; do not replace the proven range-lab aircraft or touch M05 until accepted. [STRIKEART01](M05_STRIKEART01.md).
 
+STRIKEART02: user requests compact flying-wing alternative after viewing Gannet. New SB02_StrikeWing with internal payload socket, no visible rocket, no vertical tails. Separate visual review with Lynx, Gannet retained. No changes to STRIKE02 combat or M05. [STRIKEART02](M05_STRIKEART02.md).
+
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
 ## Current show baseline and next work
