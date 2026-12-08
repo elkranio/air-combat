@@ -11,6 +11,8 @@
 - The 315u attack segment takes 9s at 35u/s. Using the baseline farthest-site entry approximately 381u before bridge, that circle gives about 7.03s until release. These are geometry/time calculations, not a guarantee of intercept. The 2.5s carrier AA cadence, missiles, range, HP and target choice are unchanged.
 - Patch updates the saved sandbox serialization as well as script defaults; no installer or scene recreation needed. Test modes 1/2/3 and R; inspect the actual DOWN and REACHED RELEASE LINE logs. No Unity compile or playtest by patch author. Historical STRIKE01 setup and measurements below describe the previous 75% constant-speed run, not the current configuration.
 
+**Local result (2026-12-08):** user reports farthest-only STRIKE02 passed. Lead Kestrel DOWN at lab t=10.26s, -95.4u relative to release, 98.65s from runway. Second aircraft log not supplied; acceptance is user-reported. Preserve the accepted profile; proceed to [STRIKEART01](M05_STRIKEART01.md).
+
 ## Install and controls
 
 Apply/check patch and compile. Exit Play Mode and save dirty scenes. Invoke `AirCombat.M05StrikeRangeAuthoring.OpenOrCreate()` in clean Edit Mode. It creates `Assets/_Project/Scenes/Sandboxes/M05StrikeRangeSandbox.unity` once, or opens the existing saved scene. Commit the new scene and meta. No modifications to the saved M05 scene, the existing AA sandbox scene, the DC11 loadout/projectile or Picket assets.

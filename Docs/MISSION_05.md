@@ -34,6 +34,8 @@ STRIKE01: user accepted CARRIERAA02; isolated spectator range review of two orig
 
 STRIKE02: STRIKE01 farthest-only killed the lead but the trailing aircraft crossed the release line before being destroyed. User approved 90% Lynx cruise and a fixed 450u-to-135u attack run at 50% Lynx cruise, with existing maneuver plumes and unchanged AA. Both aircraft preserve their 2s time gap, continue straight, and return to cruise after the provisional release. Saved lab values updated; playtest whether both are down BEFORE release. No sortie integration yet. [STRIKE02](M05_STRIKE01.md#strike02--attack-run-current-test).
 
+STRIKEART01: user reports STRIKE02 farthest-only acceptance (lead down 95.4u before release). Static Gannet strike-airframe and separate large round visual review, with Lynx scale reference. Working name and art pending review; do not replace the proven range-lab aircraft or touch M05 until accepted. [STRIKEART01](M05_STRIKEART01.md).
+
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
 ## Current show baseline and next work
