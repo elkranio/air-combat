@@ -36,8 +36,14 @@ namespace AirCombat
         [SerializeField, Min(0f)] private float bomberCarrierOffset = 150f;
         [SerializeField, Min(1f)] private float fighterLead = 450f;
         [SerializeField, Min(1f)] private float wingSpacing = 110f;
-        [Header("M05 / Moray reserve (MORAY01)")]
+        [Header("M05 / Moray combat (MORAY02)")]
         [SerializeField, Min(1f)] private float morayZoneRadius = 400f;
+        [Tooltip("Off = lateral (A), on = fore/aft (B), relative to Lynx at trigger.")]
+        [SerializeField] private bool morayForeAft;
+        [SerializeField] private GameObject morayPrefab;
+        [SerializeField, Min(0f)] private float morayRevealSeconds = 1.25f;
+        [SerializeField] private MoraySandboxTuning morayTuning = new MoraySandboxTuning();
+        [SerializeField] private MoraySandboxRoundTuning morayRoundTuning = new MoraySandboxRoundTuning();
 #if UNITY_EDITOR
         [SerializeField] private bool showMorayDebug = true;
 #endif
@@ -58,6 +64,13 @@ namespace AirCombat
         }
         internal Vector3? MapMorayGroupCenter(bool bomber) => CombatStarted ? combat.GroupCenter(bomber) : null;
         internal Transform MapCarrier => CombatStarted ? waveCarrier : null;
+        internal int MapMorayCount => CombatStarted ? combat.MapMorayCount : 0;
+        internal string MorayMapStatus => CombatStarted ? $"MORAY {combat.MorayDown}/4 DOWN | {combat.MoraySpawned}/4 SPAWNED" : "";
+        internal bool TryGetMapMoray(int index, out Vector3 position, out bool exposed)
+        {
+            position = default; exposed = false;
+            return CombatStarted && combat.TryGetMapMoray(index, out position, out exposed);
+        }
         internal int MapHarrierCount => CombatStarted ? combat.MapAircraftCount : 0;
         internal bool TryGetMapHarrier(int index, out Vector3 position, out Vector3 forward, out bool bomber)
         {
@@ -509,7 +522,8 @@ namespace AirCombat
             { Fail(flight.transform.position, "COMBAT LOADOUT UNAVAILABLE", false, false); return; }
             if (!combat.Begin(CruiseAltitude, operationBounds, bomberCarrierOffset, fighterLead,
                 wingSpacing, bomberSpeedRatio, bomberArrivalRadius,
-                bomberEvasionRange, bomberEvasionAngle, bomberEvasionPeriod, mapWater, morayZoneRadius))
+                bomberEvasionRange, bomberEvasionAngle, bomberEvasionPeriod, mapWater, morayZoneRadius, morayForeAft,
+                morayPrefab, morayTuning, morayRoundTuning, morayRevealSeconds))
                 Fail(flight.transform.position, "COMBAT SETUP INVALID / CHECK CONSOLE", false, false);
         }
 
@@ -682,7 +696,7 @@ namespace AirCombat
             if (CombatStarted)
             {
                 MissionObjectivesView.Draw(combat.WaveCleared ? "WAVE CLEARED / R RETRY" : "DEFEND AIRFIELD",
-                    false, combat.BomberObjective, combat.FighterObjective);
+                    false, combat.BomberObjective, combat.FighterObjective, combat.MorayObjective);
                 return;
             }
 

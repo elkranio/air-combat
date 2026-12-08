@@ -47,6 +47,30 @@ namespace AirCombat
             Debug.Log("M05 COMBAT01: saved asset bindings. Start After Atlas is enabled on first install; uncheck for the full loop.", mission);
         }
 
+        [MenuItem("Air Combat/Authoring/Missions/M05 Bind live Moray (MORAY02)")]
+        public static void InstallMoray()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
+                throw new InvalidOperationException("M05 MORAY02: wait for compile and exit Play Mode.");
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (SceneManager.GetSceneAt(i).isDirty)
+                    throw new InvalidOperationException("M05 MORAY02: save or discard dirty scenes first.");
+            var prefab = Require<GameObject>(Root + "Prefabs/Environment/Moray.prefab");
+            if (!prefab.transform.Find("CoverLeft") || !prefab.transform.Find("CoverRight") || !prefab.transform.Find("MorayRound"))
+                throw new InvalidOperationException("M05 MORAY02: invalid Moray prefab.");
+            Require<SceneAsset>(ScenePath);
+            var scene = SceneManager.GetActiveScene().path == ScenePath ? SceneManager.GetActiveScene() :
+                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var mission = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Mission05Airshow>(true)).Single();
+            var s = new SerializedObject(mission);
+            s.FindProperty("morayPrefab").objectReferenceValue = prefab;
+            s.ApplyModifiedProperties();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("M05 MORAY02: save failed.");
+            Selection.activeGameObject = mission.gameObject;
+            Debug.Log("M05 MORAY02: live Moray bound. Existing debug start and placement settings preserved.", mission);
+        }
+
         [MenuItem("Air Combat/Authoring/Missions/M05 Open offshore combat area (SEA01)")]
         public static void ExpandSea()
         {

@@ -4,7 +4,7 @@
 
 ## Resume here — M05 assembly
 
-**NEXT: MORAY01 allocation retest.** User reports BOMBER02 evasion is currently a nonfactor; keep it and the .738 speed, defer further evasion experiments to a sandbox. MORAY01 adds two independent moving one-shot zones (400u), two reserve slots each, deterministic lateral water-only allocation or two carrier-defense fallback points. Debug Tab shows pending zones and allocated markers; no actual Moray yet. Next MORAY02 integrates accepted SUB10 AI and A/B lateral vs fore/aft spawning, then RADAR01 three pings, then joint 3+3+4 playtest. [MORAY01](Docs/M05_MORAY01.md) / [BOMBER02](Docs/M05_BOMBER02.md) / [SEA01](Docs/M05_SEA01.md). Full opening/cinematic regression after carrier relocation, dynamic map reveal and checkpoint persistence remain deferred.
+**NEXT: MORAY02 live mixed-wave retest.** User accepts MORAY01 lateral allocation for now (Moray often behind Lynx after closing with fighters). Install `M05CombatAuthoring.InstallMoray`, then Play/R with Start After Atlas. Four live SUB10 actors, same two moving zones and fallback budget, 1.25s deep reveal and existing initial cooldown. A/B `Moray Fore Aft` off/on. Check water-only movement, radar, surface/BOMB03, retry, and combined balance. Next RADAR01 (three discovery pings, once per actor). Bomber weave remains a nonfactor; revisit separately in sandbox. [MORAY02](Docs/M05_MORAY02.md) / [MORAY01](Docs/M05_MORAY01.md) / [BOMBER02](Docs/M05_BOMBER02.md) / [SEA01](Docs/M05_SEA01.md). Full opening/cinematic regression, dynamic map reveal and checkpoint persistence deferred.
 
 Water research is parked: WATERLAB11 mode 7 and Dual Strong mode 3 remain comparison candidates for final environment polish only; WATER09 in M04/M05 stays unchanged.
 

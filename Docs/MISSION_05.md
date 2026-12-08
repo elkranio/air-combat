@@ -6,6 +6,8 @@ BOMBER02: user reports SEA01 fighter encounter is manageable; slow bombers 10% a
 
 MORAY01: user reports evasive weaving is a nonfactor; retain it and revisit in a sandbox. Two moving zones and four reserved Moray placement slots now have a debug-only map view; no combat actors yet. See [MORAY01](M05_MORAY01.md) for placement, fallback and next integration steps.
 
+MORAY02: live SUB10 units and rounds now consume the reserved slots; lateral/fore-aft Inspector comparison, delayed reveal, water-only movement and radar contacts. Install bindings and playtest the 3+3+4 encounter. See [MORAY02](M05_MORAY02.md). RADAR01 discovery pings and narrative remain deferred.
+
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
 ## Current show baseline and next work

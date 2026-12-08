@@ -1,6 +1,6 @@
 # Moray — SUB10 accepted sandbox baseline
 
-2026-12-08 | User accepts Good Enough for M05 combined testing. Individual threat is intentionally modest; do not tune in isolation. No campaign integration yet.
+2026-12-08 | User accepts Good Enough for M05 combined testing. Individual threat is intentionally modest; do not tune in isolation. M05 integration is now available in [MORAY02](M05_MORAY02.md); sandbox tuning and behavior remain unchanged.
 
 ## Current playable sandbox
 

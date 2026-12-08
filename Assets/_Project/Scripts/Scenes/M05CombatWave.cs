@@ -30,6 +30,16 @@ namespace AirCombat
         private readonly CombatHud hud;
         private readonly Transform runway, carrier;
         private readonly Collider ground;
+        private readonly CombatHitFeedback feedback;
+        private M05MorayCombat liveMoray;
+        internal int MorayDown => liveMoray != null ? liveMoray.Down : 0;
+        internal int MoraySpawned => liveMoray != null ? liveMoray.Spawned : 0;
+        internal int MapMorayCount => liveMoray != null ? M05MorayReserve.PairCount * 2 : 0;
+        internal bool TryGetMapMoray(int index, out Vector3 position, out bool exposed)
+        {
+            position = default; exposed = false;
+            return liveMoray != null && liveMoray.TryGetContact(index, out position, out exposed);
+        }
         internal M05MorayReserve MorayReserve { get; private set; }
         private readonly GameObject fighterArt, bomberArt;
         private readonly GaussWeapon gauss;
@@ -55,10 +65,11 @@ namespace AirCombat
             bomber = unit.Bomber;
             return true;
         }
-        internal bool WaveCleared => Started && fighterDown == GroupSize && bomberDown == GroupSize;
+        internal bool WaveCleared => Started && fighterDown == GroupSize && bomberDown == GroupSize && MorayDown == 4;
         internal string Status => $"BOMBERS {bomberDown}/{GroupSize} | FIGHTERS {fighterDown}/{GroupSize}";
         internal MissionObjectiveRow BomberObjective => MissionObjectiveRow.Counter("Intercept bombers", bomberDown, GroupSize, true);
         internal MissionObjectiveRow FighterObjective => MissionObjectiveRow.Counter("Destroy fighters", fighterDown, GroupSize, true);
+        internal MissionObjectiveRow MorayObjective => MissionObjectiveRow.Counter("Destroy Moray", MorayDown, 4, true);
 
         internal M05CombatWave(MonoBehaviour owner, FlightController player, PlayerWeaponTrigger trigger,
             PlayerHitPoints playerHealth, Camera view, AircraftRadar radar, CombatHitFeedback feedback,
@@ -68,7 +79,7 @@ namespace AirCombat
             this.owner = owner; this.player = player; this.trigger = trigger; this.playerHealth = playerHealth;
             this.view = view; this.radar = radar; this.hud = hud; this.runway = runway; this.carrier = carrier;
             this.fighterArt = fighterArt; this.bomberArt = bomberArt;
-            this.ground = ground;
+            this.ground = ground; this.feedback = feedback;
             if (!ground || !radar || !player.GetComponent<AircraftTeam>() ||
                 !fighterArt.GetComponent<MeshFilter>() || !bomberArt.GetComponent<MeshFilter>())
                 throw new InvalidOperationException("M05 COMBAT01: invalid ground, team, radar or Harrier mesh.");
@@ -97,10 +108,14 @@ namespace AirCombat
 
         internal bool Begin(float altitude, Rect operation, float carrierOffset, float lead, float spacing,
             float speedRatio, float radius, float maneuverRange, float maneuverAngle, float maneuverPeriod,
-            MeshFilter water, float morayZoneRadius)
+            MeshFilter water, float morayZoneRadius, bool morayForeAft, GameObject morayPrefab,
+            MoraySandboxTuning morayTuning, MoraySandboxRoundTuning morayRoundTuning, float revealSeconds)
         {
             if (Started) return true;
             if (!carrier || !runway) return false;
+            if (!morayPrefab || !morayPrefab.transform.Find("CoverLeft") || !morayPrefab.transform.Find("CoverRight") ||
+                !morayPrefab.transform.Find("MorayRound") || morayTuning == null || morayRoundTuning == null)
+            { Debug.LogError("M05 MORAY02: missing Moray asset or tuning. Run M05CombatAuthoring.InstallMoray.", owner); return false; }
             destination = runway.position; destination.y = altitude;
             // Staged airborne groups at the real carrier, not a fixed distance
             // from the runway. Moving the carrier moves the whole formation.
@@ -131,9 +146,11 @@ namespace AirCombat
             // Reserve all four fallback positions before creating actors. An
             // invalid authored sea must not silently discard a pair later.
             Physics.SyncTransforms();
-            var reserve = new M05MorayReserve(owner, ground, water, operation, morayZoneRadius);
+            var reserve = new M05MorayReserve(owner, ground, water, operation, morayZoneRadius, morayForeAft);
             if (!reserve.Prepare(origin, inbound)) return false;
             MorayReserve = reserve;
+            liveMoray = new M05MorayCombat(owner, player.transform, playerHealth, radar, feedback,
+                reserve, morayPrefab, morayTuning, morayRoundTuning, revealSeconds);
             Equip();
             for (int i = 0; i < GroupSize; i++)
             {
@@ -203,7 +220,10 @@ namespace AirCombat
             if (reached) { running = false; return true; }
             MorayReserve.Tick(player.transform, view,
                 GroupCenter(false), GroupCenter(true));
+            liveMoray.TickUnits(dt);
+            Physics.SyncTransforms();
             bomb.TickProjectiles(dt);
+            liveMoray.TickRounds(dt);
             float cueRange = CueRange();
             foreach (var u in units)
                 if (!u.Bomber && u.Health && u.Health.IsAlive)
@@ -287,6 +307,7 @@ namespace AirCombat
         internal void Stop()
         {
             running = equipped = false;
+            liveMoray?.Dispose(); liveMoray = null;
             MorayReserve = null;
             if (trigger) trigger.enabled = false;
             if (gauss) { gauss.ResetForTrial(Time.time); gauss.enabled = false; }

@@ -21643,6 +21643,28 @@ MonoBehaviour:
   bomberCarrierOffset: 150
   fighterLead: 450
   wingSpacing: 110
+  morayZoneRadius: 400
+  morayForeAft: 0
+  morayPrefab: {fileID: 4029559259712517796, guid: 9d68d18ffc67e8a40bac1b36968c3f2a, type: 3}
+  morayRevealSeconds: 1.25
+  morayTuning:
+    areaRadius: 370
+    submergedSpeed: 32
+    patrolSpeed: 19
+    turnRate: 115
+    engagementRange: 165
+    minimumSurfaceDistance: 45
+    cooldown: 6.5
+    cooldownStagger: 0.75
+    separation: 40
+    hp: 3
+  morayRoundTuning:
+    cruiseSpeed: 240
+    range: 310
+    correctionRate: 25
+    correctionBudget: 20
+    damage: 3
+  showMorayDebug: 1
   hud: {fileID: 380364275}
   mapGround: {fileID: 1085180513}
   mapWater: {fileID: 1568769406}

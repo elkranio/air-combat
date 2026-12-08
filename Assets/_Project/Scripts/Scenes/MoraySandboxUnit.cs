@@ -32,7 +32,9 @@ namespace AirCombat
         private MoraySandboxTuning tuning;
         private Transform visual, left, right;
         private Transform loadedRound;
-        private MoraySandboxEncounter encounter;
+        private System.Action<MoraySandboxUnit, Transform> fire;
+        private System.Func<Vector3, Vector3, bool> canMove;
+        private float revealDelay, revealRemaining;
         private BoxCollider hitbox;
         private Vector3 home, start;
         private int index, hp;
@@ -45,7 +47,7 @@ namespace AirCombat
         public bool Alive => hp > 0;
         public bool Vulnerable => Alive && state == State.Exposed;
         public Vector3 RadarPosition => transform.position;
-        public bool IsRadarVisible => Alive && isActiveAndEnabled;
+        public bool IsRadarVisible => Alive && isActiveAndEnabled && revealRemaining <= 0f;
         public float RadarThreatRadius => Vulnerable ? tuning.engagementRange : 0f;
         public RadarContactType RadarKind => Vulnerable ? RadarContactType.GroundDefense : RadarContactType.MoraySubmerged;
         internal int Launches => launches;
@@ -54,7 +56,15 @@ namespace AirCombat
 
         internal void Initialize(GameObject prefab, MoraySandboxTuning settings, Vector3 center, Vector3 position, int slot, MoraySandboxEncounter owner)
         {
-            tuning = settings; index = slot; home = center; start = position; encounter = owner;
+            Initialize(prefab, settings, center, position, slot, owner.Fire, null, 0f);
+        }
+
+        internal void Initialize(GameObject prefab, MoraySandboxTuning settings, Vector3 center, Vector3 position,
+            int slot, System.Action<MoraySandboxUnit, Transform> launch,
+            System.Func<Vector3, Vector3, bool> movementCheck, float revealSeconds)
+        {
+            tuning = settings; index = slot; home = center; start = position; fire = launch;
+            canMove = movementCheck; revealDelay = Mathf.Max(0f, revealSeconds);
             visual = Instantiate(prefab, transform, false).transform;
             visual.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             left = visual.Find("CoverLeft"); right = visual.Find("CoverRight");
@@ -69,7 +79,7 @@ namespace AirCombat
         {
             hp = Mathf.Max(1, tuning.hp); age = 0f; launches = 0;
             readyIn = 1.5f + 2f * index; patrolAngle = 120f * index;
-            state = State.Hidden; hunting = false;
+            state = State.Hidden; hunting = false; revealRemaining = revealDelay;
             transform.SetPositionAndRotation(ClampToArea(start), Quaternion.Euler(0f, patrolAngle, 0f));
             Covers(0f); loadedRound.gameObject.SetActive(true); SetDepth(Depth); hitbox.enabled = false;
         }
@@ -85,6 +95,13 @@ namespace AirCombat
         internal void Tick(float dt, Vector3 player, IReadOnlyList<MoraySandboxUnit> others)
         {
             if (!Alive) return;
+            // Deep reserve is neither visible nor attack-capable. The ordinary
+            // SUB10 initial cooldown starts only after the patrol reveal.
+            if (revealRemaining > 0f)
+            {
+                revealRemaining = Mathf.Max(0f, revealRemaining - dt);
+                return;
+            }
             readyIn = Mathf.Max(0f, readyIn - dt);
             if (state != State.Hidden) { TickCycle(dt); return; }
             Vector3 here = transform.position;
@@ -127,6 +144,16 @@ namespace AirCombat
             transform.rotation = Quaternion.LookRotation(heading, Vector3.up);
             float speed = hunting ? tuning.submergedSpeed : tuning.patrolSpeed;
             Vector3 next = ClampToArea(here + heading * Mathf.Max(0f, speed) * dt);
+            // The sandbox has no coast; M05 supplies a checked water segment.
+            // If blocked, turn back toward home while still submerged.
+            if (canMove != null && !canMove(here, next))
+            {
+                Vector3 safe = Flat(home - here);
+                if (safe.sqrMagnitude < .01f) return;
+                next = ClampToArea(here + safe.normalized * Mathf.Max(0f, speed) * dt);
+                if (!canMove(here, next)) return;
+                transform.rotation = Quaternion.LookRotation(safe.normalized, Vector3.up);
+            }
             // Do not worsen existing overlap or cross a neighbor's minimum spacing.
             foreach (var other in others)
             {
@@ -154,7 +181,7 @@ namespace AirCombat
                 // The in-shaft model remains on the boat. The fired visual is
                 // owned by the encounter, so sinking or destroying the boat
                 // cannot cancel an already launched round.
-                encounter.Fire(this, loadedRound);
+                fire?.Invoke(this, loadedRound);
                 loadedRound.gameObject.SetActive(false);
                 launches++;
             }

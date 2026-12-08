@@ -16,6 +16,7 @@ namespace AirCombat
         private readonly Collider ground;
         private readonly MeshFilter water;
         private readonly Rect operation;
+        private readonly bool foreAft;
         private readonly Allocation[] states = new Allocation[PairCount];
         private readonly Vector3[,] fallback = new Vector3[PairCount, 2];
         private readonly Vector3[,] positions = new Vector3[PairCount, 2];
@@ -26,10 +27,10 @@ namespace AirCombat
         internal int AllocatedCount => (states[0] == Allocation.Pending ? 0 : 2) + (states[1] == Allocation.Pending ? 0 : 2);
         internal Allocation State(int pair) => states[pair];
 
-        internal M05MorayReserve(MonoBehaviour owner, Collider ground, MeshFilter water, Rect operation, float radius)
+        internal M05MorayReserve(MonoBehaviour owner, Collider ground, MeshFilter water, Rect operation, float radius, bool foreAft)
         {
             this.owner = owner; this.ground = ground; this.water = water; this.operation = operation;
-            ZoneRadius = Mathf.Max(1f, radius);
+            ZoneRadius = Mathf.Max(1f, radius); this.foreAft = foreAft;
         }
 
         internal bool Prepare(Vector3 carrier, Vector3 inbound)
@@ -52,7 +53,7 @@ namespace AirCombat
             for (int member = 0; member < 2; member++)
             {
                 Vector3 p = carrier + inbound * (280f + 360f * pair) + side * (member == 0 ? -320f : 320f);
-                if (!TryWater(p, out fallback[pair, member]))
+                if (!TryWater(p, out fallback[pair, member]) || !HasClearance(fallback[pair, member]))
                 { Debug.LogError($"M05 MORAY01: invalid carrier reserve point {pair}:{member} at {p}.", owner); return false; }
             }
             return true;
@@ -103,10 +104,10 @@ namespace AirCombat
 
         private bool TryLocalPair(Transform player, Camera view, out Vector3 a, out Vector3 b)
         {
-            // First test: lateral offsets relative to Lynx. Try a small
+            // A/B offsets relative to Lynx. Try a small
             // deterministic fan to find water without a map-wide teleport.
             a = b = default;
-            Vector3 right = Vector3.ProjectOnPlane(player.right, Vector3.up).normalized;
+            Vector3 right = Vector3.ProjectOnPlane(foreAft ? player.forward : player.right, Vector3.up).normalized;
             if (right.sqrMagnitude < .01f || !view) return false;
             foreach (float radius in LocalRadii)
             foreach (float angle in LocalAngles)
@@ -126,7 +127,7 @@ namespace AirCombat
 
         private bool TryLocalPoint(Vector3 candidate, Camera view, out Vector3 p)
         {
-            if (!TryWater(candidate, out p)) return false;
+            if (!TryWater(candidate, out p) || !HasClearance(p)) return false;
             Vector3 screen = view.WorldToViewportPoint(p);
             if (screen.z > 0f && screen.x >= -.05f && screen.x <= 1.05f && screen.y >= -.05f && screen.y <= 1.05f) return false;
             // Never consume a reserved carrier slot, even before that slot's
@@ -144,6 +145,24 @@ namespace AirCombat
         {
             Vector3 d = a - b; d.y = 0f;
             return d.sqrMagnitude >= MinSeparation * MinSeparation;
+        }
+
+        // Keep the entire small hull clear of the shore and operation edge,
+        // not just its center. Movement checks also cover long frame steps.
+        private bool HasClearance(Vector3 p)
+        {
+            const float pad = 12f;
+            return TryWater(p, out _) && TryWater(p + Vector3.right * pad, out _) &&
+                TryWater(p - Vector3.right * pad, out _) && TryWater(p + Vector3.forward * pad, out _) &&
+                TryWater(p - Vector3.forward * pad, out _);
+        }
+
+        internal bool CanMove(Vector3 from, Vector3 to)
+        {
+            int steps = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(from, to) / 8f));
+            for (int i = 1; i <= steps; i++)
+                if (!HasClearance(Vector3.Lerp(from, to, i / (float)steps))) return false;
+            return true;
         }
 
         private bool TryWater(Vector3 candidate, out Vector3 p)

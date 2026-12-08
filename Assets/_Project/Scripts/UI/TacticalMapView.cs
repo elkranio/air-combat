@@ -606,6 +606,16 @@ namespace AirCombat
                     Diamond(p, 5f, ink);
                 }
             }
+            for (int i = 0; i < mission.MapMorayCount; i++)
+            {
+                if (!mission.TryGetMapMoray(i, out Vector3 at, out bool exposed)) continue;
+                Vector2 uv = map.WorldToUV(at);
+                if (!Inside(uv)) continue;
+                Vector2 p = Point(rect, uv);
+                Color ink = exposed ? Red : new Color(.56f,.76f,.79f);
+                if (exposed) Diamond(p, 5f, ink);
+                else Texture(new Rect(p.x-5f,p.y-5f,10f,10f),ring,ink);
+            }
             var carrier = mission.MapCarrier;
             if (carrier && Inside(map.WorldToUV(carrier.position)))
             {
@@ -730,17 +740,19 @@ namespace AirCombat
                     Legend(left,top+135,Red,"Dominion carrier / fighters");
                     Legend(left,top+170,Gold,"Bombers");
                     Legend(left,top+205,RadarHud.BoundaryInk,"Operation boundary");
-                    Text(new Rect(left,top+249,width,25),"Map pauses flight and timing.",14,Muted);
+                    Legend(left,top+240,new Color(.56f,.76f,.79f),"Moray / submerged contact");
+                    Text(new Rect(left,top+272,width,25),show.MorayMapStatus,14,Ink);
+                    Text(new Rect(left,top+300,width,25),"Map pauses flight and timing.",14,Muted);
                     var reserve = show.MapMorayReserve;
                     if (reserve != null)
                     {
-                        Solid(new Rect(left,top+291,width,1),new Color(.23f,.34f,.35f));
-                        Text(new Rect(left,top+303,width,25),"MORAY01 / DEBUG ONLY",16,Ink,true);
-                        Text(new Rect(left,top+333,width,25),$"F {reserve.State(0)}  /  B {reserve.State(1)}",14,Ink);
-                        Text(new Rect(left,top+363,width,25),$"Allocated {reserve.AllocatedCount}/4 (no actors)",14,Muted);
-                        Legend(left,top+402,new Color(.38f,.94f,.65f),"Local spawn marker");
-                        Legend(left,top+437,new Color(.77f,.60f,1f),"Carrier reserve marker");
-                        Text(new Rect(left,top+474,width,25),"Rings: unspent group zones",14,Muted);
+                        Solid(new Rect(left,top+333,width,1),new Color(.23f,.34f,.35f));
+                        Text(new Rect(left,top+345,width,25),"MORAY02 / DEBUG ONLY",16,Ink,true);
+                        Text(new Rect(left,top+375,width,25),$"F {reserve.State(0)}  /  B {reserve.State(1)}",14,Ink);
+                        Text(new Rect(left,top+405,width,25),$"Allocated {reserve.AllocatedCount}/4",14,Muted);
+                        Legend(left,top+440,new Color(.38f,.94f,.65f),"Initial local spawn");
+                        Legend(left,top+475,new Color(.77f,.60f,1f),"Initial carrier spawn");
+                        Text(new Rect(left,top+510,width,25),"Rings: unspent group zones",14,Muted);
                     }
                     return;
                 }
