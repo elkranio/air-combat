@@ -36,10 +36,27 @@ namespace AirCombat
         [SerializeField, Min(0f)] private float bomberCarrierOffset = 150f;
         [SerializeField, Min(1f)] private float fighterLead = 450f;
         [SerializeField, Min(1f)] private float wingSpacing = 110f;
+        [Header("M05 / Moray reserve (MORAY01)")]
+        [SerializeField, Min(1f)] private float morayZoneRadius = 400f;
+#if UNITY_EDITOR
+        [SerializeField] private bool showMorayDebug = true;
+#endif
         private AircraftRadar combatRadar;
         private M05CombatWave combat;
         internal bool CombatStarted => combat != null && combat.Started;
         internal string CombatMapStatus => combat != null ? combat.Status : "COMBAT UNAVAILABLE";
+        internal M05MorayReserve MapMorayReserve
+        {
+            get
+            {
+#if UNITY_EDITOR
+                return showMorayDebug && CombatStarted ? combat.MorayReserve : null;
+#else
+                return null;
+#endif
+            }
+        }
+        internal Vector3? MapMorayGroupCenter(bool bomber) => CombatStarted ? combat.GroupCenter(bomber) : null;
         internal Transform MapCarrier => CombatStarted ? waveCarrier : null;
         internal int MapHarrierCount => CombatStarted ? combat.MapAircraftCount : 0;
         internal bool TryGetMapHarrier(int index, out Vector3 position, out Vector3 forward, out bool bomber)
@@ -492,8 +509,8 @@ namespace AirCombat
             { Fail(flight.transform.position, "COMBAT LOADOUT UNAVAILABLE", false, false); return; }
             if (!combat.Begin(CruiseAltitude, operationBounds, bomberCarrierOffset, fighterLead,
                 wingSpacing, bomberSpeedRatio, bomberArrivalRadius,
-                bomberEvasionRange, bomberEvasionAngle, bomberEvasionPeriod))
-                Fail(flight.transform.position, "COMBAT FORMATION INVALID / CHECK SEA01", false, false);
+                bomberEvasionRange, bomberEvasionAngle, bomberEvasionPeriod, mapWater, morayZoneRadius))
+                Fail(flight.transform.position, "COMBAT SETUP INVALID / CHECK CONSOLE", false, false);
         }
 
 #if UNITY_EDITOR

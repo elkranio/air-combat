@@ -29,6 +29,8 @@ namespace AirCombat
         private readonly AircraftRadar radar;
         private readonly CombatHud hud;
         private readonly Transform runway, carrier;
+        private readonly Collider ground;
+        internal M05MorayReserve MorayReserve { get; private set; }
         private readonly GameObject fighterArt, bomberArt;
         private readonly GaussWeapon gauss;
         private readonly ArcadeBombLauncher bomb;
@@ -66,6 +68,7 @@ namespace AirCombat
             this.owner = owner; this.player = player; this.trigger = trigger; this.playerHealth = playerHealth;
             this.view = view; this.radar = radar; this.hud = hud; this.runway = runway; this.carrier = carrier;
             this.fighterArt = fighterArt; this.bomberArt = bomberArt;
+            this.ground = ground;
             if (!ground || !radar || !player.GetComponent<AircraftTeam>() ||
                 !fighterArt.GetComponent<MeshFilter>() || !bomberArt.GetComponent<MeshFilter>())
                 throw new InvalidOperationException("M05 COMBAT01: invalid ground, team, radar or Harrier mesh.");
@@ -93,7 +96,8 @@ namespace AirCombat
         }
 
         internal bool Begin(float altitude, Rect operation, float carrierOffset, float lead, float spacing,
-            float speedRatio, float radius, float maneuverRange, float maneuverAngle, float maneuverPeriod)
+            float speedRatio, float radius, float maneuverRange, float maneuverAngle, float maneuverPeriod,
+            MeshFilter water, float morayZoneRadius)
         {
             if (Started) return true;
             if (!carrier || !runway) return false;
@@ -124,6 +128,12 @@ namespace AirCombat
                     return false;
                 }
             }
+            // Reserve all four fallback positions before creating actors. An
+            // invalid authored sea must not silently discard a pair later.
+            Physics.SyncTransforms();
+            var reserve = new M05MorayReserve(owner, ground, water, operation, morayZoneRadius);
+            if (!reserve.Prepare(origin, inbound)) return false;
+            MorayReserve = reserve;
             Equip();
             for (int i = 0; i < GroupSize; i++)
             {
@@ -191,6 +201,8 @@ namespace AirCombat
             }
             Physics.SyncTransforms();
             if (reached) { running = false; return true; }
+            MorayReserve.Tick(player.transform, view,
+                GroupCenter(false), GroupCenter(true));
             bomb.TickProjectiles(dt);
             float cueRange = CueRange();
             foreach (var u in units)
@@ -234,6 +246,20 @@ namespace AirCombat
             return (toTarget - step * fraction).sqrMagnitude <= arrivalRadius * arrivalRadius;
         }
 
+        // A zone follows only surviving members of its own group.
+        internal Vector3? GroupCenter(bool bomber)
+        {
+            Vector3 sum = Vector3.zero;
+            int count = 0;
+            foreach (var u in units)
+            {
+                if (u.Bomber != bomber || !u.Health || !u.Health.IsAlive || !u.Root.activeInHierarchy) continue;
+                sum += u.Root.transform.position;
+                count++;
+            }
+            return count > 0 ? (Vector3?)(sum / count) : null;
+        }
+
         private float CueRange()
         {
             var plane = new Plane(Vector3.up, player.transform.position);
@@ -261,6 +287,7 @@ namespace AirCombat
         internal void Stop()
         {
             running = equipped = false;
+            MorayReserve = null;
             if (trigger) trigger.enabled = false;
             if (gauss) { gauss.ResetForTrial(Time.time); gauss.enabled = false; }
             if (bomb) { bomb.ResetTrial(); bomb.enabled = false; }

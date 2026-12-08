@@ -4,7 +4,7 @@
 
 ## Resume here — M05 assembly
 
-**NEXT: BOMBER02 local retest.** User reports SEA01 fighters are manageable and wants bombers 10% slower with shallow evasive flight. BOMBER02 sets .738 cruise ratio and distance-blended sinusoidal heading deviations (320u, 12 degrees, 5s); preserve existing carrier, arrival circle, fighters and loadout. Play/R with Start After Atlas, compare pursuit and deadline. Then implement the agreed dynamic Moray zones, side versus fore/aft placement, three radar pings and joint 3+3+4 test. [BOMBER02 and next atoms](Docs/M05_BOMBER02.md) / [SEA01](Docs/M05_SEA01.md) / [Combat](Docs/M05_COMBAT01.md). Full opening/cinematic regression after carrier relocation, dynamic map reveal and checkpoint persistence remain deferred.
+**NEXT: MORAY01 allocation retest.** User reports BOMBER02 evasion is currently a nonfactor; keep it and the .738 speed, defer further evasion experiments to a sandbox. MORAY01 adds two independent moving one-shot zones (400u), two reserve slots each, deterministic lateral water-only allocation or two carrier-defense fallback points. Debug Tab shows pending zones and allocated markers; no actual Moray yet. Next MORAY02 integrates accepted SUB10 AI and A/B lateral vs fore/aft spawning, then RADAR01 three pings, then joint 3+3+4 playtest. [MORAY01](Docs/M05_MORAY01.md) / [BOMBER02](Docs/M05_BOMBER02.md) / [SEA01](Docs/M05_SEA01.md). Full opening/cinematic regression after carrier relocation, dynamic map reveal and checkpoint persistence remain deferred.
 
 Water research is parked: WATERLAB11 mode 7 and Dual Strong mode 3 remain comparison candidates for final environment polish only; WATER09 in M04/M05 stays unchanged.
 

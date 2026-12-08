@@ -293,6 +293,23 @@ namespace AirCombat
                 float r = site.RadarThreatRadius*mapScale;
                 DrawClippedRing(new Rect(p.x-r,p.y-r,2*r,2*r),w,h,Red);
             }
+            var show = sources.Airshow;
+            var reserve = show != null ? show.MapMorayReserve : null;
+            if (reserve != null)
+            {
+                for (int i = 0; i < M05MorayReserve.PairCount; i++)
+                {
+                    if (reserve.State(i) != M05MorayReserve.Allocation.Pending) continue;
+                    Vector3? center = show.MapMorayGroupCenter(i == 1);
+                    if (!center.HasValue) continue;
+                    Vector2 uv = map.WorldToUV(center.Value);
+                    Vector2 p = new Vector2(uv.x*w,(1-uv.y)*h);
+                    float r = reserve.ZoneRadius*mapScale;
+                    Color ink = i == 0 ? Red : Gold;
+                    ink.a = .65f;
+                    DrawClippedRing(new Rect(p.x-r,p.y-r,2*r,2*r),w,h,ink);
+                }
+            }
             drawParent=panel;
         }
         // Crop in original map coordinates before rotating the layer. Unlike
@@ -575,6 +592,20 @@ namespace AirCombat
         // has full operation awareness; the ordinary radar remains unchanged.
         private void DrawM05CombatContacts(Rect rect, Mission05Airshow mission)
         {
+            var reserve = mission.MapMorayReserve;
+            if (reserve != null)
+            {
+                for (int pair = 0; pair < M05MorayReserve.PairCount; pair++)
+                for (int member = 0; member < 2; member++)
+                {
+                    if (!reserve.TryGetPosition(pair, member, out Vector3 position)) continue;
+                    Vector2 uv = map.WorldToUV(position);
+                    if (!Inside(uv)) continue;
+                    Vector2 p = Point(rect, uv);
+                    Color ink = reserve.State(pair) == M05MorayReserve.Allocation.Local ? new Color(.38f,.94f,.65f) : new Color(.77f,.60f,1f);
+                    Diamond(p, 5f, ink);
+                }
+            }
             var carrier = mission.MapCarrier;
             if (carrier && Inside(map.WorldToUV(carrier.position)))
             {
@@ -700,6 +731,17 @@ namespace AirCombat
                     Legend(left,top+170,Gold,"Bombers");
                     Legend(left,top+205,RadarHud.BoundaryInk,"Operation boundary");
                     Text(new Rect(left,top+249,width,25),"Map pauses flight and timing.",14,Muted);
+                    var reserve = show.MapMorayReserve;
+                    if (reserve != null)
+                    {
+                        Solid(new Rect(left,top+291,width,1),new Color(.23f,.34f,.35f));
+                        Text(new Rect(left,top+303,width,25),"MORAY01 / DEBUG ONLY",16,Ink,true);
+                        Text(new Rect(left,top+333,width,25),$"F {reserve.State(0)}  /  B {reserve.State(1)}",14,Ink);
+                        Text(new Rect(left,top+363,width,25),$"Allocated {reserve.AllocatedCount}/4 (no actors)",14,Muted);
+                        Legend(left,top+402,new Color(.38f,.94f,.65f),"Local spawn marker");
+                        Legend(left,top+437,new Color(.77f,.60f,1f),"Carrier reserve marker");
+                        Text(new Rect(left,top+474,width,25),"Rings: unspent group zones",14,Muted);
+                    }
                     return;
                 }
                 Text(new Rect(left,top,width,30),"M05 / COASTAL AIRSHOW",20,Ink,true);

@@ -1,0 +1,19 @@
+# M05 MORAY01 — dynamic pair allocation
+
+2026-12-08 | BOMBER02 user feedback: current bomber weave is a nonfactor. Preserve speed and steering, revisit evasion ideas in a separate sandbox. This atom adds allocation and diagnostics only, not live SUB10 actors or radar pings.
+
+- Each of the two airborne groups owns exactly two Moray slots. Pending zone center is the mean XZ position of its surviving aircraft; 400u Inspector radius, tested every combat tick after aircraft motion. First player entry consumes that zone once. If all members die before entry, reserve falls back to the carrier. Failure/stop/retry clear the director; Tab pauses the whole wave. A cleared air wave remains free flight for now, not mission victory.
+- Local candidate pairs are lateral relative to player heading. Search radii 300/360/420u with a small deterministic angular fan (0, +/-15, +/-30, +/-45 degrees). Require two offscreen points (5% viewport margin), inside operation by 180u, within the actual world-space water triangles, and at least 20u water depth via the existing seabed collider. No artificial coast line, land spawn, or one-unit partial allocation. Keep 120u separation from all previous points and four reserved fallback points. If no local pair fits, allocate both to carrier defense. No gameplay actors exist yet.
+- Carrier fallback slots are at 280/640u toward runway from carrier, +/-320u lateral. Validate all four before combat starts; invalid authored water geometry fails setup with a Console diagnostic instead of losing units. Local placement can never consume those reserved slots. The placement point is on the water surface for the next atom; actual submerged depth/initial state belongs to SUB10 integration. Carrier fallback markers can be visible if the player is already nearby; future emergence must avoid instant attack.
+- `M05MorayReserve` stores the two states and positions. `TryGetPosition(pair, member)` is the read-only integration seam; pending slots are not published. `AllocatedCount` is 0, 2 or 4. Every allocated pair is logged once; allocation is independent of debug display. No radar registration or weapon changes. Actual 4-Moray count means four slots, not four spawned actors in MORAY01.
+- `Mission05Airshow > M05 / Moray reserve (MORAY01)` exposes zone radius and editor-only `Show Moray Debug` (default true). Tab: red/gold pending rings, green local markers, purple carrier markers, F/B states and allocated count. No production overlay. No map asset changes required; uses the already baked SEA01 geography. No scene regeneration, no M01-M04 modifications.
+
+## Local acceptance
+
+1. Play/R with Start After Atlas. Tab initially shows two moving rings and 0/4. Close Tab, approach fighter group over water; reopen and check its ring disappears, two green markers or two purple fallback markers, exactly one Console allocation. Re-enter/leave repeatedly; count does not change.
+2. Intercept bomber group; repeat, including an entry over land with no valid offshore pair. Kill an untouched group from outside its zone (debug/test conditions if necessary); its pair must fall back. Both groups resolved = 4/4, no duplicate markers, all points water-only. Check retry resets to 0/4, no pending ring for dead groups. Tab pause and debug toggle do not affect allocation.
+3. Test full and F9-skipped opening once; no zones before manual handoff. Unity compile/runtime and subjective placement validation pending.
+
+## Next
+
+MORAY02: spawn accepted SUB10 AI from allocated slots exactly once; lateral and fore/aft Inspector variants, deep-to-active reveal and no instant attack. RADAR01: three local expanding fading pings per newly detected Moray, once per actor. Narrative first-discovery line and vulnerability teaching deferred. Then combined 3+3+4 playtest; no later waves yet.

@@ -4,6 +4,8 @@
 
 BOMBER02: user reports SEA01 fighter encounter is manageable; slow bombers 10% and add shallow proximity-dependent course deviations. Next: one-shot moving group zones, four Moray allocated in pairs, placement A/B, radar discovery pings, combined balance. See [BOMBER02](M05_BOMBER02.md). No Moray added in this atom.
 
+MORAY01: user reports evasive weaving is a nonfactor; retain it and revisit in a sandbox. Two moving zones and four reserved Moray placement slots now have a debug-only map view; no combat actors yet. See [MORAY01](M05_MORAY01.md) for placement, fallback and next integration steps.
+
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
 ## Current show baseline and next work
