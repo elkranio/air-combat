@@ -1,6 +1,6 @@
-# M05 MORAY05 — next implementation task (OPEN)
+# M05 MORAY05 — implementation / playtest pending
 
-2026-12-08 | Baseline master `e970906e6f8dd67a1f147b876ea6493eff509c06`. Prior implementation turn was interrupted; no code applied or committed. Resume by implementing, not repeating the plan. User will apply a downloadable patch locally and test. Read AGENTS.md; preserve the saved scene. This task describes requested behavior, not an accepted implementation.
+2026-12-08 | Implemented against master `670f9941bef3d2cfb43c702fcd3c5021953dd35d`. Code + docs patch; no scene changes. Unity compile and user acceptance pending.
 
 ## User feedback / intent
 
@@ -11,12 +11,12 @@ First mixed wave (3 Gauss Harriers + 3 bombers + 4 Moray) provisionally feels fa
 - M05 only: effective submerged hunt speed = `1.25 * FlightController.CruiseSpeed` (87.5u/s if cruise is 70). Do not use current throttle/boost speed. Expose a mission Inspector ratio (1.25) and turn rate. Suggested initial 315 deg/s, derived from preserving the previous approximate turning radius (32u/s at 115 deg/s); provisional, not explicitly approved as a numerical value. Existing nested tuning fields must not silently override the new M05 settings. Prefer a per-attempt tuning copy or M05-only override, not mutation of sandbox settings. Preserve revealed hunt over navigable water, waiting over land, coast and separation checks, and existing attack/launch/cooldown/reveal/HP/round values. Keep SUB10 sandbox unchanged. No attacks or wave count changes.
 - Simple elapsed count-up `Checkpoint time` on M05 combat objectives, e.g. MM:SS.t. Start at first post-Atlas manual handoff (same point as first combat wave) and at debug Start After Atlas. Reset with R; no counting during show/cinematic or Tab pause; freeze on failure, retain last value for review if practical. Prototype free flight after WAVE CLEARED can keep counting until retry; final stop policy deferred. No countdown, new failure timer, scoring or real checkpoint persistence. Do not change other missions' HUD layout or show score.
 
-## Implementation pointers (inspect latest master again)
+## Implementation (code patch)
 
-- `Assets/_Project/Scripts/Scenes/M05CombatWave.cs`: Begin constructs `M05MorayCombat`, holds `player.CruiseSpeed` and existing `age` initialized at Begin, incremented in Tick, reset on R. Use the existing combat clock rather than a second independent wall-clock. `Stop` retains age, `Reset` clears it. Confirm pause/failure semantics in the actual source.
-- `Assets/_Project/Scripts/Scenes/Mission05Airshow.cs`: serialized Moray settings, `BeginCombat` passes tuning into wave; actual and debug post-Atlas release converge here; `OnGUI` uses `MissionObjectivesView.Draw` and `MissionObjectiveRow`. Add clock as an ordinary row, no global HUD rewrite.
-- `Assets/_Project/Scripts/Scenes/MoraySandboxUnit.cs`: `MoraySandboxTuning` currently 32 submerged / 19 patrol, yaw 115; `Tick` uses these for speed and turn, M05 passes open-water flag. `M05MorayCombat.cs` binds all four units from same tuning. Keep existing sandbox overload and settings.
-- No rebake/installer expected. Avoid editing scene YAML if new serialized fields with defaults suffice. Update this task and HANDOFF to implemented only after producing the actual patch. No Unity runtime claim without local execution.
+- `M05CombatWave.cs`: creates a per-attempt copy of the Moray tuning using Lynx cruise and the M05 Inspector overrides; logs effective hunt speed and yaw at successful Begin. Formats existing combat age as MM:SS.t, without a second clock.
+- `Mission05Airshow.cs`: exposes `morayHuntSpeedRatio` (1.25) and `morayHuntTurnRate` (315), passes them to Begin; draws the clock in combat and on post-checkpoint failure. Existing pause, failure and retry paths own the clock lifecycle.
+- `MoraySandboxUnit.cs`: adds a shallow copy helper; all tuning fields are primitive values. SUB10 defaults, movement algorithm, attacks and sandbox call sites remain unchanged.
+- No rebake/installer or scene YAML changes. New serialized fields have initializers; verify effective parameters via the Begin log. No Unity runtime verification claimed.
 
 ## Acceptance
 

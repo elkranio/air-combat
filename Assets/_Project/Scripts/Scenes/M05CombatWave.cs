@@ -70,6 +70,15 @@ namespace AirCombat
         internal MissionObjectiveRow BomberObjective => MissionObjectiveRow.Counter("Intercept bombers", bomberDown, GroupSize, true);
         internal MissionObjectiveRow FighterObjective => MissionObjectiveRow.Counter("Destroy fighters", fighterDown, GroupSize, true);
         internal MissionObjectiveRow MorayObjective => MissionObjectiveRow.Counter("Destroy Moray", MorayDown, 4, true);
+        internal MissionObjectiveRow CheckpointClock
+        {
+            get
+            {
+                int tenths = Mathf.FloorToInt(age * 10f);
+                return new MissionObjectiveRow("Checkpoint time", MissionObjectiveState.Active,
+                    $"{tenths / 600:00}:{tenths / 10 % 60:00}.{tenths % 10}");
+            }
+        }
 
         internal M05CombatWave(MonoBehaviour owner, FlightController player, PlayerWeaponTrigger trigger,
             PlayerHitPoints playerHealth, Camera view, AircraftRadar radar, CombatHitFeedback feedback,
@@ -109,7 +118,8 @@ namespace AirCombat
         internal bool Begin(float altitude, Rect operation, float carrierOffset, float lead, float spacing,
             float speedRatio, float radius, float maneuverRange, float maneuverAngle, float maneuverPeriod,
             MeshFilter water, float morayZoneRadius, bool morayForeAft, GameObject morayPrefab,
-            MoraySandboxTuning morayTuning, MoraySandboxRoundTuning morayRoundTuning, float revealSeconds)
+            MoraySandboxTuning morayTuning, MoraySandboxRoundTuning morayRoundTuning, float revealSeconds,
+            float morayHuntSpeedRatio, float morayHuntTurnRate)
         {
             if (Started) return true;
             if (!carrier || !runway) return false;
@@ -149,8 +159,11 @@ namespace AirCombat
             var reserve = new M05MorayReserve(owner, ground, water, operation, morayZoneRadius, morayForeAft);
             if (!reserve.Prepare(origin, inbound)) return false;
             MorayReserve = reserve;
+            // MORAY05: per-attempt M05 override; preserve serialized SUB10 tuning.
+            var huntTuning = morayTuning.WithHuntTuning(player.CruiseSpeed * Mathf.Max(.01f, morayHuntSpeedRatio),
+                morayHuntTurnRate);
             liveMoray = new M05MorayCombat(owner, player.transform, playerHealth, radar, feedback,
-                reserve, morayPrefab, morayTuning, morayRoundTuning, revealSeconds);
+                reserve, morayPrefab, huntTuning, morayRoundTuning, revealSeconds);
             Equip();
             for (int i = 0; i < GroupSize; i++)
             {
@@ -169,6 +182,7 @@ namespace AirCombat
             trigger.enabled = true;
             float arrivalSeconds = (toRunway.magnitude - offset - arrivalRadius) / bomberSpeed;
             Debug.Log($"M05 SEA01: 3+3 from carrier {origin} | straight-line bomber ETA {arrivalSeconds:F1}s | LMB {trigger.PrimaryHudStatus?.HudName} | RMB {trigger.SecondaryHudStatus?.HudName}", owner);
+            Debug.Log($"M05 MORAY05: hunt {huntTuning.submergedSpeed:F1}u/s | cruise {player.CruiseSpeed:F1}u/s | yaw {huntTuning.turnRate:F1}deg/s", owner);
             return true;
         }
 

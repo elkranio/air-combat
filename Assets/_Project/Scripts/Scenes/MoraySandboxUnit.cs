@@ -17,6 +17,14 @@ namespace AirCombat
         [Min(0f)] public float cooldownStagger = .75f;
         [Min(1f)] public float separation = 40f;
         [Min(1)] public int hp = 3;
+
+        internal MoraySandboxTuning WithHuntTuning(float speed, float yaw)
+        {
+            var copy = (MoraySandboxTuning)MemberwiseClone();
+            copy.submergedSpeed = Mathf.Max(1f, speed);
+            copy.turnRate = Mathf.Max(1f, yaw);
+            return copy;
+        }
     }
 
     [DisallowMultipleComponent]

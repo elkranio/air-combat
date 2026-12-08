@@ -14,7 +14,7 @@ RADAR01: user provisionally accepts the 3+3+4 balance with a caveat, including a
 
 MORAY04: remove static local/carrier spawn diamonds and their legends from Tab; retain live Moray contacts, pending-zone rings and debug counters. Local spawn radii reduced 20% to 240/288/336u; carrier fallback lateral offset reduced to 256u (longitudinal positions unchanged). Water, clearance, offscreen and separation checks unchanged. Retest both placements; no rebake or installer.
 
-**NEXT (not implemented): MORAY05 + checkpoint clock.** Moray cannot follow the migrating air fight at 32u/s, so later cleanup becomes a separate easy encounter. Test M05-only submerged hunt at 1.25x Lynx cruise and provisional 315 deg/s yaw, preserving all other combat tuning. Add elapsed time in the objectives HUD from actual/debug post-Atlas handoff. Implement immediately per [task](M05_MORAY05_TASK.md); this is not a completion claim.
+MORAY05 + checkpoint clock: M05-only submerged hunt speed is 1.25x Lynx cruise with provisional 315 deg/s yaw, via per-attempt tuning copy. Existing combat age is visible in the objectives HUD from actual/debug post-Atlas handoff, pauses with Tab, resets on R and holds on defeat. No scene rebake or SUB10 changes. Compile and playtest pending; see [task](M05_MORAY05_TASK.md).
 
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
@@ -31,7 +31,7 @@ A peaceful public display for civilian morale, inland from a protected coast. Pr
 | OBJECTIVES01 review | One compact objective renderer for all five missions; validate HUD only, no new phase transitions. |
 | LIFECYCLE01 | User confirmed normal and F9-skipped opening. |
 | COMBAT01–MORAY04 | Playable 3+3+4, static offshore map, dynamic Moray allocation/hunt, discovery pings and tighter spawn. Provisional balance; see next task. |
-| MORAY05 + clock | **Next, not implemented.** [Task](M05_MORAY05_TASK.md). |
+| MORAY05 + clock | Code patch implemented; compile and playtest pending. [Task](M05_MORAY05_TASK.md). |
 | Expand slice | Candidate later waves, carrier pressure, friendly final event. Playtest pacing before locking counts. |
 | Finish lifecycle | Staged map reveal, real checkpoint persistence, finale, regression and final polish. |
 

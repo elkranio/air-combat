@@ -36,7 +36,11 @@ namespace AirCombat
         [SerializeField, Min(0f)] private float bomberCarrierOffset = 150f;
         [SerializeField, Min(1f)] private float fighterLead = 450f;
         [SerializeField, Min(1f)] private float wingSpacing = 110f;
-        [Header("M05 / Moray combat (MORAY02)")]
+        [Header("M05 / Moray combat (MORAY05)")]
+        [Tooltip("Submerged hunt speed relative to Lynx cruise; overrides nested submergedSpeed in M05 only.")]
+        [SerializeField, Min(.01f)] private float morayHuntSpeedRatio = 1.25f;
+        [Tooltip("Submerged steering degrees per second; overrides nested turnRate in M05 only.")]
+        [SerializeField, Min(1f)] private float morayHuntTurnRate = 315f;
         [SerializeField, Min(1f)] private float morayZoneRadius = 400f;
         [Tooltip("Off = lateral (A), on = fore/aft (B), relative to Lynx at trigger.")]
         [SerializeField] private bool morayForeAft;
@@ -523,7 +527,8 @@ namespace AirCombat
             if (!combat.Begin(CruiseAltitude, operationBounds, bomberCarrierOffset, fighterLead,
                 wingSpacing, bomberSpeedRatio, bomberArrivalRadius,
                 bomberEvasionRange, bomberEvasionAngle, bomberEvasionPeriod, mapWater, morayZoneRadius, morayForeAft,
-                morayPrefab, morayTuning, morayRoundTuning, morayRevealSeconds))
+                morayPrefab, morayTuning, morayRoundTuning, morayRevealSeconds,
+                morayHuntSpeedRatio, morayHuntTurnRate))
                 Fail(flight.transform.position, "COMBAT SETUP INVALID / CHECK CONSOLE", false, false);
         }
 
@@ -689,14 +694,15 @@ namespace AirCombat
             entry.DrawGo();
             if (phase == Phase.Failed)
             {
-                MissionObjectivesView.Draw(failure + " / R RETRY", true);
+                MissionObjectivesView.Draw(failure + " / R RETRY", true,
+                    CombatStarted ? combat.CheckpointClock : default);
                 return;
             }
 
             if (CombatStarted)
             {
                 MissionObjectivesView.Draw(combat.WaveCleared ? "WAVE CLEARED / R RETRY" : "DEFEND AIRFIELD",
-                    false, combat.BomberObjective, combat.FighterObjective, combat.MorayObjective);
+                    false, combat.BomberObjective, combat.FighterObjective, combat.MorayObjective, combat.CheckpointClock);
                 return;
             }
 
