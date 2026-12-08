@@ -30,6 +30,8 @@ BOMB04: fix cross and actual bomb surface contact on the saved A2 carrier using 
 
 CARRIERAA01/02: isolated A2 AA sandbox reuses BOMB04, four 3-HP modules and one cyclic scheduler (430u per site, 2.5s minimum shot interval). CARRIERAA02 uses a standalone DC11 missile and carrier loadout, Picket-style three-pulse audio and red player-local warning, no orange ring. West approach, live Tab/radar contacts, R reset. InstallLoadout migrates the saved lab; playtest pending. No M05 AA integration. [CARRIERAA01/02](M05_CARRIERAA01.md).
 
+STRIKE01: user accepted CARRIERAA02; isolated spectator range review of two original Kestrels (1 HP each, 75% Lynx cruise, 2s gap) on the real M05 runway-to-bridge line. Default farthest-only AA, selectable all-four and no-AA control. Shared cyclic controller and unchanged DC11 loadout. Provisional release line 135u before bridge, no real friendly missile; log actual down/release crossing. [STRIKE01](M05_STRIKE01.md).
+
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
 ## Current show baseline and next work
