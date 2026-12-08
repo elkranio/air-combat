@@ -2,9 +2,9 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — VISUAL09
+## RESUME HERE — VISUAL10
 
-VISUAL05/3 Lush Contrast L, Golden Daylight and Arcade Contrast objects are the working palette. VISUAL06/0 established original tree scale/silhouette. VISUAL07/2 and /3 improved woodland composition. User and assistant chose VISUAL08/1 Soft Edges for its organic composition and fringes. Lock this exact tree layout, scale and colors; VISUAL09 compares local forest-floor shading only, 0 exact Soft Edges, 1 Understory, 2 Woodland Floor, 3 Forest Bed. No new shrubs or tree color changes. Review forest-to-ground integration before moving on. [VISUAL09](Docs/VISUAL09.md) / [VISUAL08](Docs/VISUAL08.md) / [VISUAL07](Docs/VISUAL07.md) / [VISUAL06](Docs/VISUAL06.md).
+VISUAL05/3 Lush Contrast L, Golden Daylight and Arcade Contrast objects are the working palette. VISUAL06/0 established original tree scale/silhouette. VISUAL07/2 and /3 improved woodland composition; VISUAL08/1 Soft Edges accepted by both. VISUAL09/3 Forest Bed preferred, with user requesting slightly less intensity. VISUAL10 fixes the forest-floor strength at 90% of variant 3 (28.8% maximum RGB reduction before cool bias) and compares only Broadleaf/BroadleafTip colors: 0 Arcade control, 1 Fresh Leaf, 2 Deep Leaf, 3 Cool Leaf. All tree geometry and placement, pines, lighting and other materials unchanged. Review in Play Mode before selecting. [VISUAL10](Docs/VISUAL10.md) / [VISUAL09](Docs/VISUAL09.md) / [VISUAL08](Docs/VISUAL08.md) / [VISUAL07](Docs/VISUAL07.md) / [VISUAL06](Docs/VISUAL06.md).
 
 Playtest polish quality bar (user decision): do not close a visibly deficient visual pass as Good Enough; if a concrete improvement is apparent, iterate and review. Prototype acceptance is not final art acceptance.
 

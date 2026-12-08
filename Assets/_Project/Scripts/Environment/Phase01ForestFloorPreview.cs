@@ -137,7 +137,7 @@ namespace AirCombat
             return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.75f, 5.2f, density));
         }
 
-        internal void Apply(int index)
+        internal void Apply(int index, float strengthScale = 1f)
         {
             if (disposed || index < 0 || index > 3) throw new ArgumentOutOfRangeException(nameof(index));
             if (index == 0) { Restore(); return; }
@@ -146,6 +146,8 @@ namespace AirCombat
             // never a global tint or shadow painted onto runway/hardscape.
             float strength = index == 1 ? .12f : index == 2 ? .22f : .32f;
             float cool = index == 1 ? .0f : index == 2 ? .025f : .045f;
+            strength *= Mathf.Clamp01(strengthScale);
+            cool *= Mathf.Clamp01(strengthScale);
             foreach (var layer in layers)
             {
                 Color source = originalMaterials[layer.Source].GetColor(BaseColor);

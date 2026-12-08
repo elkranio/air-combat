@@ -2,6 +2,8 @@
 
 2026-12-09 | Based on master `f5c7d22bac5364d6d3cdba962f093da5b8690051`. VISUAL08/1 Soft Edges accepted. The remaining deficiency is that the woodland sits on an almost identical meadow surface rather than visually belonging to it. Keep Golden Daylight, Arcade Contrast, Lush Contrast L, original polygons and exact Soft Edges placement/geometry/colors. Do not add bushes, grass, decals, alter broadleaf colors or change lighting/postprocessing in this pass.
 
+Review result: both favor Forest Bed (3), with the user requesting a slight reduction in intensity. VISUAL10 uses 90% of the Forest Bed effect across all foliage comparisons; historical VISUAL09 remains exact (hold F + 0–3). See [VISUAL10](VISUAL10.md).
+
 Open Phase01_Airfield_Working, Play Mode, focus Game View. Initial 0 exact accepted Soft Edges. Press 0–3 or numpad; H toggles legend. Hold C + 0–3 for VISUAL08 composition, D + 0–3 for VISUAL07 density. Earlier modifier shortcuts unchanged. CLI: `SelectGroundIntegration(int)` on Phase01LightingReview. No installer.
 
 | Key | Direction | Maximum RGB reduction in dense cores |

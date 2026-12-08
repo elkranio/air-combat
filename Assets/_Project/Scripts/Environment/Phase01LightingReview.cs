@@ -58,6 +58,9 @@ namespace AirCombat
         private int woodlandIndex = -1;
         private Phase01ForestFloorPreview forestFloor;
         private int floorIndex = -1;
+        private int foliageIndex = -1;
+        private static readonly string[] FoliageNames =
+            { "0 - Arcade foliage control", "1 - Fresh Leaf", "2 - Deep Leaf", "3 - Cool Leaf" };
 
         private bool IsActiveScene => gameObject.scene == SceneManager.GetActiveScene();
 
@@ -65,7 +68,7 @@ namespace AirCombat
         {
             if (!Application.isPlaying) return;
             sun = GetComponent<Light>();
-            if (IsActiveScene) SelectGroundIntegration(0);
+            if (IsActiveScene) SelectFoliage(0);
         }
 
         private void CaptureBaseline()
@@ -86,7 +89,7 @@ namespace AirCombat
         private void Update()
         {
             if (!Application.isPlaying || !IsActiveScene) return;
-            if (!captured) SelectGroundIntegration(0);
+            if (!captured) SelectFoliage(0);
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             int index = -1;
@@ -112,15 +115,46 @@ namespace AirCombat
                 else if (ctrl) SelectTerrain(index);
                 else if (keyboard.dKey.isPressed) SelectDensity(index);
                 else if (keyboard.cKey.isPressed) SelectComposition(index);
-                else SelectGroundIntegration(index);
+                else if (keyboard.fKey.isPressed) SelectGroundIntegration(index);
+                else SelectFoliage(index);
             }
             if (keyboard.hKey.wasPressedThisFrame) showLegend = !showLegend;
+        }
+
+        // VISUAL10: fix the forest-floor strength for the foliage-only comparison.
+        public void SelectFoliage(int index)
+        {
+            if (!Application.isPlaying || !IsActiveScene || index < 0 || index > 3) return;
+            SelectGroundIntegration(3);
+            if (floorIndex != 3 || forestFloor == null || palette == null) return;
+            try
+            {
+                // Reduce the VISUAL09/3 effect by 10% (32% -> 28.8% in dense cores).
+                forestFloor.Apply(3, .90f);
+                palette.ApplyFoliage(index);
+                foliageIndex = index;
+                Debug.Log("VISUAL10: " + FoliageNames[index], this);
+            }
+            catch (System.Exception ex)
+            {
+                // Restore both broadleaf colors and the exact historical floor treatment.
+                palette.ApplyFoliage(0);
+                SelectGroundIntegration(3);
+                Debug.LogError("VISUAL10: restored Forest Bed control: " + ex, this);
+            }
+        }
+
+        private void ClearFoliage()
+        {
+            if (foliageIndex >= 0) palette?.ApplyFoliage(0);
+            foliageIndex = -1;
         }
 
         // VISUAL09: exact accepted Soft Edges, with three local forest-floor treatments.
         public void SelectGroundIntegration(int index)
         {
             if (!Application.isPlaying || !IsActiveScene || index < 0 || index > 3) return;
+            ClearFoliage();
             if (woodlandIndex != 7 || terrainIndex != 10 || paletteIndex != 3 || selected != 1)
                 SelectComposition(1);
             if (woodlandIndex != 7 || terrainIndex != 10 || woodland == null) return;
@@ -142,6 +176,7 @@ namespace AirCombat
 
         private void ClearForestFloor()
         {
+            ClearFoliage();
             forestFloor?.Dispose();
             forestFloor = null;
             floorIndex = -1;
@@ -321,20 +356,22 @@ namespace AirCombat
             if (!captured || !showLegend || !IsActiveScene) return;
             float width = Mathf.Min(690f, Screen.width - 16f);
             if (width <= 0f) return;
-            GUI.Box(new Rect(8f, 8f, width, 193f), GUIContent.none);
-            GUI.Label(new Rect(18f, 13f, width - 20f, 20f), floorIndex >= 0
-                ? "VISUAL09 | " + Phase01ForestFloorPreview.Names[floorIndex]
+            GUI.Box(new Rect(8f, 8f, width, 213f), GUIContent.none);
+            GUI.Label(new Rect(18f, 13f, width - 20f, 20f), foliageIndex >= 0
+                ? "VISUAL10 | " + FoliageNames[foliageIndex] + " | Floor 90%"
+                : floorIndex >= 0 ? "VISUAL09 | " + Phase01ForestFloorPreview.Names[floorIndex]
                 : woodlandIndex >= 0 ? WoodlandReviewName
                 : terrainIndex >= 0 ? TerrainReviewName
                 : "VISUAL02 | " + Phase01PalettePreview.Names[paletteIndex]);
             GUI.Label(new Rect(18f, 33f, width - 20f, 20f), "Light: " + CurrentName + " | Palette: " + Phase01PalettePreview.Names[paletteIndex]);
-            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Soft Edges | 1 Understory | 2 Woodland Floor | 3 Forest Bed | H Hide");
+            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Control | 1 Fresh Leaf | 2 Deep Leaf | 3 Cool Leaf | H Hide");
             GUI.Label(new Rect(18f, 73f, width - 20f, 20f), "Ctrl+Shift+0-3: VISUAL04 | Ctrl+0-3: VISUAL03");
             GUI.Label(new Rect(18f, 93f, width - 20f, 20f), "Alt+0-3: palettes | Shift+0-3: lighting");
             GUI.Label(new Rect(18f, 113f, width - 20f, 20f), "Ctrl+Alt+0-3: VISUAL05 contrast");
             GUI.Label(new Rect(18f, 133f, width - 20f, 20f), "Ctrl+Alt+Shift+0-3: VISUAL06 (rejected small trees)");
             GUI.Label(new Rect(18f, 153f, width - 20f, 20f), "Hold D + 0-3: VISUAL07 density");
             GUI.Label(new Rect(18f, 173f, width - 20f, 20f), "Hold C + 0-3: VISUAL08 composition");
+            GUI.Label(new Rect(18f, 193f, width - 20f, 20f), "Hold F + 0-3: VISUAL09 forest floor");
         }
     }
 
@@ -381,6 +418,25 @@ namespace AirCombat
             { "TarmacWarm",   Trio(0x535C5B, 0x60615C, 0x53646B) },
             { "Shoulder",     Trio(0x827F6D, 0xA29375, 0x8E927B) }
         };
+
+        // VISUAL10: only these two foliage material families change. The original
+        // Arcade values are the exact control. Other palette copies stay untouched.
+        private static readonly uint[] LeafBody = { 0x43894A, 0x438649, 0x397D45, 0x47864F };
+        private static readonly uint[] LeafTip = { 0x72A94C, 0x689D50, 0x5D964F, 0x63985D };
+
+        internal void ApplyFoliage(int index)
+        {
+            if (index < 0 || index >= LeafBody.Length) throw new System.ArgumentOutOfRangeException(nameof(index));
+            foreach (var pair in copies)
+            {
+                string name = pair.Key.name;
+                if (name != "Broadleaf" && name != "BroadleafTip") continue;
+                Color color = Rgb((name == "Broadleaf" ? LeafBody : LeafTip)[index]);
+                color.a = pair.Key.GetColor(BaseColor).a;
+                pair.Value.SetColor(BaseColor, color);
+                if (pair.Value.HasProperty(LegacyColor)) pair.Value.SetColor(LegacyColor, color);
+            }
+        }
 
         private sealed class SlotSet
         {
