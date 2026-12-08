@@ -14,6 +14,9 @@ namespace AirCombat
         private readonly CarrierAaLoadout loadout;
         private readonly AircraftRadar radar;
         private readonly SamWarningAudio warning;
+        // Optional player-local feedback filter. Existing lab callers retain
+        // their original cue and radar behavior when it is omitted.
+        private readonly PlayerHitPoints playerWarningTarget;
         private readonly List<SurfaceToAirMissile> rounds = new List<SurfaceToAirMissile>();
         private int cursor, beepsRemaining;
         private float earliestFire, acquiredAt, nextBeep;
@@ -25,11 +28,14 @@ namespace AirCombat
         internal float WarningStartedWorld { get; private set; } = -1f;
         internal string LastShot { get; private set; } = "NONE";
         internal CarrierAaFireCycle(CarrierAaSandboxSite[] sites, Transform[] sockets,
-            CarrierAaLoadout loadout, AircraftRadar radar, SamWarningAudio warning)
+            CarrierAaLoadout loadout, AircraftRadar radar, SamWarningAudio warning, PlayerHitPoints playerWarningTarget = null)
         {
             this.sites = sites; this.sockets = sockets; this.loadout = loadout;
-            this.radar = radar; this.warning = warning;
+            this.radar = radar; this.warning = warning; this.playerWarningTarget = playerWarningTarget;
         }
+        private bool PlayerFeedback(PlayerHitPoints target) => !playerWarningTarget || target == playerWarningTarget;
+        internal bool IsWarningFor(PlayerHitPoints target) => target && lockedTarget == target &&
+            WarningStartedWorld >= 0f && Eligible(Selected,target);
         internal bool Eligible(int slot, PlayerHitPoints target)
         {
             if (slot < 0 || slot >= sites.Length || !sites[slot] || !sites[slot].Alive ||
@@ -78,7 +84,8 @@ namespace AirCombat
             }
             if (warningStartedAt >= 0f && beepsRemaining > 0 && Clock >= nextBeep)
             {
-                warning?.Play(); beepsRemaining--;
+                if (PlayerFeedback(lockedTarget)) warning?.Play();
+                beepsRemaining--;
                 nextBeep = Clock + MissileWarningTiming.PulsePeriod;
             }
             if (Clock >= earliestFire && Clock - acquiredAt >= acquire && warningStartedAt >= 0f &&
@@ -110,7 +117,7 @@ namespace AirCombat
             var shot = Object.Instantiate(loadout.MissilePrefab, muzzle.position, rotation);
             string targetName = target.gameObject.name;
             int shotNumber = ++Shots;
-            shot.Launch(target.transform, target, radar, sites[slot].transform, report =>
+            shot.Launch(target.transform, target, PlayerFeedback(target) ? radar : null, sites[slot].transform, report =>
             {
                 LastShot = $"#{shotNumber} {targetName}: {report}";
                 Debug.Log($"CARRIERAA: t={Clock:F2}s | {LastShot}");

@@ -2,6 +2,8 @@
 
 2026-12-08 | User requests direct integration after STRIKEBOMB01. No separate full-sortie lab or final art pass. Existing M05 combat clock is the only sortie clock.
 
+User confirms the complete M05 sortie works with AA disabled. The subsequent [CARRIERAA04](M05_CARRIERAA04.md) atom installs the existing live DC11 AA in M05; the rules below describe the preceding AA-off baseline.
+
 - At checkpoint 110.0s spawn two SB02 at cruise altitude, centered around the authored runway marker with the accepted two-second in-air separation. No runway roll or landing choreography. Keep one HP, existing sandbox hitbox, cruise/exit 90% and attack 50% of Lynx cruise, accepted approach and internal release marker. Each drops once; after release a provisional visual half-turn and straight home leg remove a survivor over the airfield.
 - Reuse the accepted STRIKEBOMB01 fixed visual clip, independent detached props and runtime island wreck. First impact changes the bridge; later impact is redundant. No shared asset mutation or changes to BOMB04, hostile waves, carrier position or Moray tuning. Carrier AA remains sandbox-only pending the next integration pass.
 - Each living Moray selects a living SB02 over actual water, using that target's position, actual frame velocity and health. Keep the current ally while eligible; otherwise choose another or revert to Lynx. Apply to the return leg too. Detached Moray rounds retain their original target; returned aircraft no longer receive new attacks. Existing reveal, hunt, launch, cooldown and reserve allocation remain unchanged.

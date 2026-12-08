@@ -155,6 +155,39 @@ namespace AirCombat
             Debug.Log("M05 STRIKE03: SB02 bound; existing checkpoint/debug flags preserved.",mission);
         }
 
+        [MenuItem("Air Combat/Authoring/Missions/M05 Bind live carrier AA (CARRIERAA04)")]
+        public static void InstallCarrierAa()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
+                throw new InvalidOperationException("M05 CARRIERAA04: wait for compile and exit Play Mode.");
+            for (int i=0;i<SceneManager.sceneCount;i++)
+                if (SceneManager.GetSceneAt(i).isDirty)
+                    throw new InvalidOperationException("M05 CARRIERAA04: save or discard dirty scenes first.");
+            var profile=Require<CarrierAaLoadout>(Root+"Settings/DC11_CarrierAA_Loadout.asset");
+            if (!profile.IsConfigured) throw new InvalidOperationException("M05 CARRIERAA04: DC11 missile is not bound.");
+            Require<SceneAsset>(ScenePath);
+            var scene=SceneManager.GetActiveScene().path == ScenePath ? SceneManager.GetActiveScene() :
+                EditorSceneManager.OpenScene(ScenePath,OpenSceneMode.Single);
+            var mission=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<Mission05Airshow>(true)).Single();
+            var s=new SerializedObject(mission);
+            var carrier=s.FindProperty("waveCarrier").objectReferenceValue as Transform;
+            if (!carrier || !s.FindProperty("friendlyStrikeArt").objectReferenceValue)
+                throw new InvalidOperationException("M05 CARRIERAA04: install STRIKE03 bindings first.");
+            for (int i=1;i<=4;i++)
+            {
+                var module=carrier.Find($"DefenseModule_{i:00}");
+                var mesh=module ? module.GetComponent<MeshFilter>() : null;
+                if (!mesh || !mesh.sharedMesh || !carrier.Find($"DefenseVisual_{i:00}"))
+                    throw new InvalidOperationException($"M05 CARRIERAA04: missing A2 slot {i:00}.");
+            }
+            s.FindProperty("carrierAaLoadout").objectReferenceValue=profile;
+            s.ApplyModifiedProperties();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("M05 CARRIERAA04: save failed.");
+            Selection.activeGameObject=mission.gameObject;
+            Debug.Log($"M05 CARRIERAA04: DC11 bound | {profile.ModuleHp} HP | {profile.EngagementRange:F0}u | {profile.ShotInterval:F2}s. Existing scene and debug flags preserved.",mission);
+        }
+
         private static T Require<T>(string path) where T : Object
         {
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);

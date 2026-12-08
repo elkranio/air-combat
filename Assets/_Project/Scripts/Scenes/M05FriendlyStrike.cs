@@ -209,6 +209,8 @@ namespace AirCombat
             return best.Health;
         }
 
+        internal PlayerHitPoints ActiveHealth(int index) => index>=0 && index<Count && Active(units[index]) ? units[index].Health : null;
+
         internal bool TryMap(int index,out Vector3 position,out Vector3 forward)
         {
             position=forward=default;

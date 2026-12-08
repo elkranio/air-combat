@@ -40,6 +40,8 @@ namespace AirCombat
         [SerializeField, Min(0f)] private float secondWaveDelay = 35f;
         [Header("M05 / Friendly strike (STRIKE03)")]
         [SerializeField] private GameObject friendlyStrikeArt;
+        [Header("M05 / Carrier AA (CARRIERAA04)")]
+        [SerializeField] private CarrierAaLoadout carrierAaLoadout;
         [Header("M05 / Moray combat (hunt profile on Moray prefab)")]
         [SerializeField, Min(1f)] private float morayZoneRadius = 400f;
         [Tooltip("Off = lateral (A), on = fore/aft (B), relative to Lynx at trigger.")]
@@ -77,6 +79,12 @@ namespace AirCombat
         }
         internal int MapHarrierCount => CombatStarted ? combat.MapAircraftCount : 0;
         internal string MapStrikeStatus => CombatStarted ? combat.StrikeStatus : "";
+        internal string MapCarrierAaStatus => CombatStarted ? combat.CarrierAaStatus : "";
+        internal bool TryGetMapCarrierAa(int index,out Vector3 position,out float radius)
+        {
+            position=default; radius=0f;
+            return CombatStarted && combat.TryGetMapCarrierAa(index,out position,out radius);
+        }
         internal bool TryGetMapStrike(int index,out Vector3 position,out Vector3 forward)
         {
             position=forward=default;
@@ -543,7 +551,7 @@ namespace AirCombat
             if (!combat.Begin(CruiseAltitude, operationBounds, bomberCarrierOffset, fighterLead,
                 wingSpacing, bomberSpeedRatio, bomberArrivalRadius,
                 bomberEvasionRange, bomberEvasionAngle, bomberEvasionPeriod, mapWater, morayZoneRadius, morayForeAft,
-                morayPrefab, morayTuning, morayRoundTuning, morayRevealSeconds, secondWaveDelay, friendlyStrikeArt, gaussTrail))
+                morayPrefab, morayTuning, morayRoundTuning, morayRevealSeconds, secondWaveDelay, friendlyStrikeArt, gaussTrail, carrierAaLoadout))
                 Fail(flight.transform.position, "COMBAT SETUP INVALID / CHECK CONSOLE", false, false);
         }
 
@@ -730,7 +738,7 @@ namespace AirCombat
             {
                 string combatInstruction=phase == Phase.Succeeded ? "MISSION SUCCESS / R RETRY" : combat.WaveCleared ? "STRIKE SUPPORT" : "DEFEND AIRFIELD / STRIKE SUPPORT";
                 MissionObjectivesView.Draw(combatInstruction,false, combat.BomberObjective, combat.FighterObjective,
-                    combat.MorayObjective, combat.StrikeObjective, combat.BridgeObjective, combat.CheckpointClock);
+                    combat.MorayObjective, combat.CarrierAaObjective, combat.StrikeObjective, combat.BridgeObjective, combat.CheckpointClock);
                 return;
             }
 

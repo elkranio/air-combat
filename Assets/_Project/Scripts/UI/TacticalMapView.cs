@@ -303,6 +303,15 @@ namespace AirCombat
                 DrawClippedRing(new Rect(p.x-r,p.y-r,2*r,2*r),w,h,Red);
             }
             var show = sources.Airshow;
+            if (show != null && show.CombatStarted)
+                for (int i=0;i<M05CarrierAa.Count;i++)
+                {
+                    if (!show.TryGetMapCarrierAa(i,out Vector3 at,out float radius)) continue;
+                    Vector2 uv=map.WorldToUV(at);
+                    Vector2 p=new Vector2(uv.x*w,(1-uv.y)*h);
+                    float r=radius*mapScale;
+                    DrawClippedRing(new Rect(p.x-r,p.y-r,2*r,2*r),w,h,Red);
+                }
             var reserve = show != null ? show.MapMorayReserve : null;
             if (reserve != null)
             {
@@ -618,6 +627,12 @@ namespace AirCombat
                 Diamond(p, 8f, Red);
                 Text(new Rect(p.x-134f,p.y-22f,124f,20f), "DOMINION CARRIER", 12, Red, true, TextAnchor.MiddleRight);
             }
+            for (int i=0;i<M05CarrierAa.Count;i++)
+            {
+                if (!mission.TryGetMapCarrierAa(i,out Vector3 at,out _)) continue;
+                Vector2 uv=map.WorldToUV(at);
+                if (Inside(uv)) Diamond(Point(rect,uv),4f,Red);
+            }
             for (int i = 0; i < mission.MapHarrierCount; i++)
             {
                 if (!mission.TryGetMapHarrier(i, out Vector3 position, out Vector3 forward, out bool bomber)) continue;
@@ -758,7 +773,7 @@ namespace AirCombat
                     Text(new Rect(left,top+48,width,25),show.CombatMapStatus,14,Gold);
                     Text(new Rect(left,top+73,width,25),show.MapStrikeStatus,14,Cyan);
                     Legend(left,top+100,Cyan,"Player / airfield / Atlas / SB02");
-                    Legend(left,top+135,Red,"Dominion carrier / fighters");
+                    Legend(left,top+135,Red,"Carrier / fighters / AA");
                     Legend(left,top+170,Gold,"Bombers");
                     Legend(left,top+205,RadarHud.BoundaryInk,"Operation boundary");
                     Legend(left,top+240,new Color(.56f,.76f,.79f),"Moray / submerged contact");

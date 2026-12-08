@@ -21645,6 +21645,7 @@ MonoBehaviour:
   wingSpacing: 110
   secondWaveDelay: 35
   friendlyStrikeArt: {fileID: 7888050585605817105, guid: 2bce1b32889a4d142ab6a2c65724ae7c, type: 3}
+  carrierAaLoadout: {fileID: 11400000, guid: 440a5caec93dac143b91bd3a543bb02c, type: 2}
   morayZoneRadius: 400
   morayForeAft: 0
   morayPrefab: {fileID: 4029559259712517796, guid: 9d68d18ffc67e8a40bac1b36968c3f2a, type: 3}

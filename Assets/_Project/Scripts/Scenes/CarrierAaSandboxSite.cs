@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace AirCombat
 {
-    // Sandbox-only ground receiver on an existing A2 defense mesh.
+    // Shared ground receiver on an existing A2 defense mesh.
     [DisallowMultipleComponent]
     public sealed class CarrierAaSandboxSite : DamageableTarget, IRadarContact
     {
@@ -22,7 +22,20 @@ namespace AirCombat
         {
             hp = loadout.ModuleHp;
             gameObject.SetActive(true);
+            enabled = true;
             hitbox.enabled = true;
+        }
+        internal void SuspendSite()
+        {
+            ResetSite();
+            hitbox.enabled = false;
+            enabled = false;
+        }
+        internal void ReleaseSite()
+        {
+            SuspendSite();
+            Destroy(hitbox);
+            Destroy(this);
         }
         public override CombatTargetDomain Domain => CombatTargetDomain.Ground;
         public Vector3 RadarPosition => transform.position;
@@ -31,7 +44,7 @@ namespace AirCombat
         public RadarContactType RadarKind => RadarContactType.GroundDefense;
         public override bool ApplyDamage(Vector3 point, int damage)
         {
-            if (!Alive || damage <= 0) return false;
+            if (!isActiveAndEnabled || !Alive || damage <= 0) return false;
             hp = Mathf.Max(0, hp - damage);
             if (!Alive)
             {

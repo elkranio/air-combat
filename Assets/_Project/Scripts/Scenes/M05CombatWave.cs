@@ -35,6 +35,14 @@ namespace AirCombat
         private readonly CombatHitFeedback feedback;
         private M05MorayCombat liveMoray;
         private M05FriendlyStrike strike;
+        private M05CarrierAa carrierAa;
+        internal string CarrierAaStatus => carrierAa != null ? carrierAa.Status : "";
+        internal MissionObjectiveRow CarrierAaObjective => carrierAa != null ? carrierAa.Objective : default;
+        internal bool TryGetMapCarrierAa(int index,out Vector3 position,out float radius)
+        {
+            position=default; radius=0f;
+            return carrierAa != null && carrierAa.TryMap(index,out position,out radius);
+        }
         internal bool StrikeFailed { get; private set; }
         internal bool Succeeded { get; private set; }
         internal MissionObjectiveRow StrikeObjective => strike != null ? strike.SortieObjective(age) : default;
@@ -135,10 +143,12 @@ namespace AirCombat
             float speedRatio, float radius, float maneuverRange, float maneuverAngle, float maneuverPeriod,
             MeshFilter water, float morayZoneRadius, bool morayForeAft, GameObject morayPrefab,
             MoraySandboxTuning morayTuning, MoraySandboxRoundTuning morayRoundTuning, float revealSeconds,
-            float wave2Delay, GameObject strikeArt, Material strikePlume)
+            float wave2Delay, GameObject strikeArt, Material strikePlume, CarrierAaLoadout aaProfile)
         {
             if (Started) return true;
             if (!carrier || !runway) return false;
+            if (!M05CarrierAa.Valid(carrier,aaProfile))
+            { Debug.LogError("M05 CARRIERAA04: missing DC11 loadout or A2 slots. Run InstallCarrierAa.",owner); return false; }
             if (!M05FriendlyStrike.Valid(strikeArt,carrier))
             { Debug.LogError("M05 STRIKE03: missing SB02 or A2 island/bridge bindings. Run InstallStrike.",owner); return false; }
             if (!morayPrefab || !morayPrefab.transform.Find("CoverLeft") || !morayPrefab.transform.Find("CoverRight") ||
@@ -185,6 +195,8 @@ namespace AirCombat
             secondWaveDelay = Mathf.Max(0f, wave2Delay);
             MorayReserve = reserve;
             strike = new M05FriendlyStrike(owner,strikeArt,runway,carrier,altitude,player.CruiseSpeed,feedback,reserve,strikePlume);
+            if (carrierAa==null) carrierAa=new M05CarrierAa(owner,carrier,aaProfile,playerHealth,radar,view);
+            carrierAa.Begin(strike);
             // One production source for MORAY06; copy rather than mutate SUB10 tuning.
             var huntTuning = profile.Apply(morayTuning, player.CruiseSpeed);
             liveMoray = new M05MorayCombat(owner, player.transform, playerHealth, radar, feedback,
@@ -278,14 +290,17 @@ namespace AirCombat
             Physics.SyncTransforms();
             bomb.TickProjectiles(dt);
             liveMoray.TickRounds(dt);
+            if (!playerHealth.IsAlive) return false; // Existing safety gate owns player defeat.
             if (strike.Resolved)
             {
                 running=false;
+                carrierAa.Freeze();
                 StrikeFailed=!strike.BridgeDown;
                 Succeeded=strike.BridgeDown;
                 Debug.Log($"M05 STRIKE03: {(Succeeded ? "SUCCESS" : "FAILED")} | SB02 {strike.Returned} home / {strike.Down} down | checkpoint {age:F2}s",owner);
                 return false;
             }
+            carrierAa.Tick(dt);
             float cueRange = CueRange();
             foreach (var u in units)
                 if (!u.Bomber && u.Health && u.Health.IsAlive)
@@ -369,6 +384,7 @@ namespace AirCombat
         internal void Stop()
         {
             running = equipped = false;
+            carrierAa?.Stop();
             launch?.Dispose(); launch = null;
             liveMoray?.Dispose(); liveMoray = null;
             strike?.Dispose(); strike = null;
@@ -397,6 +413,7 @@ namespace AirCombat
         public void Dispose()
         {
             Stop();
+            carrierAa?.Dispose(); carrierAa=null;
             if (gauss) Object.Destroy(gauss);
             if (bomb) Object.Destroy(bomb);
         }
