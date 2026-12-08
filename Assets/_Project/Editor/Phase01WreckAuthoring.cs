@@ -18,7 +18,7 @@ namespace AirCombat
         private const string VfxPrefab = "Assets/_Project/Prefabs/StylizedWreckFire.prefab";
         private const string Instance = "W01  Destroyed interceptor";
         private static readonly Vector3 Hit = new Vector3(-1.05f, 1.65f, -.55f);
-        private const float BreakX = -3.1f;
+        private const float BreakX = -2.65f;
 
         [MenuItem("Air Combat/Authoring/Phase 01/Install interceptor wreck (WRECK01)")]
         public static void Install()
@@ -54,9 +54,9 @@ namespace AirCombat
                 var charred = MaterialAsset(template,"Charred metal",new Color32(48,45,43,255));
                 var heat = MaterialAsset(template,"Heat affected metal",new Color32(91,74,60,255));
                 var inside = MaterialAsset(template,"Exposed dark structure",new Color32(28,30,30,255));
-                var scorchEdge = MaterialAsset(template,"Scorch edge",new Color32(119,111,94,255));
-                var scorchMid = MaterialAsset(template,"Scorch middle",new Color32(83,75,64,255));
-                var scorchCore = MaterialAsset(template,"Scorch core",new Color32(51,48,44,255));
+                var scorchEdge = MaterialAsset(template,"Scorch edge",ScorchColors[0]);
+                var scorchMid = MaterialAsset(template,"Scorch middle",ScorchColors[1]);
+                var scorchCore = MaterialAsset(template,"Scorch core",ScorchColors[2]);
                 var orange = MaterialAsset(template,"Fire orange",new Color32(241,89,22,255),new Color(1f,.19f,.025f)*1.5f);
                 var amber = MaterialAsset(template,"Fire amber",new Color32(255,172,46,255),new Color(1f,.47f,.055f)*2.1f);
                 var core = MaterialAsset(template,"Fire core",new Color32(255,226,125,255),new Color(1f,.78f,.24f)*2.7f);
@@ -139,6 +139,100 @@ namespace AirCombat
             }
         }
 
+        // WRECK02: update only the existing generated art assets, keeping all GUIDs,
+        // prefab links, instance transforms and the original inactive aircraft intact.
+        [MenuItem("Air Combat/Authoring/Phase 01/Refine interceptor wreck (WRECK02)")]
+        public static void Refine()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
+                throw new InvalidOperationException("WRECK02: stop Play Mode and finish compilation first.");
+            if (SceneManager.sceneCount != 1 || SceneManager.GetActiveScene().isDirty)
+                throw new InvalidOperationException("WRECK02: resolve unsaved or additive scenes first.");
+            if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath))
+                throw new InvalidOperationException("WRECK02: locked scene missing.");
+            if (SceneManager.GetActiveScene().path != ScenePath)
+                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var group = SceneManager.GetActiveScene().GetRootGameObjects()
+                .Single(r => r.name == "04  Flightline and ground equipment").transform;
+            var original = group.Find("Interceptor 02");
+            var wreck = group.Find(Instance);
+            if (!original || original.gameObject.activeSelf || !wreck || !wreck.gameObject.activeSelf
+                || !AssetDatabase.LoadAssetAtPath<GameObject>(Prefab) || !AssetDatabase.LoadAssetAtPath<GameObject>(VfxPrefab))
+                throw new InvalidOperationException("WRECK02: expected installed WRECK01 and inactive original.");
+            var mf = original.GetComponent<MeshFilter>();
+            var mr = original.GetComponent<MeshRenderer>();
+            if (!mf || !mf.sharedMesh || !mf.sharedMesh.isReadable || mf.sharedMesh.name != "Parked interceptor"
+                || !mr || mr.sharedMaterials.Length != mf.sharedMesh.subMeshCount)
+                throw new InvalidOperationException("WRECK02: original source mesh/materials unavailable.");
+            var names = new[] {"Wreck_Hull", "Wreck_Debris", "Wreck_Scorch"};
+            var destinations = names.Select(n => AssetDatabase.LoadAssetAtPath<Mesh>(Art+"/"+n+".asset")).ToArray();
+            var scorchNames = new[] {"Scorch_edge", "Scorch_middle", "Scorch_core"};
+            var scorchMaterials = scorchNames.Select(n => AssetDatabase.LoadAssetAtPath<Material>(Art+"/"+n+".mat")).ToArray();
+            if (destinations.Any(m => !m) || scorchMaterials.Any(m => !m))
+                throw new InvalidOperationException("WRECK02: expected WRECK01 mesh and material assets.");
+            var children = new[] {"Damaged original airframe", "Detached wing and fragments", "Localized apron scorching"};
+            for (int i=0;i<children.Length;i++)
+            {
+                var child = wreck.Find(children[i]);
+                var filter = child ? child.GetComponent<MeshFilter>() : null;
+                if (!filter || filter.sharedMesh != destinations[i])
+                    throw new InvalidOperationException("WRECK02: unexpected wreck mesh binding: "+children[i]);
+            }
+            var scorchRenderer = wreck.Find(children[2]).GetComponent<MeshRenderer>();
+            if (!scorchRenderer || !scorchRenderer.sharedMaterials.SequenceEqual(scorchMaterials)
+                || !wreck.GetComponentInChildren<StylizedWreckFire>(true))
+                throw new InvalidOperationException("WRECK02: unexpected scorch or VFX binding.");
+            var hull = new Geometry(mf.sharedMesh.subMeshCount+3);
+            var debris = new Geometry(mf.sharedMesh.subMeshCount+3);
+            BuildHull(mf.sharedMesh,hull,debris);
+            var replacements = new Mesh[3];
+            Undo.IncrementCurrentGroup();
+            int undo = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName("WRECK02 refine art assets");
+            try
+            {
+                replacements[0]=hull.Bake(names[0]);
+                replacements[1]=debris.Bake(names[1]);
+                replacements[2]=Scorch();
+                for(int i=0;i<3;i++)
+                    if (replacements[i].vertexCount==0 || replacements[i].subMeshCount!=destinations[i].subMeshCount)
+                        throw new InvalidOperationException("WRECK02: invalid regenerated mesh: "+names[i]);
+                for(int i=0;i<3;i++)
+                {
+                    var dst=destinations[i]; var src=replacements[i];
+                    Undo.RegisterCompleteObjectUndo(dst,"WRECK02 mesh");
+                    dst.Clear(); dst.indexFormat=src.indexFormat;
+                    dst.vertices=src.vertices; dst.normals=src.normals;
+                    dst.subMeshCount=src.subMeshCount;
+                    for(int j=0;j<src.subMeshCount;j++)dst.SetTriangles(src.GetTriangles(j),j,false);
+                    dst.RecalculateBounds(); EditorUtility.SetDirty(dst);
+                    Undo.RegisterCompleteObjectUndo(scorchMaterials[i],"WRECK02 scorch");
+                    SetColor(scorchMaterials[i],ScorchColors[i]);
+                    EditorUtility.SetDirty(scorchMaterials[i]);
+                }
+                AssetDatabase.SaveAssets();
+                Undo.CollapseUndoOperations(undo);
+                Selection.activeGameObject=wreck.gameObject;
+                Debug.Log("WRECK02: refined hull, wing fragment and scorch in place. Enter Play Mode to review faster flames and wind-driven smoke.",wreck);
+            }
+            catch
+            {
+                Undo.RevertAllDownToGroup(undo);
+                AssetDatabase.SaveAssets();
+                throw;
+            }
+            finally { foreach(var mesh in replacements) if(mesh) Object.DestroyImmediate(mesh); }
+        }
+
+        private static readonly Color32[] ScorchColors = {
+            new Color32(105,99,88,255), new Color32(69,64,57,255), new Color32(40,38,35,255)
+        };
+        private static void SetColor(Material material,Color color)
+        {
+            material.SetColor("_BaseColor",color);
+            if(material.HasProperty("_Color"))material.SetColor("_Color",color);
+        }
+
         private static Material MaterialAsset(Material source,string name,Color color,Color? emission=null)
         {
             var m=new Material(source){name=name};
@@ -181,7 +275,7 @@ namespace AirCombat
             if(n.Length!=p.Length)throw new InvalidOperationException("WRECK01: source normals missing.");
             int ch=source.subMeshCount,heat=ch+1,inside=ch+2;
             var fragmentPivot=new Vector3(BreakX,1.55f,-2.5f);
-            var rot=Quaternion.Euler(8,19,18);
+            var rot=Quaternion.Euler(10,31,22);
             // Rest the detached piece on its lowest transformed vertex, including cut edges.
             float bottom=float.PositiveInfinity;
             for(int s=0;s<source.subMeshCount;s++)
@@ -192,7 +286,7 @@ namespace AirCombat
                         bottom=Mathf.Min(bottom,(rot*(v.p-fragmentPivot)).y);
             }
             if(float.IsPositiveInfinity(bottom))throw new InvalidOperationException("WRECK01: wing cut produced no detached geometry.");
-            V Fragment(V v){v.p=rot*(v.p-fragmentPivot)+new Vector3(-4.3f,.015f-bottom,-3.15f);v.n=rot*v.n;return v;}
+            V Fragment(V v){v.p=rot*(v.p-fragmentPivot)+new Vector3(-5.15f,.015f-bottom,-3.65f);v.n=rot*v.n;return v;}
             for(int s=0;s<source.subMeshCount;s++)
             {
                 var ix=source.GetTriangles(s);
@@ -211,16 +305,17 @@ namespace AirCombat
             for(int i=0;i<9;i++)
             {
                 float a=i*Mathf.PI*2/9,b=(i+1)*Mathf.PI*2/9;
-                Vector3 A=Hit+new Vector3(Mathf.Cos(a)*1.03f,0,Mathf.Sin(a)*1.15f), B=Hit+new Vector3(Mathf.Cos(b)*1.03f,0,Mathf.Sin(b)*1.15f);
+                Vector3 A=Hit+new Vector3(Mathf.Cos(a)*1.15f,0,Mathf.Sin(a)*1.25f), B=Hit+new Vector3(Mathf.Cos(b)*1.15f,0,Mathf.Sin(b)*1.25f);
                 hull.Face(center,B,A,inside,true);
                 if(i%2==0) hull.Face(A,B,Vector3.Lerp(A,B,.52f)+new Vector3(-.12f,.35f,.04f),ch,true);
             }
             var rand=new System.Random(917);
-            for(int i=0;i<9;i++)
+            for(int i=0;i<11;i++)
             {
                 float a=(float)rand.NextDouble()*Mathf.PI*2;float rad=1.5f+(float)rand.NextDouble()*3.2f;
                 Vector3 q=new Vector3(Hit.x+Mathf.Cos(a)*rad,.02f,Hit.z+Mathf.Sin(a)*rad);
                 float w=.17f+(float)rand.NextDouble()*.38f,l=.28f+(float)rand.NextDouble()*.6f;
+                if(i>=9){w*=1.6f;l*=1.65f;}
                 Vector3 d=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a)),e=new Vector3(-d.z,0,d.x);
                 Vector3 A=q-d*l*.5f-e*w*.5f,B=q+d*l*.5f-e*w*.5f,C=q+d*l*.35f+e*w*.5f,D=q-d*l*.4f+e*w*.5f,T=q+Vector3.up*(.08f+(float)rand.NextDouble()*.24f);
                 debris.Face(A,B,T,i%3==0?heat:ch,true);debris.Face(B,C,T,ch,true);debris.Face(C,D,T,inside,true);debris.Face(D,A,T,i%2==0?heat:ch,true);
@@ -238,9 +333,9 @@ namespace AirCombat
                 Burn(g,a,ab,ca,original,ch,heat,depth-1);Burn(g,ab,b,bc,original,ch,heat,depth-1);Burn(g,ca,bc,c,original,ch,heat,depth-1);Burn(g,ab,bc,ca,original,ch,heat,depth-1);return;
             }
             float d=Distance(center);float irregular=.09f*Mathf.Sin(center.x*7+center.z*4);
-            if(center.y>1.60f && d+irregular<.60f) return;
-            int mat=d+irregular<1.10f&&center.y>.85f?ch:d+irregular<1.55f&&center.y>.85f?heat:original;
-            if(center.x<BreakX+.26f && center.y>1.05f)mat=ch;
+            if(center.y>1.60f && d+irregular<.74f) return;
+            int mat=d+irregular<1.28f&&center.y>.85f?ch:d+irregular<1.75f&&center.y>.85f?heat:original;
+            if(center.x<BreakX+.38f && center.y>1.05f)mat=ch;
             g.Tri(a,b,c,mat);
         }
         private static Mesh Scorch()
@@ -252,8 +347,8 @@ namespace AirCombat
             for(int j=0;j<3;j++)for(int i=0;i<N;i++)
             {
                 float a=i*Mathf.PI*2/N,r=1f+.15f*Mathf.Sin(i*2.7f)+.10f*Mathf.Cos(i*4.1f);
-                float size=j==0?1f:j==1?.72f:.40f;
-                rings[j,i]=center+new Vector3(Mathf.Cos(a)*4.0f*r*size,0,Mathf.Sin(a)*3.65f*r*size);
+                float size=j==0?1f:j==1?.76f:.48f;
+                rings[j,i]=center+new Vector3(Mathf.Cos(a)*4.85f*r*size,0,Mathf.Sin(a)*4.45f*r*size);
             }
             for(int i=0;i<N;i++)
             {
