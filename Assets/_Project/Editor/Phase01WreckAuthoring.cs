@@ -224,6 +224,73 @@ namespace AirCombat
             finally { foreach(var mesh in replacements) if(mesh) Object.DestroyImmediate(mesh); }
         }
 
+        // WRECK03: replace only the apron impact mesh and its existing three materials.
+        // No aircraft/VFX rebuild, scene rewrite or prefab modification.
+        [MenuItem("Air Combat/Authoring/Phase 01/Refine concrete impact (WRECK03)")]
+        public static void RefineConcreteImpact()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
+                throw new InvalidOperationException("WRECK03: stop Play Mode and finish compilation first.");
+            if (SceneManager.sceneCount != 1 || SceneManager.GetActiveScene().isDirty)
+                throw new InvalidOperationException("WRECK03: resolve unsaved or additive scenes first.");
+            if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath))
+                throw new InvalidOperationException("WRECK03: locked scene missing.");
+            if (SceneManager.GetActiveScene().path != ScenePath)
+                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var group = SceneManager.GetActiveScene().GetRootGameObjects()
+                .Single(r => r.name == "04  Flightline and ground equipment").transform;
+            var wreck = group.Find(Instance);
+            var original = group.Find("Interceptor 02");
+            var surface = wreck ? wreck.Find("Localized apron scorching") : null;
+            var filter = surface ? surface.GetComponent<MeshFilter>() : null;
+            var renderer = surface ? surface.GetComponent<MeshRenderer>() : null;
+            var destination = AssetDatabase.LoadAssetAtPath<Mesh>(Art+"/Wreck_Scorch.asset");
+            var names = new[] {"Scorch_edge", "Scorch_middle", "Scorch_core"};
+            var materials = names.Select(n => AssetDatabase.LoadAssetAtPath<Material>(Art+"/"+n+".mat")).ToArray();
+            if (!wreck || !wreck.gameObject.activeSelf || !original || original.gameObject.activeSelf ||
+                !filter || !renderer || !destination || filter.sharedMesh != destination ||
+                destination.subMeshCount != 3 || materials.Any(m => !m || !m.HasProperty("_BaseColor")) ||
+                !renderer.sharedMaterials.SequenceEqual(materials) || !wreck.GetComponentInChildren<StylizedWreckFire>(true))
+                throw new InvalidOperationException("WRECK03: expected installed WRECK02 and original impact bindings.");
+            var replacement = ConcreteImpact();
+            Undo.IncrementCurrentGroup();
+            int undo = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName("WRECK03 concrete impact");
+            try
+            {
+                if (replacement.vertexCount == 0 || replacement.subMeshCount != 3 ||
+                    Enumerable.Range(0,3).Any(i => replacement.GetIndexCount(i) == 0))
+                    throw new InvalidOperationException("WRECK03: invalid impact mesh.");
+                Undo.RegisterCompleteObjectUndo(destination,"WRECK03 impact mesh");
+                destination.Clear(); destination.indexFormat=replacement.indexFormat;
+                destination.vertices=replacement.vertices; destination.normals=replacement.normals;
+                destination.subMeshCount=3;
+                for(int i=0;i<3;i++)
+                {
+                    destination.SetTriangles(replacement.GetTriangles(i),i,false);
+                    Undo.RegisterCompleteObjectUndo(materials[i],"WRECK03 concrete material");
+                    SetColor(materials[i],ConcreteImpactColors[i]);
+                    EditorUtility.SetDirty(materials[i]);
+                }
+                destination.RecalculateBounds(); EditorUtility.SetDirty(destination);
+                AssetDatabase.SaveAssets();
+                Undo.CollapseUndoOperations(undo);
+                Selection.activeGameObject=wreck.gameObject;
+                Debug.Log("WRECK03: concrete impact, 7 radial cracks, 4 branches and 8 spalled fragments. Existing mesh/material GUIDs preserved; hull and VFX unchanged.",wreck);
+            }
+            catch
+            {
+                Undo.RevertAllDownToGroup(undo);
+                AssetDatabase.SaveAssets();
+                throw;
+            }
+            finally { if(replacement) Object.DestroyImmediate(replacement); }
+        }
+
+        private static readonly Color32[] ConcreteImpactColors = {
+            new Color32(143,145,143,255), new Color32(99,101,100,255), new Color32(47,50,51,255)
+        };
+
         private static readonly Color32[] ScorchColors = {
             new Color32(105,99,88,255), new Color32(69,64,57,255), new Color32(40,38,35,255)
         };
@@ -358,6 +425,115 @@ namespace AirCombat
             }
             return g.Bake("Scorch");
         }
+        private static Mesh ConcreteImpact()
+        {
+            var g = new Geometry(3);
+            const int N = 19;
+            // Same verified apron height as WRECK02; no actual terrain excavation.
+            // The dark center is under the torn fuselage; outer soot drifts downwind.
+            var center = new Vector3(Hit.x,-.015f,Hit.z);
+            var drift = new Vector3(.65f,0,-.30f).normalized;
+            var rings = new Vector3[3,N];
+            for(int i=0;i<N;i++)
+            {
+                float a=i*Mathf.PI*2/N;
+                var dir=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
+                float downwind=Mathf.Max(0,Vector3.Dot(dir,drift));
+                float jag=1f+.12f*Mathf.Sin(i*2.7f)+.075f*Mathf.Cos(i*4.1f);
+                float outer=4.35f*jag+.62f*downwind;
+                float middle=outer*(.68f+.075f*Mathf.Sin(i*1.9f+.8f));
+                float core=1.48f*(1f+.21f*Mathf.Sin(i*2.3f+.7f));
+                rings[0,i]=center+new Vector3(dir.x*outer,0,dir.z*outer*.87f)+drift*.30f;
+                rings[1,i]=center+new Vector3(dir.x*middle,0,dir.z*middle*.92f)+drift*.10f;
+                rings[2,i]=center+new Vector3(dir.x*core,0,dir.z*core*1.10f);
+            }
+            for(int i=0;i<N;i++)
+            {
+                int k=(i+1)%N;
+                // Irregular, non-concentric bands instead of a brown circular ground patch.
+                for(int j=0;j<2;j++)
+                {
+                    UpFace(g,rings[j,i],rings[j+1,i],rings[j+1,k],j);
+                    UpFace(g,rings[j,i],rings[j+1,k],rings[j,k],j);
+                }
+                UpFace(g,center,rings[2,k],rings[2,i],2);
+            }
+            // Seven deterministic radial cracks, of different lengths and angles.
+            // Ribbon meshes are slightly above soot to prevent coplanar z-fighting.
+            // Widths are deliberately legible at the locked gameplay camera distance.
+            var rand=new System.Random(3081);
+            float[] angles={.19f,1.05f,1.86f,2.77f,3.55f,4.52f,5.48f};
+            float[] lengths={6.15f,5.4f,5.9f,4.9f,5.75f,5.2f,6.1f};
+            var crackCenter=center+Vector3.up*.008f;
+            for(int i=0;i<angles.Length;i++)
+            {
+                float a=angles[i], len=lengths[i];
+                var dir=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
+                var side=new Vector3(-dir.z,0,dir.x);
+                var points=new Vector3[5];
+                points[0]=crackCenter+dir*.85f;
+                for(int k=1;k<5;k++)
+                {
+                    float t=k/4f;
+                    float offset=(k%2==0?1f:-1f)*(.18f+.36f*(float)rand.NextDouble());
+                    points[k]=crackCenter+dir*Mathf.Lerp(.85f,len,t)+side*offset;
+                }
+                CrackRibbon(g,points,.23f,.055f);
+                if(i==0 || i==2 || i==4 || i==6)
+                {
+                    float sign=i%4==0?1f:-1f;
+                    var start=points[2];
+                    var branchDir=(dir*.65f+side*sign*.76f).normalized;
+                    CrackRibbon(g,new[]{start+Vector3.up*.003f,
+                        start+branchDir*.86f+Vector3.up*.003f,
+                        start+branchDir*1.65f+dir*.32f+Vector3.up*.003f},.12f,.035f);
+                }
+            }
+            // Small gray spalled-concrete chips with faceted tops and darker sides.
+            // Share the edge/middle materials; no new renderer or material slots.
+            for(int i=0;i<8;i++)
+            {
+                float a=i*Mathf.PI*2/8+.22f+(float)rand.NextDouble()*.22f;
+                float radius=1.85f+(float)rand.NextDouble()*1.75f;
+                var d=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
+                var e=new Vector3(-d.z,0,d.x);
+                var q=center+d*radius+Vector3.up*.014f;
+                float w=.14f+(float)rand.NextDouble()*.18f;
+                float l=.23f+(float)rand.NextDouble()*.28f;
+                float h=.09f+(float)rand.NextDouble()*.13f;
+                var b0=q-d*l-e*w; var b1=q+d*l*.72f-e*w*.8f;
+                var b2=q+d*l+e*w*.56f; var b3=q-d*l*.65f+e*w;
+                var top=q+Vector3.up*h+d*l*.16f;
+                UpFace(g,b0,b1,top,0); UpFace(g,b1,b2,top,0);
+                UpFace(g,b2,b3,top,0); UpFace(g,b3,b0,top,1);
+            }
+            return g.Bake("Wreck_Scorch");
+        }
+
+        private static void UpFace(Geometry g,Vector3 a,Vector3 b,Vector3 c,int material)
+        {
+            if(Vector3.Cross(b-a,c-a).y<0)g.Face(a,c,b,material);
+            else g.Face(a,b,c,material);
+        }
+
+        private static void CrackRibbon(Geometry g,Vector3[] points,float startWidth,float endWidth)
+        {
+            var left=new Vector3[points.Length]; var right=new Vector3[points.Length];
+            for(int i=0;i<points.Length;i++)
+            {
+                var tangent=(points[Mathf.Min(i+1,points.Length-1)]-points[Mathf.Max(i-1,0)]);
+                tangent.y=0; tangent.Normalize();
+                var side=new Vector3(-tangent.z,0,tangent.x);
+                float width=Mathf.Lerp(startWidth,endWidth,(float)i/(points.Length-1));
+                left[i]=points[i]+side*width*.5f; right[i]=points[i]-side*width*.5f;
+            }
+            for(int i=0;i<points.Length-1;i++)
+            {
+                UpFace(g,left[i],right[i],right[i+1],2);
+                UpFace(g,left[i],right[i+1],left[i+1],2);
+            }
+        }
+
         private static Mesh Flame()
         {
             var g=new Geometry(3);const int N=6;var rings=new Vector3[4,N];
