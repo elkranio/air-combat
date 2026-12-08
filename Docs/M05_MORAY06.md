@@ -11,6 +11,8 @@ User observed after MORAY05: Moray catch up to the edge of attack range, then st
 
 WARNINGS01: remove the unused LightProbeProxyVolume argument from crowd instancing, use the unsorted FindObjectsByType overload for the carrier review, and trim the new prefab component's empty name. No tuning or behavior change; clean recompilation pending.
 
+MORAY07 supersedes the current-distance maximum in the M05 commit rule and adds +2s exposed dwell; see [MORAY07](M05_MORAY07.md). The MORAY06 figures above describe the previous experiment.
+
 ## Local acceptance
 
 Apply/check patch and compile. Start After Atlas, R; confirm MORAY06 log shows expected effective speed, yaw, commit and outer radius. Observe Tab during fighter combat and a long bomber pursuit; after catching up Moray should no longer immediately surface at 165u. Check that they still get valid surface windows and can be destroyed with BOMB03, especially in tight turns or near coast; test land wait, no duplicates, retry and unchanged SUB10. Do not equate stricter commit with more actual attacks until playtested. If they rarely surface, revisit the inner annulus and projected-distance gate before increasing speed again.

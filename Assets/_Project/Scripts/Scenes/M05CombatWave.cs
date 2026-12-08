@@ -101,7 +101,7 @@ namespace AirCombat
             gauss.ConfigureArt(core, trail);
             gauss.enabled = false;
             bomb = owner.gameObject.AddComponent<ArcadeBombLauncher>();
-            if (!bomb.Bind(player, trigger, ground, feedback))
+            if (!bomb.Bind(player, trigger, ground, feedback, carrier))
                 throw new InvalidOperationException("M05 COMBAT01: BOMB03 binding failed.");
             bomb.enabled = false;
         }
@@ -191,7 +191,7 @@ namespace AirCombat
             trigger.enabled = true;
             float arrivalSeconds = (toRunway.magnitude - offset - arrivalRadius) / bomberSpeed;
             Debug.Log($"M05 SEA01: 3+3 from carrier {origin} | straight-line bomber ETA {arrivalSeconds:F1}s | LMB {trigger.PrimaryHudStatus?.HudName} | RMB {trigger.SecondaryHudStatus?.HudName}", owner);
-            Debug.Log($"M05 MORAY06: hunt {huntTuning.submergedSpeed:F1}u/s | cruise {player.CruiseSpeed:F1}u/s | yaw {huntTuning.turnRate:F1}deg/s | commit {huntTuning.attackCommitRange:F1}u | outer {huntTuning.engagementRange:F1}u", owner);
+            Debug.Log($"M05 MORAY06: hunt {huntTuning.submergedSpeed:F1}u/s | cruise {player.CruiseSpeed:F1}u/s | yaw {huntTuning.turnRate:F1}deg/s | commit {huntTuning.attackCommitRange:F1}u | outer {huntTuning.engagementRange:F1}u | MORAY07 extra surface {huntTuning.extraSurfaceSeconds:F1}s", owner);
             Debug.Log($"M05 LAUNCH02: prepare at {secondWaveDelay:F2}s | fighter departure {secondWaveDelay + launch.FighterDeparture:F2}s | last bomber airborne {secondWaveDelay + launch.LastBomberAirborne:F2}s", owner);
             return true;
         }

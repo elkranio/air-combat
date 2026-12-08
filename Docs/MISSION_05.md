@@ -18,11 +18,15 @@ MORAY05 + checkpoint clock: M05-only submerged hunt speed is 1.25x Lynx cruise w
 
 MORAY06: test 1.75x cruise, 440 deg/s and an inner 80u commit radius; require projected launch distance inside the existing outer radius, and pursue moving projected points with four fixed offsets. SUB10 and the actual launch/attack cycle are unchanged. User reports sustained pressure and a fair-feeling defeat during relaxed flight; deliberate air-target-first clear took about 60s without destroying Moray. The saved mission had stale 1.25 / 315 overrides; the intended 1.75 / 440 / 80 profile is now serialized on Moray.prefab and read by M05, with old scene fields removed. Retest balance with LAUNCH02. [MORAY06](M05_MORAY06.md).
 
+MORAY07: user reports endless pursuit when a faster Moray is ahead of Lynx. Test projected 80u commit rather than incompatible current/forecast maxima; keep current minimum distance and all movement constraints. +2s exposed dwell after lids close, serialized on Moray.prefab; SUB10 unchanged. Local verification pending. Next: two friendly strike aircraft, timed sortie, redundant one-shot strike on carrier bridge, return, and Moray target priority over sea; no carrier PVO yet. [MORAY07 / finale queue](M05_MORAY07.md).
+
 LAUNCH01: isolated DC01 second-wave timing review, six scenic aircraft (4 fighters + 2 bombers), temporary hangar cutaway, lowered loading, raised lift, staggered VTOL, asymmetric hover formation and two bomber departures. Analytical release times 18.31s / 20.21s / 21.41s; both bombers clear bow marker at 25.64s. User accepted the timing sandbox. No M05 mission integration yet. [LAUNCH01](M05_LAUNCH01.md).
 
 HANGAR01: real A2 hangar, aft passage and six hidden taxi sockets installed in master. [HANGAR01](M05_HANGAR01.md).
 
 LAUNCH02: integrate 4 fighters + 2 bombers from actual A2 at checkpoint age 35s. Same visual roots become existing combat actors after each airborne acceleration; total objectives 7 fighters, 5 bombers, 4 Moray. Original reserve zones remain wave-one-only. Compile and combined playtest pending; deck damage and carrier PVO deferred. [LAUNCH02](M05_LAUNCH02.md).
+
+BOMB04: fix cross and actual bomb surface contact on the saved A2 carrier using its visible native mesh triangles, including the moving lift. M05 only; no scene changes. Next CARRIERAA01 sandbox (4 cyclic slots, 3s interval, Picket range, one-bomb modules), then friendly strike sortie, Moray priority and finale integration. No additional Moray. [BOMB04 / current queue](M05_BOMB04.md).
 
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 

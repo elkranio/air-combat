@@ -369,3 +369,4 @@ MonoBehaviour:
   huntSpeedRatio: 1.75
   huntTurnRate: 440
   attackCommitRange: 80
+  extraSurfaceSeconds: 2

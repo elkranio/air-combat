@@ -27,6 +27,7 @@ namespace AirCombat
         private FlightController flight;
         private PlayerWeaponTrigger trigger;
         private Collider ground;
+        private BombCarrierSurface carrierSurface;
         private CombatHitFeedback feedback;
         private Material bodyMaterial, markerMaterial;
         private readonly LineRenderer[] arms = new LineRenderer[4];
@@ -59,12 +60,13 @@ namespace AirCombat
         }
 
         internal bool Bind(FlightController controller, PlayerWeaponTrigger input, Collider surface,
-            CombatHitFeedback fx)
+            CombatHitFeedback fx, Transform carrier = null)
         {
             flight = controller; trigger = input; ground = surface; feedback = fx;
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             var effect = Shader.Find("AirCombat/SandboxEffect");
             if (!flight || !trigger || !ground || !feedback || !lit || !effect) return false;
+            carrierSurface = carrier ? new BombCarrierSurface(carrier) : null;
             bodyMaterial = new Material(lit) { name = "BOMB01 / olive shell" };
             bodyMaterial.SetColor("_BaseColor", new Color(.30f,.34f,.23f));
             bodyMaterial.SetFloat("_Smoothness", .10f);
@@ -143,9 +145,9 @@ namespace AirCombat
             point = default; return false;
         }
 
-        private bool SurfaceContact(Vector3 from, Vector3 to, out Vector3 point, out float fraction)
+        private bool SurfaceContact(Vector3 from, Vector3 to, out Vector3 point, out float fraction, out bool onCarrier)
         {
-            point = default; fraction = float.PositiveInfinity;
+            point = default; fraction = float.PositiveInfinity; onCarrier = false;
             Vector3 delta = to - from; float length = delta.magnitude;
             if (length <= .00001f) return false;
             if (ground.Raycast(new Ray(from,delta/length), out var hit, length))
@@ -161,26 +163,42 @@ namespace AirCombat
             if (float.IsPositiveInfinity(fraction) && to.y <= ground.bounds.max.y &&
                 TrySurface(to.x,to.z,out var below) && to.y <= below.y)
             { point = below; fraction = 1f; }
+            if (carrierSurface != null && carrierSurface.TryHit(from, to, out var shipHit, out float shipFraction)
+                && shipFraction <= fraction)
+            { point = shipHit; fraction = shipFraction; onCarrier = true; }
             return !float.IsPositiveInfinity(fraction);
         }
 
-        private bool Predict(Clip sample, out Vector3 point)
+        private bool Predict(Clip sample, out Vector3 point, out bool onCarrier)
         {
             Vector3 from = sample.origin;
             for (int i = 1; i <= 90; i++)
             {
                 Vector3 to = sample.At(i*StepSeconds);
-                if (SurfaceContact(from,to,out point,out _)) return true;
+                if (SurfaceContact(from,to,out point,out _,out onCarrier)) return true;
                 from = to;
             }
-            point = default; return false;
+            point = default; onCarrier = false; return false;
+        }
+
+        private bool TryMarkerSurface(Vector3 sample, bool onCarrier, out Vector3 point)
+        {
+            if (!onCarrier || carrierSurface == null) return TrySurface(sample.x, sample.z, out point);
+            // Stay at least at impact height so an arm crossing the deck edge
+            // never plunges into the water or disappears underneath the ship.
+            point = sample;
+            Vector3 top = new Vector3(sample.x, Mathf.Max(flight.transform.position.y, sample.y) + 1f, sample.z);
+            Vector3 bottom = new Vector3(sample.x, sample.y - .01f, sample.z);
+            if (carrierSurface.TryHit(top, bottom, out var hit, out _))
+                point.y = Mathf.Max(sample.y, hit.y);
+            return true;
         }
 
         // Uses the same game collision primitives as JDAM, but a blast rather
         // than a designation. No lock or target-specific motion.
         private bool FirstContact(Vector3 from, Vector3 to, out Vector3 point)
         {
-            bool found = SurfaceContact(from,to,out point,out float best);
+            bool found = SurfaceContact(from,to,out point,out float best,out _);
             Vector3 delta = to-from; float length = delta.magnitude;
             if (length <= .00001f) return found;
             if (RadarTerrainObstacle.TryProjectileHit(gameObject.scene,from,to,out float at,out Vector3 rock) && at < best)
@@ -227,7 +245,7 @@ namespace AirCombat
             HideCross();
             if (!bound || !trigger.isActiveAndEnabled || !flight.isActiveAndEnabled ||
                 !ReferenceEquals(trigger.SecondaryHudStatus,this) || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
-            if (!Predict(MakeClip(false),out Vector3 centre)) return;
+            if (!Predict(MakeClip(false),out Vector3 centre,out bool onCarrier)) return;
             Vector3 forward = Vector3.ProjectOnPlane(flight.transform.forward,Vector3.up).normalized;
             Vector3 right = Vector3.Cross(Vector3.up,forward);
             Color color = new Color(1f,.77f,.27f,AmmoRemaining > 0 ? .9f : .32f);
@@ -238,7 +256,7 @@ namespace AirCombat
                 for (int j = 0; j < line.positionCount; j++)
                 {
                     Vector3 p = centre + axis*(centreGap+armLength*j/(line.positionCount-1f));
-                    if (!TrySurface(p.x,p.z,out var surface)) { valid = false; break; }
+                    if (!TryMarkerSurface(p,onCarrier,out var surface)) { valid = false; break; }
                     line.SetPosition(j,surface+Vector3.up*.22f);
                 }
                 line.startWidth = line.endWidth = strokeWidth;

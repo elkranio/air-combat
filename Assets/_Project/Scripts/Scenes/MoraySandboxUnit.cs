@@ -18,10 +18,10 @@ namespace AirCombat
         [Min(1f)] public float separation = 40f;
         [Min(1)] public int hp = 3;
 
-        // Runtime-only override. Zero leaves the SUB10 commit behavior intact.
-        internal float attackCommitRange;
+        // Runtime-only production overrides. Zero preserves SUB10.
+        internal float attackCommitRange, extraSurfaceSeconds;
 
-        internal MoraySandboxTuning WithHuntTuning(float speed, float yaw, float commitRange)
+        internal MoraySandboxTuning WithHuntTuning(float speed, float yaw, float commitRange, float surfaceHold = 0f)
         {
             var copy = (MoraySandboxTuning)MemberwiseClone();
             copy.submergedSpeed = Mathf.Max(1f, speed);
@@ -29,6 +29,7 @@ namespace AirCombat
             float range = Mathf.Max(1f, copy.engagementRange);
             copy.attackCommitRange = Mathf.Clamp(commitRange,
                 Mathf.Max(1f, Mathf.Clamp(copy.minimumSurfaceDistance, 0f, range)), range);
+            copy.extraSurfaceSeconds = Mathf.Max(0f, surfaceHold);
             return copy;
         }
     }
@@ -136,13 +137,14 @@ namespace AirCombat
             float range = Mathf.Max(1f, tuning.engagementRange);
             float spacing = Mathf.Max(1f, tuning.separation);
             float minSurface = Mathf.Clamp(tuning.minimumSurfaceDistance, 0f, range);
-            // MORAY06: in M05, do not stop at the edge of the outer ring.
-            // Use the existing authored rise-to-launch duration, not a second timer.
+            // MORAY07: use the same predicted position for pursuit and commit.
+            // At 70u/s the target moves 182u before launch; requiring a current
+            // 80u radius as well could leave a Moray ahead of it hunting forever.
             bool predictiveHunt = openWaterHunt.HasValue && tuning.attackCommitRange > 0f;
             float commitRange = predictiveHunt ? tuning.attackCommitRange : range;
             Vector3 projectedDelta = predictiveHunt
                 ? delta + Flat(playerVelocity) * (SurfaceBeat + LaunchBeat) : delta;
-            bool launchInRange = !predictiveHunt || projectedDelta.sqrMagnitude <= range * range;
+            bool commitInRange = (predictiveHunt ? projectedDelta : delta).sqrMagnitude <= commitRange * commitRange;
             bool room = true;
             Vector3 repel = Vector3.zero;
             foreach (var other in others)
@@ -154,8 +156,11 @@ namespace AirCombat
                 if (distance < spacing * 2f)
                     repel += (distance > .01f ? away / distance : transform.right) * (1f - distance / (spacing * 2f));
             }
-            if (hunting && readyIn <= 0f && delta.sqrMagnitude <= commitRange * commitRange &&
-                delta.sqrMagnitude >= minSurface * minSurface && room && launchInRange)
+            // The real current distance still prevents surfacing beneath the target.
+            // No current maximum in predictive mode: an ahead-of-target Moray
+            // may surface before the aircraft arrives. commitRange is clamped to range.
+            if (hunting && readyIn <= 0f && commitInRange &&
+                delta.sqrMagnitude >= minSurface * minSurface && room)
             {
                 // Commit to the existing surface and launch cycle.
                 state = State.Rising; age = 0f;
@@ -249,12 +254,15 @@ namespace AirCombat
 
         private void TickCycle(float dt, bool allowLaunch)
         {
+            // Extra vulnerable surface dwell is after the lids close, not before firing.
+            float diveBeat = DiveBeat + tuning.extraSurfaceSeconds;
+            float cycleEnd = CycleEnd + tuning.extraSurfaceSeconds;
             float before = age;
-            age = Mathf.Min(CycleEnd, age + dt);
+            age = Mathf.Min(cycleEnd, age + dt);
             float coverAge = Mathf.Clamp(age - SurfaceBeat, 0f, EndBeat);
             if (age < RiseSeconds)
                 SetDepth(Depth * (1f - Mathf.SmoothStep(0f, 1f, age / RiseSeconds)));
-            else if (age < DiveBeat)
+            else if (age < diveBeat)
             {
                 state = State.Exposed; hitbox.enabled = true; SetDepth(0f);
             }
@@ -270,14 +278,14 @@ namespace AirCombat
             float opening = coverAge < OpenSeconds ? Mathf.SmoothStep(0f, 1f, coverAge / OpenSeconds) :
                 coverAge < CloseBeat ? 1f : 1f - Mathf.SmoothStep(0f, 1f, (coverAge - CloseBeat) / (EndBeat - CloseBeat));
             Covers(opening);
-            if (age >= DiveBeat)
+            if (age >= diveBeat)
             {
                 if (state != State.Diving)
-                    readyIn = Mathf.Max(0f, tuning.cooldown + tuning.cooldownStagger * index - (age - DiveBeat));
+                    readyIn = Mathf.Max(0f, tuning.cooldown + tuning.cooldownStagger * index - (age - diveBeat));
                 state = State.Diving; hitbox.enabled = false;
-                SetDepth(Depth * Mathf.SmoothStep(0f, 1f, (age - DiveBeat) / DiveSeconds));
+                SetDepth(Depth * Mathf.SmoothStep(0f, 1f, (age - diveBeat) / DiveSeconds));
             }
-            if (age >= CycleEnd)
+            if (age >= cycleEnd)
             {
                 state = State.Hidden; age = 0f;
                 Covers(0f); loadedRound.gameObject.SetActive(true); SetDepth(Depth);
