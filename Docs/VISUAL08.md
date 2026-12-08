@@ -1,5 +1,7 @@
 # VISUAL08 — woodland composition refinement
 
+Review decision: user and assistant chose 1 (Soft Edges), the most organic layout. Preserve exact composition and tree scale for [VISUAL09 forest-floor integration](VISUAL09.md).
+
 2026-12-09 | Based on master `0395330a20248f51a49da21fd7ee3ee639d701cd`. VISUAL07 restored the original tree silhouette/scale and improved composition. User preferred 2 to 3 near the airfield, but asks for another pass rather than a compromise. Keep Golden Daylight, Arcade Contrast, Lush Contrast L, original ground polygon assignments, camera and all non-woodland meshes/materials fixed.
 
 Open Phase01_Airfield_Working, enter Play Mode and focus Game View. Initial 0 is the exact VISUAL07/2 mesh-generation path. Plain 0–3 or numpad switches comparison; H hides legend. Hold D + 0–3 for VISUAL07 (including original and dense forest). Earlier shortcuts remain unchanged. CLI: `SelectComposition(int)` 0–3 on Phase01LightingReview.

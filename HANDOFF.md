@@ -2,9 +2,9 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — VISUAL08
+## RESUME HERE — VISUAL09
 
-VISUAL05/3 Lush Contrast L, Golden Daylight and Arcade Contrast objects are the working palette. VISUAL06/0 established original tree scale/silhouette. VISUAL07/2 and /3 improved woodland composition; /2 preferred at the airfield, /3 useful as dense forest elsewhere, but the user wants a further composition pass rather than a compromise. VISUAL08 uses exact VISUAL07/2 on 0 and three core/fringe/solitary layouts at roughly the same tree budget. [VISUAL08](Docs/VISUAL08.md) / [VISUAL07](Docs/VISUAL07.md) / [VISUAL06](Docs/VISUAL06.md).
+VISUAL05/3 Lush Contrast L, Golden Daylight and Arcade Contrast objects are the working palette. VISUAL06/0 established original tree scale/silhouette. VISUAL07/2 and /3 improved woodland composition. User and assistant chose VISUAL08/1 Soft Edges for its organic composition and fringes. Lock this exact tree layout, scale and colors; VISUAL09 compares local forest-floor shading only, 0 exact Soft Edges, 1 Understory, 2 Woodland Floor, 3 Forest Bed. No new shrubs or tree color changes. Review forest-to-ground integration before moving on. [VISUAL09](Docs/VISUAL09.md) / [VISUAL08](Docs/VISUAL08.md) / [VISUAL07](Docs/VISUAL07.md) / [VISUAL06](Docs/VISUAL06.md).
 
 Playtest polish quality bar (user decision): do not close a visibly deficient visual pass as Good Enough; if a concrete improvement is apparent, iterate and review. Prototype acceptance is not final art acceptance.
 

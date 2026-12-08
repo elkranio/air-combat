@@ -56,6 +56,8 @@ namespace AirCombat
         private int terrainIndex = -1;
         private Phase01WoodlandPreview woodland;
         private int woodlandIndex = -1;
+        private Phase01ForestFloorPreview forestFloor;
+        private int floorIndex = -1;
 
         private bool IsActiveScene => gameObject.scene == SceneManager.GetActiveScene();
 
@@ -63,7 +65,7 @@ namespace AirCombat
         {
             if (!Application.isPlaying) return;
             sun = GetComponent<Light>();
-            if (IsActiveScene) SelectComposition(0);
+            if (IsActiveScene) SelectGroundIntegration(0);
         }
 
         private void CaptureBaseline()
@@ -84,7 +86,7 @@ namespace AirCombat
         private void Update()
         {
             if (!Application.isPlaying || !IsActiveScene) return;
-            if (!captured) SelectComposition(0);
+            if (!captured) SelectGroundIntegration(0);
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             int index = -1;
@@ -109,9 +111,40 @@ namespace AirCombat
                 else if (alt) SelectPalette(index);
                 else if (ctrl) SelectTerrain(index);
                 else if (keyboard.dKey.isPressed) SelectDensity(index);
-                else SelectComposition(index);
+                else if (keyboard.cKey.isPressed) SelectComposition(index);
+                else SelectGroundIntegration(index);
             }
             if (keyboard.hKey.wasPressedThisFrame) showLegend = !showLegend;
+        }
+
+        // VISUAL09: exact accepted Soft Edges, with three local forest-floor treatments.
+        public void SelectGroundIntegration(int index)
+        {
+            if (!Application.isPlaying || !IsActiveScene || index < 0 || index > 3) return;
+            if (woodlandIndex != 7 || terrainIndex != 10 || paletteIndex != 3 || selected != 1)
+                SelectComposition(1);
+            if (woodlandIndex != 7 || terrainIndex != 10 || woodland == null) return;
+            try
+            {
+                if (index > 0) forestFloor ??= new Phase01ForestFloorPreview(gameObject.scene, woodland.GetSoftEdgeAnchors());
+                forestFloor?.Apply(index);
+                floorIndex = index;
+                Debug.Log("VISUAL09: " + Phase01ForestFloorPreview.Names[index], this);
+            }
+            catch (System.Exception ex)
+            {
+                forestFloor?.Dispose();
+                forestFloor = null;
+                floorIndex = 0;
+                Debug.LogError("VISUAL09: restored Soft Edges control: " + ex, this);
+            }
+        }
+
+        private void ClearForestFloor()
+        {
+            forestFloor?.Dispose();
+            forestFloor = null;
+            floorIndex = -1;
         }
 
         // VISUAL08: exact VISUAL07/2 control and three composition refinements.
@@ -200,6 +233,7 @@ namespace AirCombat
         {
             if (!Application.isPlaying || !IsActiveScene || index < 0 || index > 3) return;
             if (!captured) CaptureBaseline();
+            ClearForestFloor();
             woodland?.Restore();
             woodlandIndex = -1;
             terrain?.Restore();
@@ -266,6 +300,7 @@ namespace AirCombat
 
         private void OnDisable()
         {
+            ClearForestFloor();
             woodland?.Dispose();
             woodland = null;
             woodlandIndex = -1;
@@ -286,18 +321,20 @@ namespace AirCombat
             if (!captured || !showLegend || !IsActiveScene) return;
             float width = Mathf.Min(690f, Screen.width - 16f);
             if (width <= 0f) return;
-            GUI.Box(new Rect(8f, 8f, width, 173f), GUIContent.none);
-            GUI.Label(new Rect(18f, 13f, width - 20f, 20f), woodlandIndex >= 0
-                ? WoodlandReviewName
+            GUI.Box(new Rect(8f, 8f, width, 193f), GUIContent.none);
+            GUI.Label(new Rect(18f, 13f, width - 20f, 20f), floorIndex >= 0
+                ? "VISUAL09 | " + Phase01ForestFloorPreview.Names[floorIndex]
+                : woodlandIndex >= 0 ? WoodlandReviewName
                 : terrainIndex >= 0 ? TerrainReviewName
                 : "VISUAL02 | " + Phase01PalettePreview.Names[paletteIndex]);
             GUI.Label(new Rect(18f, 33f, width - 20f, 20f), "Light: " + CurrentName + " | Palette: " + Phase01PalettePreview.Names[paletteIndex]);
-            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Control | 1 Soft Edges | 2 Airfield Frame | 3 Wild Mosaic | H Hide");
+            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Soft Edges | 1 Understory | 2 Woodland Floor | 3 Forest Bed | H Hide");
             GUI.Label(new Rect(18f, 73f, width - 20f, 20f), "Ctrl+Shift+0-3: VISUAL04 | Ctrl+0-3: VISUAL03");
             GUI.Label(new Rect(18f, 93f, width - 20f, 20f), "Alt+0-3: palettes | Shift+0-3: lighting");
             GUI.Label(new Rect(18f, 113f, width - 20f, 20f), "Ctrl+Alt+0-3: VISUAL05 contrast");
             GUI.Label(new Rect(18f, 133f, width - 20f, 20f), "Ctrl+Alt+Shift+0-3: VISUAL06 (rejected small trees)");
             GUI.Label(new Rect(18f, 153f, width - 20f, 20f), "Hold D + 0-3: VISUAL07 density");
+            GUI.Label(new Rect(18f, 173f, width - 20f, 20f), "Hold C + 0-3: VISUAL08 composition");
         }
     }
 

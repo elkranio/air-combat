@@ -96,6 +96,21 @@ namespace AirCombat
             foreach (var r in regions) r.Filter.sharedMesh = r.Variants[index];
         }
 
+        // Use the actually emitted Soft Edges trees, not a second procedural layout.
+        internal List<Vector3> GetSoftEdgeAnchors()
+        {
+            var anchors = new List<Vector3>();
+            foreach (var r in regions)
+            {
+                var mesh = r.Variants[7];
+                if (!mesh || r.Filter.sharedMesh != mesh)
+                    throw new InvalidOperationException("Soft Edges must be active before sampling forest floor.");
+                foreach (var tree in ExtractTrees(mesh)) anchors.Add(tree.Anchor);
+            }
+            if (anchors.Count == 0) throw new InvalidOperationException("No woodland anchors.");
+            return anchors;
+        }
+
         internal void Restore()
         {
             foreach (var r in regions) if (r != null && r.Filter) r.Filter.sharedMesh = r.Original;
