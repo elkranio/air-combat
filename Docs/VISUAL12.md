@@ -1,5 +1,7 @@
 # VISUAL12 — brighter ACES / cinematic refinement
 
+Result: Balanced is brighter but flatter; user prefers the depth of original ACES and wants a less dark version. Continue with [VISUAL13](VISUAL13.md); hold T + 0–3 to revisit these exact presets.
+
 2026-12-09 | Based on master `62694701cf9f5c9eec24430aac026a2e582b547c`. VISUAL11/3 ACES was the most interesting to both, but too dark; seek an appearance between Clean Contrast and ACES. Keep exact approved nature baseline VISUAL10/2, Golden Daylight, camera, materials, geometry, URP profile and AA unchanged.
 
 Play Mode in Phase01_Airfield_Working: 0–3 / numpad, H hides legend. P + 0–3 retains exact VISUAL11 (including ungraded and Neutral). All other shortcuts retained. CLI: `SelectCinematic(int)` on Phase01LightingReview. No installer.
