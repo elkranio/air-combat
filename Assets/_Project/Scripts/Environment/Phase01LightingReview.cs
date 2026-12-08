@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace AirCombat
@@ -59,6 +60,8 @@ namespace AirCombat
         private Phase01ForestFloorPreview forestFloor;
         private int floorIndex = -1;
         private int foliageIndex = -1;
+        private Phase01PostPreview postPreview;
+        private int postIndex = -1;
         private static readonly string[] FoliageNames =
             { "0 - Arcade foliage control", "1 - Fresh Leaf", "2 - Deep Leaf", "3 - Cool Leaf" };
 
@@ -68,7 +71,7 @@ namespace AirCombat
         {
             if (!Application.isPlaying) return;
             sun = GetComponent<Light>();
-            if (IsActiveScene) SelectFoliage(0);
+            if (IsActiveScene) SelectPostProcessing(0);
         }
 
         private void CaptureBaseline()
@@ -89,7 +92,7 @@ namespace AirCombat
         private void Update()
         {
             if (!Application.isPlaying || !IsActiveScene) return;
-            if (!captured) SelectFoliage(0);
+            if (!captured) SelectPostProcessing(0);
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             int index = -1;
@@ -116,9 +119,40 @@ namespace AirCombat
                 else if (keyboard.dKey.isPressed) SelectDensity(index);
                 else if (keyboard.cKey.isPressed) SelectComposition(index);
                 else if (keyboard.fKey.isPressed) SelectGroundIntegration(index);
-                else SelectFoliage(index);
+                else if (keyboard.lKey.isPressed) SelectFoliage(index);
+                else SelectPostProcessing(index);
             }
             if (keyboard.hKey.wasPressedThisFrame) showLegend = !showLegend;
+        }
+
+        // VISUAL11: exact VISUAL10/2 nature baseline, vary only the camera post stack.
+        public void SelectPostProcessing(int index)
+        {
+            if (!Application.isPlaying || !IsActiveScene || index < 0 || index > 3) return;
+            if (foliageIndex != 2 || floorIndex != 3 || woodlandIndex != 7 ||
+                terrainIndex != 10 || paletteIndex != 3 || selected != 1)
+                SelectFoliage(2);
+            if (foliageIndex != 2 || forestFloor == null || floorIndex != 3 || selected != 1) return;
+            try
+            {
+                if (index > 0) postPreview ??= new Phase01PostPreview(gameObject.scene);
+                postPreview?.Apply(index);
+                postIndex = index;
+                Debug.Log("VISUAL11: " + Phase01PostPreview.Names[index], this);
+            }
+            catch (System.Exception ex)
+            {
+                ClearPostProcessing();
+                postIndex = 0;
+                Debug.LogError("VISUAL11: restored ungraded control: " + ex, this);
+            }
+        }
+
+        private void ClearPostProcessing()
+        {
+            postPreview?.Dispose();
+            postPreview = null;
+            postIndex = -1;
         }
 
         // VISUAL10: fix the forest-floor strength for the foliage-only comparison.
@@ -146,6 +180,7 @@ namespace AirCombat
 
         private void ClearFoliage()
         {
+            ClearPostProcessing();
             if (foliageIndex >= 0) palette?.ApplyFoliage(0);
             foliageIndex = -1;
         }
@@ -285,6 +320,7 @@ namespace AirCombat
         {
             if (!Application.isPlaying || !IsActiveScene || index < 0 || index > Presets.Length) return;
             if (!captured) CaptureBaseline();
+            ClearPostProcessing();
             selected = index;
             if (index == 0)
             {
@@ -356,15 +392,16 @@ namespace AirCombat
             if (!captured || !showLegend || !IsActiveScene) return;
             float width = Mathf.Min(690f, Screen.width - 16f);
             if (width <= 0f) return;
-            GUI.Box(new Rect(8f, 8f, width, 213f), GUIContent.none);
-            GUI.Label(new Rect(18f, 13f, width - 20f, 20f), foliageIndex >= 0
-                ? "VISUAL10 | " + FoliageNames[foliageIndex] + " | Floor 90%"
+            GUI.Box(new Rect(8f, 8f, width, 233f), GUIContent.none);
+            GUI.Label(new Rect(18f, 13f, width - 20f, 20f), postIndex >= 0
+                ? "VISUAL11 | " + Phase01PostPreview.Names[postIndex]
+                : foliageIndex >= 0 ? "VISUAL10 | " + FoliageNames[foliageIndex] + " | Floor 90%"
                 : floorIndex >= 0 ? "VISUAL09 | " + Phase01ForestFloorPreview.Names[floorIndex]
                 : woodlandIndex >= 0 ? WoodlandReviewName
                 : terrainIndex >= 0 ? TerrainReviewName
                 : "VISUAL02 | " + Phase01PalettePreview.Names[paletteIndex]);
             GUI.Label(new Rect(18f, 33f, width - 20f, 20f), "Light: " + CurrentName + " | Palette: " + Phase01PalettePreview.Names[paletteIndex]);
-            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Control | 1 Fresh Leaf | 2 Deep Leaf | 3 Cool Leaf | H Hide");
+            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Control | 1 Clean Contrast | 2 Neutral | 3 ACES | H Hide");
             GUI.Label(new Rect(18f, 73f, width - 20f, 20f), "Ctrl+Shift+0-3: VISUAL04 | Ctrl+0-3: VISUAL03");
             GUI.Label(new Rect(18f, 93f, width - 20f, 20f), "Alt+0-3: palettes | Shift+0-3: lighting");
             GUI.Label(new Rect(18f, 113f, width - 20f, 20f), "Ctrl+Alt+0-3: VISUAL05 contrast");
@@ -372,6 +409,126 @@ namespace AirCombat
             GUI.Label(new Rect(18f, 153f, width - 20f, 20f), "Hold D + 0-3: VISUAL07 density");
             GUI.Label(new Rect(18f, 173f, width - 20f, 20f), "Hold C + 0-3: VISUAL08 composition");
             GUI.Label(new Rect(18f, 193f, width - 20f, 20f), "Hold F + 0-3: VISUAL09 forest floor");
+            GUI.Label(new Rect(18f, 213f, width - 20f, 20f), "Hold L + 0-3: VISUAL10 foliage");
+        }
+    }
+
+    // Workbench-only URP Volume. Keep the saved camera, renderer and assets intact.
+    internal sealed class Phase01PostPreview
+    {
+        internal static readonly string[] Names =
+            { "0 - Ungraded (VISUAL10/2)", "1 - Clean Contrast", "2 - Neutral", "3 - ACES" };
+        private const int ReviewLayer = 30;
+        private readonly UniversalAdditionalCameraData cameraData;
+        private readonly bool originalPost;
+        private readonly LayerMask originalMask;
+        private GameObject holder;
+        private VolumeProfile profile;
+        private Volume volume;
+        private ColorAdjustments grading;
+        private Tonemapping tonemapping;
+        private bool disposed;
+
+        internal Phase01PostPreview(Scene scene)
+        {
+            Camera camera = null;
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var candidate in root.GetComponentsInChildren<Camera>(true))
+            {
+                if (!candidate.isActiveAndEnabled || !candidate.CompareTag("MainCamera")) continue;
+                if (camera) throw new System.InvalidOperationException("Ambiguous main camera.");
+                camera = candidate;
+            }
+            if (!camera || !camera.allowHDR || !camera.TryGetComponent<UniversalAdditionalCameraData>(out var data))
+                throw new System.InvalidOperationException("Expected the authored HDR URP main camera.");
+            cameraData = data;
+            originalPost = cameraData.renderPostProcessing;
+            originalMask = cameraData.volumeLayerMask;
+            // Isolate from other authored scene volumes, without editing project layer names.
+            // Refuse to commandeer a layer that already contains a Volume.
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var loaded = SceneManager.GetSceneAt(i);
+                if (!loaded.isLoaded) continue;
+                foreach (var root in loaded.GetRootGameObjects())
+                foreach (var candidate in root.GetComponentsInChildren<Volume>(true))
+                    if (candidate.gameObject.layer == ReviewLayer)
+                        throw new System.InvalidOperationException("Review volume layer already in use.");
+            }
+            try
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                profile.name = "VISUAL11 temporary grading";
+                profile.hideFlags = HideFlags.HideAndDontSave;
+                grading = profile.Add<ColorAdjustments>(true);
+                tonemapping = profile.Add<Tonemapping>(true);
+                grading.colorFilter.value = Color.white;
+                grading.hueShift.value = 0f;
+                grading.saturation.value = 0f;
+                // No stylized filter, glow, lens effect or blur during tone comparison.
+                var whiteBalance = profile.Add<WhiteBalance>(true);
+                whiteBalance.temperature.value = 0f;
+                whiteBalance.tint.value = 0f;
+                profile.Add<Bloom>(true).intensity.value = 0f;
+                profile.Add<Vignette>(true).intensity.value = 0f;
+                profile.Add<MotionBlur>(true).intensity.value = 0f;
+                profile.Add<DepthOfField>(true).mode.value = DepthOfFieldMode.Off;
+                profile.Add<ChromaticAberration>(true).intensity.value = 0f;
+                profile.Add<FilmGrain>(true).intensity.value = 0f;
+                profile.Add<LensDistortion>(true).intensity.value = 0f;
+                holder = new GameObject("VISUAL11 Runtime Volume");
+                holder.SetActive(false);
+                holder.hideFlags = HideFlags.HideAndDontSave;
+                holder.layer = ReviewLayer;
+                volume = holder.AddComponent<Volume>();
+                volume.isGlobal = true;
+                volume.priority = 10000f;
+                volume.weight = 1f;
+                volume.sharedProfile = profile;
+            }
+            catch { Dispose(); throw; }
+        }
+
+        internal void Apply(int index)
+        {
+            if (disposed || index < 0 || index >= Names.Length)
+                throw new System.ArgumentOutOfRangeException(nameof(index));
+            if (index == 0) { Restore(); return; }
+            // Subtle clean contrast, highlight roll-off, then a different filmic curve.
+            // Exposure offsets are artistic starting points, not calibrated matches.
+            grading.postExposure.value = index == 1 ? .03f : index == 2 ? .15f : .25f;
+            grading.contrast.value = index == 1 ? 7f : index == 2 ? 5f : 0f;
+            tonemapping.mode.value = index == 1 ? TonemappingMode.None
+                : index == 2 ? TonemappingMode.Neutral : TonemappingMode.ACES;
+            cameraData.volumeLayerMask = 1 << ReviewLayer;
+            holder.SetActive(true);
+            cameraData.renderPostProcessing = true;
+        }
+
+        private void Restore()
+        {
+            if (holder) holder.SetActive(false);
+            if (cameraData)
+            {
+                cameraData.renderPostProcessing = originalPost;
+                cameraData.volumeLayerMask = originalMask;
+            }
+        }
+
+        internal void Dispose()
+        {
+            if (disposed) return;
+            Restore();
+            disposed = true;
+            if (volume) volume.sharedProfile = null;
+            if (holder) Object.Destroy(holder);
+            if (profile)
+            {
+                foreach (var component in profile.components)
+                    if (component) Object.Destroy(component);
+                profile.components.Clear();
+                Object.Destroy(profile);
+            }
         }
     }
 
