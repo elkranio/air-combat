@@ -4,7 +4,7 @@
 
 ## Resume here — M05 assembly
 
-**NEXT: SEA01 offshore combat retest.** User cleared COMBAT01 3+3 but reported too little bomber deadline margin. Run `M05CombatAuthoring.ExpandSea` after compile: move Dominion to X4800/Z400, expose the existing sea to X5500 for all phases temporarily, and rebake Tab. Airborne trios spawn relative to the actual carrier; live map distinguishes fighters, bombers and carrier. Play/R with Start After Atlas; measure clear time and bomber margin. Full opening/cinematic regression still required after moving carrier. Dynamic map reveal, Moray, further waves and checkpoint persistence remain deferred. [SEA01](Docs/M05_SEA01.md) / [Combat](Docs/M05_COMBAT01.md) / [Lifecycle](Docs/M05_LIFECYCLE01.md) / [M05 plan](Docs/MISSION_05.md).
+**NEXT: BOMBER02 local retest.** User reports SEA01 fighters are manageable and wants bombers 10% slower with shallow evasive flight. BOMBER02 sets .738 cruise ratio and distance-blended sinusoidal heading deviations (320u, 12 degrees, 5s); preserve existing carrier, arrival circle, fighters and loadout. Play/R with Start After Atlas, compare pursuit and deadline. Then implement the agreed dynamic Moray zones, side versus fore/aft placement, three radar pings and joint 3+3+4 test. [BOMBER02 and next atoms](Docs/M05_BOMBER02.md) / [SEA01](Docs/M05_SEA01.md) / [Combat](Docs/M05_COMBAT01.md). Full opening/cinematic regression after carrier relocation, dynamic map reveal and checkpoint persistence remain deferred.
 
 Water research is parked: WATERLAB11 mode 7 and Dual Strong mode 3 remain comparison candidates for final environment polish only; WATER09 in M04/M05 stays unchanged.
 

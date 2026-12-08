@@ -21636,7 +21636,10 @@ MonoBehaviour:
   gaussCore: {fileID: 2100000, guid: 43a2cfbad4668774aa3380f96aa2c99c, type: 2}
   gaussTrail: {fileID: 2100000, guid: 6d26dc3d609a4e91bf92a56e7e0fa3a2, type: 2}
   bomberArrivalRadius: 110
-  bomberSpeedRatio: 0.82
+  bomberSpeedRatio: 0.738
+  bomberEvasionRange: 320
+  bomberEvasionAngle: 12
+  bomberEvasionPeriod: 5
   bomberCarrierOffset: 150
   fighterLead: 450
   wingSpacing: 110

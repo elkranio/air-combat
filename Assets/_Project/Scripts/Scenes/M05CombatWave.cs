@@ -18,6 +18,8 @@ namespace AirCombat
             internal HarrierFlight Flight;
             internal DominionGaussTrial Gun;
             internal bool Bomber;
+            internal Transform Visual;
+            internal float EvasionPhase, EvasionWeight, Bank;
         }
         private readonly MonoBehaviour owner;
         private readonly FlightController player;
@@ -34,6 +36,8 @@ namespace AirCombat
         private bool equipped, running;
         private int fighterDown, bomberDown;
         private float age, bomberSpeed, arrivalRadius;
+        private float evasionRange, evasionAngle, evasionPeriod;
+        private const float BomberTurnRate = 40f, BomberMaxBank = 12f;
         private Vector3 destination;
         internal bool Started { get; private set; }
         // Read-only tactical-map snapshot, including aircraft outside local radar range.
@@ -89,7 +93,7 @@ namespace AirCombat
         }
 
         internal bool Begin(float altitude, Rect operation, float carrierOffset, float lead, float spacing,
-            float speedRatio, float radius)
+            float speedRatio, float radius, float maneuverRange, float maneuverAngle, float maneuverPeriod)
         {
             if (Started) return true;
             if (!carrier || !runway) return false;
@@ -129,12 +133,15 @@ namespace AirCombat
             }
             bomberSpeed = Mathf.Max(1f, player.CruiseSpeed * speedRatio);
             arrivalRadius = Mathf.Max(1f, radius);
+            evasionRange = Mathf.Max(1f, maneuverRange);
+            evasionAngle = Mathf.Clamp(maneuverAngle, 0f, 25f);
+            evasionPeriod = Mathf.Max(1f, maneuverPeriod);
             age = 0f; Started = running = true;
             Physics.SyncTransforms();
             // Actual release owns flight authority. Only the mission enables input.
             trigger.enabled = true;
             float arrivalSeconds = (toRunway.magnitude - offset - arrivalRadius) / bomberSpeed;
-            Debug.Log($"M05 SEA01: 3+3 from carrier {origin} | first bomber ETA {arrivalSeconds:F1}s | LMB {trigger.PrimaryHudStatus?.HudName} | RMB {trigger.SecondaryHudStatus?.HudName}", owner);
+            Debug.Log($"M05 SEA01: 3+3 from carrier {origin} | straight-line bomber ETA {arrivalSeconds:F1}s | LMB {trigger.PrimaryHudStatus?.HudName} | RMB {trigger.SecondaryHudStatus?.HudName}", owner);
             return true;
         }
 
@@ -151,7 +158,13 @@ namespace AirCombat
             hp.InstallHitbox(); hp.ConfigureAircraftHealth(AircraftHp);
             var bounds = prefab.GetComponent<MeshFilter>().sharedMesh.bounds;
             var box = root.GetComponent<BoxCollider>(); box.center = bounds.center; box.size = bounds.size;
-            var unit = new Unit { Root = root, Health = hp, Bomber = isBomber, Contact = root.AddComponent<RadarAirContact>() };
+            var unit = new Unit
+            {
+                Root = root, Health = hp, Bomber = isBomber, Visual = visual.transform,
+                Contact = root.AddComponent<RadarAirContact>(),
+                // Spawn order is fighter/bomber pairs. Stable phase per wing, reset on R.
+                EvasionPhase = (units.Count / 2) * (2f * Mathf.PI / GroupSize)
+            };
             if (!isBomber)
             {
                 unit.Flight = new HarrierFlight(root.transform, visual.transform, player.transform, player.CruiseSpeed);
@@ -172,9 +185,7 @@ namespace AirCombat
                 if (!u.Health || !u.Health.IsAlive) continue;
                 if (u.Bomber)
                 {
-                    var t = u.Root.transform;
-                    t.position = Vector3.MoveTowards(t.position, destination, bomberSpeed * dt);
-                    if ((t.position - destination).sqrMagnitude <= arrivalRadius * arrivalRadius) reached = true;
+                    if (TickBomber(u, dt)) reached = true;
                 }
                 else u.Flight.Tick(dt, u.Gun.IsCharging, u.Gun.CueSteeringDelta(age, dt));
             }
@@ -186,6 +197,41 @@ namespace AirCombat
                 if (!u.Bomber && u.Health && u.Health.IsAlive)
                     u.Gun.Tick(age, null, u.Flight.CanStartCue(cueRange));
             return false;
+        }
+
+        // BOMBER02: shallow, continuous course deviations only while threatened.
+        // No shot-reading, chasing, random frame-to-frame decisions or changes to speed.
+        private bool TickBomber(Unit u, float dt)
+        {
+            var t = u.Root.transform;
+            Vector3 from = t.position;
+            Vector3 toTarget = destination - from; toTarget.y = 0f;
+            float remaining = toTarget.magnitude;
+            if (remaining <= arrivalRadius) return true;
+
+            Vector3 toPlayer = player.transform.position - from; toPlayer.y = 0f;
+            float proximity = Mathf.InverseLerp(evasionRange, evasionRange * .5f, toPlayer.magnitude);
+            // Fade in/out over distance and time. Settle back onto the runway
+            // course before arrival, even if the player keeps pursuing.
+            float terminalFade = Mathf.InverseLerp(arrivalRadius + 40f, arrivalRadius + 240f, remaining);
+            float weight = Mathf.SmoothStep(0f, 1f, proximity) * Mathf.SmoothStep(0f, 1f, terminalFade);
+            u.EvasionWeight = Mathf.MoveTowards(u.EvasionWeight, weight, dt / .7f);
+            float angle = Mathf.Sin(age * (2f * Mathf.PI / evasionPeriod) + u.EvasionPhase)
+                * evasionAngle * u.EvasionWeight;
+            Vector3 desired = Quaternion.AngleAxis(angle, Vector3.up) * toTarget.normalized;
+            Quaternion before = t.rotation;
+            t.rotation = Quaternion.RotateTowards(before, Quaternion.LookRotation(desired, Vector3.up), BomberTurnRate * dt);
+            float yawRate = Vector3.SignedAngle(before * Vector3.forward, t.forward, Vector3.up) / dt;
+            float targetBank = -Mathf.Clamp(yawRate / BomberTurnRate, -1f, 1f) * BomberMaxBank;
+            u.Bank = Mathf.Lerp(u.Bank, targetBank, 1f - Mathf.Exp(-5f * dt));
+            if (u.Visual) u.Visual.localRotation = Quaternion.Euler(0f, 0f, u.Bank);
+            Vector3 step = t.forward * (bomberSpeed * dt);
+            t.position = from + step;
+
+            // Preserve physical arrival semantics even for a long frame or tiny
+            // debug arrival radius: the actual movement segment must hit the circle.
+            float fraction = Mathf.Clamp01(Vector3.Dot(toTarget, step) / Mathf.Max(.000001f, step.sqrMagnitude));
+            return (toTarget - step * fraction).sqrMagnitude <= arrivalRadius * arrivalRadius;
         }
 
         private float CueRange()

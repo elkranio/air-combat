@@ -2,6 +2,8 @@
 
 2026-12-08 | User confirmed LIFECYCLE01 normal and skipped opening. COMBAT01 adds Inspector post-release start, real Gauss + BOMB03 rearm and the first mixed 3+3 wave; user cleared the first wave but with too little time margin. SEA01 moves the carrier offshore, exposes the existing sea for combat testing and rebakes Tab; the final staged map expansion is deferred. Any surviving bomber entering the authored runway arrival circle fails the mission. Moray, further waves, checkpoint persistence and player-build story promotion deferred. [SEA01](M05_SEA01.md). [COMBAT01](M05_COMBAT01.md) / [LIFECYCLE01](M05_LIFECYCLE01.md) / [OBJECTIVES01](OBJECTIVES01.md).
 
+BOMBER02: user reports SEA01 fighter encounter is manageable; slow bombers 10% and add shallow proximity-dependent course deviations. Next: one-shot moving group zones, four Moray allocated in pairs, placement A/B, radar discovery pings, combined balance. See [BOMBER02](M05_BOMBER02.md). No Moray added in this atom.
+
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
 ## Current show baseline and next work

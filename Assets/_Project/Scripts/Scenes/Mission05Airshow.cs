@@ -28,7 +28,10 @@ namespace AirCombat
         [SerializeField] private Transform waveCarrier;
         [SerializeField] private Material gaussCore, gaussTrail;
         [SerializeField, Min(1f)] private float bomberArrivalRadius = 110f;
-        [SerializeField, Range(.1f, 1.5f)] private float bomberSpeedRatio = .82f;
+        [SerializeField, Range(.1f, 1.5f)] private float bomberSpeedRatio = .738f;
+        [SerializeField, Min(1f)] private float bomberEvasionRange = 320f;
+        [SerializeField, Range(0f, 25f)] private float bomberEvasionAngle = 12f;
+        [SerializeField, Min(1f)] private float bomberEvasionPeriod = 5f;
         [Tooltip("Airborne bomber group center this far from the carrier toward the runway.")]
         [SerializeField, Min(0f)] private float bomberCarrierOffset = 150f;
         [SerializeField, Min(1f)] private float fighterLead = 450f;
@@ -488,7 +491,8 @@ namespace AirCombat
             if (combat == null)
             { Fail(flight.transform.position, "COMBAT LOADOUT UNAVAILABLE", false, false); return; }
             if (!combat.Begin(CruiseAltitude, operationBounds, bomberCarrierOffset, fighterLead,
-                wingSpacing, bomberSpeedRatio, bomberArrivalRadius))
+                wingSpacing, bomberSpeedRatio, bomberArrivalRadius,
+                bomberEvasionRange, bomberEvasionAngle, bomberEvasionPeriod))
                 Fail(flight.transform.position, "COMBAT FORMATION INVALID / CHECK SEA01", false, false);
         }
 
