@@ -4025,7 +4025,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1300
+      value: -1450
       objectReference: {fileID: 0}
     - target: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
       propertyPath: m_LocalPosition.y
@@ -4033,7 +4033,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1200
+      value: -1520
       objectReference: {fileID: 0}
     - target: {fileID: 1265882270048358210, guid: f4a8230de718db442b6da8636e21c592, type: 3}
       propertyPath: m_LocalRotation.w
@@ -4098,8 +4098,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AirCombat.AtlasDocking
   atlas: {fileID: 208102693}
-  straightLength: 2400
-  crossStraightLength: 2240
+  straightLength: 1520
+  crossStraightLength: 1010
   turnRadius: 180
   turnBankDegrees: 9
   turnReserveSeconds: 0.75
