@@ -30,6 +30,8 @@ namespace AirCombat
         };
         private readonly Transform[] planes = new Transform[6];
         private readonly Vector3[] deckSeats = new Vector3[6];
+        private readonly Vector3[] taxiStarts = new Vector3[6];
+        private Transform productionHangar;
         private readonly float[] fighterReady = new float[4];
         private Renderer[] shell;
         private bool[] shellEnabled;
@@ -51,14 +53,22 @@ namespace AirCombat
 
         private void Start()
         {
-            if (!ship || !lift || !lower || !fighterArt || !bomberArt || !view || !hangar)
+            if (!ship || !lift || !lower || !fighterArt || !bomberArt || !view)
             { Debug.LogError("LAUNCH01: missing sandbox references.", this); enabled = false; return; }
             upper = lift.localPosition;
+            productionHangar = ship.Find("HangarInterior");
+            if (!productionHangar && !hangar)
+            { Debug.LogError("HANGAR01: missing hangar geometry.", this); enabled = false; return; }
             var all = ship.GetComponentsInChildren<Renderer>(true);
             var exterior = new System.Collections.Generic.List<Renderer>();
             foreach (var r in all)
-                if (!r.transform.IsChildOf(lift) && r.transform != lift && !r.transform.IsChildOf(hangar.transform))
-                    exterior.Add(r);
+            {
+                // The real floor and liners remain visible in the cutaway;
+                // HangarCeiling is a separate exterior part and is hidden.
+                if (productionHangar && (r.transform == productionHangar || r.transform.IsChildOf(productionHangar))) continue;
+                if (hangar && (r.transform == hangar.transform || r.transform.IsChildOf(hangar.transform))) continue;
+                if (!r.transform.IsChildOf(lift) && r.transform != lift) exterior.Add(r);
+            }
             shell = exterior.ToArray(); shellEnabled = new bool[shell.Length];
             for (int i = 0; i < shell.Length; i++) shellEnabled[i] = shell[i].enabled;
             for (int i = 0; i < planes.Length; i++)
@@ -68,7 +78,18 @@ namespace AirCombat
                 var mesh = art.GetComponent<MeshFilter>();
                 if (!socket || !mesh || !mesh.sharedMesh)
                 { Debug.LogError("LAUNCH01: missing bay or accepted mesh.", this); enabled = false; return; }
-                deckSeats[i] = upper + socket.localPosition + Vector3.up * -mesh.sharedMesh.bounds.min.y;
+                float seatHeight = -mesh.sharedMesh.bounds.min.y;
+                deckSeats[i] = upper + socket.localPosition + Vector3.up * seatHeight;
+                Vector3 parked = deckSeats[i] + (lower.localPosition - upper);
+                parked.z = i >= 3 ? -70f : -100f;
+                if (productionHangar)
+                {
+                    var spawn = productionHangar.Find($"HangarSpawn_{i + 1:00}");
+                    if (!spawn)
+                    { Debug.LogError("HANGAR01: missing real hangar parking socket.", this); enabled = false; return; }
+                    parked = ship.InverseTransformPoint(spawn.position) + Vector3.up * seatHeight;
+                }
+                taxiStarts[i] = parked;
                 planes[i] = Instantiate(art, ship, false).transform;
                 planes[i].name = $"LAUNCH01 / {(i == 0 || i == 2 ? "Bomber" : "Fighter")} bay {i + 1:00}";
             }
@@ -138,8 +159,7 @@ namespace AirCombat
             for (int i = 0; i < planes.Length; i++)
             {
                 Vector3 seat = deckSeats[i];
-                Vector3 parked = seat + (lower.localPosition - upper);
-                parked.z = i >= 3 ? -70f : -100f;
+                Vector3 parked = taxiStarts[i];
                 float begin = taxiStart + (i % 3) * taxiLaneGap;
                 Vector3 target = seat + (lower.localPosition - upper);
                 Vector3 p = Vector3.Lerp(parked, target, Ease(begin, begin + taxiSeconds, t));
@@ -179,7 +199,8 @@ namespace AirCombat
 
         private void SetCutaway(bool enabledView)
         {
-            if (hangar.activeSelf != enabledView) hangar.SetActive(enabledView);
+            bool useMock = enabledView && !productionHangar;
+            if (hangar && hangar.activeSelf != useMock) hangar.SetActive(useMock);
             if (cutaway == enabledView) return;
             cutaway = enabledView;
             for (int i = 0; i < shell.Length; i++) if (shell[i]) shell[i].enabled = !cutaway && shellEnabled[i];
@@ -219,7 +240,8 @@ namespace AirCombat
             GUI.Label(new Rect(22f, 88f, 470f, 23f), $"Bomber 1 airborne {bomberStart + riseSeconds:F2}  /  Bomber 2 {bomberRelease:F2}s");
             GUI.Label(new Rect(22f, 111f, 470f, 23f), $"Both clear deck {clearDeck:F2}s  |  Camera: {mode}");
             GUI.Label(new Rect(22f, 134f, 470f, 23f), "R replay  |  Space pause  |  Arrows scrub  |  V view");
-            if (cutaway) GUI.Label(new Rect(22f, 180f, 470f, 24f), "TEMP HANGAR CUTAWAY / NOT PRODUCTION GEOMETRY");
+            if (cutaway) GUI.Label(new Rect(22f, 180f, 470f, 24f), productionHangar
+                ? "HANGAR01 / REAL A2 HANGAR CUTAWAY" : "TEMP HANGAR CUTAWAY / NOT PRODUCTION GEOMETRY");
         }
     }
 }

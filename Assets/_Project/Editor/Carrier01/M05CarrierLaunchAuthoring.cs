@@ -29,7 +29,8 @@ namespace AirCombat
             }
             if (File.Exists(ScenePath) || File.Exists(ScenePath + ".meta"))
                 throw new InvalidOperationException("LAUNCH01: refusing to overwrite an unimported scene.");
-            var carrier = Require<GameObject>(Root + "Prefabs/Environment/DC01_Carrier.prefab");
+            var carrier = Require<GameObject>(M05CarrierHangarAuthoring.PrefabPath);
+            ValidateHangar(carrier.transform);
             var fighter = Require<GameObject>(Root + "Prefabs/Aircraft/DC07_B_Harrier_Fighter.prefab");
             var bomber = Require<GameObject>(Root + "Prefabs/Aircraft/DC07_B_Harrier_Bomber.prefab");
             var lynx = Require<GameObject>(Root + "Prefabs/Aircraft/PlayerLynx_Combat.prefab");
@@ -37,9 +38,6 @@ namespace AirCombat
             var sourceCamera = Require<GameObject>(Root + "Prefabs/Camera/ArcadeCameraRig.prefab").GetComponent<Camera>();
             var flight = lynx.GetComponent<FlightController>();
             var seaMaterial = Require<Material>(Root + "Art/Environment/Mission05_Airshow/Sea.mat");
-            var dark = Require<Material>(Root + "Art/Environment/DC01_Carrier/HullDark.mat");
-            var panel = Require<Material>(Root + "Art/Environment/DC01_Carrier/Panel.mat");
-            var red = Require<Material>(Root + "Art/Environment/DC01_Carrier/Red.mat");
             var lift = carrier.transform.Find("GroupLift");
             if (!lift || !carrier.transform.Find("LiftLower") || !sourceCamera || !flight)
                 throw new InvalidOperationException("LAUNCH01: missing accepted lift, camera or player flight.");
@@ -49,7 +47,7 @@ namespace AirCombat
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var ship = (GameObject)PrefabUtility.InstantiatePrefab(carrier, scene);
-            ship.name = "LAUNCH01 / DC01 carrier";
+            ship.name = "LAUNCH01 / A2 carrier";
             PrefabUtility.InstantiatePrefab(lights, scene);
             var sea = GameObject.CreatePrimitive(PrimitiveType.Plane);
             sea.name = "LAUNCH01 / sea"; sea.transform.localScale = new Vector3(400f, 1f, 400f);
@@ -58,22 +56,6 @@ namespace AirCombat
             var seaRenderer = sea.GetComponent<MeshRenderer>();
             seaRenderer.sharedMaterial = seaMaterial;
             seaRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-
-            // A temporary schematic cutaway, not a rebake of the closed DC01 shaft.
-            // The six taxi paths use an aft opening in this review geometry only.
-            var interior = new GameObject("LAUNCH01 / temporary hangar cutaway");
-            interior.transform.SetParent(ship.transform, false);
-            Box(interior.transform, "Hangar floor", new Vector3(0f, 13.35f, -83f), new Vector3(54f, 1.3f, 78f), panel);
-            Box(interior.transform, "Shaft floor", new Vector3(0f, 12.2f, -5f), new Vector3(54f, 1.3f, 76f), dark);
-            foreach (float x in new[] { -27.1f, 27.1f })
-            {
-                Box(interior.transform, "Side liner", new Vector3(x, 15.5f, -44f), new Vector3(.8f, 5f, 154f), dark);
-                Box(interior.transform, "Edge marking", new Vector3(x * .92f, 14.025f, -83f), new Vector3(.5f, .05f, 76f), red);
-            }
-            Box(interior.transform, "Forward liner", new Vector3(0f, 15.5f, 34f), new Vector3(54f, 5f, .8f), dark);
-            foreach (float x in new[] { -8.5f, 8.5f })
-                Box(interior.transform, "Taxi lane", new Vector3(x, 14.025f, -83f), new Vector3(.3f, .05f, 76f), dark);
-            interior.SetActive(false);
 
             var cameraObject = new GameObject("LAUNCH01 / review camera", typeof(Camera), typeof(AudioListener));
             cameraObject.tag = "MainCamera";
@@ -84,20 +66,62 @@ namespace AirCombat
             Quaternion rotation = Quaternion.Euler(50f, 0f, 0f);
             camera.transform.SetPositionAndRotation(new Vector3(0f, 22f, -5f) - rotation * Vector3.forward * 380f, rotation);
             var sandbox = new GameObject("LAUNCH01 / sequence").AddComponent<M05CarrierLaunchSandbox>();
-            sandbox.Configure(ship.transform, fighter, bomber, camera, interior, flight.CruiseSpeed);
+            sandbox.Configure(ship.transform, fighter, bomber, camera, null, flight.CruiseSpeed);
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new InvalidOperationException("LAUNCH01: scene save failed.");
             Selection.activeGameObject = sandbox.gameObject;
             Debug.Log("LAUNCH01: sandbox saved. Play to measure; R replay, Space pause, V camera, arrows scrub.", sandbox);
         }
 
-        private static void Box(Transform parent, string name, Vector3 center, Vector3 size, Material material)
+        // Migrate only the existing timing sandbox's carrier instance and references.
+        // No changes to its camera, lights, sea, controls or serialized timing values.
+        public static void UseCurrentCarrier()
         {
-            var box = GameObject.CreatePrimitive(PrimitiveType.Cube); box.name = name;
-            box.transform.SetParent(parent, false); box.transform.localPosition = center; box.transform.localScale = size;
-            box.GetComponent<MeshRenderer>().sharedMaterial = material;
-            Object.DestroyImmediate(box.GetComponent<Collider>());
+            M05CarrierHangarAuthoring.CheckEditMode();
+            var prefab = Require<GameObject>(M05CarrierHangarAuthoring.PrefabPath);
+            ValidateHangar(prefab.transform);
+            OpenOrCreate();
+            var scene = SceneManager.GetActiveScene();
+            if (scene.path != ScenePath) throw new InvalidOperationException("HANGAR01: review scene not open.");
+            var controllers = Object.FindObjectsByType<M05CarrierLaunchSandbox>(FindObjectsInactive.Include,FindObjectsSortMode.None);
+            if (controllers.Length != 1) throw new InvalidOperationException("HANGAR01: expected one review controller.");
+            var controller = controllers[0];
+            var serialized = new SerializedObject(controller);
+            var old = serialized.FindProperty("ship").objectReferenceValue as Transform;
+            if (!old || old.parent || old.gameObject.scene != scene)
+                throw new InvalidOperationException("HANGAR01: unexpected saved review carrier.");
+            string previous = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(old.gameObject);
+            if (previous == M05CarrierHangarAuthoring.PrefabPath)
+            { ValidateHangar(old); Debug.Log("HANGAR01: A2 review already installed.", controller); return; }
+            if (previous != Root + "Prefabs/Environment/DC01_Carrier.prefab")
+                throw new InvalidOperationException("HANGAR01: refusing to replace an unknown carrier.");
+            var replacement = (GameObject)PrefabUtility.InstantiatePrefab(prefab,scene);
+            Undo.RegisterCreatedObjectUndo(replacement,"HANGAR01 review carrier");
+            replacement.name = "LAUNCH01 / A2 carrier";
+            replacement.transform.SetPositionAndRotation(old.position,old.rotation);
+            replacement.transform.localScale = old.localScale;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(replacement.transform);
+            Undo.RecordObject(controller,"HANGAR01 bind review carrier");
+            serialized.FindProperty("ship").objectReferenceValue = replacement.transform;
+            serialized.FindProperty("lift").objectReferenceValue = replacement.transform.Find("GroupLift");
+            serialized.FindProperty("lower").objectReferenceValue = replacement.transform.Find("LiftLower");
+            serialized.FindProperty("hangar").objectReferenceValue = null;
+            serialized.ApplyModifiedProperties();
+            Undo.DestroyObjectImmediate(old.gameObject);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene,ScenePath)) throw new InvalidOperationException("HANGAR01: review save failed.");
+            Selection.activeGameObject = controller.gameObject;
+            Debug.Log("HANGAR01: existing LAUNCH01 scene migrated to the current A2; timing settings preserved.",controller);
         }
+
+        private static void ValidateHangar(Transform ship)
+        {
+            var interior = ship.Find("HangarInterior");
+            if (!interior || !ship.Find("HangarCeiling")) throw new InvalidOperationException("HANGAR01: install real hangar first.");
+            for (int i=1;i<=6;i++)
+                if (!interior.Find($"HangarSpawn_{i:00}")) throw new InvalidOperationException("HANGAR01: missing taxi socket.");
+        }
+
         private static void ValidateArt(GameObject prefab)
         {
             foreach (var c in prefab.GetComponentsInChildren<Component>(true))
