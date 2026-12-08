@@ -107,6 +107,7 @@ GameObject:
   - component: {fileID: 8386495470978385221}
   - component: {fileID: 7773906152091849851}
   - component: {fileID: 8800382342933373937}
+  - component: {fileID: 6191376851709284351}
   m_Layer: 0
   m_Name: Moray
   m_TagString: Untagged
@@ -353,3 +354,18 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 136954564288474323, guid: c82e3d86bba629a459c06b8e6d3c8206, type: 3}
   m_PrefabInstance: {fileID: 317506324370950352}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6191376851709284351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4029559259712517796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4cf51d9a28645d9bce3d6c93e7c2d10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.MorayCombatProfile
+  huntSpeedRatio: 1.75
+  huntTurnRate: 440
+  attackCommitRange: 80

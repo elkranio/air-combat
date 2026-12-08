@@ -123,13 +123,16 @@ namespace AirCombat
             float speedRatio, float radius, float maneuverRange, float maneuverAngle, float maneuverPeriod,
             MeshFilter water, float morayZoneRadius, bool morayForeAft, GameObject morayPrefab,
             MoraySandboxTuning morayTuning, MoraySandboxRoundTuning morayRoundTuning, float revealSeconds,
-            float morayHuntSpeedRatio, float morayHuntTurnRate, float morayAttackCommitRange, float wave2Delay)
+            float wave2Delay)
         {
             if (Started) return true;
             if (!carrier || !runway) return false;
             if (!morayPrefab || !morayPrefab.transform.Find("CoverLeft") || !morayPrefab.transform.Find("CoverRight") ||
                 !morayPrefab.transform.Find("MorayRound") || morayTuning == null || morayRoundTuning == null)
             { Debug.LogError("M05 MORAY02: missing Moray asset or tuning. Run M05CombatAuthoring.InstallMoray.", owner); return false; }
+            var profile = morayPrefab.GetComponent<MorayCombatProfile>();
+            if (!profile)
+            { Debug.LogError("M05 MORAY06: missing MorayCombatProfile on the bound prefab.", owner); return false; }
             destination = runway.position; destination.y = altitude;
             // Staged airborne groups at the real carrier, not a fixed distance
             // from the runway. Moving the carrier moves the whole formation.
@@ -167,9 +170,8 @@ namespace AirCombat
                 player.CruiseSpeed, bomberSpeed, operation, out launch)) return false;
             secondWaveDelay = Mathf.Max(0f, wave2Delay);
             MorayReserve = reserve;
-            // MORAY06: per-attempt M05 override; preserve serialized SUB10 tuning.
-            var huntTuning = morayTuning.WithHuntTuning(player.CruiseSpeed * Mathf.Max(.01f, morayHuntSpeedRatio),
-                morayHuntTurnRate, morayAttackCommitRange);
+            // One production source for MORAY06; copy rather than mutate SUB10 tuning.
+            var huntTuning = profile.Apply(morayTuning, player.CruiseSpeed);
             liveMoray = new M05MorayCombat(owner, player.transform, playerHealth, radar, feedback,
                 reserve, morayPrefab, huntTuning, morayRoundTuning, revealSeconds);
             Equip();

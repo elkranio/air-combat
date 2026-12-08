@@ -125,12 +125,16 @@ namespace AirCombat
             var leftCover = BakeCover(-1f, LeftCoverPath, "CoverLeft");
             var rightCover = BakeCover(1f, RightCoverPath, "CoverRight");
             var roundPrefab = BakeRound();
-            if (!AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath)) GuardNew(PrefabPath);
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            if (!existing) GuardNew(PrefabPath);
+            var oldProfile = existing ? existing.GetComponent<MorayCombatProfile>() : null;
             var preview = EditorSceneManager.NewPreviewScene();
             try
             {
                 var obj = new GameObject("Moray", typeof(MeshFilter), typeof(MeshRenderer));
                 SceneManager.MoveGameObjectToScene(obj, preview);
+                var profile = obj.AddComponent<MorayCombatProfile>();
+                if (oldProfile) EditorUtility.CopySerialized(oldProfile, profile);
                 obj.GetComponent<MeshFilter>().sharedMesh = mesh;
                 obj.GetComponent<MeshRenderer>().sharedMaterials = palette;
                 AddCover(obj.transform, "CoverLeft", leftCover, coverPalette);

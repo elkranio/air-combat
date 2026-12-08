@@ -21643,9 +21643,6 @@ MonoBehaviour:
   bomberCarrierOffset: 150
   fighterLead: 450
   wingSpacing: 110
-  morayHuntSpeedRatio: 1.25
-  morayHuntTurnRate: 315
-  morayAttackCommitRange: 80
   morayZoneRadius: 400
   morayForeAft: 0
   morayPrefab: {fileID: 4029559259712517796, guid: 9d68d18ffc67e8a40bac1b36968c3f2a, type: 3}

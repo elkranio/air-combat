@@ -4,6 +4,8 @@
 
 ## Resume here — M05 assembly
 
+**MORAY06 profile correction:** master after LAUNCH02 compiled locally, but mission not yet tested. Stale scene hunt values 1.25 / 315 removed; `Moray.prefab` now owns 1.75 / 440 / 80 via `MorayCombatProfile`. M05 consumes the profile; SUB10 and launch logic unchanged. Verify MORAY06 Begin log (122.5u/s, 440deg/s, 80u) and combined balance. No installer.
+
 **NEXT — PLAYTEST LAUNCH02 integrated 4+2 second wave.** HANGAR01 is installed on master; user accepted the prior LAUNCH01 timing. LAUNCH02 starts the A2 hangar/lift/VTOL sequence at 35.0s checkpoint age, transfers the same six visual roots to existing combat AI after each airborne acceleration, and expands objectives to 7 fighters + 5 bombers + 4 Moray. First wave and MORAY06 retained; the original Moray zones follow only wave one. R/failure clean up staging and airborne actors and restore the lift. Local compile/Play Mode pending. See [LAUNCH02](Docs/M05_LAUNCH02.md). Next atom: early carrier approach and destruction of exposed parked/launching aircraft, missing slots and damage lifecycle; carrier PVO deferred. Before further waves, assess overlap and actual travel from the carrier. MORAY06 sustained pressure provisionally accepted; deliberate air-target-first clear about 60s while Moray survive. Narrative, real checkpoint persistence, staged map reveal and cinematic regression deferred.
 
 Water research is parked: WATERLAB11 mode 7 and Dual Strong mode 3 remain comparison candidates for final environment polish only; WATER09 in M04/M05 stays unchanged.
