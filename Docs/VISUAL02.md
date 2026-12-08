@@ -2,6 +2,10 @@
 
 2026-12-09 | Based on master `085db604844edbd2e990183361bc18345f56958c`. VISUAL01 A (Golden Daylight) accepted as provisional working light by user and assistant; gain judged marginal. Original and B reviewed; fourth supplied screenshot duplicated B, not C. No final art style or biome name approved.
 
+## Review outcome — 2026-12-09
+
+User and assistant favor variant 3 for architecture, asphalt, vegetation and other objects, but its grass is too saturated for a dominant background. Variant 2 reads as a distinct dry biome; retain for future reference. Golden Daylight remains provisional. Next: [VISUAL03](VISUAL03.md), ground only. Historical VISUAL02 controls below now require Alt+0–3 in the working scene.
+
 ## Review
 
 Open the existing Phase01_Airfield_Working scene and enter Play Mode. The initial view is the original material palette under A lighting. Focus Game View and keep framing, resolution, scale and light fixed. The number row or numpad switches material palettes:

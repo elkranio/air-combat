@@ -52,6 +52,8 @@ namespace AirCombat
         private int selected;
         private int paletteIndex;
         private Phase01PalettePreview palette;
+        private Phase01TerrainPreview terrain;
+        private int terrainIndex = -1;
 
         private bool IsActiveScene => gameObject.scene == SceneManager.GetActiveScene();
 
@@ -59,7 +61,7 @@ namespace AirCombat
         {
             if (!Application.isPlaying) return;
             sun = GetComponent<Light>();
-            if (IsActiveScene) SelectPalette(0);
+            if (IsActiveScene) SelectTerrain(0);
         }
 
         private void CaptureBaseline()
@@ -80,7 +82,7 @@ namespace AirCombat
         private void Update()
         {
             if (!Application.isPlaying || !IsActiveScene) return;
-            if (!captured) SelectPalette(0);
+            if (!captured) SelectTerrain(0);
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             int index = -1;
@@ -96,9 +98,35 @@ namespace AirCombat
                     SelectPalette(0);
                     SelectPreset(index);
                 }
-                else SelectPalette(index);
+                else if (keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed) SelectPalette(index);
+                else SelectTerrain(index);
             }
             if (keyboard.hKey.wasPressedThisFrame) showLegend = !showLegend;
+        }
+
+        // Ground-only trials: all other objects retain Arcade Contrast under Golden Daylight.
+        public void SelectTerrain(int index)
+        {
+            if (!Application.isPlaying || !IsActiveScene || index < 0 || index > 3) return;
+            SelectPalette(3);
+            if (index > 0)
+            {
+                try
+                {
+                    terrain ??= new Phase01TerrainPreview(gameObject.scene);
+                    terrain.Apply(index);
+                }
+                catch (System.Exception ex)
+                {
+                    terrain?.Dispose();
+                    terrain = null;
+                    terrainIndex = 0;
+                    Debug.LogError("VISUAL03 terrain review failed; restored Arcade control: " + ex, this);
+                    return;
+                }
+            }
+            terrainIndex = index;
+            Debug.Log("VISUAL03: " + Phase01TerrainPreview.Names[index], this);
         }
 
         // All palette trials use the accepted Golden Daylight lighting.
@@ -106,6 +134,8 @@ namespace AirCombat
         {
             if (!Application.isPlaying || !IsActiveScene || index < 0 || index > 3) return;
             if (!captured) CaptureBaseline();
+            terrain?.Restore();
+            terrainIndex = -1;
             if (selected != 1) SelectPreset(1);
             if (index != 0 && palette == null) palette = new Phase01PalettePreview(gameObject.scene);
             palette?.Apply(index);
@@ -163,6 +193,9 @@ namespace AirCombat
 
         private void OnDisable()
         {
+            terrain?.Dispose();
+            terrain = null;
+            terrainIndex = -1;
             palette?.Dispose();
             palette = null;
             paletteIndex = 0;
@@ -175,12 +208,15 @@ namespace AirCombat
         private void OnGUI()
         {
             if (!captured || !showLegend || !IsActiveScene) return;
-            float width = Mathf.Min(510f, Screen.width - 16f);
+            float width = Mathf.Min(620f, Screen.width - 16f);
             if (width <= 0f) return;
-            GUI.Box(new Rect(8f, 8f, width, 73f), GUIContent.none);
-            GUI.Label(new Rect(18f, 13f, width - 20f, 20f), "VISUAL02 | " + Phase01PalettePreview.Names[paletteIndex]);
-            GUI.Label(new Rect(18f, 33f, width - 20f, 20f), "Light: " + CurrentName + " | Shift+0-3: lighting review");
-            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Original | 1 Verdant | 2 Dry Summer | 3 Arcade | H Hide");
+            GUI.Box(new Rect(8f, 8f, width, 93f), GUIContent.none);
+            GUI.Label(new Rect(18f, 13f, width - 20f, 20f), terrainIndex >= 0
+                ? "VISUAL03 | " + Phase01TerrainPreview.Names[terrainIndex]
+                : "VISUAL02 | " + Phase01PalettePreview.Names[paletteIndex]);
+            GUI.Label(new Rect(18f, 33f, width - 20f, 20f), "Light: " + CurrentName + " | Palette: " + Phase01PalettePreview.Names[paletteIndex]);
+            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Arcade | 1 Natural | 2 Organic | 3 Soft Terrain | H Hide");
+            GUI.Label(new Rect(18f, 73f, width - 20f, 20f), "Alt+0-3: old palettes | Shift+0-3: old lighting");
         }
     }
 
@@ -289,5 +325,159 @@ namespace AirCombat
 
         private static Color[] Trio(uint a, uint b, uint c) => new[] { Rgb(a), Rgb(b), Rgb(c) };
         private static Color Rgb(uint rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
+    }
+
+    // Temporary, ground-only review. Reuses all source vertices/normals and preserves
+    // the existing runway verge submesh. No asset edits, shader changes or new geometry.
+    internal sealed class Phase01TerrainPreview
+    {
+        internal static readonly string[] Names =
+        {
+            "0 - Arcade control", "1 - Natural Green", "2 - Organic Landscape", "3 - Soft Terrain"
+        };
+
+        private static readonly string[] ExpectedSlots =
+            { "Meadow", "MeadowLight", "MeadowDeep", "Verge", "Moss", "Hill" };
+        private static readonly uint[][] GroundColors =
+        {
+            new uint[] { 0x768F5C, 0x819965, 0x698257, 0x849568, 0x607950, 0x6E825F },
+            new uint[] { 0x768B5E, 0x829369, 0x697F57, 0x849568, 0x60754F, 0x718365 },
+            new uint[] { 0x778B60, 0x809068, 0x6B8058, 0x7E9066, 0x637753, 0x718263 }
+        };
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly int LegacyColor = Shader.PropertyToID("_Color");
+        private readonly MeshFilter filter;
+        private readonly MeshRenderer renderer;
+        private readonly Mesh original;
+        private readonly Material[] arcadeMaterials;
+        private readonly Material[] mutedMaterials;
+        private readonly Mesh[] meshes = new Mesh[4];
+
+        internal Phase01TerrainPreview(Scene scene)
+        {
+            MeshFilter found = null;
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var candidate in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (candidate.gameObject.name != "Meadow and faceted terrain") continue;
+                if (found) throw new System.InvalidOperationException("Ambiguous terrain mesh.");
+                found = candidate;
+            }
+            if (!found) throw new System.InvalidOperationException("Missing terrain mesh.");
+            filter = found;
+            renderer = filter.GetComponent<MeshRenderer>();
+            original = filter.sharedMesh;
+            if (!renderer || !original || !original.isReadable || original.subMeshCount != ExpectedSlots.Length)
+                throw new System.InvalidOperationException("Terrain mesh must be readable with six material slots.");
+            arcadeMaterials = renderer.sharedMaterials;
+            if (arcadeMaterials.Length != ExpectedSlots.Length)
+                throw new System.InvalidOperationException("Unexpected terrain material count.");
+            for (int i = 0; i < ExpectedSlots.Length; i++)
+            {
+                var mat = arcadeMaterials[i];
+                if (!mat || !mat.HasProperty(BaseColor) || mat.name != ExpectedSlots[i] + " (VISUAL02)" ||
+                    original.GetTopology(i) != MeshTopology.Triangles)
+                    throw new System.InvalidOperationException("Unexpected terrain material/topology at slot " + i);
+            }
+            mutedMaterials = new Material[ExpectedSlots.Length];
+            try
+            {
+                for (int i = 0; i < mutedMaterials.Length; i++)
+                    mutedMaterials[i] = new Material(arcadeMaterials[i])
+                    { name = ExpectedSlots[i] + " (VISUAL03)", hideFlags = HideFlags.HideAndDontSave };
+            }
+            catch
+            {
+                foreach (var material in mutedMaterials) if (material) Object.Destroy(material);
+                throw;
+            }
+        }
+
+        internal void Apply(int index)
+        {
+            if (index < 1 || index > 3) throw new System.ArgumentOutOfRangeException(nameof(index));
+            for (int i = 0; i < mutedMaterials.Length; i++)
+            {
+                uint rgb = GroundColors[index - 1][i];
+                Color color = new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
+                color.a = arcadeMaterials[i].GetColor(BaseColor).a;
+                mutedMaterials[i].SetColor(BaseColor, color);
+                if (mutedMaterials[i].HasProperty(LegacyColor)) mutedMaterials[i].SetColor(LegacyColor, color);
+            }
+            if (index > 1 && !meshes[index]) meshes[index] = Build(index);
+            filter.sharedMesh = index == 1 ? original : meshes[index];
+            renderer.sharedMaterials = mutedMaterials;
+        }
+
+        private Mesh Build(int index)
+        {
+            Vector3[] vertices = original.vertices;
+            var groups = new List<int>[ExpectedSlots.Length];
+            for (int i = 0; i < groups.Length; i++) groups[i] = new List<int>();
+            int triangleCount = 0;
+            for (int slot = 0; slot < groups.Length; slot++)
+            {
+                int[] triangles = original.GetTriangles(slot);
+                for (int i = 0; i < triangles.Length; i += 3)
+                {
+                    int a = triangles[i], b = triangles[i + 1], c = triangles[i + 2];
+                    Vector3 center = (vertices[a] + vertices[b] + vertices[c]) / 3f;
+                    Vector3 normal = Vector3.Cross(vertices[b] - vertices[a], vertices[c] - vertices[a]).normalized;
+                    float slope = 1f - Mathf.Abs(normal.y);
+                    int target = slot == 3 ? 3 : index == 2 ? Organic(center, slope) : Soft(center, slope);
+                    groups[target].Add(a);
+                    groups[target].Add(b);
+                    groups[target].Add(c);
+                    triangleCount++;
+                }
+            }
+            var mesh = Object.Instantiate(original);
+            try
+            {
+                mesh.name = original.name + " (VISUAL03 " + index + ")";
+                mesh.hideFlags = HideFlags.HideAndDontSave;
+                for (int i = 0; i < groups.Length; i++) mesh.SetTriangles(groups[i], i, false);
+                mesh.bounds = original.bounds;
+                Debug.Log($"VISUAL03: redistributed {triangleCount} triangles, preserved {vertices.Length} vertices.");
+                return mesh;
+            }
+            catch { Object.Destroy(mesh); throw; }
+        }
+
+        private static int Organic(Vector3 p, float slope)
+        {
+            // Low-frequency, spatially coherent zones sampled once per existing face.
+            float warp = (Mathf.PerlinNoise(p.x * .008f + 41.7f, p.z * .008f + 17.2f) - .5f) * 32f;
+            float zone = Mathf.PerlinNoise((p.x + warp) * .017f + 61.3f, (p.z - warp) * .017f + 29.8f);
+            if (zone < .28f) return 4;
+            if (zone < .43f) return 2;
+            if (zone > .66f) return 1;
+            if (p.y > 7f && slope > .045f) return 5;
+            return 0;
+        }
+
+        private static int Soft(Vector3 p, float slope)
+        {
+            // Flat ground shares a single meadow tone; actual slope/elevation supplies contrast.
+            if (slope < .018f && p.y < 5f) return 0;
+            if (slope > .12f) return 4;
+            if (slope > .055f) return 5;
+            if (p.y > 8f) return 1;
+            if (p.y > 4f && slope > .025f) return 2;
+            return 0;
+        }
+
+        internal void Restore()
+        {
+            if (filter) filter.sharedMesh = original;
+            if (renderer) renderer.sharedMaterials = arcadeMaterials;
+        }
+
+        internal void Dispose()
+        {
+            Restore();
+            foreach (var mesh in meshes) if (mesh) Object.Destroy(mesh);
+            foreach (var material in mutedMaterials) if (material) Object.Destroy(material);
+        }
     }
 }

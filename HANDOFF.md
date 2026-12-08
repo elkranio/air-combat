@@ -2,11 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — VISUAL02
+## RESUME HERE — VISUAL03
 
 RENDER01: project-wide `ArcadeCombat_URP` (MSAA 4x, render scale 1), no scene-owned URP overrides. The working airfield, missions, sandboxes and ArtLab inherit the same asset. User confirmed the working airfield opens and looks clean under the production renderer; full mission/build regression is still pending. [RENDER01](Docs/RENDER01.md).
 
-VISUAL01: user selected A (Golden Daylight) as the provisional light; Original and B were reviewed, C screenshot was not available. VISUAL02 starts on A and compares original palette (0), Verdant Calm (1), Dry Summer (2), Arcade Contrast (3). Shift+0–3 retains the original lighting comparison; H toggles the legend. No material asset is edited. Review and choose a palette before promotion. [VISUAL01](Docs/VISUAL01.md) / [VISUAL02](Docs/VISUAL02.md).
+VISUAL01: user selected A (Golden Daylight) as the provisional light; Original and B were reviewed, C screenshot was not available. VISUAL02 starts on A and compares original palette (0), Verdant Calm (1), Dry Summer (2), Arcade Contrast (3). Shift+0–3 retains the original lighting comparison; H toggles the legend. No material asset is edited. User and assistant chose Arcade Contrast for objects, but rejected the overly saturated grass. VISUAL03 starts on Golden Daylight + Arcade Contrast and compares three ground-only alternatives. 0–3 terrain, Alt+0–3 historical palettes, Shift+0–3 historical lights, H legend. [VISUAL03](Docs/VISUAL03.md). [VISUAL01](Docs/VISUAL01.md) / [VISUAL02](Docs/VISUAL02.md).
 
 Open `Assets/_Project/Scenes/Polish/Phase01_Airfield_Working.unity` (Codex airfield variant 2, formerly Verdant Airfield - Arcade). POLISH_PREP01 promotes the saved scene without regenerating it, preserves its art/render package and GUIDs, rotates the four environment roots +30 degrees about Y, leaves camera and daylight unchanged, and retires variants 1 and 3. Check the migrated scene in Unity before editing. The angle and visual quality are working, not final. Next: review the overall image/palette/light from the actual game camera, agree on a visual target, then reuse it across Phase 01. [Phase 01 polish](Docs/PHASE01_POLISH.md) / [Scene layout](Docs/SCENE_LAYOUT.md).
 
