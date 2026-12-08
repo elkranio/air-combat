@@ -2,6 +2,8 @@
 
 2026-12-09 | Based on master `4c1c911ee86d7ad6efce57be3ad1763ae62275d3`. User and assistant chose Golden Daylight with Arcade Contrast objects as the provisional visual direction; the latter's grass is too bright/saturated. Keep all other material colors, lights, trees, aircraft, runway markings, camera and URP fixed for this comparison.
 
+User selected Natural Green (1): preserve the existing faceted spots, but reduce the dirty olive cast and increase freshness slightly. VISUAL04 is the active follow-up; Ctrl+0–3 now accesses the historical VISUAL03 comparison. See [VISUAL04](VISUAL04.md).
+
 ## Review
 
 Open the existing Phase01_Airfield_Working scene, enter Play Mode and focus Game View. Use number row or numpad; 0 is the Arcade control with A lighting and unchanged terrain. All three alternatives use muted green material colors, with substantially reduced saturation relative to Arcade. Compare the same camera framing and resolution.

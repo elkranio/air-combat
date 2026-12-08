@@ -61,7 +61,7 @@ namespace AirCombat
         {
             if (!Application.isPlaying) return;
             sun = GetComponent<Light>();
-            if (IsActiveScene) SelectTerrain(0);
+            if (IsActiveScene) SelectGreen(0);
         }
 
         private void CaptureBaseline()
@@ -82,7 +82,7 @@ namespace AirCombat
         private void Update()
         {
             if (!Application.isPlaying || !IsActiveScene) return;
-            if (!captured) SelectTerrain(0);
+            if (!captured) SelectGreen(0);
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             int index = -1;
@@ -99,15 +99,24 @@ namespace AirCombat
                     SelectPreset(index);
                 }
                 else if (keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed) SelectPalette(index);
-                else SelectTerrain(index);
+                else if (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed) SelectTerrain(index);
+                else SelectGreen(index);
             }
             if (keyboard.hKey.wasPressedThisFrame) showLegend = !showLegend;
         }
 
+        // VISUAL04 compares colors only, starting from the exact VISUAL03 Natural Green.
+        public void SelectGreen(int index)
+        {
+            if (index < 0 || index > 3) return;
+            SelectTerrain(index == 0 ? 1 : index + 3);
+        }
+
         // Ground-only trials: all other objects retain Arcade Contrast under Golden Daylight.
+        // Indices 0-3 retain VISUAL03; 4-6 are VISUAL04 alternatives on the original mesh.
         public void SelectTerrain(int index)
         {
-            if (!Application.isPlaying || !IsActiveScene || index < 0 || index > 3) return;
+            if (!Application.isPlaying || !IsActiveScene || index < 0 || index >= Phase01TerrainPreview.Names.Length) return;
             SelectPalette(3);
             if (index > 0)
             {
@@ -121,12 +130,12 @@ namespace AirCombat
                     terrain?.Dispose();
                     terrain = null;
                     terrainIndex = 0;
-                    Debug.LogError("VISUAL03 terrain review failed; restored Arcade control: " + ex, this);
+                    Debug.LogError("Terrain review failed; restored Arcade control: " + ex, this);
                     return;
                 }
             }
             terrainIndex = index;
-            Debug.Log("VISUAL03: " + Phase01TerrainPreview.Names[index], this);
+            Debug.Log(TerrainReviewName, this);
         }
 
         // All palette trials use the accepted Golden Daylight lighting.
@@ -173,6 +182,10 @@ namespace AirCombat
 
         private string CurrentName => selected == 0 ? "0 - Original" : Presets[selected - 1].Name;
 
+        private string TerrainReviewName => terrainIndex == 1
+            ? "VISUAL04 | 0 - Natural Green"
+            : (terrainIndex >= 4 ? "VISUAL04 | " : "VISUAL03 | ") + Phase01TerrainPreview.Names[terrainIndex];
+
         private void RestoreSun()
         {
             if (!sun) return;
@@ -208,15 +221,16 @@ namespace AirCombat
         private void OnGUI()
         {
             if (!captured || !showLegend || !IsActiveScene) return;
-            float width = Mathf.Min(620f, Screen.width - 16f);
+            float width = Mathf.Min(690f, Screen.width - 16f);
             if (width <= 0f) return;
-            GUI.Box(new Rect(8f, 8f, width, 93f), GUIContent.none);
+            GUI.Box(new Rect(8f, 8f, width, 113f), GUIContent.none);
             GUI.Label(new Rect(18f, 13f, width - 20f, 20f), terrainIndex >= 0
-                ? "VISUAL03 | " + Phase01TerrainPreview.Names[terrainIndex]
+                ? TerrainReviewName
                 : "VISUAL02 | " + Phase01PalettePreview.Names[paletteIndex]);
             GUI.Label(new Rect(18f, 33f, width - 20f, 20f), "Light: " + CurrentName + " | Palette: " + Phase01PalettePreview.Names[paletteIndex]);
-            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Arcade | 1 Natural | 2 Organic | 3 Soft Terrain | H Hide");
-            GUI.Label(new Rect(18f, 73f, width - 20f, 20f), "Alt+0-3: old palettes | Shift+0-3: old lighting");
+            GUI.Label(new Rect(18f, 53f, width - 20f, 20f), "0 Natural | 1 Fresh | 2 Lush | 3 Rich | H Hide");
+            GUI.Label(new Rect(18f, 73f, width - 20f, 20f), "Ctrl+0-3: VISUAL03 terrain | Alt+0-3: palettes");
+            GUI.Label(new Rect(18f, 93f, width - 20f, 20f), "Shift+0-3: lighting");
         }
     }
 
@@ -333,7 +347,8 @@ namespace AirCombat
     {
         internal static readonly string[] Names =
         {
-            "0 - Arcade control", "1 - Natural Green", "2 - Organic Landscape", "3 - Soft Terrain"
+            "0 - Arcade control", "1 - Natural Green", "2 - Organic Landscape", "3 - Soft Terrain",
+            "1 - Fresh", "2 - Lush", "3 - Rich"
         };
 
         private static readonly string[] ExpectedSlots =
@@ -342,7 +357,11 @@ namespace AirCombat
         {
             new uint[] { 0x768F5C, 0x819965, 0x698257, 0x849568, 0x607950, 0x6E825F },
             new uint[] { 0x768B5E, 0x829369, 0x697F57, 0x849568, 0x60754F, 0x718365 },
-            new uint[] { 0x778B60, 0x809068, 0x6B8058, 0x7E9066, 0x637753, 0x718263 }
+            new uint[] { 0x778B60, 0x809068, 0x6B8058, 0x7E9066, 0x637753, 0x718263 },
+            // VISUAL04: original face assignments, progressively greener material colors.
+            new uint[] { 0x72965F, 0x7EA069, 0x67895A, 0x819C6B, 0x5D8052, 0x6B8961 }, // Fresh
+            new uint[] { 0x709B58, 0x7FA665, 0x63904F, 0x83A36A, 0x57864B, 0x688E58 }, // Lush
+            new uint[] { 0x668E55, 0x80A468, 0x567B49, 0x789A64, 0x4F7447, 0x64845A }  // Rich
         };
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly int LegacyColor = Shader.PropertyToID("_Color");
@@ -395,7 +414,7 @@ namespace AirCombat
 
         internal void Apply(int index)
         {
-            if (index < 1 || index > 3) throw new System.ArgumentOutOfRangeException(nameof(index));
+            if (index < 1 || index > GroundColors.Length) throw new System.ArgumentOutOfRangeException(nameof(index));
             for (int i = 0; i < mutedMaterials.Length; i++)
             {
                 uint rgb = GroundColors[index - 1][i];
@@ -404,8 +423,9 @@ namespace AirCombat
                 mutedMaterials[i].SetColor(BaseColor, color);
                 if (mutedMaterials[i].HasProperty(LegacyColor)) mutedMaterials[i].SetColor(LegacyColor, color);
             }
-            if (index > 1 && !meshes[index]) meshes[index] = Build(index);
-            filter.sharedMesh = index == 1 ? original : meshes[index];
+            bool redistribute = index == 2 || index == 3;
+            if (redistribute && !meshes[index]) meshes[index] = Build(index);
+            filter.sharedMesh = redistribute ? meshes[index] : original;
             renderer.sharedMaterials = mutedMaterials;
         }
 
