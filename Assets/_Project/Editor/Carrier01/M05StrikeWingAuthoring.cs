@@ -93,12 +93,12 @@ namespace AirCombat
             var renderer = prefab.GetComponent<MeshRenderer>();
             if (!filter || filter.sharedMesh != mesh || !renderer ||
                 renderer.sharedMaterials.Length != PaintNames.Length)
-                throw new InvalidOperationException("STRIKEART03: unexpected SB02 mesh/material binding.");
+                throw new InvalidOperationException("STRIKEART04: unexpected SB02 mesh/material binding.");
             var revision = BuildAirframe();
             try
             {
                 // Copy geometry, not asset identity. Materials remain on the prefab.
-                Undo.RecordObject(mesh, "STRIKEART03 integrated engines");
+                Undo.RecordObject(mesh, "STRIKEART04 swept wing");
                 mesh.Clear();
                 mesh.vertices = revision.vertices;
                 mesh.subMeshCount = revision.subMeshCount;
@@ -110,7 +110,7 @@ namespace AirCombat
             }
             finally { Object.DestroyImmediate(revision); }
             SceneView.RepaintAll();
-            Debug.Log("STRIKEART03: SB02 integrated airframe updated in place. Play to review.", prefab);
+            Debug.Log("STRIKEART04: SB02 swept W-wing updated in place. Play to review.", prefab);
         }
 
         // Create once. Existing authored geometry, materials and prefabs are never overwritten automatically.
@@ -200,36 +200,34 @@ namespace AirCombat
             foreach (Transform child in source) CopyVisual(child, node);
         }
 
-        // A single continuous cranked flying wing. Span 19.6u, length 13.2u.
-        // Each section is (span X, leading Z, trailing Z, maximum thickness Y).
+        // STRIKEART04: a wide swept blade with a deliberate W-shaped aft edge.
+        // Span 23.6u; nose-to-exhaust length 12.73u. Each station is
+        // (span X, leading Z, trailing Z, maximum thickness Y).
         private static readonly Vector4[] WingStations = {
-            new Vector4(0f,6.6f,-6.6f,1.05f),
-            new Vector4(1.6f,5.75f,-6.10f,1.04f),
-            new Vector4(3.2f,4.65f,-5.55f,.92f),
-            new Vector4(4.5f,3.55f,-3.85f,.70f),
-            new Vector4(5.5f,2.7f,-4.15f,.51f),
-            new Vector4(7.7f,.75f,-2.72f,.28f),
-            new Vector4(8.9f,-.35f,-2.38f,.16f),
-            new Vector4(9.8f,-1.15f,-2.10f,.065f)
+            new Vector4(0f,6.6f,-3.65f,.91f),
+            new Vector4(1.65f,5.19f,-6.08f,.96f),
+            new Vector4(3.05f,4.0f,-6.08f,.84f),
+            new Vector4(4.95f,2.38f,-3.68f,.56f),
+            new Vector4(7.05f,.59f,-5.15f,.34f),
+            new Vector4(9.6f,-1.58f,-4.32f,.16f),
+            new Vector4(10.95f,-2.73f,-3.87f,.095f),
+            new Vector4(11.8f,-3.45f,-3.62f,.035f)
         };
         private static Mesh BuildAirframe()
         {
             var b = new Builder();
             b.Wing(WingStations);
-            // Low canopy nested in the center-body, not a separate fighter nose.
-            b.Loft(0f,new[]{R(1.3f,.88f,.58f,.13f),R(2.45f,.94f,.94f,.34f),
-                R(3.75f,.84f,.86f,.33f),R(4.85f,.46f,.38f,.10f)},Paint.Glass,Paint.Shadow,Paint.Glass);
-            b.Loft(0f,new[]{R(3.05f,.92f,.93f,.345f),R(3.15f,.91f,.92f,.345f)},Paint.Shadow,Paint.Shadow,Paint.Shadow);
+            // Small, low canopy, rather than a fighter-sized bubble on the wing.
+            b.Loft(0f,new[]{R(2.1f,.91f,.38f,.12f),R(2.85f,.91f,.63f,.23f),
+                R(3.65f,.81f,.60f,.22f),R(4.4f,.63f,.25f,.09f)},Paint.Glass,Paint.Shadow,Paint.Glass);
+            b.Loft(0f,new[]{R(3.13f,.885f,.635f,.235f),R(3.20f,.88f,.632f,.235f)},Paint.Shadow,Paint.Shadow,Paint.Shadow);
             foreach(float sign in new[]{-1f,1f})
             {
-                // No dorsal engine geometry. The thicker continuous center-body
-                // contains the engines; only the flattened aft outlets are visible.
-                // Keep the existing +/-2.35, Y .08, Z -6.08 VFX socket contract.
-                float x=sign*2.35f;
-                b.Loft(x,new[]{R(-6.00f,.08f,.68f,.17f),R(-5.65f,.065f,.76f,.18f),
-                    R(-5.16f,.02f,.77f,.18f)},Paint.Hull,Paint.Shadow,Paint.Hull);
-                b.Loft(x,new[]{R(-6.08f,.08f,.64f,.155f),R(-5.98f,.08f,.69f,.175f)},Paint.Metal,Paint.Shadow,Paint.Black);
-                b.Loft(x,new[]{R(-6.105f,.08f,.51f,.095f),R(-6.075f,.08f,.52f,.10f)},Paint.Black,Paint.Black,Paint.Black);
+                // Flush rectangular exhaust mouths at the aft edge. The wing's
+                // dark upper exhaust ramp is part of the continuous airfoil.
+                // Preserve both existing nozzle sockets (+/-2.35, .08, -6.08).
+                b.Panel(sign,new[]{P(1.78f,-5.82f),P(2.92f,-5.82f),P(2.92f,-6.13f),P(1.78f,-6.13f)},
+                    .12f,-.09f,Paint.Black,Paint.Black);
             }
             // No visible round or open dorsal bay. Belly release socket is authored
             // separately; two dark belly panels read as closed bay doors from below.
@@ -297,9 +295,19 @@ namespace AirCombat
                                 // leading-edge facets give the dark silhouette depth.
                                 if(k<4 && i==stations.Length-1) paint=Paint.Orange;
                                 else if(k==0 && i>=4) paint=Paint.Ivory;
-                                // Let the aft upper facet shade naturally instead of
-                                // painting a broad, disconnected dark trailing band.
-                                Face(new[]{previous[k],previous[j],section[j],section[k]},center,paint);
+                                // The inner straight aft edge is the exhaust bay.
+                                // Split the rear facet along its chord, so the dark
+                                // ramp follows the actual surface without a nacelle.
+                                // A shorter, subtle strip marks the outer elevons.
+                                if(k==3 && (i==2 || i==5 || i==6))
+                                {
+                                    float cut=i==2?.59f:.82f;
+                                    var a=Vector3.Lerp(previous[k],previous[j],cut);
+                                    var b=Vector3.Lerp(section[k],section[j],cut);
+                                    Face(new[]{previous[k],a,b,section[k]},center,paint);
+                                    Face(new[]{a,previous[j],section[j],b},center,i==2?Paint.Black:Paint.Shadow);
+                                }
+                                else Face(new[]{previous[k],previous[j],section[j],section[k]},center,paint);
                             }
                             if(i==stations.Length-1)Face(section,center,Paint.Shadow);
                         }

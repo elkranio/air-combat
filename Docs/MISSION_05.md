@@ -40,6 +40,8 @@ STRIKEART02: user requests compact flying-wing alternative after viewing Gannet.
 
 STRIKEART03: user requests one final flying-wing art pass. Bury engines, retain rear outlets and sockets, tidy trailing edge, thickness and canopy. RebuildAirframe updates existing SB02 mesh in place; no prefab/scene replacement or combat changes. Review then proceed to range-lab substitution. [STRIKEART03](M05_STRIKEART02.md#strikeart03--integrated-engines--final-good-enough-pass).
 
+STRIKEART04: STRIKEART03 visual review rejected. Wider, sharper SB02 planform with pronounced W trailing edge, smaller canopy and rectangular integrated exhausts. RebuildAirframe updates existing native mesh; preserve prefab, sockets and accepted STRIKE02 combat. Visual acceptance pending. [STRIKEART04](M05_STRIKEART02.md#strikeart04--swept-w-wing-redesign).
+
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
 ## Current show baseline and next work
