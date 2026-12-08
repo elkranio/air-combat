@@ -38,6 +38,8 @@ STRIKEART01: user reports STRIKE02 farthest-only acceptance (lead down 95.4u bef
 
 STRIKEART02: user requests compact flying-wing alternative after viewing Gannet. New SB02_StrikeWing with internal payload socket, no visible rocket, no vertical tails. Separate visual review with Lynx, Gannet retained. No changes to STRIKE02 combat or M05. [STRIKEART02](M05_STRIKEART02.md).
 
+STRIKEART03: user requests one final flying-wing art pass. Bury engines, retain rear outlets and sockets, tidy trailing edge, thickness and canopy. RebuildAirframe updates existing SB02 mesh in place; no prefab/scene replacement or combat changes. Review then proceed to range-lab substitution. [STRIKEART03](M05_STRIKEART02.md#strikeart03--integrated-engines--final-good-enough-pass).
+
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 
 ## Current show baseline and next work

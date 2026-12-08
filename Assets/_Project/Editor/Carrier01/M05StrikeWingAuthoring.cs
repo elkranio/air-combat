@@ -81,7 +81,39 @@ namespace AirCombat
             Debug.Log("STRIKEART02: Flying wing saved. F6 scale / F7 yaw / F8 pitch / R reset.");
         }
 
-        // Create once. Existing authored geometry, materials and prefabs are never overwritten.
+        // Intentional art revision only. Keep the saved scene, prefab, material
+        // references, mesh GUID and chassis sockets; never rebake on scene load.
+        [MenuItem("Air Combat/Authoring/Strike Wing/Rebuild integrated airframe")]
+        public static void RebuildAirframe()
+        {
+            OpenOrCreate(); // clean Edit Mode guard; open existing review or create it once
+            var prefab = Require<GameObject>(AirframePath);
+            var mesh = Require<Mesh>(Art + "/StrikeWing_Airframe.asset");
+            var filter = prefab.GetComponent<MeshFilter>();
+            var renderer = prefab.GetComponent<MeshRenderer>();
+            if (!filter || filter.sharedMesh != mesh || !renderer ||
+                renderer.sharedMaterials.Length != PaintNames.Length)
+                throw new InvalidOperationException("STRIKEART03: unexpected SB02 mesh/material binding.");
+            var revision = BuildAirframe();
+            try
+            {
+                // Copy geometry, not asset identity. Materials remain on the prefab.
+                Undo.RecordObject(mesh, "STRIKEART03 integrated engines");
+                mesh.Clear();
+                mesh.vertices = revision.vertices;
+                mesh.subMeshCount = revision.subMeshCount;
+                for (int i = 0; i < revision.subMeshCount; i++)
+                    mesh.SetTriangles(revision.GetTriangles(i), i, false);
+                mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                EditorUtility.SetDirty(mesh);
+                AssetDatabase.SaveAssets();
+            }
+            finally { Object.DestroyImmediate(revision); }
+            SceneView.RepaintAll();
+            Debug.Log("STRIKEART03: SB02 integrated airframe updated in place. Play to review.", prefab);
+        }
+
+        // Create once. Existing authored geometry, materials and prefabs are never overwritten automatically.
         private static GameObject Bake()
         {
             if (!AssetDatabase.IsValidFolder(Art)) AssetDatabase.CreateFolder(Root + "Art/Aircraft", "SB02_StrikeWing");
@@ -172,12 +204,12 @@ namespace AirCombat
         // Each section is (span X, leading Z, trailing Z, maximum thickness Y).
         private static readonly Vector4[] WingStations = {
             new Vector4(0f,6.6f,-6.6f,1.05f),
-            new Vector4(1.6f,5.75f,-6.05f,1.03f),
-            new Vector4(3.2f,4.65f,-5.45f,.86f),
-            new Vector4(4.5f,3.55f,-3.15f,.60f),
-            new Vector4(5.5f,2.7f,-4.40f,.48f),
-            new Vector4(7.7f,.75f,-2.55f,.26f),
-            new Vector4(8.9f,-.35f,-2.32f,.15f),
+            new Vector4(1.6f,5.75f,-6.10f,1.04f),
+            new Vector4(3.2f,4.65f,-5.55f,.92f),
+            new Vector4(4.5f,3.55f,-3.85f,.70f),
+            new Vector4(5.5f,2.7f,-4.15f,.51f),
+            new Vector4(7.7f,.75f,-2.72f,.28f),
+            new Vector4(8.9f,-.35f,-2.38f,.16f),
             new Vector4(9.8f,-1.15f,-2.10f,.065f)
         };
         private static Mesh BuildAirframe()
@@ -185,18 +217,19 @@ namespace AirCombat
             var b = new Builder();
             b.Wing(WingStations);
             // Low canopy nested in the center-body, not a separate fighter nose.
-            b.Loft(0f,new[]{R(1.3f,.93f,.52f,.10f),R(2.45f,1.05f,.79f,.43f),
-                R(3.75f,.91f,.72f,.42f),R(4.85f,.48f,.30f,.11f)},Paint.Glass,Paint.Shadow,Paint.Glass);
-            b.Loft(0f,new[]{R(3.05f,1.05f,.78f,.39f),R(3.18f,1.04f,.78f,.39f)},Paint.Shadow,Paint.Shadow,Paint.Shadow);
+            b.Loft(0f,new[]{R(1.3f,.88f,.58f,.13f),R(2.45f,.94f,.94f,.34f),
+                R(3.75f,.84f,.86f,.33f),R(4.85f,.46f,.38f,.10f)},Paint.Glass,Paint.Shadow,Paint.Glass);
+            b.Loft(0f,new[]{R(3.05f,.92f,.93f,.345f),R(3.15f,.91f,.92f,.345f)},Paint.Shadow,Paint.Shadow,Paint.Shadow);
             foreach(float sign in new[]{-1f,1f})
             {
-                // Low blended engine shoulders; dark forward inlet and flattened exhaust.
+                // No dorsal engine geometry. The thicker continuous center-body
+                // contains the engines; only the flattened aft outlets are visible.
+                // Keep the existing +/-2.35, Y .08, Z -6.08 VFX socket contract.
                 float x=sign*2.35f;
-                b.Loft(x,new[]{R(-5.98f,.08f,.77f,.25f),R(-4.65f,.34f,.93f,.39f),
-                    R(-1.25f,.76f,.95f,.48f),R(.8f,.86f,.83f,.32f),R(1.75f,.72f,.57f,.17f)},Paint.Hull,Paint.Shadow,Paint.Hull);
-                b.Loft(x,new[]{R(1.55f,.87f,.67f,.18f),R(1.72f,.83f,.57f,.145f)},Paint.Black,Paint.Black,Paint.Black);
-                b.Loft(x,new[]{R(-6.07f,.08f,.64f,.16f),R(-5.96f,.08f,.78f,.24f)},Paint.Metal,Paint.Shadow,Paint.Black);
-                b.Loft(x,new[]{R(-6.10f,.08f,.49f,.095f),R(-6.06f,.08f,.51f,.10f)},Paint.Black,Paint.Black,Paint.Black);
+                b.Loft(x,new[]{R(-6.00f,.08f,.68f,.17f),R(-5.65f,.065f,.76f,.18f),
+                    R(-5.16f,.02f,.77f,.18f)},Paint.Hull,Paint.Shadow,Paint.Hull);
+                b.Loft(x,new[]{R(-6.08f,.08f,.64f,.155f),R(-5.98f,.08f,.69f,.175f)},Paint.Metal,Paint.Shadow,Paint.Black);
+                b.Loft(x,new[]{R(-6.105f,.08f,.51f,.095f),R(-6.075f,.08f,.52f,.10f)},Paint.Black,Paint.Black,Paint.Black);
             }
             // No visible round or open dorsal bay. Belly release socket is authored
             // separately; two dark belly panels read as closed bay doors from below.
@@ -251,8 +284,8 @@ namespace AirCombat
                     {
                         var st=stations[i]; float x=sign*st.x, l=st.y, t=st.z, h=st.w;
                         Vector3 Point(float chord,float height) => new Vector3(x,h*height,Mathf.Lerp(l,t,chord));
-                        var section=new[]{Point(0f,0f),Point(.18f,.72f),Point(.45f,1f),
-                            Point(.76f,.52f),Point(1f,0f),Point(.74f,-.48f),Point(.30f,-.65f)};
+                        var section=new[]{Point(0f,0f),Point(.15f,.60f),Point(.45f,1f),
+                            Point(.78f,.40f),Point(1f,0f),Point(.74f,-.48f),Point(.30f,-.65f)};
                         if(previous!=null)
                         {
                             var center=Mean(previous,section);
@@ -264,7 +297,8 @@ namespace AirCombat
                                 // leading-edge facets give the dark silhouette depth.
                                 if(k<4 && i==stations.Length-1) paint=Paint.Orange;
                                 else if(k==0 && i>=4) paint=Paint.Ivory;
-                                else if(k==3) paint=Paint.Shadow;
+                                // Let the aft upper facet shade naturally instead of
+                                // painting a broad, disconnected dark trailing band.
                                 Face(new[]{previous[k],previous[j],section[j],section[k]},center,paint);
                             }
                             if(i==stations.Length-1)Face(section,center,Paint.Shadow);
