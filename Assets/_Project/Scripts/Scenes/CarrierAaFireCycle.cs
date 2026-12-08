@@ -45,21 +45,27 @@ namespace AirCombat
             Clock += dt;
             for (int i = rounds.Count-1; i >= 0; i--)
                 if (!rounds[i] || !rounds[i].IsFlying) rounds.RemoveAt(i);
-            if (Selected >= 0 && !Eligible(Selected, lockedTarget)) CancelAcquisition();
-            // Single owner of cadence. Start the next lock during the global
-            // interval; a lost lock cannot cause a burst of catch-up shots.
+            bool lostLock = Selected >= 0 && !Eligible(Selected, lockedTarget);
+            if (lostLock)
+            {
+                int lostSlot = Selected;
+                string oldTarget = lockedTarget ? lockedTarget.name : "unavailable";
+                CancelAcquisition();
+                Debug.Log($"CARRIERAA: t={Clock:F2}s | SLOT {lostSlot+1:00} LOST LOCK {oldTarget}");
+                // Prefer the already selected site if it has another eligible
+                // target. Begin a fresh lock in this tick, not after a new cooldown.
+                TryAcquire(lostSlot, chooseTarget);
+            }
+            // Single owner of cadence. A replacement lock never changes the
+            // earliest permitted launch or inherits a previous lock's progress.
             float lead = loadout.PrelaunchWarningSeconds;
             float acquire = Mathf.Max(loadout.AcquisitionSeconds, lead);
-            if (Selected < 0 && Clock >= earliestFire - acquire)
+            if (Selected < 0 && (lostLock || Clock >= earliestFire - acquire))
             {
                 for (int step = 0; step < sites.Length; step++)
                 {
                     int slot = (cursor + step) % sites.Length;
-                    if (!sites[slot] || !sites[slot].Alive || !sites[slot].isActiveAndEnabled) continue;
-                    var candidate = chooseTarget(slot);
-                    if (!Eligible(slot, candidate)) continue;
-                    Selected = slot; lockedTarget = candidate; acquiredAt = Clock;
-                    break;
+                    if (TryAcquire(slot, chooseTarget)) break;
                 }
             }
             if (Selected < 0) return;
@@ -84,6 +90,15 @@ namespace AirCombat
                 earliestFire = Clock + loadout.ShotInterval;
                 CancelAcquisition();
             }
+        }
+        private bool TryAcquire(int slot, Func<int, PlayerHitPoints> chooseTarget)
+        {
+            if (!sites[slot] || !sites[slot].Alive || !sites[slot].isActiveAndEnabled) return false;
+            var candidate = chooseTarget(slot);
+            if (!Eligible(slot, candidate)) return false;
+            Selected = slot; lockedTarget = candidate; acquiredAt = Clock;
+            Debug.Log($"CARRIERAA: t={Clock:F2}s | SLOT {slot+1:00} ACQUIRE {candidate.name} | progress 0");
+            return true;
         }
         private void Fire(int slot, PlayerHitPoints target)
         {

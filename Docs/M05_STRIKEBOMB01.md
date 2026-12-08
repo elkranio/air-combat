@@ -12,4 +12,4 @@
 - Modes 1/2: verify actual STRIKE02 outcomes with SB02; both down before release => 0 drops, intact bridge. A release before death is retained. No interception result assumed.
 - Next atom: full sandbox takeoff / timed outbound / turn / return; then mission-clock and bridge-state integration, one-shot/redundant hit and loss/return edge cases, existing Moray priority, pacing and checkpoint/map/polish. No new Moray. Mission success/failure after post-release loss remains provisional (see MORAY07).
 
-Unity compile, Play Mode, visual legibility and local scene migration are pending. The 1.8s visual beat, bomb size, compressed upper wreck and review framing are provisional art choices, not approved gameplay tuning.
+User confirms the sandbox works (2026-12-08); further art polish deferred. The visual beat, bomb size, compressed upper wreck and framing remain provisional art choices. Before the full sortie, [CARRIERAA03](M05_CARRIERAA01.md#carrieraa03--fresh-lock-on-target-loss) explicitly reacquires a new eligible target on loss of the current lock, with zero progress carried over.

@@ -40,7 +40,11 @@ STRIKEART02: user requests compact flying-wing alternative after viewing Gannet.
 
 STRIKEART03: user requests one final flying-wing art pass. Bury engines, retain rear outlets and sockets, tidy trailing edge, thickness and canopy. RebuildAirframe updates existing SB02 mesh in place; no prefab/scene replacement or combat changes. Review then proceed to range-lab substitution. [STRIKEART03](M05_STRIKEART02.md#strikeart03--integrated-engines--final-good-enough-pass).
 
-STRIKEART04: STRIKEART03 visual review rejected. Wider, sharper SB02 planform with pronounced W trailing edge, smaller canopy and rectangular integrated exhausts. RebuildAirframe updates existing native mesh; preserve prefab, sockets and accepted STRIKE02 combat. Visual acceptance pending. [STRIKEART04](M05_STRIKEART02.md#strikeart04--swept-w-wing-redesign).
+STRIKEART04: STRIKEART03 visual review rejected. Wider, sharper SB02 planform with pronounced W trailing edge, smaller canopy and rectangular integrated exhausts. RebuildAirframe updates existing native mesh; preserve prefab, sockets and accepted STRIKE02 combat. User accepted Good Enough; polish deferred. [STRIKEART04](M05_STRIKEART02.md#strikeart04--swept-w-wing-redesign).
+
+STRIKEBOMB01: user confirms the range lab with SB02 internal bomb release and one-shot bridge damage works; redundant second impact and art polish retained for later review. [STRIKEBOMB01](M05_STRIKEBOMB01.md).
+
+CARRIERAA03: shared carrier AA scheduler explicitly restarts a fresh acquisition on an eligible replacement target in the same tick as loss of the current lock. No transferred progress or launch interval changes. Local retest pending. Next full sortie sandbox, M05 integration, existing Moray priority. [CARRIERAA03](M05_CARRIERAA01.md#carrieraa03--fresh-lock-on-target-loss).
 
 The inland relocation (-730,0,0) and C03b/C04/C05a–d rough presentation are accepted. [Cinematic plan](M05_CINEMATIC.md) · [visual passes](M05C01.md). Preserve earlier missions and saved scenes.
 

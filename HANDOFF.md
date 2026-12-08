@@ -2,7 +2,7 @@
 
 2026-12-08 | Master; Unity 6000.6.10f1 / URP. Small verifiable atoms; patch + docs, local compile/Play Mode, commit green. Preserve saved scenes; no regeneration. M01–M04 gameplay frozen. M05 is the first-act climax, not a template for the size of every later mission.
 
-**Current priority — STRIKEBOMB01 sandbox review.** STRIKEART04 SB02 accepted Good Enough, polish deferred. Install with `AirCombat.M05StrikeRangeAuthoring.InstallBombReview()`; two SB02, one internal bomb each, first impact destroys bridge visual, second redundant, R reset. AA-off default; modes 1/2 retain live DC11. Accepted STRIKE02 tuning unchanged. Local compile/Play pending. Next full sortie sandbox with takeoff/return, mission clock and bridge-state integration, then existing Moray target priority. No extra Moray. [STRIKEBOMB01](Docs/M05_STRIKEBOMB01.md) / [STRIKE02](Docs/M05_STRIKE01.md).
+**Current priority — CARRIERAA03 retarget review.** User confirmed STRIKEBOMB01 works; art polish deferred. On invalid lock, shared carrier lab scheduler starts a fresh lock on another eligible target in the same tick, preferring the current live site; otherwise scans available sites. No transferred progress, launch cadence or round changes. Check modes 1/2, R and matching LOST LOCK / ACQUIRE times. Next full sortie sandbox with takeoff/return, mission clock and bridge-state integration, then existing Moray target priority. No extra Moray. [CARRIERAA03](Docs/M05_CARRIERAA01.md#carrieraa03--fresh-lock-on-target-loss) / [STRIKEBOMB01](Docs/M05_STRIKEBOMB01.md).
 
 ## Resume here — M05 assembly
 
