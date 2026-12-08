@@ -712,6 +712,19 @@ namespace AirCombat
         private void DrawMissionData(Rect rect, MissionSources sources, ObjectiveProgress primaryProgress,
             bool hasOperationBoundary)
         {
+            var carrierLab = GetComponent<CarrierAaSandboxEncounter>();
+            if (carrierLab != null)
+            {
+                Solid(rect,new Color(.075f,.115f,.13f));
+                float left=rect.x+20, top=rect.y+15, width=rect.width-40;
+                Text(new Rect(left,top,width,30),"CARRIERAA01 / LIVE RANGE LAB",20,Ink,true);
+                Text(new Rect(left,top+48,width,25),$"AA REMAINING  {carrierLab.Remaining}/4",18,Gold,true);
+                Legend(left,top+100,Red,"Live AA sites / 430u coverage");
+                Legend(left,top+135,Cyan,"Lynx / heading");
+                Text(new Rect(left,top+190,width,25),"RMB BOMB / R RETRY",16,Ink);
+                Text(new Rect(left,top+230,width,25),"Map pauses flight and timing.",14,Muted);
+                return;
+            }
             if (sources.Convoy != null) { DrawRouteData(rect, sources.Convoy); return; }
             var show = sources.Airshow;
             if (show != null)

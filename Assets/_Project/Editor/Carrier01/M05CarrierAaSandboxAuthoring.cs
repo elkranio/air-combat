@@ -1,0 +1,154 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+namespace AirCombat
+{
+    public static class M05CarrierAaSandboxAuthoring
+    {
+        private const string Root = "Assets/_Project/";
+        private const string ScenePath = Root + "Scenes/Sandboxes/M05CarrierAASandbox.unity";
+        private const string MapPath = Root + "Scenes/Sandboxes/M05CarrierAASandbox_Map.asset";
+        private const float Extent = 1000f;
+
+        [MenuItem("Air Combat/Sandbox/Combat/Carrier AA (CARRIERAA01)")]
+        public static void OpenOrCreate()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
+                throw new InvalidOperationException("CARRIERAA01: exit Play Mode and finish compiling first.");
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (SceneManager.GetSceneAt(i).isDirty)
+                    throw new InvalidOperationException("CARRIERAA01: save or discard dirty scenes first.");
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath))
+            {
+                if (SceneManager.sceneCount != 1 || SceneManager.GetActiveScene().path != ScenePath)
+                    EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+                return;
+            }
+            if (File.Exists(ScenePath) || File.Exists(ScenePath+".meta") || File.Exists(MapPath) || File.Exists(MapPath+".meta"))
+                throw new InvalidOperationException("CARRIERAA01: refusing to overwrite an existing/unimported scene or map.");
+            var shipPrefab = Require<GameObject>(Root+"Prefabs/Environment/DC11_A2_NavalCarrierRefined.prefab");
+            var playerPrefab = Require<GameObject>(Root+"Prefabs/Aircraft/PlayerLynx_Combat.prefab");
+            var cameraPrefab = Require<GameObject>(Root+"Prefabs/Camera/ArcadeCameraRig.prefab");
+            var lightPrefab = Require<GameObject>(Root+"Prefabs/Environment/CombatLightingRig.prefab");
+            var hudPrefab = Require<GameObject>(Root+"Prefabs/UI/CombatHUD.prefab");
+            var water = Require<Material>(Root+"Art/Environment/Mission05_Airshow/Sea.mat");
+            var core = Require<Material>(Root+"Art/Aircraft/Dominion/Jackal/Jackal_Steel.mat");
+            var trail = Require<Material>(Root+"Art/Weapons/AC01_TracerCore.mat");
+            var missile = Require<GameObject>(Root+"Prefabs/Enemies/SAM01_PicketMissile.prefab").GetComponent<SurfaceToAirMissile>();
+            if (!missile || !shipPrefab.transform.Find("Hull") || !playerPrefab.GetComponent<JetAssembly>() ||
+                !playerPrefab.GetComponent<FlightController>() || !playerPrefab.GetComponent<PlayerWeaponTrigger>() ||
+                !playerPrefab.GetComponent<AircraftRadar>() || !playerPrefab.GetComponent<PlayerHitPoints>() ||
+                !cameraPrefab.GetComponent<CombatCameraRig>() || !hudPrefab.GetComponent<CombatHud>())
+                throw new InvalidOperationException("CARRIERAA01: incomplete shared assets.");
+            for (int i = 1; i <= 4; i++)
+                if (!shipPrefab.transform.Find($"DefenseModule_{i:00}") || !shipPrefab.transform.Find($"DefenseVisual_{i:00}"))
+                    throw new InvalidOperationException($"CARRIERAA01: missing defense slot {i}.");
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var ship = (GameObject)PrefabUtility.InstantiatePrefab(shipPrefab, scene);
+            ship.name = "CARRIERAA01 / Dominion A2";
+            var plane = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            plane.name = "CARRIERAA01 / practice sea";
+            plane.transform.SetPositionAndRotation(new Vector3(0f,-.15f,0f), Quaternion.identity);
+            plane.transform.localScale = new Vector3(400f,1f,400f);
+            plane.GetComponent<MeshRenderer>().sharedMaterial = water;
+            plane.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
+            player.transform.SetPositionAndRotation(new Vector3(0f,78f,-700f), Quaternion.identity);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(player.transform);
+            foreach (var component in player.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (!(component is ITriggeredWeapon)) continue;
+                component.enabled = false;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(component);
+            }
+            var cheats = player.GetComponent<MissionCheats>();
+            if (cheats) { cheats.enabled = false; PrefabUtility.RecordPrefabInstancePropertyModifications(cheats); }
+            var gauss = player.AddComponent<GaussWeapon>(); gauss.ConfigureArt(core, trail);
+            var trigger = player.GetComponent<PlayerWeaponTrigger>();
+            trigger.enabled = true; trigger.SetAuthoringWeapon(gauss);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(trigger);
+            var camera = (GameObject)PrefabUtility.InstantiatePrefab(cameraPrefab, scene);
+            camera.transform.position = player.transform.position + Vector3.up * 244f;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(camera.transform);
+            PrefabUtility.InstantiatePrefab(lightPrefab, scene);
+            var hud = (GameObject)PrefabUtility.InstantiatePrefab(hudPrefab, scene);
+            var root = new GameObject("CARRIERAA01 / flight session");
+            root.AddComponent<CarrierAaSandboxEncounter>().Configure(ship.transform, plane.GetComponent<Collider>(), gauss, missile);
+            var session = root.AddComponent<FlightSession>();
+            session.Configure(player.GetComponent<JetAssembly>(), camera.GetComponent<CombatCameraRig>(), Extent);
+            session.ConfigureHud(hud.GetComponent<CombatHud>(), Array.Empty<RadarAirContact>());
+            var mapView = root.AddComponent<TacticalMapView>();
+            var mapSettings = new SerializedObject(mapView);
+            mapSettings.FindProperty("autoBakeMap").boolValue = false;
+            mapSettings.ApplyModifiedPropertiesWithoutUndo();
+            var sites = new TacticalMapView.PlannedSam[4];
+            for (int i = 0; i < sites.Length; i++) sites[i] = new TacticalMapView.PlannedSam
+            { site = ship.transform.Find($"DefenseModule_{i+1:00}"), radius = CarrierAaSandboxSite.Coverage, label = $"{i+1:00}" };
+            // A static sandbox sea chart, not a terrain obstacle bake. Live AA
+            // coverage and positions use the existing TacticalMapView overlays.
+            var chart = MakeChart(ship.transform);
+            var map = ScriptableObject.CreateInstance<MissionMapData>();
+            var bounds = Rect.MinMaxRect(-Extent,-Extent,Extent,Extent);
+            map.SetBake("", bounds, 78f, chart, 0, 0, false, Vector2.zero, Vector2.up);
+            map.SetTerrainSectionForAuthoring(Array.Empty<Vector2>(), Array.Empty<Vector2>());
+            AssetDatabase.CreateAsset(map, MapPath);
+            AssetDatabase.AddObjectToAsset(chart, map);
+            mapView.ConfigureForAuthoring(map, player.transform, sites, Array.Empty<Transform>(), null, "CARRIER AA / RANGE LAB");
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new InvalidOperationException("CARRIERAA01: scene save failed.");
+            map.SetBake(AssetDatabase.AssetPathToGUID(ScenePath), bounds, 78f, chart, 0, 0, false, Vector2.zero, Vector2.up);
+            map.SetTerrainSectionForAuthoring(Array.Empty<Vector2>(), Array.Empty<Vector2>());
+            EditorUtility.SetDirty(map); AssetDatabase.SaveAssets();
+            Selection.activeGameObject = root;
+            Debug.Log("CARRIERAA01: saved M05CarrierAASandbox. Play / RMB BOMB / Tab map / R retry.", root);
+        }
+
+        private static Texture2D MakeChart(Transform ship)
+        {
+            const int size = 512;
+            var chart = new Texture2D(size,size,TextureFormat.RGBA32,false) { name = "CARRIERAA01 / sea chart", filterMode = FilterMode.Bilinear };
+            var colors = new Color32[size*size];
+            for (int y=0; y<size; y++) for (int x=0; x<size; x++)
+                colors[y*size+x] = x%64==0 || y%64==0 ? new Color32(42,72,83,255) : new Color32(46,83,98,255);
+            var hull = ship.Find("Hull").GetComponent<MeshFilter>();
+            if (!hull || !hull.sharedMesh || !hull.sharedMesh.isReadable) throw new InvalidOperationException("CARRIERAA01: unreadable hull chart mesh.");
+            var vertices = hull.sharedMesh.vertices;
+            var projected = new Vector2[vertices.Length];
+            for (int i=0; i<vertices.Length; i++)
+            {
+                Vector3 p = hull.transform.TransformPoint(vertices[i]);
+                projected[i] = new Vector2((p.x+Extent)/(2*Extent)*size,(p.z+Extent)/(2*Extent)*size);
+            }
+            var indices = hull.sharedMesh.triangles;
+            for (int i=0; i+2<indices.Length; i+=3)
+            {
+                Vector2 a=projected[indices[i]], b=projected[indices[i+1]], c=projected[indices[i+2]];
+                float area=Cross(b-a,c-a);
+                if (Mathf.Abs(area)<.00001f) continue;
+                int x0=Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(a.x,b.x,c.x)),0,size-1);
+                int x1=Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(a.x,b.x,c.x)),0,size-1);
+                int y0=Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(a.y,b.y,c.y)),0,size-1);
+                int y1=Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(a.y,b.y,c.y)),0,size-1);
+                for (int y=y0; y<=y1; y++) for (int x=x0; x<=x1; x++)
+                {
+                    Vector2 p=new Vector2(x+.5f,y+.5f);
+                    if (Cross(b-a,p-a)/area>=0f && Cross(c-b,p-b)/area>=0f && Cross(a-c,p-c)/area>=0f)
+                        colors[y*size+x]=new Color32(98,112,123,255);
+                }
+            }
+            chart.SetPixels32(colors); chart.Apply(); return chart;
+        }
+        private static float Cross(Vector2 a,Vector2 b) => a.x*b.y-a.y*b.x;
+        private static T Require<T>(string path) where T : Object
+        {
+            var asset=AssetDatabase.LoadAssetAtPath<T>(path);
+            if (!asset) throw new InvalidOperationException("CARRIERAA01: missing "+path);
+            return asset;
+        }
+    }
+}
