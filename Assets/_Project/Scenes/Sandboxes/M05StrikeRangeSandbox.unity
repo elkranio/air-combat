@@ -473,9 +473,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AirCombat.M05StrikeRangeSandbox
   carrier: {fileID: 1048525437}
-  kestrelArt: {fileID: 1903668746981946909, guid: 65a5ae05c6cb16e459d6c0455ae3835c, type: 3}
+  kestrelArt: {fileID: 7888050585605817105, guid: 2bce1b32889a4d142ab6a2c65724ae7c, type: 3}
   loadout: {fileID: 11400000, guid: 440a5caec93dac143b91bd3a543bb02c, type: 2}
   view: {fileID: 139103111}
+  strikeBombReview: 1
   runway: {x: -5960, y: 0.052, z: -1830}
   bridge: {x: 44.62744, y: 25.400002, z: -27.566956}
   lynxCruise: 70

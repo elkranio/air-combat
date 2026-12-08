@@ -72,6 +72,31 @@ namespace AirCombat
             Selection.activeGameObject = lab.gameObject;
             Debug.Log($"STRIKE01: M05 runway {runway}, bridge {bridge}, carrier {shipPosition}, yaw {shipRotation.eulerAngles.y:F1}. Play / 1 farthest / 2 all / 3 off / R retry.",lab);
         }
+
+        [MenuItem("Air Combat/Sandbox/Combat/Install SB02 bomb review (STRIKEBOMB01)")]
+        public static void InstallBombReview()
+        {
+            OpenOrCreate();
+            var scene = SceneManager.GetActiveScene();
+            M05StrikeRangeSandbox lab = null;
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var candidate in root.GetComponentsInChildren<M05StrikeRangeSandbox>(true))
+            {
+                if (lab) throw new InvalidOperationException("STRIKEBOMB01: duplicate range controller.");
+                lab = candidate;
+            }
+            var wing = Require<GameObject>(Root+"Prefabs/Chassis/SB02_StrikeWing.prefab");
+            if (!lab || !wing.GetComponent<JetChassis>() || !wing.GetComponent<JetChassis>().HasRequiredSockets)
+                throw new InvalidOperationException("STRIKEBOMB01: missing lab or SB02 sockets.");
+            var settings = new SerializedObject(lab);
+            settings.FindProperty("kestrelArt").objectReferenceValue = wing;
+            settings.FindProperty("strikeBombReview").boolValue = true;
+            settings.ApplyModifiedProperties();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("STRIKEBOMB01: save failed.");
+            Selection.activeGameObject = lab.gameObject;
+            Debug.Log("STRIKEBOMB01: SB02 installed in existing range lab. Play starts AA off; 1/2 restore live AA modes.",lab);
+        }
         private static void ReadMission(out Vector3 runway,out Vector3 bridge,out Vector3 shipPosition,out Quaternion shipRotation)
         {
             var preview = EditorSceneManager.OpenPreviewScene(MissionPath);

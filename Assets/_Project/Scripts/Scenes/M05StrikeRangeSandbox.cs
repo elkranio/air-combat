@@ -13,6 +13,7 @@ namespace AirCombat
         [SerializeField] private GameObject kestrelArt;
         [SerializeField] private CarrierAaLoadout loadout;
         [SerializeField] private Camera view;
+        [SerializeField] private bool strikeBombReview;
         [SerializeField] private Vector3 runway, bridge;
         [SerializeField, Min(1f)] private float lynxCruise = 70f;
         [SerializeField, Range(.1f, 1f)] private float speedRatio = .90f;
@@ -38,6 +39,7 @@ namespace AirCombat
         private float startAlong, runwayAlong, endAlong, startFlightTime;
         private int farthest, mode = 1;
         private bool bound, finished;
+        private M05StrikeBombReview bombReview;
         private float Speed => Mathf.Max(1f, lynxCruise * speedRatio);
         private float AttackSpeed => Mathf.Clamp(lynxCruise * attackSpeedRatio, 1f, Speed);
         private float DepartureGap => Mathf.Max(0f, departureGap);
@@ -118,7 +120,7 @@ namespace AirCombat
             }
             for (int i = 0; i < aircraft.Length; i++)
             {
-                var actor = new GameObject($"Kestrel {i+1:00}");
+                var actor = new GameObject($"{(strikeBombReview ? "SB02" : "Kestrel")} {i+1:00}");
                 actor.transform.SetParent(transform, false);
                 var visual = Instantiate(kestrelArt, actor.transform, false);
                 visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
@@ -129,6 +131,14 @@ namespace AirCombat
                 aircraft[i] = health;
             }
             feedback = gameObject.AddComponent<CombatHitFeedback>(); feedback.Bind(view);
+            if (strikeBombReview)
+            {
+                var island = carrier.Find("Island");
+                var socket = carrier.Find("BridgeVisual");
+                if (!island || !socket || !island.GetComponent<MeshFilter>() || !island.GetComponent<MeshRenderer>())
+                { Debug.LogError("STRIKEBOMB01: missing A2 island/bridge bindings.", this); return; }
+                bombReview = new M05StrikeBombReview(transform, carrier, island, socket, feedback);
+            }
             warning = new SamWarningAudio(gameObject);
             cycle = new CarrierAaFireCycle(sites, sockets, loadout, null, warning);
             chooseTarget = NearestEligible;
@@ -142,7 +152,7 @@ namespace AirCombat
                     maneuverVfx[i].ConfigureScriptedManeuver(chassis, guideMaterial);
                 }
             bound = true;
-            Restart(1);
+            Restart(strikeBombReview ? 3 : 1);
         }
         private Vector3 At(float distance) => aim + course * distance;
         private PlayerHitPoints NearestEligible(int slot)
@@ -161,6 +171,7 @@ namespace AirCombat
         {
             if (!bound) return;
             cycle.Reset(); feedback.ResetEffects(); finished = false; mode = scenario;
+            bombReview?.Reset();
             for (int i = 0; i < sites.Length; i++)
             {
                 sites[i].ResetSite();
@@ -192,8 +203,11 @@ namespace AirCombat
                 else if (keys.digit3Key.wasPressedThisFrame) Restart(3);
                 else if (keys.rKey.wasPressedThisFrame) Restart(mode);
             }
-            if (finished || Time.deltaTime <= 0f) return;
+            if (Time.deltaTime <= 0f) return;
             float dt = Time.deltaTime;
+            // Keep the burning bridge visible after the range run ends.
+            bombReview?.Tick(dt);
+            if (finished) return;
             bool allDone = true;
             for (int i = 0; i < aircraft.Length; i++)
             {
@@ -210,13 +224,20 @@ namespace AirCombat
                 if (!passedRelease[i] && along[i] >= -releaseDistance)
                 {
                     passedRelease[i] = true;
+                    if (bombReview != null)
+                    {
+                        var chassis = aircraft[i].GetComponentInChildren<JetChassis>();
+                        // Sample the authored release pose, not the overshot frame.
+                        Vector3 release = chassis.MissileMount.position + At(-releaseDistance) - aircraft[i].transform.position;
+                        bombReview.Release(i, release, course);
+                    }
                     float releaseTime = FlightTimeAt(-releaseDistance);
                     Debug.Log($"STRIKE02: {aircraft[i].name} REACHED RELEASE LINE at lab t={releaseTime-startFlightTime+DepartureGap*i:F2}s | from runway {releaseTime:F2}s | continuing at {Speed:F1}u/s", this);
                 }
                 if (along[i] < endAlong) allDone = false;
             }
             Physics.SyncTransforms();
-            if (allDone)
+            if (allDone && (bombReview == null || !bombReview.InFlight))
             {
                 finished = true; cycle.Stop();
                 Debug.Log($"STRIKE02: FINISHED | {ModeName} | shots {cycle.Shots} | A {Result(0)} | B {Result(1)}", this);
@@ -241,9 +262,17 @@ namespace AirCombat
             Debug.Log($"STRIKE02: {health.name} DOWN at lab t={deathTime[i]:F2}s | {along[i]+releaseDistance:+0.0;-0.0;0.0}u relative to release (negative = before) | from runway {FlightTimeAt(along[i]):F2}s | world {health.transform.position}", this);
             health.gameObject.SetActive(false);
         }
-        private void LateUpdate() { if (bound && !finished) FrameCamera(); }
+        private void LateUpdate() { if (bound && (!finished || (bombReview != null && bombReview.HasReleased))) FrameCamera(); }
         private void FrameCamera()
         {
+            if (bombReview != null && bombReview.HasReleased)
+            {
+                view.orthographicSize = 80f;
+                Quaternion strikeRotation = Quaternion.Euler(50f,0f,0f);
+                Vector3 strikeFocus = bombReview.CameraFocus;
+                view.transform.SetPositionAndRotation(strikeFocus-strikeRotation*Vector3.forward*380f, strikeRotation);
+                return;
+            }
             // North-up/pitch 50 as in the main game. Put the rear survivor at
             // roughly 12% of screen width and reserve the right side for shots.
             int rear = aircraft[1].IsAlive ? 1 : aircraft[0].IsAlive ? 0 : -1;
@@ -266,7 +295,7 @@ namespace AirCombat
             var attack = Line("Attack run begins", new Color(.2f,.92f,.95f,.95f), .9f);
             attack.SetPosition(0, At(AttackStart)-lateral*20f);
             attack.SetPosition(1, At(AttackStart)+lateral*20f);
-            var release = Line("Release line / no actual shot", new Color(1f,.77f,.24f,.95f), 1.1f);
+            var release = Line("Release line", new Color(1f,.77f,.24f,.95f), 1.1f);
             release.SetPosition(0, At(-releaseDistance)-lateral*25f);
             release.SetPosition(1, At(-releaseDistance)+lateral*25f);
             for (int i=0; i<deathMarks.Length; i++)
@@ -289,17 +318,19 @@ namespace AirCombat
         private void OnGUI()
         {
             if (!bound || Event.current.type != EventType.Repaint) return;
-            GUI.Box(new Rect(12f,12f,630f,145f), GUIContent.none);
-            GUI.Label(new Rect(22f,16f,600f,22f), "STRIKE02 / 1 farthest AA | 2 all AA | 3 off | R retry");
+            GUI.Box(new Rect(12f,12f,630f,170f), GUIContent.none);
+            GUI.Label(new Rect(22f,16f,600f,22f), (strikeBombReview ? "STRIKEBOMB01" : "STRIKE02")+" / 1 farthest AA | 2 all AA | 3 off | R retry");
             GUI.Label(new Rect(22f,39f,600f,22f), $"{ModeName} | {Speed:F1}/{AttackSpeed:F1}u/s | gap {DepartureGap:F1}s | t={cycle.Clock:F1}s | shots {cycle.Shots}");
             GUI.Label(new Rect(22f,62f,600f,22f), "A: "+Result(0));
             GUI.Label(new Rect(22f,85f,600f,22f), "B: "+Result(1));
             GUI.Label(new Rect(22f,108f,600f,22f), finished ? "FINISHED / R retry" : "Cyan = attack start | Gold = release | Red = down | Negative = before release");
+            if (bombReview != null) GUI.Label(new Rect(22f,131f,600f,22f), bombReview.Status);
         }
         private void OnDisable() => cycle?.Stop();
         private void OnDestroy()
         {
             foreach (var health in aircraft) if (health) health.Damaged -= OnDamaged;
+            bombReview?.Dispose();
             warning?.Dispose();
             if (guideMaterial) Destroy(guideMaterial);
         }
