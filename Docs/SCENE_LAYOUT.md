@@ -1,30 +1,21 @@
-# SCENES01 — scene and menu organization
+# Scene layout — Phase 01 visual production
 
-- `Assets/_Project/Scenes/Missions/`: M01–M05.
-- `Assets/_Project/Scenes/Sandboxes/`: 10 retained sandbox scenes after CLEAN-04 (including GaussSandbox).
-- `Assets/_Project/ArtLab/`: existing technical visual lab stays where it is. ThirdParty demos remain untouched.
+| Path | Purpose |
+| --- | --- |
+| `Assets/_Project/Scenes/Missions/` | M01–M05 and future campaign scenes. Do not regenerate saved missions. |
+| `Assets/_Project/Scenes/Sandboxes/` | Mechanics, weapon, AI and isolated gameplay/art reviews; retain existing useful labs. |
+| `Assets/_Project/Scenes/Polish/` | Production-facing visual workbench, not campaign scenes or player-build content. |
+| `Assets/_Project/ArtLab/` | Existing technical visual lab; unchanged. |
+| `Assets/Experiments/` | Independent study packages. Arcade airfield assets stay here; its working scene lives in Polish. |
 
-- `Assets/Experiments/`: independent visual packages, including the three airfield studies. See [visual experiments](EXPERIMENTS.md).
+## Current visual reference
 
-Scene filenames and GUIDs are unchanged. Move a scene and its `.meta` together. Existing scene contents, prefabs, gameplay and build enable flags are unchanged. Open saved scenes directly in the Project window. Never recreate an authored scene simply to open it.
+`Assets/_Project/Scenes/Polish/Phase01_Airfield_Working.unity` is the accepted second airfield variant (Verdant Airfield - Arcade), now the editable Phase 01 reference, NOT final art. Its scene GUID `6b0374522dde9794c819f1d730a4c7c3` and all retained asset GUIDs are unchanged. Terrain/woodland, movement area, hangars and flightline root groups share a +30 degree world-Y rotation around their existing origin. Camera and daylight are unchanged. Open the saved scene; do not rebuild it from historical authoring scripts. [Polish workflow](PHASE01_POLISH.md).
 
-## Air Combat menu
+Variants 1 (VerdantAirfield) and 3 (GremlinDispatch) and their private art/render packages are retired. Old staging and preview tools are archived under `Tools/Archive/AirfieldVariants/` as historical material only. The regression render probe now tests the single retained study and a neutral host. No Build Settings or mission/sandbox contents changed by this migration.
 
-- `Sandbox/Flight`: Airshow and Atlas.
-- `Sandbox/Combat`: existing Jackal, JDAM and Viper mode setup commands (they save CombatSandbox, as before).
-- `Sandbox/Art`: Bulwark and carrier family reviews; `Carrier/M05 Launch Timing (LAUNCH01)` creates the new M05CarrierLaunchSandbox once, then opens it on subsequent calls. Existing saved scenes are preserved.
-- `Authoring/Bulwark`, `Authoring/Carrier`, `Authoring/Atlas`: model rebuilding and DC11 setup.
-- `Authoring/Legacy`: historical one-time sandbox and mission authoring commands. Keep methods available, but do not rerun installers as part of normal testing.
-- `Missions`: map baking and shared settings audit. `Tools`: asset audits.
+## Menus and assets
 
-Existing regression runner: `bash Tools/Unity/Regression/run.sh --build-player`. Its scene paths are updated; run after Unity reimports. No test result is asserted by the migration.
+Keep existing Sandbox/Flight, Sandbox/Combat, Sandbox/Art, Missions, Authoring and Tools menus. Production prefabs/art remain under `_Project/Prefabs` and `_Project/Art`; standalone package assets/assemblies stay independent until explicitly promoted. Move a scene and its `.meta` together. Update active paths and regression references when moving assets. [Experiments](EXPERIMENTS.md) · [AGENTS](../AGENTS.md).
 
-The completed SCENES01 and EXPERIMENTS01 migration scripts are archived in `Tools/Archive/Unity/` for historical reference only. Do not rerun them as part of normal development. Keep the regression runner in `Tools/Unity/Regression/`.
-
-## CLEAN-04 — retired visual reviews (2026-12-07)
-
-Removed saved scenes and their metas: CarrierSandbox, BulwarkSandbox, DC03VisualSandbox, DC03RefinedSandbox, DC07VtolSandbox, DC07VtolCarrierSandbox, DC07VtolLiftSandbox, JackalVisualSandbox and ViperVisualSandbox. Their earlier documentation is historical; the seven scene-only menu entries are retired, while callable legacy builders and model rebuild commands are retained. Do not regenerate the retired scenes in normal development.
-
-Retain AirshowSandbox, AtlasSandbox, BulwarkDamageSandbox, BulwarkScenicSandbox, BulwarkSequenceSandbox, CarrierComparisonSandbox, CombatSandbox, DC03SeparationSandbox, GaussSandbox and OperationsSandbox. Use the existing M05 F4/F5/F10 reviews for cinematic work; GaussSandbox for weapon iteration. The next gameplay atom extends the accepted Gauss test with longer visual art and moving non-firing targets; this cleanup does not change it.
-
-No prefab, mesh, material, mission, shared gameplay script, regression runner or Build Settings modification. CLEAN-04 checks tracked textual references by scene name and GUID before removal; this is not a proof about arbitrary dynamically computed paths or binary serialized references. Local Unity reimport/compile and opening retained scenes are required after removal.
+Run `bash Tools/Unity/Regression/run.sh --build-player` after Unity reimports. SCENES01/EXPERIMENTS01/CLEAN-04 historical migrations and retired sandbox lists are in Git history; do not rerun them. Retain the current saved sandboxes and their useful assets. No Unity regression result is asserted by POLISH_PREP01.

@@ -1,6 +1,6 @@
 # Next gameplay passes — design queue
 
-2026-12-08 | M01–M04 gameplay frozen. M05 is active; isolated Harrier and Moray trials accepted for combined review. [Current mission plan](MISSION_05.md). Future ideas are not implemented commitments.
+2026-12-08 | Phase 01 M01–M05 is prototype Good Enough; new mission/mechanic production is parked while preparing the external playtest. Only playtest blockers and agreed polish are in scope. [Phase 01 polish](PHASE01_POLISH.md).
 
 ## JDAM — sandbox baseline
 
@@ -16,9 +16,9 @@ JDAM09 remains a comparison/sandbox weapon; M04 uses accepted BOMB03. See [JDAM]
 
 See [M04](MISSION_04.md). Keep BOMB03, Barracuda 3.5 s, Jackal baseline and station/RTB prototypes. Final outcomes, rail/station/bridge/train art, crew-loss recovery and timer polish deferred.
 
-## M05 — Airshow (active)
+## M05 — Airshow (finishing backlog)
 
-See [M05](MISSION_05.md). Next bomber role/objective prototype and first combined post-cinematic combat slice; preserve show/Atlas, Harrier and Moray baseline. No more isolated tuning unless combined test requires it. Gamepad remains required but not the current gate. [Act II concepts](FUTURE_MISSIONS.md) parked.
+See [M05](MISSION_05.md). Existing show/Atlas, Harrier/Moray, friendly strike and carrier AA are the baseline. Final combined test, checkpoint and player-build story, results and presentation remain finishing work. No new enemy archetypes or waves. [Act II concepts](FUTURE_MISSIONS.md) parked.
 
 ## Optional base training — future
 

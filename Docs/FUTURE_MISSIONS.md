@@ -1,6 +1,6 @@
 # Trident Elite — campaign direction and parked mission concepts
 
-2026-12-08 | M01–M05 form an approachable first act of learning core mechanics, culminating in the substantial M05 operation. Act II is provisionally about five shorter, distinctive special-operations sorties emphasizing mastery and variety, not simply higher enemy counts. M06–M10 labels/order are not locked; no implementation commitments. M05 remains active; do not start these before the combined mission slice.
+2026-12-08 | Phase 01 (M01–M05) is the first biome and the first-act playtest slice. Every subsequent five-mission phase uses its own biome; exact later settings and mission order remain open. M06–M10 production is parked until the Phase 01 external playtest. [Phase 01 polish](PHASE01_POLISH.md).
 
 ## Canyon precision challenge (working concept)
 

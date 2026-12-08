@@ -15,12 +15,7 @@ namespace AirCombat
     public static class ArchRenderProbe
     {
         private const string Key = "Arch01.RenderProbe";
-        private static readonly string[] Paths =
-        {
-            "Assets/Experiments/VerdantAirfield/Verdant Airfield.unity",
-            "Assets/Experiments/VerdantAirfieldArcade/Verdant Airfield - Arcade.unity",
-            "Assets/Experiments/GremlinDispatch/Gremlin Dispatch - After Hours.unity"
-        };
+        private const string WorkingPath = "Assets/_Project/Scenes/Polish/Phase01_Airfield_Working.unity";
         private static IEnumerator probe;
 
         static ArchRenderProbe()
@@ -79,51 +74,51 @@ namespace AirCombat
         private static IEnumerator Verify()
         {
             RenderPipelineAsset original = QualitySettings.renderPipeline;
-            for (int i = 0; i < Paths.Length; i++)
-            {
-                string singlePath = Paths[i];
-                var singleLoad = Load(singlePath, LoadSceneMode.Single);
-                while (!singleLoad.isDone) yield return null;
-                yield return null;
-                Scene single = SceneManager.GetSceneByPath(singlePath);
-                var standalone = FindProfile(single);
-                RenderPipelineAsset singleAsset = ProfileOf(standalone);
-                Require(singleAsset && QualitySettings.renderPipeline == singleAsset,
-                    single.name + " did not install its standalone pipeline.");
+            var load = Load(WorkingPath, LoadSceneMode.Single);
+            while (!load.isDone) yield return null;
+            yield return null;
+            Scene working = SceneManager.GetSceneByPath(WorkingPath);
+            var profile = FindProfile(working);
+            RenderPipelineAsset asset = ProfileOf(profile);
+            Require(asset && QualitySettings.renderPipeline == asset, "Working airfield did not acquire its standalone profile.");
+            profile.enabled = false;
+            Require(QualitySettings.renderPipeline == original, "Disable did not restore the incoming quality override.");
+            profile.enabled = true;
+            Require(QualitySettings.renderPipeline == asset, "Re-enable did not acquire the standalone override.");
 
-                standalone.enabled = false;
-                Require(QualitySettings.renderPipeline == original, "Disable did not restore the incoming quality override.");
-                standalone.enabled = true;
-                Require(QualitySettings.renderPipeline == singleAsset, "Re-enable did not acquire the standalone override.");
+            Scene host = SceneManager.CreateScene("ARCH neutral render host");
+            Require(SceneManager.SetActiveScene(host), "Could not activate the neutral host.");
+            yield return null;
+            Require(QualitySettings.renderPipeline == original, "Adding a neutral host did not release the study override.");
+            Require(SceneManager.SetActiveScene(working), "Could not activate the additive study.");
+            yield return null;
+            Require(QualitySettings.renderPipeline == original, "Active additive study displaced the incoming quality override.");
+            var unloadHost = SceneManager.UnloadSceneAsync(host);
+            while (!unloadHost.isDone) yield return null;
+            yield return null;
+            Require(SceneManager.sceneCount == 1 && QualitySettings.renderPipeline == asset, "Study did not reacquire its standalone override.");
 
-                string additivePath = Paths[(i+1) % Paths.Length];
-                var additiveLoad = Load(additivePath, LoadSceneMode.Additive);
-                while (!additiveLoad.isDone) yield return null;
-                yield return null;
-                Scene additive = SceneManager.GetSceneByPath(additivePath);
-                RenderPipelineAsset additiveAsset = ProfileOf(FindProfile(additive));
-                Require(additiveAsset && additiveAsset != singleAsset && QualitySettings.renderPipeline == original,
-                    "Additive loading displaced the incoming quality override.");
-                Require(SceneManager.SetActiveScene(additive), "Could not activate the additive variant.");
-                yield return null;
-                Require(QualitySettings.renderPipeline == original, "An active additive variant claimed the global pipeline.");
-
-                var unload = SceneManager.UnloadSceneAsync(single);
-                while (!unload.isDone) yield return null;
-                yield return null;
-                Require(SceneManager.sceneCount == 1 && QualitySettings.renderPipeline == additiveAsset,
-                    "The remaining standalone variant did not acquire the override.");
-
-                Scene host = SceneManager.CreateScene("ARCH render host " + i);
-                Require(SceneManager.SetActiveScene(host), "Could not activate the neutral render host.");
-                var leave = SceneManager.UnloadSceneAsync(additive);
-                while (!leave.isDone) yield return null;
-                yield return null;
-                Require(SceneManager.sceneCount == 1 && QualitySettings.renderPipeline == original,
-                    "Unloading the variant did not hand the pipeline back to its host.");
-                Debug.Log($"ARCH RENDER {Path.GetFileNameWithoutExtension(singlePath)} → " +
-                    $"{Path.GetFileNameWithoutExtension(additivePath)}: standalone and additive contracts passed.");
-            }
+            host = SceneManager.CreateScene("ARCH neutral render host 2");
+            Require(SceneManager.SetActiveScene(host), "Could not activate the second neutral host.");
+            var unloadStudy = SceneManager.UnloadSceneAsync(working);
+            while (!unloadStudy.isDone) yield return null;
+            yield return null;
+            Require(SceneManager.sceneCount == 1 && QualitySettings.renderPipeline == original, "Unloading the study did not restore its host profile.");
+            var additive = Load(WorkingPath, LoadSceneMode.Additive);
+            while (!additive.isDone) yield return null;
+            yield return null;
+            working = SceneManager.GetSceneByPath(WorkingPath);
+            Require(working.IsValid() && ProfileOf(FindProfile(working)) == asset, "Additive study has an invalid profile binding.");
+            Require(QualitySettings.renderPipeline == original, "Additive load displaced the incoming quality override.");
+            Require(SceneManager.SetActiveScene(working), "Could not activate the loaded additive study.");
+            yield return null;
+            Require(QualitySettings.renderPipeline == original, "Active additive study displaced its host profile.");
+            Require(SceneManager.SetActiveScene(host), "Could not restore neutral host as active scene.");
+            unloadStudy = SceneManager.UnloadSceneAsync(working);
+            while (!unloadStudy.isDone) yield return null;
+            yield return null;
+            Require(SceneManager.sceneCount == 1 && QualitySettings.renderPipeline == original, "Additive unload changed the host profile.");
+            Debug.Log("ARCH RENDER Phase01 working airfield: standalone and additive contracts passed.");
         }
 
         private static AsyncOperation Load(string path, LoadSceneMode mode) =>

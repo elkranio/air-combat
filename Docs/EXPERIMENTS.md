@@ -1,26 +1,11 @@
-# EXPERIMENTS01 — standalone visual experiments
+# Visual studies — Phase 01
 
-Standalone visual studies live under `Assets/Experiments/`, one self-contained directory per study:
+The second of the three Codex airfield studies, Verdant Airfield - Arcade, is the current working reference. Open [Phase01_Airfield_Working](../Assets/_Project/Scenes/Polish/Phase01_Airfield_Working.unity). Its private meshes, materials, prefabs, rendering assembly and render profile remain in `Assets/Experiments/VerdantAirfieldArcade/`, retaining all GUIDs. The scene itself is now in the production-facing `Scenes/Polish` workbench. It is not in the player build. Keep the existing standalone-only render-profile ownership behavior.
 
-| Study | Saved scene |
-| --- | --- |
-| VerdantAirfield | [Verdant Airfield](../Assets/Experiments/VerdantAirfield/Verdant%20Airfield.unity) |
-| VerdantAirfieldArcade | [Verdant Airfield - Arcade](../Assets/Experiments/VerdantAirfieldArcade/Verdant%20Airfield%20-%20Arcade.unity) |
-| GremlinDispatch | [Gremlin Dispatch - After Hours](../Assets/Experiments/GremlinDispatch/Gremlin%20Dispatch%20-%20After%20Hours.unity) |
+VerdantAirfield (variant 1) and GremlinDispatch (variant 3) are retired with their private packages. The old staging/capture scripts and comparison previews are historical under `Tools/Archive/AirfieldVariants/`; they intentionally refer to the former package layout and are not runnable production tools. The source of any retired asset remains in Git history, not in the active project.
 
-These are still independent packages, with their original folder and asset GUIDs, assemblies, local render profiles and authored scenes. Their staging and capture tools remain in `Tools/AirfieldVariants/`; staging uses the same Experiments root in the disposable verification project. They are not campaign scenes and are not enabled in the player build.
+The integrated DC11 carrier variants remain under `_Project/Prefabs/Environment/` and `_Project/Art/Environment/DC11_Carriers/`; keep `CarrierComparisonSandbox`, existing authoring and all other useful integrated reviews. Third-party demos and ArtLab are unchanged.
 
-## Integrated carrier studies
+For a new standalone study, use `Assets/Experiments/<StudyName>/`. For Phase 01 production-facing visual reviews, use `Assets/_Project/Scenes/Polish/`; integrated gameplay trials remain in Sandboxes. Keep package-local dependencies independent until deliberately promoting assets. See [scene layout](SCENE_LAYOUT.md), [polish workflow](PHASE01_POLISH.md) and [repository instructions](../AGENTS.md).
 
-The four carrier variants (Baseline/A/B/A2) are already integrated visual assets of `_Project`. Open [CarrierComparisonSandbox](../Assets/_Project/Scenes/Sandboxes/CarrierComparisonSandbox.unity) or **Air Combat > Sandbox > Art > Carrier > DC11 Carrier Comparison**. The prefab variants remain in `_Project/Prefabs/Environment/`, with native art under `_Project/Art/Environment/DC11_Carriers/` and editor authoring under `_Project/Editor/Carrier01/`. No extra standalone carrier package is needed. A2 visual acceptance is a separate task.
-
-## Rules for subsequent work
-
-- Place new **standalone visual experiments** (including Codex art studies) in `Assets/Experiments/<StudyName>/`, with their scene, materials, meshes, prefabs, render profiles and any package-local scripts together. Do not create new study folders directly under `Assets/`.
-- Integrated studies that use production assets belong under `Assets/_Project/`: reusable art in `Art/`, reusable prefabs in `Prefabs/`, editor tools in `Editor/`, and saved test scenes in `Scenes/Sandboxes/`. Campaign scenes belong in `Scenes/Missions/`. Existing ArtLab stays in `Assets/_Project/ArtLab/`.
-- Keep standalone package-local assemblies, namespaces and serialized references independent. Do not merge them into the production runtime just to organize folders. Preserve `.meta` files when relocating Unity assets. Never regenerate saved authored scenes to relocate or open them.
-- Before creating or promoting a visual experiment, read `HANDOFF.md` and `Docs/SCENE_LAYOUT.md`. Update authoring, staging, review and regression paths whenever moving assets. Do not add a scene to the player build unless requested. Keep authoring menus grouped, not one flat menu per experiment.
-
-## Verification
-
-After relocation, open Unity and inspect the three airfield scenes and the carrier comparison. Run `bash Tools/Unity/Regression/run.sh --build-player`; this includes the airfield render-profile regression. The migration itself does not run Unity or claim a passing Play Mode/build result. Third-party demo assets, ArtLab and mission/sandbox scene contents are not changed.
+After import, open the working scene and Play to inspect profile acquisition/restoration. Run the existing regression suite; its render probe now covers the retained study and a neutral host instead of three retired comparisons. No new Play Mode test or build is claimed here.

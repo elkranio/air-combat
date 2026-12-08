@@ -1,0 +1,27 @@
+# Phase 01 — visual production and external playtest
+
+2026-12-08 | The user accepts the five-mission prototype as Good Enough and moves from content prototyping to playtest preparation. Goal: a cohesive, attractive first act that external players can judge as a game, not a collection of placeholders. No M06–M10 production before external feedback. Do not promise release readiness or treat two-to-three weeks (user estimate) as a fixed delivery date.
+
+## Campaign structure (approved)
+
+- Phase 01 = M01–M05, one shared biome and a coherent local campaign arc. Retain distinct geography and encounters within that biome. Exact biome name, palette, flora and landscape rules will follow the visual study, not a new lore decision here.
+- Phase 02 = M06–M10, a different biome. Follow the same five-mission / new-biome structure for subsequent phases. Later biome order, total phase count and exact missions remain undecided.
+- Gameplay of M01–M05 is the prototype reference, not a final balance lock. Fix genuine player-facing blockers and clarity/balance issues discovered in playtests; do not invent new systems just to extend the slice.
+
+## Start here: VISUAL01
+
+Open `Assets/_Project/Scenes/Polish/Phase01_Airfield_Working.unity`. The second Codex airfield is the current working reference, not approved final art. POLISH_PREP01 preserves the scene and private package GUIDs, rotates the four authored environment groups +30 degrees about Y, and leaves camera/daylight untouched. Review from the fixed north-up gameplay camera (50-degree pitch); assess composition, legibility, silhouette, scale and visual hierarchy. The yaw is a provisional review setting.
+
+1. Compare existing palette/materials and lighting at gameplay scale. Agree on a coherent Phase 01 visual direction, then record the actual accepted reference/settings here. Do not spend a pass polishing every small mesh before the overall image works.
+2. Develop reusable environment assets and materials (airfields, hangars, structures, roads, ground equipment, vegetation, props, terrain/river/coast transitions). Add detail only where readable at game distance. Keep production art reuse explicit; the independent study is not yet a production prefab library.
+3. Horizontal passes across shared aircraft/vehicles, weapon feedback, fire/smoke/explosions, shadows and color/lighting. Review in real flight and from the actual camera; keep low-poly styling and readability. Then per-mission composition and unique set pieces. Preserve gameplay colliders and performance, rebake maps only when geography changes.
+4. Bring the resulting visual proof and representative gameplay footage to the sound collaborator. No request for audio work or commitment has been made. Prepare a short audio brief with actual gameplay clips, engine/weapon/impact/warning priorities and music mood; assets and timing to be agreed after the visual direction is established.
+5. Assemble the playtest build: full campaign path and menus/settings, gamepad experiment before finalizing tutorials/UI, clear objective and result lifecycle, real M05 checkpoint/normal player-build cinematic, retry and progress, sound/feedback and blocker-free regression. M01–M05 must work in the player build, not merely in Editor. No menu, gamepad, checkpoint or audio implementation in PREP01.
+
+## Exit criteria / playtest
+
+Aim for a professional-looking demo of the first act, not perfect release art. Consistent presentation, understandable tasks and failure, stable frame pacing, reliable restart and a satisfying conclusion. Shared assets should not need per-mission reinvention. Timebox and prioritize changes by player impact. Test a small early cohort for onboarding, then external players for whether flight/combat is enjoyable, missions are distinct, tactical choices matter, and they want more. Optional local diagnostic data (attempts, failures, completion times, exits) should be agreed before implementation; no telemetry or collection yet.
+
+## Living narrative docs
+
+[Campaign narrative](CAMPAIGN_NARRATIVE.md) tracks strategic mission purpose and consequence. [Crew dialogue](CREW_DIALOGUE.md) tracks interpersonal dynamics and conversations. Add ideas as they arise; no scripts, character cast, political lore or scenes are commissioned by this cleanup. Keep [future mission ideas](FUTURE_MISSIONS.md) parked. [HANDOFF](../HANDOFF.md) is the resume point.
