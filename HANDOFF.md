@@ -2,41 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 F / SW erosion 03
+## RESUME HERE — M01 Landscape Working / CLEANUP01
 
-2026-12-09 | EROSION02 still looked artificial. EROSION03 trials one subtractive scarp in the actual western SW ground mesh, not an overlay; `Drafts/F/SW.json` has an authored bedrock cut and `SW_Nature.json` disables old outcrop overlays. Bake `M01GeographyStudy02.GeographyAuthoring.BakeSector("F","SW")`, then `M01GeographyStudy02.SectorNatureAuthoring.BakeSW()` after compilation. Review scarp profile, integrated rock/grass boundary, tree reproject, and performance. F global plan, other sectors, production M01, cliffs and gameplay remain unchanged. [Erosion notes](Assets/Experiments/M01GeographyStudy02/SW_EROSION01.md).
+2026-12-09 | User rejected EROSION03's integrated pale rock stripe. F remains the global working landscape; SW NATURE02 vegetation and compressed height range -12..36 are retained. The saved F scene is relocated (not regenerated) to `Assets/_Project/Scenes/Polish/Mission01_Landscape_Working.unity`; authoring and baked F data live in `Assets/Experiments/M01LandscapeWorking/`. Retired A–E, captures and superseded pass notes are recoverable in Git history. Existing F-only CLI namespace/entry points remain; D/E bake entry points retired. The scene still contains EROSION03 as the rejected comparison checkpoint, not an approved mountain style. No production M01/Locked changes.
 
-## Previous pass — M01 F / SW erosion 02
-
-2026-12-09 | User accepted exposed bedrock direction but asked to soften stone/grass seams. EROSION02 tightens all authored outcrop footprints in `Drafts/F/SW_Nature.json`, changes the displacement profile so the rim climbs more gradually, and renders low-height border triangles with existing green bed materials before the stone core starts. Bake via `M01GeographyStudy02.SectorNatureAuthoring.BakeSW()`. Review seam quality, over-dark green rings, remaining floating/buried edges and overall legibility in flight. [Follow-up notes](Assets/Experiments/M01GeographyStudy02/SW_EROSION01.md).
-
-## Previous pass — M01 F / SW erosion 01
-
-2026-12-09 | User flight-reviewed NATURE02: vegetation improved, standalone boulders look artificial. Freeze grove composition; EROSION01 hides legacy rock meshes while keeping their NATURE02 reservations and random sequence. Six authored terrain-conforming rock exposures in `Drafts/F/SW_Nature.json`; bake via `M01GeographyStudy02.SectorNatureAuthoring.BakeSW()`. No global/sector ground bake, no gameplay or cliff changes. Review exposure shapes, palette, tree intersections and buried edges in flight; check Console counts. [Erosion pass](Assets/Experiments/M01GeographyStudy02/SW_EROSION01.md).
-
-## Previous pass — M01 F / SW nature 02
-
-2026-12-09 | User flight-reviewed NATURE01: no flicker, but fragmented sparse groves. NATURE02 increases requested grove trees to 722, authors overlapping canopy lobes, woodland ribbon and small satellites, reduces dense core spacing and tightens Forest Bed thresholds. Run `M01GeographyStudy02.SectorNatureAuthoring.BakeSW()` after compilation; no terrain bake. SW only, no production changes. Review in flight and check actual counts and shadow cost. [Nature passes](Assets/Experiments/M01GeographyStudy02/SW_NATURE01.md).
-
-## Previous pass — M01 F / SW nature 01
-
-2026-12-09 | User accepted COLOR01 as better; stop bare-ground tuning and evaluate scale and relief with props. SW-NATURE01 adds independently baked Locked trees, shrubs, rocks and density-driven Forest Bed on the actual SW ground. Edit `Drafts/F/SW_Nature.json`; invoke `M01GeographyStudy02.SectorNatureAuthoring.BakeSW()` after compilation. No terrain bake. Reproject nature after future SW relief edits. Review in flight, including runway clearance, forest density, bed overlay and shadow cost; compile/bake pending local verification. [Nature pass](Assets/Experiments/M01GeographyStudy02/SW_NATURE01.md).
-
-## Previous pass — M01 F / COLOR01
-
-2026-12-09 | User flight-reviewed SW-RELIEF01: height reduction works, but bright verge bands on slopes read as white caps. F remains the working geography. COLOR01 opts F into a smaller high-meadow mask (Y>20, sun exposure>.84; previously Y>12 and >.813) and a single variant-owned material at 30% Verge / 70% Meadow. One BakeGeography("F") refreshes every tile, including SW/NW/SE/NE and previously applied local edits, using the updated base plan; no draft edits or separate sector bakes needed. Locked, D/E, production M01, height budget, topology, cliffs and gameplay unchanged. Review color in flight, then resume local SW passes. Unity compile/bake and appearance require local verification. [Geography study](Assets/Experiments/M01GeographyStudy02/README.md).
-
-## Previous pass — M01 F / SW relief 01
-
-2026-12-09 | User selected F as working geography after D/E/F flight review. Work in the existing F experimental scene, sector by sector: local relief first, then nature/props and polish. First atom opts F into smooth compression above Y18 (cap Y36, floor Y-12) and authors the SW airfield sector via its draft. User confirmed height reduction in flight. Production M01, cliffs and gameplay remain unchanged. [SW relief pass](Assets/Experiments/M01GeographyStudy02/SW_RELIEF01.md).
-
-## Previous pass — M01 Geography Study 02
-
-2026-12-09 | User selected C as the artistic direction. Three M01 geography reviews under `Assets/Experiments/M01GeographyStudy02/` cover the operation and its camera margin. D explores rolling open country, E uses directional ridges and valleys, and F combines terrain regions. The four test sectors have independent drafts, applied layers and transition bakes. F selected for sector-by-sector art production. [Scenes, captures, geometry and CLI workflow](Assets/Experiments/M01GeographyStudy02/README.md).
-
-## Previous pass — M01 Landscape Production Study
-
-2026-12-09 | Three playable reference copies of M01 are saved under `Assets/Experiments/M01LandscapeStudy/`. User selected C with authored ridgelines and localized triangulation. A and B remain available for reference and technical reuse. [Original scenes, in-flight captures and geometry counts](Assets/Experiments/M01LandscapeStudy/README.md).
+Next: bounded Codex bedrock study on the western SW ridge around X=-936 Z=-625. Three independently baked alternatives; no shared mutable mesh banks; user selects a reusable approach before integration. See [working authoring notes](Assets/Experiments/M01LandscapeWorking/README.md) and [Codex brief](Docs/M01_BEDROCK_STUDY.md). After CLEANUP01, compile and open the relocated saved scene; verify references, existing flight, and sector overlay. No terrain or nature rebake required for relocation alone.
 
 ## Previous pass — M01-TERRAIN01–03
 

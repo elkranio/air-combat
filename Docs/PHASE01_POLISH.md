@@ -6,6 +6,8 @@
 
 User selects baked, chunked mesh geometry as the default visible landscape for Phase 01. Start M01 with ground alone (approved green palette), then adapt the existing triangular mountain formation to green/white, add gentle relief and vegetation, roads and sparse human geography, then compose the compact frontier airbase and polish the actual sortie. Preserve gameplay; legacy Terrain may remain as a hidden data source until dependencies are audited. Performance is part of production, not a later rescue pass: bake static data in Editor, bound render/physics work, compare CPU/GPU frame-time distributions and spikes in standalone builds, validate on representative mid-range hardware. See [M01-TERRAIN01](M01_TERRAIN01.md) for initial implementation and profiling procedure.
 
+The active M01 landscape workbench is `Assets/_Project/Scenes/Polish/Mission01_Landscape_Working.unity` (selected F). The four-sector authoring workflow and baked assets are in [M01 Landscape Working](../Assets/Experiments/M01LandscapeWorking/README.md). A–E landscape alternatives are retired. EROSION03 is a rejected comparison baseline; the next bounded experiment is [M01 bedrock study](M01_BEDROCK_STUDY.md). No production mission replacement yet.
+
 ## Codex asset production workflow
 
 2026-12-09 | OUTSOURCE01. Agreed after the Frontier Airbase and Rural Infrastructure experiment. The two review scenes provided useful individual models, but the frontier airbase composition was rejected and the rural layout read more as an asset showcase than a lived-in region. Neither layout is approved for mission integration. Review and retain usable individual assets.
