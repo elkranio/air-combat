@@ -180,11 +180,11 @@ namespace AirCombat
         {
             Color color = severe ? Color.Lerp(Charcoal, Slate, R(0f,.8f)) : Color.Lerp(Slate, Ash, R(.2f,1f));
             Vector3 drift = velocity * .08f + new Vector3(R(-1.3f,1.3f), R(2f,4f), R(-1.3f,1.3f));
-            // Start the opaque plume just downstream so the bright flame base
-            // remains visible at its socket instead of being buried in smoke.
-            Vector3 downstream = -velocity.normalized * (severe ? 2.4f : .8f);
-            // DAMAGE01 tuning: keep the aircraft silhouette readable with two active sites.
-            Put(smoke, p + downstream + Vector3.up * .35f, drift, (severe ? R(2.8f,3.8f) : R(2.0f,2.9f)) * .75f,
+            // Keep the opaque plume behind and slightly below its socket so
+            // the aircraft silhouette and flame base stay readable from above.
+            Vector3 downstream = -velocity.normalized * (severe ? 3.6f : 2.0f);
+            // 0.75 * 0.90: another 10% smaller than the previous smoke pass.
+            Put(smoke, p + downstream + Vector3.down * .6f, drift, (severe ? R(2.8f,3.8f) : R(2.0f,2.9f)) * .675f,
                 severe ? R(1.7f,2.3f) : R(1.3f,1.9f), color,
                 Quaternion.Euler(R(0f,360f),R(0f,360f),R(0f,360f)));
         }

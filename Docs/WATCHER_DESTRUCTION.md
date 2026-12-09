@@ -62,6 +62,10 @@ Shared scene-owned DamageTrailPool: two world-space mesh ParticleSystems (256 sm
 
 Local flight review: the opaque puffs are too large and obscure the Watcher silhouette, especially with two active sites. Reduce only live Lo-Fi smoke particle size by 25% at both damage stages, preserving growth/shrink curves, cadence, lifetime, color, drift, sockets, and flame size. Legacy smoke, impacts, fall/crash, and production missions remain unchanged. Recompile and Play the existing range; visual re-check pending.
 
+## DAMAGE01 smoke silhouette tuning — lower and aft
+
+Local review after the 25% reduction: the effect reads well, but opaque smoke still obscures the aircraft. Reduce puff linear size by a further 10% (0.675 of original). Move emission 1.2 units farther downstream at both stages (2.0 moderate / 3.6 severe), and replace the +0.35 world-Y spawn offset with -0.6 relative to the socket. Keep drift/rise, color, cadence, lifetime, flame, sockets, HP thresholds and all other effects unchanged. This is a physical world-space placement adjustment, not a render-order or depth-test override. Recompile and Play the existing range; local silhouette and source attachment review pending.
+
 ## Local verification
 
 Compile and install, inspect the Console; Play, hold LMB toward first target, check hit counters and normal AC-01 cadence, flash on actual accepted hits, coherent directional sparks/chips at gameplay scale, no double legacy sparks. F6 compare, R repeatedly with rounds and falling targets active, verify no stale particles or targets. Fly around to kill the other two. Check that the existing 10-HP kill and fall work; compare missed shots, all three targets, and a production M01 run (legacy impacts). Check mesh particle shader on actual URP camera, render and CPU/GPU timings at representative scale. Unity runtime, visual review and player-build/profile checks not executed by patch author.
