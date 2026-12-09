@@ -9,11 +9,12 @@ namespace AirCombat
         [SerializeField] Camera view;
         [SerializeField] Transform[] displays;
         [SerializeField] string[] captions;
+        [SerializeField] string heading;
         bool gameScale, top;
         float yaw;
         GUIStyle style;
-        public void Configure(Camera camera,Transform[] models,string[] labels)
-        { view=camera;displays=models;captions=labels;Apply(); }
+        public void Configure(Camera camera,Transform[] models,string[] labels,string title=null)
+        { view=camera;displays=models;captions=labels;heading=title;Apply(); }
         void Awake() => Apply();
         void Update()
         {
@@ -37,7 +38,7 @@ namespace AirCombat
         {
             if(!view||displays==null||captions==null)return;
             if(style==null)style=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontSize=14,fontStyle=FontStyle.Bold};
-            GUI.Box(new Rect(12,12,390,58),"WATCHER01 / RE01 SILHOUETTES");
+            GUI.Box(new Rect(12,12,390,58),string.IsNullOrEmpty(heading)?"WATCHER01 / RE01 SILHOUETTES":heading);
             GUI.Label(new Rect(22,38,370,24),"F6 SCALE / F7 TURN / F8 TOP / R RESET");
             for(int i=0;i<displays.Length&&i<captions.Length;i++)
             {

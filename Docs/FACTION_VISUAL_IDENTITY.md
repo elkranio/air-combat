@@ -60,6 +60,6 @@ Faction identity is not a mandatory three-color paint job for every vehicle. Use
 
 ### WATCHER01 — geometry comparison
 
-See [Watcher shape review](WATCHER_SHAPE01.md). Select the silhouette before painting; then try practical gray, restrained burgundy bars and the A3 mark on the selected RE01. Compare full burgundy/black/ivory fighter liveries on Harrier in its existing livery sandbox later. M4 remains a reserved future Dominion aircraft, not a commissioned combat unit. Ground/sea palettes follow separate tests. Production RE01, missions and combat behavior unchanged by WATCHER01.
+See [Watcher shape review](WATCHER_SHAPE01.md). User selects W0 original without geometry changes. [WATCHER02 paint review](WATCHER_PAINT02.md) compares three practical gray/ burgundy A3 recipes on that exact shape; production selection pending. Compare full burgundy/black/ivory fighter liveries on Harrier in its existing livery sandbox later. M4 remains a reserved future Dominion aircraft, not a commissioned combat unit. Ground/sea palettes follow separate tests. Production RE01, missions and combat behavior unchanged by WATCHER01.
 
 Earlier Iron/Vermilion, Ash/Carmine and Graphite/Ember proposals are superseded as the primary faction direction; retain them in Git history, not as active candidates. Do not rely on red hue alone for gameplay friend/foe recognition; assess luminance, silhouettes and HUD independently.
