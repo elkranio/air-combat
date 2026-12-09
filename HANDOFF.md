@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — WRECK03
+## RESUME HERE — Frontier Airbase
+
+2026-12-09 | Saved the Frontier Airbase and Rural Infrastructure review scenes. Frontier includes a 240 × 24 strip, three static Kestrels, RADAR01 and animated flag, windsock, fans and vehicle beacons. Rural includes a working farm, roadside hamlet and regional service yard, with two rotating wind assets. The decorative Dominion kit is available as individual prefabs and a small field site. Review the two saved scenes at the locked gameplay-camera framing and choose whether to integrate Frontier into M01. [Asset inventory, validation and screenshots](Docs/PHASE01_FRONTIER.md).
+
+## Previous pass — WRECK03
 
 VISUAL_LOCK01 is visually green; approved VISUAL14/1 Daylight Clear is unchanged. RADAR01 accepted by the user after visual review from two antenna angles, no further model pass requested. WRECK01 adds a localized destroyed Interceptor 02 in the locked airfield: original geometry with torn wing, local burn/cavity, fragments and apron scorch; reusable opaque polygon flame/smoke prefab. Original parked instance is retained inactive. WRECK01 installed and visually reviewed; both prefer clearer damage/scorch and broader smoke. User requests faster flames and wind drift. WRECK02 refines the existing assets in place via `Phase01WreckAuthoring.Refine()`; 30% faster flame animation, broader smoke with 2.5x horizontal wind, enlarged scorch and stronger wing separation. WRECK02 installed and reviewed; user requests a final surface-only pass because brown scorch reads as soil on concrete. WRECK03 replaces only the existing scorch mesh and its three materials via `Phase01WreckAuthoring.RefineConcreteImpact()`: neutral gray soot, graphite epicenter, seven radiating cracks with four branches, eight small concrete chips. Aircraft geometry and WRECK02 VFX remain unchanged. Review in Play Mode before accepting; no actual crater excavation, no missions, global grade, bloom or gameplay changes. [RADAR01](Docs/RADAR01.md) / [WRECK01](Docs/WRECK01.md) / [WRECK02](Docs/WRECK02.md) / [WRECK03](Docs/WRECK03.md).
 

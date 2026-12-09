@@ -20,6 +20,8 @@ Variants 1 (VerdantAirfield) and 3 (GremlinDispatch) and their private art/rende
 
 ## Menus and assets
 
+`Phase01_M01_FrontierAirbase_Review.unity` and `Phase01_RuralInfrastructure_Review.unity` live in `Scenes/Polish/`. Their reusable root and individual prefabs live in `Prefabs/Environment/FrontierAirbase/` and `Prefabs/Environment/RuralInfrastructure/`. The standalone Dominion prop collection lives in `Prefabs/Environment/DominionFieldProps/`. [Frontier production handoff](PHASE01_FRONTIER.md).
+
 Keep existing Sandbox/Flight, Sandbox/Combat, Sandbox/Art, Missions, Authoring and Tools menus. Production prefabs/art remain under `_Project/Prefabs` and `_Project/Art`; standalone package assets/assemblies stay independent until explicitly promoted. Move a scene and its `.meta` together. Update active paths and regression references when moving assets. [Experiments](EXPERIMENTS.md) · [AGENTS](../AGENTS.md).
 
 Run `bash Tools/Unity/Regression/run.sh --build-player` after Unity reimports. SCENES01/EXPERIMENTS01/CLEAN-04 historical migrations and retired sandbox lists are in Git history; do not rerun them. Retain the current saved sandboxes and their useful assets. No Unity regression result is asserted by POLISH_PREP01.

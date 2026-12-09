@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3363018076656129933
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6874692704741031184}
+  m_Layer: 0
+  m_Name: FrontierTowTractor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6874692704741031184
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3363018076656129933}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2162543715392565447}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &6809039118005576542
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 6874692704741031184}
+    m_Modifications:
+    - target: {fileID: 4646719816165233561, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4646719816165233561, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4646719816165233561, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4646719816165233561, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4646719816165233561, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4646719816165233561, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4646719816165233561, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4646719816165233561, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4646719816165233561, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4646719816165233561, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5289327363117316997, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: m_Name
+      value: Tow tractor
+      objectReference: {fileID: 0}
+    - target: {fileID: 7788699610885260231, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 2fa1944502ba39d4bbdc549c447b69d3, type: 2}
+    - target: {fileID: 7788699610885260231, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8730bdbe6edbab6448d5a6845944e8a0, type: 2}
+    - target: {fileID: 7788699610885260231, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 232cecd07ae073f4da864c98688f56a9, type: 2}
+    - target: {fileID: 7788699610885260231, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: aa4909b3b2b66ea4386e8907d6fd27e7, type: 2}
+    - target: {fileID: 7788699610885260231, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 723a5c453452c49438b8197db6f95b81, type: 2}
+    - target: {fileID: 7788699610885260231, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: 'm_Materials.Array.data[5]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3fb33484e2361e54eaa70edfc1dc22f2, type: 2}
+    - target: {fileID: 7788699610885260231, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: 'm_Materials.Array.data[6]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 96146a733419cb446b37d70aea0da615, type: 2}
+    - target: {fileID: 7788699610885260231, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+      propertyPath: 'm_Materials.Array.data[7]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 22c8cde7650b6484890ae3e6642ca6d8, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+--- !u!4 &2162543715392565447 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4646719816165233561, guid: cc376f5583c295a4a89839ab7398d697, type: 3}
+  m_PrefabInstance: {fileID: 6809039118005576542}
+  m_PrefabAsset: {fileID: 0}
