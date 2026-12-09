@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — LYNXPROD01 / accepted Lynx production promotion
+## RESUME HERE — ENGINE06 / finite ignition growth
+
+2026-12-10 | User confirms LYNXPROD01 works. ENGINE06 removes full-length first-frame jets: W ramps to 6.7 in 240 ms, S to 3.8 in 140 ms; immediate nozzle glow, current-length retargeting and existing cruise contraction. Applies to production flight and scripted takeoff through AfterburnerVfx. No prefab/scene/shader or gameplay changes. Compile and play existing missions, no installer. Verify W/S transitions, takeoff and retry; full regression/build/profile pending. [Production notes](Docs/LYNX_PRODUCTION.md).
+
+## Previous pass — LYNXPROD01 / accepted Lynx production promotion
 
 2026-12-09 | User accepted L5/A2, ENGINE04 W, ENGINE05 cruise/S, TRACER03 and MUZZLE01. Apply LYNXPROD01, compile, run `AirCombat.LynxProductionAuthoring.Install()` in saved Edit Mode. The installer promotes production visual assets and updates existing PF02 / PlayerLynx_Combat prefabs, preserving socket/component identity and leaving saved missions untouched. Direct shader references replace review-only lookups; production has no comparison HUD/hotkeys. Original PF02 and rejected models (including M4 for Dominion) retained in study archive. All M01–M05 YAMLs reference the shared player prefab with no art/nozzle overrides. M05 unpacked static Lynx exhibit is not migrated in this pass. Run mission playtests and build/profile before calling production green. [Production notes](Docs/LYNX_PRODUCTION.md).
 

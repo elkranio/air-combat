@@ -1,6 +1,6 @@
 # LYNXPROD01 — accepted Lynx visual production
 
-Status: accepted art/VFX in review; promotion prepared, local Unity installation and regression pending. Base: `a9fe810` (2026-12-09). The goal is the first external playtest, not further art exploration.
+Status: user confirmed the production promotion works; full M01–M05 regression and player build/profile remain pending. Base: `a9fe810` (2026-12-09). The goal is the first external playtest, not further art exploration.
 
 ## Accepted look
 
@@ -32,3 +32,7 @@ The original PF02 is copied once to `Assets/Experiments/Lynx02/Archive/PF02_Lynx
 Before committing, inspect `git status` and ensure only expected production assets/prefabs, archive, runtime/editor code and documentation changed. If installer fails, inspect the Console; do not commit a partially migrated prefab. Rerun after correcting the cause, or revert migration changes with Git.
 
 Local acceptance: M01 takeoff and flight handover, W/S/cruise/exhaustion, gun/muzzle/impact/aim, landing, death and retry; M02–M04 weapons and checkpoints; M05 airshow, dock/undock, checkpoint and combat weapon swap. Check that the player model appears in each mission, not the experimental overlay. Verify shader availability in a player build (not only Editor); profile CPU/GPU on a representative lower-spec configuration. Audio and hit/damage/destruction FX remain for later dedicated polish. No Unity runtime/build/performance result is asserted by the patch itself.
+
+## ENGINE06 — ignition growth
+
+User confirmed LYNXPROD01 works and requested a visible jet growth on engagement, especially scripted takeoff. Production `LynxRadianceExhaust` keeps immediate nozzle glow, accepted materials, nominal lengths and renderers. W reaches its nominal 6.7-unit length in 240 ms; S reaches its nominal 3.8-unit length in 140 ms, using a finite smoothstep ramp in scaled game time. Cold start begins at .05 units; mode changes begin from the current nominal length (existing S upper cap retained). Cruise/release retains its existing short-tail contraction, and Hide clears ignition state for retry. The small existing flutter remains. No flight/resource, audio, weapon, shader, prefab or scene edits. Apply, compile and play; no installer needed. Verify takeoff, W/S taps and sustained holds, switching, exhaustion, landing and retry at 30/60/120 FPS. Full Unity runtime verification pending.

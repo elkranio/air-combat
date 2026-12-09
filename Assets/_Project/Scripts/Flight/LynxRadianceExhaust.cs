@@ -14,6 +14,10 @@ namespace AirCombat
         private readonly Transform[] jets = new Transform[2], sources = new Transform[2];
         private int mode = -1;
         private float width, height, length, spread, kick, clock;
+        private const float BoostRiseSeconds = .240f;
+        private const float ManeuverRiseSeconds = .140f;
+        private const float MinimumJetLength = .05f;
+        private float riseStart, riseElapsed;
 
         public LynxRadianceExhaust(Shader shader, JetChassis chassis)
         {
@@ -66,6 +70,13 @@ namespace AirCombat
             if (next != mode)
             {
                 mode = next;
+                // The nozzle lights immediately. Start the gas column at its
+                // currently displayed nominal length, or a tiny positive length
+                // from cold (the shader needs a nonzero exhaust axis).
+                if (entering) length = MinimumJetLength;
+                if (mode == 2) length = Mathf.Min(length, 4.5f);
+                riseStart = length;
+                riseElapsed = 0f;
                 kick = mode == 1 && !entering ? 1f : 0f;
                 float glowScale = mode == 0 ? 1.05f : mode == 2 ? 1.65f : 1.95f;
                 for (int i = 0; i < 2; i++)
@@ -75,7 +86,8 @@ namespace AirCombat
                     sources[i].localScale = Vector3.one * glowScale;
                 }
             }
-            // Exact nominal sizes and transition constants from ENGINE04/05.
+            // Accepted nominal sizes from ENGINE04/05. Powered jets now
+            // have a finite, frame-rate-independent ignition ramp.
             clock = Mathf.Repeat(clock + dt, 60f);
             kick = Mathf.MoveTowards(kick, 0f, dt * 5.5f);
             float targetWidth = mode == 0 ? .43f : mode == 2 ? .83f : .77f;
@@ -85,7 +97,20 @@ namespace AirCombat
             float blend = entering ? 1f : 1f - Mathf.Exp(-dt * (mode == 0 ? 28f : 20f));
             width = Mathf.Lerp(width, targetWidth, blend);
             height = Mathf.Lerp(height, targetHeight, blend);
-            length = Mathf.Lerp(length, targetLength, blend);
+            if (mode == 0)
+            {
+                length = Mathf.Lerp(length, targetLength, blend);
+            }
+            else
+            {
+                float duration = mode == 1 ? BoostRiseSeconds : ManeuverRiseSeconds;
+                float t = Mathf.Clamp01(riseElapsed / duration);
+                float eased = t * t * (3f - 2f * t);
+                length = Mathf.Lerp(riseStart, targetLength, eased);
+                // Draw the first ignition frame at the starting length, even
+                // after a long frame. Subsequent frames use scaled game time.
+                riseElapsed = Mathf.Min(duration, riseElapsed + Mathf.Max(0f, dt));
+            }
             spread = Mathf.Lerp(spread, targetSpread, blend);
             if (mode == 0) length = Mathf.Min(length, 1.8f);
             else if (mode == 2) length = Mathf.Min(length, 4.5f);
@@ -110,6 +135,7 @@ namespace AirCombat
                 if (sources[i]) sources[i].gameObject.SetActive(false);
             }
             mode = -1;
+            length = riseStart = riseElapsed = 0f;
             kick = 0f;
         }
 
