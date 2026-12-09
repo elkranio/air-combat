@@ -173,11 +173,14 @@ namespace M01GeographyStudy02
                 (float)random.NextDouble()-.5f)*scale*.58f;
         }
 
-        private static int Material(Vector3 p,Vector3 normal)
+        private int Material(Vector3 p,Vector3 normal)
         {
             float exposure=Vector3.Dot(normal,GoldenDaylight);
             if(normal.y<.945f && exposure<.49f) return 3;
-            if(p.y>12f && normal.y<.978f && exposure>.813f) return 2;
+            // Select a smaller subset of genuinely high, sun-facing facets.
+            float highY=model.geography.softHighMeadow ? 20f : 12f;
+            float highExposure=model.geography.softHighMeadow ? .84f : .813f;
+            if(p.y>highY && normal.y<.978f && exposure>highExposure) return 2;
             if(p.y<-4.5f && exposure<.74f) return 1;
             return 0;
         }

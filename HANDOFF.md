@@ -2,9 +2,13 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 F / SW relief 01
+## RESUME HERE — M01 F / COLOR01
 
-2026-12-09 | User selected F as working geography after D/E/F flight review. Work in the existing F experimental scene, sector by sector: local relief first, then nature/props and polish. No further full-map beauty passes. First atom opts F into smooth compression above Y18 (cap Y36, floor Y-12) and authors the SW airfield sector via its draft. BakeGeography("F") once, then BakeSector("F","SW"); actual flight review and Unity compile pending. Production M01, cliffs and gameplay remain unchanged. [SW relief pass](Assets/Experiments/M01GeographyStudy02/SW_RELIEF01.md).
+2026-12-09 | User flight-reviewed SW-RELIEF01: height reduction works, but bright verge bands on slopes read as white caps. F remains the working geography. COLOR01 opts F into a smaller high-meadow mask (Y>20, sun exposure>.84; previously Y>12 and >.813) and a single variant-owned material at 30% Verge / 70% Meadow. One BakeGeography("F") refreshes every tile, including SW/NW/SE/NE and previously applied local edits, using the updated base plan; no draft edits or separate sector bakes needed. Locked, D/E, production M01, height budget, topology, cliffs and gameplay unchanged. Review color in flight, then resume local SW passes. Unity compile/bake and appearance require local verification. [Geography study](Assets/Experiments/M01GeographyStudy02/README.md).
+
+## Previous pass — M01 F / SW relief 01
+
+2026-12-09 | User selected F as working geography after D/E/F flight review. Work in the existing F experimental scene, sector by sector: local relief first, then nature/props and polish. First atom opts F into smooth compression above Y18 (cap Y36, floor Y-12) and authors the SW airfield sector via its draft. User confirmed height reduction in flight. Production M01, cliffs and gameplay remain unchanged. [SW relief pass](Assets/Experiments/M01GeographyStudy02/SW_RELIEF01.md).
 
 ## Previous pass — M01 Geography Study 02
 

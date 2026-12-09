@@ -148,7 +148,7 @@ namespace M01GeographyStudy02
                     }
                     var land=roots.SingleOrDefault(r=>r.name==LandRoot);
                     if(!land) land=new GameObject(LandRoot);
-                    Store(variant,land.transform,staged);
+                    Store(variant,land.transform,staged,state.geography.softHighMeadow);
                     if(whole) ConfigureScene(roots);
                     EditorSceneManager.MarkSceneDirty(scene);
                     if(!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save "+path);
@@ -179,11 +179,38 @@ namespace M01GeographyStudy02
             }
         }
 
-        private static void Store(string variant,Transform root,IEnumerable<Tile> tiles)
+        private static void Store(string variant,Transform root,IEnumerable<Tile> tiles,bool softHighMeadow)
         {
             var materials=AssetDatabase.FindAssets("t:Material",new[]{Art+"Materials"})
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .ToDictionary(p=>int.Parse(Path.GetFileName(p).Substring(0,3)),AssetDatabase.LoadAssetAtPath<Material>);
+            if(softHighMeadow)
+            {
+                // Only replace the high-meadow slot for this variant's baked tiles.
+                // Never edit the Locked palette or create per-tile materials.
+                var meadow=materials[6];
+                var verge=materials[9];
+                var tint=Color.Lerp(meadow.GetColor("_BaseColor"),verge.GetColor("_BaseColor"),.30f);
+                var materialPath=$"{Package}Baked/{variant}/HighMeadowSoft.mat";
+                var soft=AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+                if(!soft)
+                {
+                    if(AssetDatabase.LoadMainAssetAtPath(materialPath))
+                        throw new InvalidOperationException("Unexpected asset at "+materialPath);
+                    soft=new Material(meadow) {name="HighMeadowSoft"};
+                    soft.SetColor("_BaseColor",tint);
+                    if(soft.HasProperty("_Color")) soft.SetColor("_Color",tint);
+                    AssetDatabase.CreateAsset(soft,materialPath);
+                }
+                else if(soft.GetColor("_BaseColor")!=tint)
+                {
+                    soft.SetColor("_BaseColor",tint);
+                    if(soft.HasProperty("_Color")) soft.SetColor("_Color",tint);
+                    EditorUtility.SetDirty(soft);
+                }
+                AssetDatabase.SaveAssetIfDirty(soft);
+                materials[9]=soft;
+            }
             foreach(var group in tiles.GroupBy(t=>GeographyLayout.BankName(t.Rect)))
             {
                 var path=$"{Package}Baked/{variant}/{group.Key}.asset";

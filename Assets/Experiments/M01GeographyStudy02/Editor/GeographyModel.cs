@@ -137,6 +137,8 @@ namespace M01GeographyStudy02
         public float minHeight=-15,maxHeight=60;
         // Opt-in per plan; zero preserves the historical D/E clamp.
         public float heightCompressionStart;
+        // F-COLOR01: muted high meadow instead of broad bright verge caps.
+        public bool softHighMeadow;
         public Landform[] masses=Array.Empty<Landform>();
         public Ridgeline[] ridges=Array.Empty<Ridgeline>();
         public Density[] density=Array.Empty<Density>();

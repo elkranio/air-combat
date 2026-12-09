@@ -5,6 +5,7 @@
         "minHeight": -12.0,
         "maxHeight": 36.0,
         "heightCompressionStart": 18.0,
+        "softHighMeadow": true,
         "masses": [
             {
                 "name": "Low west ridge knuckle",
