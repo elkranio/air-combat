@@ -50,10 +50,16 @@ Faction identity is not a mandatory three-color paint job for every vehicle. Use
 
 ![Dominion insignia study](Dominion_Insignia_Study01.svg)
 
-[Editable vector comparison](Dominion_Insignia_Study01.svg): A Bull (broad swept horns and compact head), B Ram (angular coils), C Crown (broad imperial silhouette), D Bastion (fortress/shield). All use a single solid ivory color on burgundy. 32/24/16-pixel nominal scale samples are included; actual gameplay readability is unverified. A is the suggested working candidate, pending user choice. Avoid direct copies of existing franchise or real-world marks, and avoid fine heraldic detail. No final logo is selected or legally cleared by this study.
+[Editable vector comparison](Dominion_Insignia_Study01.svg): A Bull (broad swept horns and compact head), B Ram (angular coils), C Crown (broad imperial silhouette), D Bastion (fortress/shield). All use a single solid ivory color on burgundy. 32/24/16-pixel nominal scale samples are included; actual gameplay readability is unverified. A Bull was selected for refinement; see the working A3 mark below. Avoid direct copies of existing franchise or real-world marks, and avoid fine heraldic detail. This historical comparison is not a legal clearance.
 
-### Next work
+### A3 Upright Bull — selected working insignia
 
-Choose the working symbol, then make an isolated Watcher shape review using the real RE01 model: preserve baseline, compare restrained silhouette refinements before painting, preserve combat prefab and behavior. After that test the practical gray plus burgundy mark on the selected shape and the full burgundy/black/ivory palette on Harrier in its existing livery sandbox. M4 remains a reserved future Dominion aircraft, not a commissioned combat unit. Ground/sea palettes follow separate tests. No production repaint, Unity asset or mission changes in this documentation atom.
+![Dominion A3](Dominion_A3.svg)
+
+2026-12-10 | User selects A3 Upright from Bull Study 02 by a narrow margin over A2: at miniature sizes it reads less like a demon. The [standalone A3 vector](Dominion_A3.svg) preserves the exact selected path from [Bull Marks 02](Dominion_Bull_Marks02.svg), with only the sheet's translation removed. One solid silhouette, wide blunt muzzle, raised horn tips, default ivory `#D9CEB4` on burgundy `#702536`. No added eyes, outlines or heraldic ornament. A3 is the working mark, not a final production or trademark clearance; validate on actual vehicles and at gameplay scale. No faction-wide repaint yet.
+
+### WATCHER01 — geometry comparison
+
+See [Watcher shape review](WATCHER_SHAPE01.md). Select the silhouette before painting; then try practical gray, restrained burgundy bars and the A3 mark on the selected RE01. Compare full burgundy/black/ivory fighter liveries on Harrier in its existing livery sandbox later. M4 remains a reserved future Dominion aircraft, not a commissioned combat unit. Ground/sea palettes follow separate tests. Production RE01, missions and combat behavior unchanged by WATCHER01.
 
 Earlier Iron/Vermilion, Ash/Carmine and Graphite/Ember proposals are superseded as the primary faction direction; retain them in Git history, not as active candidates. Do not rely on red hue alone for gameplay friend/foe recognition; assess luminance, silhouettes and HUD independently.

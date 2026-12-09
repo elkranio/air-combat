@@ -2,6 +2,10 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
+## RESUME HERE — WATCHER01 / Dominion A3 and RE01 shape review
+
+2026-12-10 | User selects A3 Upright Bull as the working Dominion emblem; exact SVG saved in Docs, burgundy/black/ivory retained as working palette. WATCHER01 compares original RE01 with three new closed low-poly silhouettes on the existing stock material family, using the original rotor and nominal span. Compile and run `AirCombat.WatcherShapeAuthoring.Install()` in saved Edit Mode; F6/F7/F8/R compare shapes. No production repaint, combat prefab, missions or gameplay changes. Unity visual review pending; select shape before practical gray/burgundy paint and emblem. [Watcher review](Docs/WATCHER_SHAPE01.md) / [Faction identity](Docs/FACTION_VISUAL_IDENTITY.md).
+
 ## Faction identity — Trident locked / Dominion exploration
 
 2026-12-10 | User accepts ENGINE06 in local play. Trident visual identity fixed to the accepted A2 recipe: navy, blue, gold and the exact D1 insignia. [Faction visual identity](Docs/FACTION_VISUAL_IDENTITY.md) and [D1 vector](Docs/Trident_D1.svg). Dominion palette/logo candidates are proposals only; no repaint. Next gameplay-facing work recommended: terrain interaction on F, then crash feedback, then M01 environment composition. Full campaign regression/build/profile remain pending.
