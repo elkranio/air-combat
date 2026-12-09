@@ -1,0 +1,7 @@
+# M01 RockHill B — structural ridge trial
+
+A was reviewed in actual flight: standalone grass/rock mesh direction accepted; oversized triangular facets, abstract shape and noisy palette rejected. B is an independent asset and review scene. No changes to A, F, production M01, or the Codex studies.
+
+B is one continuous mesh: nine hand-authored cross sections and their intermediate samples, coherent crest and ledge lines, irregular turf incursions, connected rock ribs, and low meadow shoulders. 289 vertices, 512 triangles, seven material slots, Y -2..35, 199 x 184 footprint. Material zones and exceptions are explicitly editable in the source cage, not runtime masks. Lower perimeter uses Locked Meadow. Warm, restrained brown palette. No trees, scatter, colliders or runtime code. Open buried edge by design.
+
+Editable `Source~/RockHill_B.blend`, generator `Source~/M01_ROCKHILL_B.py`, FBX in Models. Install via `M01RockHillStudyB.RockHillAuthoring.Install()`; the review copies F and substitutes a flat visual meadow, same position and game camera as A. Source banks remain read-only. Original invisible collision terrain and tactical map are unchanged. Compare A and B in normal flight; check apron contact, actual facet scale, ledges, palette and shadows. Import validation checks topology, bounds and material slots. Mesh projection and edge topology verified outside Blender; actual Blender and Unity test pending. Performance not profiled.

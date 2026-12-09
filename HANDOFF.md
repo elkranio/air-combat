@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 RockHill A / standalone Blender mesh
+## RESUME HERE — M01 RockHill B / structural ridge
+
+2026-12-09 | User flight-reviewed A: standalone mesh direction accepted, but large abstract facets and patchwork palette rejected. B is a separate Blender mesh study under `Assets/Experiments/M01RockHillStudyB/`: hand-authored cross sections, connected ledges and rock faces, quieter warm palette, flatter irregular meadow apron, 512 triangles and Y35 peak. Compile then run `M01RockHillStudyB.RockHillAuthoring.Install()` in saved Edit Mode. Compare `RockHill_B_Review.unity` against A from gameplay camera. Preserve A, F, Locked and production scenes. No vegetation or added gameplay geometry. [B notes](Assets/Experiments/M01RockHillStudyB/README.md). Local Blender export/Unity check pending.
+
+## Previous pass — M01 RockHill A / standalone Blender mesh
 
 2026-12-09 | User and ChatGPT prefer C relative to A/B but reject all three Bedrock variants as a final style: rock looks laid on top. Try a standalone Blender hill, one contiguous grass/stone mesh on flat ground. `Assets/Experiments/M01RockHillStudy/` contains the editable blend, FBX, authoring tool and source cage. Run `M01RockHillStudy.RockHillAuthoring.Install()` after compilation in saved Edit Mode. The separate visual review scene hides F ground/nature and uses a flat meadow at Y0; hill at X=-936 Z=-625, 150 triangles, Y-2..35. Preserve F, Locked and all production missions. Review silhouette, crest, grass contact and lighting from normal flight camera. Blender export runs locally; Unity import/visual checks pending. [RockHill A notes](Assets/Experiments/M01RockHillStudy/README.md).
 
