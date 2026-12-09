@@ -1,0 +1,29 @@
+{
+  "seed": 7123,
+  "spacing": 23,
+  "masses": [
+    {"name":"Open saddle basin","x":-654,"z":-590,"width":134,"length":277,"yaw":16,"height":-14},
+    {"name":"Northern shoulder","x":-510,"z":-274,"width":208,"length":251,"yaw":-29,"height":18},
+    {"name":"South bowl","x":-653,"z":-1213,"width":240,"length":194,"yaw":12,"height":-15},
+    {"name":"Low apron spur","x":-418,"z":-680,"width":100,"length":145,"yaw":-24,"height":12}
+  ],
+  "strokes": [
+    {"name":"West ridge","width":145,"eastWidth":116,"spine":[-972,-1030,0,-905,-871,28,-901,-740,48,-852,-645,52,-823,-540,46,-906,-424,57,-932,-300,24,-1000,-220,0]},
+    {"name":"North ridge folded shoulder","width":124,"eastWidth":93,"spine":[-648,-487,0,-558,-456,35,-487,-415,51,-435,-354,56,-367,-290,38,-292,-218,0]},
+    {"name":"Eastern spur","width":131,"eastWidth":73,"spine":[-376,-698,0,-312,-604,32,-303,-520,47,-350,-449,42,-324,-380,30,-239,-301,0]},
+    {"name":"Southern ridge","width":119,"eastWidth":152,"spine":[-1031,-1115,0,-912,-1167,25,-815,-1206,45,-704,-1167,32,-593,-1123,41,-475,-1024,0]}
+  ],
+  "groves":[
+    {"name":"West ridge toe","x":-792,"z":-642,"width":43,"length":94,"yaw":24,"count":70},
+    {"name":"West saddle margin","x":-730,"z":-521,"width":35,"length":86,"yaw":-43,"count":52},
+    {"name":"North ridge lower flank","x":-541,"z":-532,"width":65,"length":33,"yaw":-37,"count":69},
+    {"name":"Sunward shoulder","x":-444,"z":-379,"width":28,"length":45,"yaw":-27,"count":24},
+    {"name":"Eastern spur toe","x":-376,"z":-546,"width":34,"length":67,"yaw":19,"count":48},
+    {"name":"Arrival windbreak","x":-449,"z":-722,"width":30,"length":35,"yaw":-46,"count":19},
+    {"name":"South forward ledge","x":-740,"z":-1040,"width":78,"length":36,"yaw":-25,"count":50},
+    {"name":"South ridge foot","x":-630,"z":-1213,"width":52,"length":28,"yaw":31,"count":31},
+    {"name":"North drainage woods","x":-686,"z":-279,"width":86,"length":38,"yaw":15,"count":49},
+    {"name":"Folded east treeline","x":-326,"z":-299,"width":22,"length":65,"yaw":54,"count":39},
+    {"name":"Eastern lower shoulder","x":-389,"z":-239,"width":25,"length":42,"yaw":55,"count":21}
+  ]
+}

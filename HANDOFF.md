@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01-TERRAIN01
+## RESUME HERE — M01 Landscape Production Study
+
+2026-12-09 | Three ready-to-play copies of M01 are saved under `Assets/Experiments/M01LandscapeStudy/`. A uses broad meadow relief on a jittered grid, B builds foothills from ridge sections, and C uses authored ridgelines and locally controlled triangulation. All three use the Locked scene's grade, daylight and nature assets. Review C first for the Phase 01 visual language and B for repeatable ridge authoring. Production integration is a separate decision. [Scenes, in-flight captures, geometry counts and editing](Assets/Experiments/M01LandscapeStudy/README.md).
+
+## Previous pass — M01-TERRAIN01–03
 
 2026-12-09 | Start M01 with baked visual mesh terrain, not another Unity Terrain visual experiment. First atom replaces only the flat visible core/surround with chunked approved meadow geometry and hides legacy ENV01/02/03 desert decor, preserving ground data, cliff geometry, combat and map. Install via `AirCombat.Phase01MeshGroundAuthoring.Install()` after compile; flight review pending. Next mountains, relief, vegetation, roads, frontier base and mission polish. Performance is an explicit gate: editor-baked static assets, no runtime global geometry work, real player profiling including handover/map/flight and lower-spec validation. [M01-TERRAIN01](Docs/M01_TERRAIN01.md).
 
