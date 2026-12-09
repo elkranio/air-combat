@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — LYNX06 / anime-inspired silhouettes
+## RESUME HERE — LYNX07 / brutal angular silhouettes
+
+2026-12-09 | H/I/J not accepted. User wants elongated low-profile brutal fighters, not square or chunky Kestrel-like forms. K Reaver / L Vandal / M Revenant use unified faceted shells, recessed exhausts, clipped wings and canted tails. Existing palette and sockets retained. F6 original, F7 K, F8 L, F9 M, F10 H Mave, F11 C2 Panther. Recompile and run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. Older models retained; no production changes. Offline geometry checked, Unity flight review pending. [Review notes](Assets/Experiments/Lynx02/README.md).
+
+## Previous pass — LYNX06 / anime-inspired silhouettes
 
 2026-12-09 | G Berkut rejected. Explore independent H Mave, I Valkyrie, J Lucifer; no livery changes. F6 original, F7 H, F8 I, F9 J, F10 E Scythe, F11 C2 Panther. No modifier keys. Previous candidates retained on disk. Re-run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. Production unchanged; Unity review pending. [Review notes](Assets/Experiments/Lynx02/README.md).
 

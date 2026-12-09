@@ -58,7 +58,7 @@ namespace Lynx02Study
             if (choices == null || selected < 0 || selected >= choices.Length) return;
             float width = Mathf.Min(850f, Screen.width - 20f);
             GUI.Box(new Rect((Screen.width - width) * .5f, 10f, width, 42f),
-                "LYNX MODEL REVIEW  |  " + choices[selected].label + "\nF6 Original   F7 H Mave   F8 I Valkyrie   F9 J Lucifer   F10 E Scythe   F11 C2 Panther");
+                "LYNX MODEL REVIEW  |  " + choices[selected].label + "\nF6 Original   F7 K Reaver   F8 L Vandal   F9 M Revenant   F10 H Mave   F11 C2 Panther");
         }
     }
 }

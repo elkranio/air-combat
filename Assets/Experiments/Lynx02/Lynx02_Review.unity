@@ -96521,6 +96521,27 @@ MonoBehaviour:
     - {fileID: -2432090755550338912, guid: 111177281fee5f339bd8f1595cf72fa1, type: 3}
     - {fileID: -2432090755550338912, guid: e8b7fa5d169751699245579f266eb967, type: 3}
     - {fileID: -2432090755550338912, guid: a17304a5607b5df6bcc30a2a8fa39955, type: 3}
+  - label: K Reaver
+    meshes:
+    - {fileID: 4300000, guid: 9ce8c61147dfbb74e912e85253991a96, type: 2}
+    - {fileID: 4300000, guid: 6cf03d3ba3f41964e995a7d0aa274c02, type: 2}
+    - {fileID: 4300000, guid: 1be75d994091ee44ea3fa96f80b2ff5d, type: 2}
+    - {fileID: 4300000, guid: 4663925a9dcd945458e3689dc218d01b, type: 2}
+    - {fileID: 4300000, guid: 81bf9468aa4ba75408ab879a7152c6bc, type: 2}
+  - label: L Vandal
+    meshes:
+    - {fileID: 4300000, guid: dd74904c912032a459385b276a503109, type: 2}
+    - {fileID: 4300000, guid: 3f59c9b6ad7e6f545963c9f45e5a6f38, type: 2}
+    - {fileID: 4300000, guid: 07c8016a313ea42469bf26ce6f5e0ab2, type: 2}
+    - {fileID: 4300000, guid: 0ed8b52c28e955d408bc5759de7a2f8e, type: 2}
+    - {fileID: 4300000, guid: 763163f9b6e70e645bffa7fe268aedf1, type: 2}
+  - label: M Revenant
+    meshes:
+    - {fileID: 4300000, guid: f06e0ad39b56a62438c52ea9063133f6, type: 2}
+    - {fileID: 4300000, guid: 611a7fe67675a82458756018b10a4c30, type: 2}
+    - {fileID: 4300000, guid: 064d918f4007f414ea31745e94986ba8, type: 2}
+    - {fileID: 4300000, guid: 4f3d30bc77310124b9035cf14f381a9b, type: 2}
+    - {fileID: 4300000, guid: c92291a92eed4b94382ab65abc49ccd2, type: 2}
   - label: H Mave
     meshes:
     - {fileID: 4300000, guid: e2f8965d3aefb25468b4b8a40a4b79ac, type: 2}
@@ -96528,27 +96549,6 @@ MonoBehaviour:
     - {fileID: 4300000, guid: aa9e3ca8fe71b7a4c90eff1747365dd1, type: 2}
     - {fileID: 4300000, guid: bedad4167feeb324980b70d6f4825399, type: 2}
     - {fileID: 4300000, guid: 1aea5f103d0f83f42aa85422db5551b3, type: 2}
-  - label: I Valkyrie
-    meshes:
-    - {fileID: 4300000, guid: f2b3b1d478351374da0c18a64cff2939, type: 2}
-    - {fileID: 4300000, guid: 50ac6429c8ae96a469980f3cb8c2c8ef, type: 2}
-    - {fileID: 4300000, guid: 6f6f8064149e25c45a3c13d068fc0e3d, type: 2}
-    - {fileID: 4300000, guid: c5e89a45ba9164a4f89424bdc9b9bb69, type: 2}
-    - {fileID: 4300000, guid: c3271d0b4d163ae409e96e15ac7b36be, type: 2}
-  - label: J Lucifer
-    meshes:
-    - {fileID: 4300000, guid: b4cea71dd2442fd4d9982a9586ca7c0f, type: 2}
-    - {fileID: 4300000, guid: efefee600b675d44091210332ea8853a, type: 2}
-    - {fileID: 4300000, guid: af229bc43ae9c9544ba46af60e90779d, type: 2}
-    - {fileID: 4300000, guid: d9024bde32e1e1c4293673e42768edb2, type: 2}
-    - {fileID: 4300000, guid: a79067bd82dfdc149a9ffccc5423e38b, type: 2}
-  - label: E Scythe
-    meshes:
-    - {fileID: 4300000, guid: e699284437ec16942b6e26285bb23364, type: 2}
-    - {fileID: 4300000, guid: ed25931f10d314446b055b16580dab66, type: 2}
-    - {fileID: 4300000, guid: dcb8852b52783304eae9ea2e587ac9fd, type: 2}
-    - {fileID: 4300000, guid: 05e23e2daf9b58d479aa77dbf0ac75f1, type: 2}
-    - {fileID: 4300000, guid: 53b851ffc911e094c93b75d0c563edcd, type: 2}
   - label: C2 Panther
     meshes:
     - {fileID: 4300000, guid: 12f69ae6023854c4e9f627546e5add0e, type: 2}

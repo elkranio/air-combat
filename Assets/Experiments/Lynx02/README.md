@@ -41,3 +41,13 @@ Re-run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. F6–F11 
 ## LYNX06 — independent anime-inspired architectures
 
 2026-12-09 | G rejected. New source `Source/build_anime.py` uses only the existing low-level mesh primitives, with independently authored fuselage/wing architecture. H Mave is a single blended lifting body with short integrated exhausts; I Valkyrie has a narrow waist, forward-swept wings and canards; J Lucifer has splayed engine booms bending back to the original nozzle centers. All retain existing five material slots. Active review roster: F6 original, F7 H, F8 I, F9 J, F10 E Scythe, F11 C2 Panther; no Shift combinations. Previous models and mesh assets remain on disk. Run `Lynx02Study.LynxReviewAuthoring.Install()` again in saved Edit Mode. Production unchanged. Check actual silhouette, socket alignment, banking and boost in Unity.
+
+## LYNX07 — brutal angular airframes
+
+2026-12-09 | H/I/J reviewed; none accepted. User supplied angular stealth fighter references and explicitly rejected short, square, thick silhouettes. K Reaver, L Vandal and M Revenant are new long low shell designs with cut wing tips, canted fins, integrated twin recessed exhausts and a restrained canopy. Width/length ~0.68–0.71. The main body is a single continuous shell, not separate engine pods. Body depth ~1.2–1.34 units excluding canopy and fins. Source `Source/build_brutal.py` builds three tracked JSON files using primitive helpers. Stock materials and engine/muzzle coordinates retained; no livery changes. F6 original, F7 K, F8 L, F9 M, F10 H Mave, F11 C2 Panther. Previous geometry retained. Re-run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. No production changes. Offline triangle/symmetry checks passed; Unity render, clipping/FX and actual gameplay silhouette still need local review.
+
+| Model | Triangles | Span / length / height (including fins) |
+| --- | ---: | --- |
+| K Reaver | 720 | 9.82 / 14.53 / 2.37 |
+| L Vandal | 720 | 10.64 / 15.03 / 2.28 |
+| M Revenant | 752 | 10.20 / 14.61 / 2.02 |
