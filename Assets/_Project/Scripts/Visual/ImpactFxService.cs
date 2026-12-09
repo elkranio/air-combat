@@ -27,6 +27,7 @@ namespace AirCombat
         public int SuppressedFragmentHits { get; private set; }
         private int fragmentHistoryVersion;
 
+        internal Shader ParticleShader => meshParticleShader;
         public void Configure(Shader shader) => meshParticleShader = shader;
 
         private void Awake()

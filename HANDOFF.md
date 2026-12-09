@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — HIT03 / spatial fragment suppression
+## RESUME HERE — DAMAGE01 / localized live smoke and fire
+
+2026-12-10 | User accepts HIT03 2–3 chips and requests localized Lo-Fi damage. Existing HIT01 range only: 6/10 HP selects nearest RE01 dorsal/wing socket to threshold hit; 3/10 HP selects critical fire socket, same socket merges, distinct adds second smoke source. Shared opaque world-space mesh pools (256 smoke / 128 fire), WRECK palette, rearward flames, no physics or lights. F8 live Lo-Fi/legacy, F6/F7 impacts unchanged, R resets sites/pools. Compile and Play, no installer or mission/prefab edits. Legacy fall/crash unchanged. Unity compile/visual/profile pending; next DEATH01 after acceptance. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+
+## Previous pass — HIT03 / spatial fragment suppression
 
 2026-12-10 | User likes individual HIT02 chips but concentrated AC-01 bursts create confetti. HIT03 defaults on in existing range: F7 HIT03/HIT01/HIT02, F6 profile/legacy, R reset. Local review: spatial suppression much better; tune HIT03 only to 2–3 pieces per allowed hit (HIT02 still 4–6 for comparison). Keep other chip parameters and every hit's flash/sparks/damage; gate chip bursts by same ImpactSurface/profile within 3 local units and 0.45s of the last emitted burst. Fixed 16-site history per surface, shared across Watcher colliders, reset on F6/F7/R. HUD chip bursts/suppressed counts. Compile and Play existing range, no installer, scene, production or gameplay edits. Recompile and re-check density; profile pending; next DAMAGE01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 

@@ -17,6 +17,7 @@ namespace AirCombat
         private PlayerHitPoints health;
         private FlightController flight;
         private AirTargetCombatEffects airFx;
+        private DamageTrailPool damageFx;
         private Quaternion visualRest;
         private bool bound;
         private int initialShots, initialHits;
@@ -38,10 +39,12 @@ namespace AirCombat
             team.SetSide(AircraftSide.Player);
             trigger.EquipDualSlots(gun, null);
             airFx = new AirTargetCombatEffects(transform, player.transform, camera);
+            damageFx = new DamageTrailPool(transform, impacts.ParticleShader);
             foreach (var target in targets)
             {
                 if (!target || !target.Initialize(CanRun, airFx, flight.CruiseSpeed * .23f, 0f))
                 { Debug.LogError("HIT01: invalid Watcher target.", this); return; }
+                target.ConfigureDamageTrail(damageFx);
                 radar.Register(target);
             }
             initialShots = gun.FiredCount; initialHits = gun.HitCount;
@@ -60,6 +63,11 @@ namespace AirCombat
             }
             if (Application.isFocused && Keyboard.current != null && Keyboard.current.f7Key.wasPressedThisFrame)
                 impacts.SetFragmentVariant(impacts.FragmentVariant % 3 + 1);
+            if (Application.isFocused && Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame)
+            {
+                damageFx.Enabled = !damageFx.Enabled;
+                damageFx.Clear();
+            }
             // Exactly once here, not once per round/target. Keep the actual
             // moving collider poses visible to the swept projectile raycasts.
             Physics.SyncTransforms();
@@ -79,7 +87,7 @@ namespace AirCombat
             gun.CeaseFire(Time.time);
             gun.ResetContinuous(Time.time);
             BallisticProjectile.ClearOwned(player.transform, gameObject.scene);
-            airFx.Reset(); impacts.Clear();
+            airFx.Reset(); impacts.Clear(); damageFx?.Clear();
             health.ResetHealth();
             player.GetComponent<Afterburner>()?.RestoreForRetry();
             if (flight.Visual) flight.Visual.localRotation = visualRest;
@@ -92,15 +100,17 @@ namespace AirCombat
         private void OnGUI()
         {
             if (!bound || Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
-            GUI.Box(new Rect(12, 118, 450, 84), "WATCHER DESTRUCTION / HIT03");
+            GUI.Box(new Rect(12, 118, 450, 104), "WATCHER DESTRUCTION / DAMAGE01");
             GUI.Label(new Rect(22, 140, 430, 20), $"LMB AC-01 | R reset | F6 {(impacts.UseProfiles ? "PROFILE" : "LEGACY")} | F7 HIT0{impacts.FragmentVariant}");
             GUI.Label(new Rect(22, 160, 420, 20), DebugStatus);
             GUI.Label(new Rect(22, 180, 420, 20), $"CHIP BURSTS {impacts.FragmentBurstCount} | SUPPRESSED {impacts.SuppressedFragmentHits}");
+            GUI.Label(new Rect(22, 200, 420, 20), $"F8 DAMAGE {(damageFx != null && damageFx.IsActive ? "LOCAL / LO-FI" : "LEGACY")}");
         }
         private void OnDestroy()
         {
             if (radar && targets != null) foreach (var t in targets) if (t) radar.Unregister(t);
             airFx?.Dispose();
+            damageFx?.Dispose();
         }
     }
 }

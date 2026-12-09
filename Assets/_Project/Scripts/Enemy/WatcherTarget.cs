@@ -17,6 +17,19 @@ namespace AirCombat
         private Transform rotor;
         private System.Func<bool> canRun;
         private IAirTargetEffects effects;
+        private LocalizedDamageTrail damageTrail;
+        // RE01 top-facing sockets, model-local. Based on Hull/Upper OBJ surfaces:
+        // wing skin y=.30, dorsal hull y~1.0-1.6. +Z is the nose.
+        private static readonly Vector3[] DamageSockets = {
+            new Vector3(0f,1.56f,5.4f), new Vector3(0f,1.12f,1.8f),
+            new Vector3(-4.2f,.34f,-.15f), new Vector3(4.2f,.34f,-.15f),
+            new Vector3(-9.0f,.34f,-.15f), new Vector3(9.0f,.34f,-.15f),
+            new Vector3(0f,1.04f,-4.8f), new Vector3(0f,.94f,-6.9f)
+        };
+        internal void ConfigureDamageTrail(DamageTrailPool pool)
+        {
+            damageTrail = new LocalizedDamageTrail(visual, DamageSockets, pool);
+        }
         private Vector3 center, fallStart, fallForward;
         private Quaternion visualRest, fallStartRotation;
         private float angle, speed, fallTime, smokeDebt, groundY;
@@ -71,6 +84,7 @@ namespace AirCombat
         {
             if (!initialized) return;
             hp = Mathf.Max(1, maxHp);
+            damageTrail?.Reset();
             angle = initialAngle * Mathf.Deg2Rad;
             fallTime = smokeDebt = 0f;
             falling = detonated = false;
@@ -92,7 +106,9 @@ namespace AirCombat
         public override bool ApplyDamage(Vector3 point, int damage)
         {
             if (!IsAlive || damage <= 0 || !canRun()) return false;
+            int previousHp = hp;
             hp = Mathf.Max(0, hp - damage);
+            damageTrail?.OnDamage(previousHp, hp, maxHp, point);
             if (hp == 0)
             {
                 // Count this kill immediately; the wreck is no longer a target.
@@ -117,7 +133,8 @@ namespace AirCombat
                 PlaceOnPatrol();
                 float damage = 1f - (float)hp / Mathf.Max(1, maxHp);
                 visual.localRotation = visualRest * Quaternion.Euler(0f, 0f, (clockwise ? 1f : -1f) * (4f + damage * 7f));
-                if (damage >= .4f) Trail(dt, 5f + damage * 7f, false);
+                bool handled = damageTrail != null && damageTrail.Tick(dt, ImpactVelocity, transform.forward);
+                if (!handled && damage >= .4f) Trail(dt, 5f + damage * 7f, false);
                 return;
             }
             if (!falling) return;
