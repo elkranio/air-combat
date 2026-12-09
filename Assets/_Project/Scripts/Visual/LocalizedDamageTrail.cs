@@ -183,7 +183,8 @@ namespace AirCombat
             // Start the opaque plume just downstream so the bright flame base
             // remains visible at its socket instead of being buried in smoke.
             Vector3 downstream = -velocity.normalized * (severe ? 2.4f : .8f);
-            Put(smoke, p + downstream + Vector3.up * .35f, drift, severe ? R(2.8f,3.8f) : R(2.0f,2.9f),
+            // DAMAGE01 tuning: keep the aircraft silhouette readable with two active sites.
+            Put(smoke, p + downstream + Vector3.up * .35f, drift, (severe ? R(2.8f,3.8f) : R(2.0f,2.9f)) * .75f,
                 severe ? R(1.7f,2.3f) : R(1.3f,1.9f), color,
                 Quaternion.Euler(R(0f,360f),R(0f,360f),R(0f,360f)));
         }
