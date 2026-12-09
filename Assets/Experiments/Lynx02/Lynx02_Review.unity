@@ -96521,6 +96521,29 @@ MonoBehaviour:
     - {fileID: -2432090755550338912, guid: 111177281fee5f339bd8f1595cf72fa1, type: 3}
     - {fileID: -2432090755550338912, guid: e8b7fa5d169751699245579f266eb967, type: 3}
     - {fileID: -2432090755550338912, guid: a17304a5607b5df6bcc30a2a8fa39955, type: 3}
+    customNozzles: 0
+    leftNozzle: {x: 0, y: 0, z: 0}
+    rightNozzle: {x: 0, y: 0, z: 0}
+  - label: L4A Vandal
+    meshes:
+    - {fileID: 4300000, guid: 3409fc7acb2e4874dbce544acaa26135, type: 2}
+    - {fileID: 4300000, guid: 1725b2b56c9ed4741b1f2f8ce1dd2caa, type: 2}
+    - {fileID: 4300000, guid: d3bdb3f0074be734aaf3e272dc13e188, type: 2}
+    - {fileID: 4300000, guid: 84b2718f43394534a9ac7131c3439083, type: 2}
+    - {fileID: 4300000, guid: ab426ede4e886554fb205490c54d0260, type: 2}
+    customNozzles: 1
+    leftNozzle: {x: -1.18, y: -0.16, z: -6.482}
+    rightNozzle: {x: 1.18, y: -0.16, z: -6.482}
+  - label: L4B Vandal
+    meshes:
+    - {fileID: 4300000, guid: f752297c10726334b8dc65b13cd68d09, type: 2}
+    - {fileID: 4300000, guid: 40b9fa7dec0572b47a19511b18441e0d, type: 2}
+    - {fileID: 4300000, guid: 24b037421261d7248a5ceeb990e05aef, type: 2}
+    - {fileID: 4300000, guid: 5409a4996f2a7384ea30ee6230de7bfc, type: 2}
+    - {fileID: 4300000, guid: 63311c20335f9774c849b4c120ca3698, type: 2}
+    customNozzles: 1
+    leftNozzle: {x: -1.48, y: -0.16, z: -6.122}
+    rightNozzle: {x: 1.48, y: -0.16, z: -6.122}
   - label: L3S Vandal
     meshes:
     - {fileID: 4300000, guid: 85a078f66fcc40d40b91b4aeff43950f, type: 2}
@@ -96528,20 +96551,9 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 0284fcb2bbfbd204c8ae2660afa8e628, type: 2}
     - {fileID: 4300000, guid: 0b5e99128dba637439c7d1094202c94f, type: 2}
     - {fileID: 4300000, guid: 323d911ab432d6943a9931bc9cc20f44, type: 2}
-  - label: L3L Vandal
-    meshes:
-    - {fileID: 4300000, guid: b7ddc7c5edf5f024c9440e44698fcf42, type: 2}
-    - {fileID: 4300000, guid: 4f25566f5b013f94a912456f83b2e61e, type: 2}
-    - {fileID: 4300000, guid: cc45ab4c0aaeee94da25426d092bb7a6, type: 2}
-    - {fileID: 4300000, guid: d13882ff29b5188459a7b44f15233935, type: 2}
-    - {fileID: 4300000, guid: af40268cd8fd0c748ab6983979848b7a, type: 2}
-  - label: L2 Vandal
-    meshes:
-    - {fileID: 4300000, guid: 6fccca74ac8a752419728bbd3c0448e2, type: 2}
-    - {fileID: 4300000, guid: 7addb702efaa2374d936e2a85e610b1d, type: 2}
-    - {fileID: 4300000, guid: c210a905f27b1fa45bc2f35535da2dea, type: 2}
-    - {fileID: 4300000, guid: 8e2d1c07cedbd9f4e84bf3c043cbc377, type: 2}
-    - {fileID: 4300000, guid: 48df38bb696791047b18133aea9f4aab, type: 2}
+    customNozzles: 0
+    leftNozzle: {x: 0, y: 0, z: 0}
+    rightNozzle: {x: 0, y: 0, z: 0}
   - label: M2 Revenant
     meshes:
     - {fileID: 4300000, guid: 8e09deab8e58ab8479cfef3276807c0d, type: 2}
@@ -96549,21 +96561,35 @@ MonoBehaviour:
     - {fileID: 4300000, guid: e16a2ae0f5a94a54db7cb3b3ef9eacef, type: 2}
     - {fileID: 4300000, guid: de5cbcebceef4904ca519d2a16048e77, type: 2}
     - {fileID: 4300000, guid: 39f8b276b08d71048a205cab883f534e, type: 2}
-  - label: K2 Reaver
+    customNozzles: 0
+    leftNozzle: {x: 0, y: 0, z: 0}
+    rightNozzle: {x: 0, y: 0, z: 0}
+  - label: L3L Vandal
     meshes:
-    - {fileID: 4300000, guid: 8d5787ac65929784f8e4278496b4a0a9, type: 2}
-    - {fileID: 4300000, guid: 376f512b3f5e85e44bb0f5d2a9361d24, type: 2}
-    - {fileID: 4300000, guid: a4f6bf5f255cda14f99ad9632433b037, type: 2}
-    - {fileID: 4300000, guid: a3378822f124f324cbd3cb2d9cce0006, type: 2}
-    - {fileID: 4300000, guid: 94abf400e3da20142a5cefb23edaa3ae, type: 2}
-  - label: L Vandal
+    - {fileID: 4300000, guid: b7ddc7c5edf5f024c9440e44698fcf42, type: 2}
+    - {fileID: 4300000, guid: 4f25566f5b013f94a912456f83b2e61e, type: 2}
+    - {fileID: 4300000, guid: cc45ab4c0aaeee94da25426d092bb7a6, type: 2}
+    - {fileID: 4300000, guid: d13882ff29b5188459a7b44f15233935, type: 2}
+    - {fileID: 4300000, guid: af40268cd8fd0c748ab6983979848b7a, type: 2}
+    customNozzles: 0
+    leftNozzle: {x: 0, y: 0, z: 0}
+    rightNozzle: {x: 0, y: 0, z: 0}
+  - label: L2 Vandal
     meshes:
-    - {fileID: 4300000, guid: dd74904c912032a459385b276a503109, type: 2}
-    - {fileID: 4300000, guid: 3f59c9b6ad7e6f545963c9f45e5a6f38, type: 2}
-    - {fileID: 4300000, guid: 07c8016a313ea42469bf26ce6f5e0ab2, type: 2}
-    - {fileID: 4300000, guid: 0ed8b52c28e955d408bc5759de7a2f8e, type: 2}
-    - {fileID: 4300000, guid: 763163f9b6e70e645bffa7fe268aedf1, type: 2}
+    - {fileID: 4300000, guid: 6fccca74ac8a752419728bbd3c0448e2, type: 2}
+    - {fileID: 4300000, guid: 7addb702efaa2374d936e2a85e610b1d, type: 2}
+    - {fileID: 4300000, guid: c210a905f27b1fa45bc2f35535da2dea, type: 2}
+    - {fileID: 4300000, guid: 8e2d1c07cedbd9f4e84bf3c043cbc377, type: 2}
+    - {fileID: 4300000, guid: 48df38bb696791047b18133aea9f4aab, type: 2}
+    customNozzles: 0
+    leftNozzle: {x: 0, y: 0, z: 0}
+    rightNozzle: {x: 0, y: 0, z: 0}
   selected: 0
+  nozzleFrame: {fileID: 1743912484}
+  engineLeft: {fileID: 1743912483}
+  engineRight: {fileID: 1743912482}
+  originalLeft: {x: -1.3, y: -0.16, z: -6.23}
+  originalRight: {x: 1.3, y: -0.16, z: -6.23}
 --- !u!1001 &1111646390
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -154872,6 +154898,21 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 2224471282029579, guid: 50cfee6c4a81c4545b6634c7a42bee55, type: 3}
   m_PrefabInstance: {fileID: 1743723736}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1743912482 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3630490431731653068, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
+  m_PrefabInstance: {fileID: 1109986512}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1743912483 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4909757062949203561, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
+  m_PrefabInstance: {fileID: 1109986512}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1743912484 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7156785131155478173, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
+  m_PrefabInstance: {fileID: 1109986512}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1744108719
 GameObject:

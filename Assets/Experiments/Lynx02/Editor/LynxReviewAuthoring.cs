@@ -16,9 +16,15 @@ namespace Lynx02Study
         private const string ReviewScene = Root + "/Lynx02_Review.unity";
         private const string SourceArt = "Assets/_Project/Art/Aircraft/PF02_Lynx/";
         private static readonly string[] Slots = { "Hull", "Wing", "Dark", "Glass", "Mark" };
-        private static readonly string[] Models = { "L3S_Vandal", "L3L_Vandal", "L2_Vandal", "M2_Revenant", "K2_Reaver", "L_Vandal" };
+        private static readonly string[] Models = { "L4A_Vandal", "L4B_Vandal", "L3S_Vandal", "M2_Revenant", "L3L_Vandal", "L2_Vandal" };
         [Serializable] private sealed class Part { public string slot; public float[] vertices; }
-        [Serializable] private sealed class Model { public string name; public Part[] parts; }
+        [Serializable] private sealed class Model
+        {
+            public string name;
+            public Part[] parts;
+            public bool customNozzles;
+            public Vector3 leftNozzle, rightNozzle;
+        }
 
         [MenuItem("Air Combat/Authoring/Phase 01/Lynx02 model review")]
         public static void Install()
@@ -74,11 +80,15 @@ namespace Lynx02Study
                     count += mesh.vertexCount / 3;
                     result[i] = StoreMesh(mesh, Root + "/Generated/" + name + ".asset");
                 }
-                choices.Add(new LynxReviewSwitch.Choice { label = model.name.Replace('_', ' '), meshes = result });
+                choices.Add(new LynxReviewSwitch.Choice {
+                    label = model.name.Replace('_', ' '), meshes = result,
+                    customNozzles = model.customNozzles,
+                    leftNozzle = model.leftNozzle, rightNozzle = model.rightNozzle
+                });
                 Debug.Log("Lynx02: " + model.name + " / " + count + " triangles, five existing material slots.");
             }
             if (review == null) review = player.gameObject.AddComponent<LynxReviewSwitch>();
-            review.Configure(filters, choices.ToArray());
+            review.Configure(filters, choices.ToArray(), chassis);
             review.Select(0);
             EditorUtility.SetDirty(review);
             PrefabUtility.RecordPrefabInstancePropertyModifications(review);
@@ -116,6 +126,10 @@ namespace Lynx02Study
             var model = JsonUtility.FromJson<Model>(source.text);
             if (model == null || model.name != name || model.parts == null || model.parts.Length != Slots.Length)
                 throw new InvalidOperationException("Lynx02: invalid model " + name);
+            if (model.customNozzles && (!Finite(model.leftNozzle) || !Finite(model.rightNozzle) ||
+                model.leftNozzle.x >= 0f || model.rightNozzle.x <= 0f ||
+                model.leftNozzle.z >= 0f || model.rightNozzle.z >= 0f))
+                throw new InvalidOperationException("Lynx02: invalid custom nozzle positions " + name);
             foreach (string slot in Slots)
             {
                 var matches = model.parts.Where(p => p != null && p.slot == slot).ToArray();
@@ -125,6 +139,11 @@ namespace Lynx02Study
             }
             return model;
         }
+
+        private static bool Finite(Vector3 v) =>
+            !float.IsNaN(v.x) && !float.IsInfinity(v.x) &&
+            !float.IsNaN(v.y) && !float.IsInfinity(v.y) &&
+            !float.IsNaN(v.z) && !float.IsInfinity(v.z);
 
         private static Mesh BuildMesh(string name, Part part, Matrix4x4 transform)
         {

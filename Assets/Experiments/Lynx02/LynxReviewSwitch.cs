@@ -12,19 +12,34 @@ namespace Lynx02Study
         {
             public string label;
             public Mesh[] meshes;
+            public bool customNozzles;
+            public Vector3 leftNozzle, rightNozzle; // Chassis-local coordinates.
         }
         [SerializeField] private MeshFilter[] slots;
         [SerializeField] private Choice[] choices;
         [SerializeField] private int selected;
+        [SerializeField] private Transform nozzleFrame, engineLeft, engineRight;
+        [SerializeField] private Vector3 originalLeft, originalRight; // Socket-parent local.
 
 #if UNITY_EDITOR
         public Mesh[] GetOriginalMeshes() => choices != null && choices.Length > 0 && choices[0] != null
             ? choices[0].meshes : null;
 
-        public void Configure(MeshFilter[] modelSlots, Choice[] models)
+        public void Configure(MeshFilter[] modelSlots, Choice[] models, AirCombat.JetChassis chassis)
         {
             slots = modelSlots;
             choices = models;
+            // Preserve the stock pose on repeat installs; switching only moves the
+            // existing socket transforms, not the VFX objects attached to them.
+            if (nozzleFrame != chassis.transform || engineLeft != chassis.EngineLeft ||
+                engineRight != chassis.EngineRight)
+            {
+                nozzleFrame = chassis.transform;
+                engineLeft = chassis.EngineLeft;
+                engineRight = chassis.EngineRight;
+                originalLeft = engineLeft.localPosition;
+                originalRight = engineRight.localPosition;
+            }
             selected = 0;
         }
 #endif
@@ -51,6 +66,19 @@ namespace Lynx02Study
             for (int i = 0; i < slots.Length; ++i)
                 if (slots[i] == null || choice.meshes[i] == null) return;
             for (int i = 0; i < slots.Length; ++i) slots[i].sharedMesh = choice.meshes[i];
+            if (nozzleFrame != null && engineLeft != null && engineRight != null)
+            {
+                if (choice.customNozzles)
+                {
+                    engineLeft.position = nozzleFrame.TransformPoint(choice.leftNozzle);
+                    engineRight.position = nozzleFrame.TransformPoint(choice.rightNozzle);
+                }
+                else
+                {
+                    engineLeft.localPosition = originalLeft;
+                    engineRight.localPosition = originalRight;
+                }
+            }
             selected = index;
         }
 
@@ -59,7 +87,7 @@ namespace Lynx02Study
             if (choices == null || selected < 0 || selected >= choices.Length) return;
             float width = Mathf.Min(850f, Screen.width - 20f);
             GUI.Box(new Rect((Screen.width - width) * .5f, 10f, width, 42f),
-                "LYNX MODEL REVIEW  |  " + choices[selected].label + "\nF6 Original   F7 L3 Short   F8 L3 Long   F9 L2   |   F10 M2   F11 K2   F12 L old");
+                "LYNX MODEL REVIEW  |  " + choices[selected].label + "\nF6 Original   F7 L4A   F8 L4B   F9 L3 Short   |   F10 M2   F11 L3 Long   F12 L2");
         }
     }
 }

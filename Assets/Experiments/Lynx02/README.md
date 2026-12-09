@@ -74,3 +74,14 @@ Source: `Source/build_tail.py` imports LYNX07 config and primitives. Five slots,
 | L3L Vandal | 752 | 10.64 / 16.42 / 2.18 | -30.5% |
 
 Source: `Source/build_vandal.py` reuses LYNX08 build and changes only the tail stations. Offline checks on the delivered JSON verified the exact previous tailplate sequences, unchanged other material parts, symmetric vertex positions, finite coordinates, nondegenerate triangles and measured dimensions. Unity compilation, rendering and full generator execution remain unverified here. Compare at normal flight scale and during boost; select the Vandal direction before further L/M refinement or livery.
+
+## LYNX10 — Vandal aft refinements with free nozzle positions
+
+2026-12-09 | User prefers L3S and wants to refine the rear silhouette further. Fixed nozzle positions are no longer an art constraint. L4A uses pointed swept tailplanes, a narrowed aft shell and slightly closer aft nozzles; L4B blends the tailplanes toward the wing root and uses wider, more forward nozzles. Both keep L3S's 15.62 length, span, nose, main wing, canopy, fin geometry, material slots and all weapon sockets. M2 remains untouched. F6 original, F7 L4A, F8 L4B, F9 L3S, F10 M2, F11 L3L, F12 L2. All old models remain on disk.
+
+| Model | Triangles | Span / length / height | Nozzle center (abs X / Y / Z) |
+| --- | ---: | --- | --- |
+| L4A Vandal | 752 | 10.64 / 15.62 / 2.18 | 1.18 / -0.16 / -6.482 |
+| L4B Vandal | 752 | 10.64 / 15.62 / 2.18 | 1.48 / -0.16 / -6.122 |
+
+`Source/build_vandal_l4.py` maps explicit aft vertices of the tracked L3S JSON, with no topology changes. Custom nozzle positions travel in each model JSON and are serialized into the review switch. Existing socket transforms move at model selection only; stock poses restore for historical models. Plume orientation/shape remains stock for this visual pass; check boost and maneuver flame alignment and clearance in Unity. No production prefab, flight tuning or VFX code changes. Offline generator, geometry checks and patch application to reconstructed source/context passed; Unity compilation and Play Mode are pending.
