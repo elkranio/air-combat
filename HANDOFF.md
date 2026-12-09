@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — DEATH01 / BREAKUP01 airborne destruction
+## RESUME HERE — DEATH02 / accelerating fall and grounded sections
+
+2026-12-10 | User likes DEATH01; wants continuous roll/tumble, acceleration and detached parts remaining on ground. Installed range: integrate gravity/planar acceleration, curved rolling wing-loss fall, continuous tail pitch, smooth intact dive; preserve critical fire ownership. Detached parts settle on flat ground with three small static scraps, stop emitting airborne fire, R clears all. Existing body ground burst/cutoff and production legacy unchanged. Recompile and Play, no installer/rebake. Unity compile/flight/profile pending; next CRASH01 then WRECK01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+
+## Previous pass — DEATH01 / BREAKUP01 airborne destruction
 
 2026-12-10 | User accepts DAMAGE02 Good Enough. Compile and run `AirCombat.WatcherBreakupAuthoring.Install()` in saved Edit Mode on existing all-I1 range. Bakes shared mesh partitions, sandbox-only binding; fatal hit selects left/right outer wing, V-tail fins or intact fall. Retain the critical fire source on its actual owning section, including detached parts; old automatic tail flame and delayed air bursts removed in installed mode. Wing-loss roll toward lost side, tail-loss steep dive, bounded ballistic detached part, temporary hide near flat ground. R restores meshes and effects; F8 only toggles Lo-Fi trails; production and ground burst unchanged. Unity compile/install/flight/profile pending; next CRASH01 then WRECK01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 

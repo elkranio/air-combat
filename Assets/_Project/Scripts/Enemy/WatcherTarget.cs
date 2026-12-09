@@ -95,6 +95,8 @@ namespace AirCombat
         }
 
         private Vector3 center, fallStart, fallForward;
+        private Vector3 deathPlanarVelocity;
+        private float deathSinkSpeed, deathSpinAngle;
         private Quaternion visualRest, fallStartRotation;
         private float angle, speed, fallTime, smokeDebt, groundY;
         private int hp;
@@ -150,6 +152,8 @@ namespace AirCombat
             hp = Mathf.Max(1, maxHp);
             breakup?.Reset();
             reviewedDeath = false;
+            deathPlanarVelocity = Vector3.zero;
+            deathSinkSpeed = deathSpinAngle = 0f;
             damageTrail?.Reset();
             angle = initialAngle * Mathf.Deg2Rad;
             fallTime = smokeDebt = 0f;
@@ -187,6 +191,8 @@ namespace AirCombat
                 reviewedDeath = breakup != null && breakup.IsReady;
                 if (reviewedDeath)
                 {
+                    deathPlanarVelocity = fallForward * speed;
+                    deathSinkSpeed = deathSpinAngle = 0f;
                     var section = SelectBreakup(visual.InverseTransformPoint(point));
                     var part = breakup.Detach(section, ImpactVelocity);
                     if (part && damageTrail != null) damageTrail.Transfer(section, part);
@@ -220,38 +226,26 @@ namespace AirCombat
             if (!falling) return;
             fallTime += dt;
             if (rotor != null) rotor.Rotate(0f, 0f, Mathf.Lerp(780f, 0f, Mathf.Clamp01(fallTime / 2f)) * dt, Space.Self);
-            // Short burning glide followed by an accelerating nose-down descent.
-            AircraftSection lost = reviewedDeath ? breakup.LostSection : AircraftSection.Body;
-            float glide = lost == AircraftSection.Tail ? .15f : .65f;
-            float descent = lost == AircraftSection.Tail ? 2.65f : 3.15f;
+            if (reviewedDeath)
+            {
+                TickReviewedFall(dt);
+                return;
+            }
+            // Legacy mission fall is intentionally unchanged.
+            const float glide = .65f, descent = 3.15f;
             float u = Mathf.Clamp01((fallTime - glide) / descent);
             float sink = u * u;
             Vector3 next = fallStart + fallForward * (speed * (fallTime + .12f * fallTime * fallTime));
             next.y = Mathf.Lerp(fallStart.y, groundY + 8f, sink);
-            Vector3 fallVelocity = (next - transform.position) / dt;
             transform.position = next;
             // Blend from the actual hit-frame pose, continuing the patrol bank.
             float blend = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(fallTime / .65f));
             float roll = (clockwise ? 1f : -1f) * Mathf.Lerp(14f, 65f, u);
             float pitch = Mathf.Lerp(0f, 58f, u);
-            if (lost == AircraftSection.LeftWing || lost == AircraftSection.RightWing)
-            {
-                // +Z forward; positive Z roll lowers the left wing.
-                float sign = lost == AircraftSection.LeftWing ? 1f : -1f;
-                roll = sign * Mathf.Lerp(28f, 145f, Mathf.SmoothStep(0f,1f,Mathf.Clamp01(fallTime / 1.7f)));
-            }
-            else if (lost == AircraftSection.Tail) pitch = Mathf.Lerp(12f, 82f, Mathf.Clamp01(fallTime / .95f));
             Quaternion deathPose = visualRest * Quaternion.Euler(pitch, 0f, roll);
             visual.localRotation = Quaternion.Slerp(fallStartRotation, deathPose, blend);
-            if (reviewedDeath)
-            {
-                // No newly invented tail flame or delayed air explosions. Only
-                // the critical source, on whichever section still owns it.
-                if (damageTrail != null && !damageTrail.OnDetachedPart)
-                    damageTrail.Tick(dt, fallVelocity, visual.forward);
-            }
-            else Trail(dt, 23f, true);
-            if (!reviewedDeath && !detonated && fallTime >= 1.05f)
+            Trail(dt, 23f, true);
+            if (!detonated && fallTime >= 1.05f)
             {
                 detonated = true;
                 effects.AirBurst(visual.TransformPoint(new Vector3(-2f, .2f, -.8f)), fallForward);
@@ -263,6 +257,68 @@ namespace AirCombat
                 visual.gameObject.SetActive(false);
                 Vector3 nose = visual.TransformPoint(new Vector3(0f, .25f, 9f));
                 effects.GroundBurst(new Vector3(nose.x, groundY + 1f, nose.z), fallForward);
+            }
+        }
+
+        // DEATH02: integrate acceleration and unbounded angular displacement.
+        // Only the installed review range uses this path; the original ground
+        // burst/cutoff remains until CRASH01.
+        private void TickReviewedFall(float dt)
+        {
+            AircraftSection lost = breakup.LostSection;
+            bool wing = lost == AircraftSection.LeftWing || lost == AircraftSection.RightWing;
+            bool tail = lost == AircraftSection.Tail;
+            float sign = wing ? (lost == AircraftSection.LeftWing ? 1f : -1f) : (clockwise ? 1f : -1f);
+            float glide = wing ? .25f : tail ? .12f : .55f;
+            float loss = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(fallTime / glide));
+            // Arcadey loss of lift, followed by sustained gravity. Speed is
+            // never interpolated against a prescribed end time or altitude.
+            float gravity = Mathf.Lerp(3f, tail ? 34f : wing ? 29f : 26f, loss);
+            float yawRate = wing ? -sign * Mathf.Lerp(5f, 24f, Mathf.Clamp01(fallTime / 1.5f)) :
+                tail ? -sign * 6f : -sign * 4f;
+            Vector3 heading = Quaternion.AngleAxis(yawRate * dt, Vector3.up) * deathPlanarVelocity.normalized;
+            float planarSpeed = deathPlanarVelocity.magnitude;
+            float forwardAccel = Mathf.Lerp(0f, tail ? 10f : 8f, loss);
+            Vector3 next = transform.position + heading * ((planarSpeed + .5f * forwardAccel * dt) * dt)
+                + Vector3.down * ((deathSinkSpeed + .5f * gravity * dt) * dt);
+            deathPlanarVelocity = heading * (planarSpeed + forwardAccel * dt);
+            deathSinkSpeed += gravity * dt;
+            Vector3 fallVelocity = deathPlanarVelocity + Vector3.down * deathSinkSpeed;
+            float floor = groundY + 8f;
+            bool contact = next.y <= floor;
+            if (contact) next.y = floor;
+            transform.position = next;
+            // Aim the glide along the actual curved trajectory, then apply
+            // continuous local-axis spin. No capped pose or shortest-path
+            // quaternion interpolation after the initial transition.
+            float yaw = Vector3.SignedAngle(fallForward, heading, Vector3.up);
+            float dive = Mathf.Atan2(deathSinkSpeed, Mathf.Max(1f, planarSpeed)) * Mathf.Rad2Deg;
+            if (wing)
+            {
+                deathSpinAngle += sign * Mathf.Lerp(48f, 255f, Mathf.Clamp01(fallTime / 1.8f)) * dt;
+                visual.localRotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(dive, 0f, 0f)
+                    * fallStartRotation * Quaternion.AngleAxis(deathSpinAngle, Vector3.forward);
+            }
+            else if (tail)
+            {
+                deathSpinAngle += Mathf.Lerp(35f, 175f, Mathf.Clamp01(fallTime / 1.45f)) * dt;
+                visual.localRotation = Quaternion.Euler(0f, yaw, 0f) * fallStartRotation
+                    * Quaternion.AngleAxis(deathSpinAngle, Vector3.right);
+            }
+            else
+            {
+                float bank = sign * Mathf.Lerp(0f, 35f, Mathf.Clamp01(fallTime / 1.4f));
+                visual.localRotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(dive, 0f, 0f)
+                    * fallStartRotation * Quaternion.AngleAxis(bank, Vector3.forward);
+            }
+            if (!contact && damageTrail != null && !damageTrail.OnDetachedPart)
+                damageTrail.Tick(dt, fallVelocity, visual.forward);
+            if (contact)
+            {
+                falling = false;
+                visual.gameObject.SetActive(false);
+                Vector3 nose = visual.TransformPoint(new Vector3(0f, .25f, 9f));
+                effects.GroundBurst(new Vector3(nose.x, groundY + 1f, nose.z), heading);
             }
         }
 

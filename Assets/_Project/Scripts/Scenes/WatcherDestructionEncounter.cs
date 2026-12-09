@@ -105,7 +105,7 @@ namespace AirCombat
         private void OnGUI()
         {
             if (!bound || Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
-            GUI.Box(new Rect(12, 118, 450, 104), breakupSet ? "WATCHER DESTRUCTION / DEATH01" : "WATCHER DESTRUCTION / DAMAGE02");
+            GUI.Box(new Rect(12, 118, 450, 104), breakupSet ? "WATCHER DESTRUCTION / DEATH02" : "WATCHER DESTRUCTION / DAMAGE02");
             GUI.Label(new Rect(22, 140, 430, 20), $"LMB AC-01 | R reset | F6 {(impacts.UseProfiles ? "PROFILE" : "LEGACY")} | F7 HIT0{impacts.FragmentVariant}");
             GUI.Label(new Rect(22, 160, 420, 20), DebugStatus);
             GUI.Label(new Rect(22, 180, 420, 20), $"CHIP BURSTS {impacts.FragmentBurstCount} | SUPPRESSED {impacts.SuppressedFragmentHits}");
