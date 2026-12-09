@@ -18,13 +18,15 @@ namespace AirCombat
         private System.Func<bool> canRun;
         private IAirTargetEffects effects;
         private LocalizedDamageTrail damageTrail;
+        private AircraftBreakupRig breakup;
+        private bool reviewedDeath;
         // RE01 permitted damage regions: original OBJ dorsal strips, wing root,
-        // main wing and neutralized band. Exclude ivory endcaps, rotor and hardware.
+        // main wing, neutralized band and V-tail. Exclude ivory endcaps and rotor.
         // +Z is nose; local positions interpolate on the selected triangle.
         private static readonly DamageTrailRegion[] DamageRegions = BuildDamageRegions();
         private static DamageTrailRegion[] BuildDamageRegions()
         {
-            var result = new System.Collections.Generic.List<DamageTrailRegion>(48);
+            var result = new System.Collections.Generic.List<DamageTrailRegion>(52);
             var spine = new[] {
                 new Vector3(0f,.83f,-8f), new Vector3(0f,1f,-6.7f),
                 new Vector3(0f,1f,-3f), new Vector3(0f,1.12f,1.8f),
@@ -49,27 +51,49 @@ namespace AirCombat
             {
                 AddDamageQuad(result, new Vector3(side*.65f,.3f,2.1f), new Vector3(side*2.5f,.3f,1.7f),
                     new Vector3(side*2.5f,.3f,-1.9f), new Vector3(side*.65f,.3f,-2.3f));
+                AircraftSection wing = side < 0 ? AircraftSection.LeftWing : AircraftSection.RightWing;
                 AddDamageQuad(result, new Vector3(side*2.5f,.3f,1.7f), new Vector3(side*9.8f,.3f,.85f),
-                    new Vector3(side*9.8f,.3f,-1.45f), new Vector3(side*2.5f,.3f,-1.9f));
+                    new Vector3(side*9.8f,.3f,-1.45f), new Vector3(side*2.5f,.3f,-1.9f), wing);
                 AddDamageQuad(result, new Vector3(side*9.8f,.3f,.85f), new Vector3(side*10.85f,.3f,.73f),
-                    new Vector3(side*10.85f,.3f,-1.38f), new Vector3(side*9.8f,.3f,-1.45f));
+                    new Vector3(side*10.85f,.3f,-1.38f), new Vector3(side*9.8f,.3f,-1.45f), wing);
                 // Outer wing panel, stopping before the accepted I1 ivory tip (X=11.7).
                 AddDamageQuad(result, new Vector3(side*10.85f,.3f,.73f), new Vector3(side*11.6f,.3f,.61636f),
-                    new Vector3(side*11.6f,.3f,-1.25273f), new Vector3(side*10.85f,.3f,-1.38f));
+                    new Vector3(side*11.6f,.3f,-1.25273f), new Vector3(side*10.85f,.3f,-1.38f), wing);
+                // Upper faces of the actual RE01 Equipment V-tail, exact diagonal.
+                AddDamageQuad(result, new Vector3(side*.42f,.34f,-7.55f), new Vector3(side*3.7f,-1.44f,-8.15f),
+                    new Vector3(side*3.7f,-1.44f,-6.8f), new Vector3(side*.42f,.34f,-4.9f), AircraftSection.Tail);
             }
             return result.ToArray();
         }
         private static Vector3 MirrorDamage(Vector3 p) => new Vector3(-p.x,p.y,p.z);
         private static void AddDamageQuad(System.Collections.Generic.List<DamageTrailRegion> result,
-            Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+            Vector3 a, Vector3 b, Vector3 c, Vector3 d, AircraftSection section = AircraftSection.Body)
         {
-            result.Add(new DamageTrailRegion(a,b,c));
-            result.Add(new DamageTrailRegion(a,c,d));
+            result.Add(new DamageTrailRegion(a,b,c,section));
+            result.Add(new DamageTrailRegion(a,c,d,section));
         }
         internal void ConfigureDamageTrail(DamageTrailPool pool)
         {
             damageTrail = new LocalizedDamageTrail(visual, DamageRegions, pool);
         }
+        internal void ConfigureBreakup(AircraftBreakupSet set, Transform owner)
+        {
+            breakup?.Dispose();
+            breakup = set ? new AircraftBreakupRig(visual, owner, set) : null;
+            if (set && !breakup.IsReady) Debug.LogError("DEATH01: breakup bindings do not match " + name, this);
+        }
+
+        private static AircraftSection SelectBreakup(Vector3 p)
+        {
+            // Deliberate model-local kill zones, not a random dismemberment roll.
+            float x = Mathf.Abs(p.x);
+            if (x >= 2.5f && x <= 13f && p.z >= -2.35f && p.z <= 2.15f)
+                return p.x < 0f ? AircraftSection.LeftWing : AircraftSection.RightWing;
+            if (x >= 1.15f && x <= 4.1f && p.z >= -8.45f && p.z <= -4.7f)
+                return AircraftSection.Tail;
+            return AircraftSection.Body;
+        }
+
         private Vector3 center, fallStart, fallForward;
         private Quaternion visualRest, fallStartRotation;
         private float angle, speed, fallTime, smokeDebt, groundY;
@@ -124,6 +148,8 @@ namespace AirCombat
         {
             if (!initialized) return;
             hp = Mathf.Max(1, maxHp);
+            breakup?.Reset();
+            reviewedDeath = false;
             damageTrail?.Reset();
             angle = initialAngle * Mathf.Deg2Rad;
             fallTime = smokeDebt = 0f;
@@ -158,6 +184,13 @@ namespace AirCombat
                 fallStart = transform.position;
                 fallForward = transform.forward;
                 fallStartRotation = visual.localRotation;
+                reviewedDeath = breakup != null && breakup.IsReady;
+                if (reviewedDeath)
+                {
+                    var section = SelectBreakup(visual.InverseTransformPoint(point));
+                    var part = breakup.Detach(section, ImpactVelocity);
+                    if (part && damageTrail != null) damageTrail.Transfer(section, part);
+                }
                 effects.AirBurst(point, fallForward);
             }
             return true;
@@ -177,22 +210,48 @@ namespace AirCombat
                 if (!handled && damage >= .4f) Trail(dt, 5f + damage * 7f, false);
                 return;
             }
+            // The detached part has an independent flight lifetime, even after the body lands.
+            if (reviewedDeath && breakup.IsFlying)
+            {
+                breakup.Tick(dt, groundY);
+                if (breakup.IsFlying && damageTrail != null && damageTrail.OnDetachedPart)
+                    damageTrail.Tick(dt, breakup.DetachedVelocity, breakup.DetachedTransform.forward);
+            }
             if (!falling) return;
             fallTime += dt;
             if (rotor != null) rotor.Rotate(0f, 0f, Mathf.Lerp(780f, 0f, Mathf.Clamp01(fallTime / 2f)) * dt, Space.Self);
             // Short burning glide followed by an accelerating nose-down descent.
-            float u = Mathf.Clamp01((fallTime - .65f) / 3.15f);
+            AircraftSection lost = reviewedDeath ? breakup.LostSection : AircraftSection.Body;
+            float glide = lost == AircraftSection.Tail ? .15f : .65f;
+            float descent = lost == AircraftSection.Tail ? 2.65f : 3.15f;
+            float u = Mathf.Clamp01((fallTime - glide) / descent);
             float sink = u * u;
             Vector3 next = fallStart + fallForward * (speed * (fallTime + .12f * fallTime * fallTime));
             next.y = Mathf.Lerp(fallStart.y, groundY + 8f, sink);
+            Vector3 fallVelocity = (next - transform.position) / dt;
             transform.position = next;
             // Blend from the actual hit-frame pose, continuing the patrol bank.
             float blend = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(fallTime / .65f));
             float roll = (clockwise ? 1f : -1f) * Mathf.Lerp(14f, 65f, u);
-            Quaternion deathPose = visualRest * Quaternion.Euler(Mathf.Lerp(0f, 58f, u), 0f, roll);
+            float pitch = Mathf.Lerp(0f, 58f, u);
+            if (lost == AircraftSection.LeftWing || lost == AircraftSection.RightWing)
+            {
+                // +Z forward; positive Z roll lowers the left wing.
+                float sign = lost == AircraftSection.LeftWing ? 1f : -1f;
+                roll = sign * Mathf.Lerp(28f, 145f, Mathf.SmoothStep(0f,1f,Mathf.Clamp01(fallTime / 1.7f)));
+            }
+            else if (lost == AircraftSection.Tail) pitch = Mathf.Lerp(12f, 82f, Mathf.Clamp01(fallTime / .95f));
+            Quaternion deathPose = visualRest * Quaternion.Euler(pitch, 0f, roll);
             visual.localRotation = Quaternion.Slerp(fallStartRotation, deathPose, blend);
-            Trail(dt, 23f, true);
-            if (!detonated && fallTime >= 1.05f)
+            if (reviewedDeath)
+            {
+                // No newly invented tail flame or delayed air explosions. Only
+                // the critical source, on whichever section still owns it.
+                if (damageTrail != null && !damageTrail.OnDetachedPart)
+                    damageTrail.Tick(dt, fallVelocity, visual.forward);
+            }
+            else Trail(dt, 23f, true);
+            if (!reviewedDeath && !detonated && fallTime >= 1.05f)
             {
                 detonated = true;
                 effects.AirBurst(visual.TransformPoint(new Vector3(-2f, .2f, -.8f)), fallForward);
@@ -206,6 +265,8 @@ namespace AirCombat
                 effects.GroundBurst(new Vector3(nose.x, groundY + 1f, nose.z), fallForward);
             }
         }
+
+        private void OnDestroy() { breakup?.Dispose(); }
 
         private void Trail(float dt, float rate, bool fire)
         {

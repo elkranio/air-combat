@@ -9,8 +9,9 @@ namespace AirCombat
     internal readonly struct DamageTrailRegion
     {
         private readonly Vector3 a, b, c;
-        internal DamageTrailRegion(Vector3 a, Vector3 b, Vector3 c)
-        { this.a = a; this.b = b; this.c = c; }
+        internal AircraftSection Section { get; }
+        internal DamageTrailRegion(Vector3 a, Vector3 b, Vector3 c, AircraftSection section = AircraftSection.Body)
+        { this.a = a; this.b = b; this.c = c; Section = section; }
 
         internal Vector3 Project(Vector3 point)
         {
@@ -58,6 +59,9 @@ namespace AirCombat
         private readonly DamageTrailPool pool;
         private bool burning;
         private Vector3 criticalPoint;
+        private Transform criticalAnchor;
+        private AircraftSection criticalSection;
+        internal bool OnDetachedPart => burning && criticalAnchor && criticalAnchor != model;
         private float smokeDebt, fireDebt;
 
         internal LocalizedDamageTrail(Transform model, DamageTrailRegion[] regions, DamageTrailPool pool)
@@ -71,6 +75,8 @@ namespace AirCombat
         {
             burning = false;
             criticalPoint = default;
+            criticalAnchor = model;
+            criticalSection = AircraftSection.Body;
             smokeDebt = fireDebt = 0f;
         }
 
@@ -82,6 +88,7 @@ namespace AirCombat
             if (!first && !second) return;
             Vector3 local = model.InverseTransformPoint(worldHit);
             Vector3 nearest = regions[0].Project(local);
+            AircraftSection nearestSection = regions[0].Section;
             float best = DamageTrailRegion.DistanceXZ(local, nearest);
             for (int i = 1; i < regions.Length; i++)
             {
@@ -89,7 +96,7 @@ namespace AirCombat
                 float d = DamageTrailRegion.DistanceXZ(local, candidate);
                 // Prefer the visible top surface if two regions overlap in planform.
                 if (d < best - 1e-6f || (Mathf.Abs(d - best) <= 1e-6f && candidate.y > nearest.y))
-                { best = d; nearest = candidate; }
+                { best = d; nearest = candidate; nearestSection = regions[i].Section; }
             }
             nearest.y += .04f; // tiny clearance from the rendered skin
             if (first && pool != null && pool.IsActive)
@@ -98,8 +105,19 @@ namespace AirCombat
             {
                 burning = true;
                 criticalPoint = nearest;
+                criticalAnchor = model;
+                criticalSection = nearestSection;
                 smokeDebt = fireDebt = 1f;
             }
+        }
+
+        // Preserve the exact world-space source at separation, then follow the
+        // detached piece in its new local frame. Existing particles stay in world space.
+        internal void Transfer(AircraftSection section, Transform part)
+        {
+            if (!burning || !part || criticalSection != section || !criticalAnchor) return;
+            criticalPoint = part.InverseTransformPoint(criticalAnchor.TransformPoint(criticalPoint));
+            criticalAnchor = part;
         }
 
         // True also when healthy: opt-in replaces legacy live damage smoke.
@@ -110,8 +128,8 @@ namespace AirCombat
                 smokeDebt = fireDebt = 0f;
                 return false;
             }
-            if (!burning) return true;
-            Vector3 p = model.TransformPoint(criticalPoint);
+            if (!burning || !criticalAnchor || !criticalAnchor.gameObject.activeInHierarchy) return true;
+            Vector3 p = criticalAnchor.TransformPoint(criticalPoint);
             float rate = Mathf.Clamp(velocity.magnitude / 4f, 9f, 20f);
             smokeDebt = Mathf.Min(4f, smokeDebt + dt * rate);
             while (smokeDebt >= 1f)

@@ -175,6 +175,7 @@ MonoBehaviour:
   - {fileID: 691488964}
   gun: {fileID: 1696182342}
   impacts: {fileID: 266659900}
+  breakupSet: {fileID: 11400000, guid: 4f3cec81da14a7345b2352fa5eb91b6a, type: 2}
 --- !u!114 &266659900
 MonoBehaviour:
   m_ObjectHideFlags: 0

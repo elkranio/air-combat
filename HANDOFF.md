@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — DAMAGE02 / threshold cloud and surface regions
+## RESUME HERE — DEATH01 / BREAKUP01 airborne destruction
+
+2026-12-10 | User accepts DAMAGE02 Good Enough. Compile and run `AirCombat.WatcherBreakupAuthoring.Install()` in saved Edit Mode on existing all-I1 range. Bakes shared mesh partitions, sandbox-only binding; fatal hit selects left/right outer wing, V-tail fins or intact fall. Retain the critical fire source on its actual owning section, including detached parts; old automatic tail flame and delayed air bursts removed in installed mode. Wing-loss roll toward lost side, tail-loss steep dive, bounded ballistic detached part, temporary hide near flat ground. R restores meshes and effects; F8 only toggles Lo-Fi trails; production and ground burst unchanged. Unity compile/install/flight/profile pending; next CRASH01 then WRECK01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+
+## Previous pass — DAMAGE02 / threshold cloud and surface regions
 
 2026-12-10 | User prefers one persistent plume over DAMAGE01's two sources. DAMAGE02: 60% HP crossing emits one short orange/amber flash + five gray puffs; 30% starts one persistent severe smoke/fire source with existing critical recipe. Fixed sockets replaced by authored RE01 top-skin triangles and nearest XZ projection with interpolated Y; one stored point follows model banking. Shared extra 48-particle burst pool, no gameplay/mission/prefab changes; F8 Lo-Fi/legacy, F6/F7 unchanged, R reset. Compile and Play existing range; local visual/Unity/profile pending, next DEATH01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 

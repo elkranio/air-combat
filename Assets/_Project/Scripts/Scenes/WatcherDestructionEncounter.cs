@@ -18,6 +18,10 @@ namespace AirCombat
         private FlightController flight;
         private AirTargetCombatEffects airFx;
         private DamageTrailPool damageFx;
+        [SerializeField] private AircraftBreakupSet breakupSet;
+#if UNITY_EDITOR
+        public void ConfigureBreakup(AircraftBreakupSet set) => breakupSet = set;
+#endif
         private Quaternion visualRest;
         private bool bound;
         private int initialShots, initialHits;
@@ -45,6 +49,7 @@ namespace AirCombat
                 if (!target || !target.Initialize(CanRun, airFx, flight.CruiseSpeed * .23f, 0f))
                 { Debug.LogError("HIT01: invalid Watcher target.", this); return; }
                 target.ConfigureDamageTrail(damageFx);
+                target.ConfigureBreakup(breakupSet, transform);
                 radar.Register(target);
             }
             initialShots = gun.FiredCount; initialHits = gun.HitCount;
@@ -100,7 +105,7 @@ namespace AirCombat
         private void OnGUI()
         {
             if (!bound || Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
-            GUI.Box(new Rect(12, 118, 450, 104), "WATCHER DESTRUCTION / DAMAGE02");
+            GUI.Box(new Rect(12, 118, 450, 104), breakupSet ? "WATCHER DESTRUCTION / DEATH01" : "WATCHER DESTRUCTION / DAMAGE02");
             GUI.Label(new Rect(22, 140, 430, 20), $"LMB AC-01 | R reset | F6 {(impacts.UseProfiles ? "PROFILE" : "LEGACY")} | F7 HIT0{impacts.FragmentVariant}");
             GUI.Label(new Rect(22, 160, 420, 20), DebugStatus);
             GUI.Label(new Rect(22, 180, 420, 20), $"CHIP BURSTS {impacts.FragmentBurstCount} | SUPPRESSED {impacts.SuppressedFragmentHits}");
