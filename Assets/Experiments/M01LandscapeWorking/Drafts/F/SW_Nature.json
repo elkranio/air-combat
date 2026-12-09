@@ -1,14 +1,6 @@
 {
   "seed": 8191,
   "groves": [
-    {"name":"Southwest hollow main canopy","x":-925,"z":-1045,"width":72,"length":72,"yaw":-24,"phase":0.6,"count":116,"broadleaf":0.4,"minY":-12,"maxY":16},
-    {"name":"Southwest hollow east lobe","x":-859,"z":-1068,"width":58,"length":50,"yaw":23,"phase":1.3,"count":73,"broadleaf":0.5,"minY":-12,"maxY":18},
-    {"name":"South hollow taper","x":-789,"z":-1095,"width":44,"length":32,"yaw":35,"phase":2.1,"count":34,"broadleaf":0.52,"minY":-12,"maxY":18},
-    {"name":"Western slope lower canopy","x":-975,"z":-747,"width":43,"length":76,"yaw":-14,"phase":1.9,"count":80,"broadleaf":0.18,"minY":-12,"maxY":36},
-    {"name":"Western slope upper canopy","x":-951,"z":-631,"width":43,"length":76,"yaw":15,"phase":2.8,"count":80,"broadleaf":0.23,"minY":-12,"maxY":36},
-    {"name":"Western shoulder stepping copse","x":-936,"z":-523,"width":25,"length":46,"yaw":24,"phase":0.4,"count":31,"broadleaf":0.33,"minY":-12,"maxY":36},
-    {"name":"North drainage west lobe","x":-713,"z":-462,"width":62,"length":47,"yaw":-18,"phase":2.5,"count":77,"broadleaf":0.58,"minY":-12,"maxY":18},
-    {"name":"North drainage east lobe","x":-614,"z":-435,"width":60,"length":44,"yaw":7,"phase":3.8,"count":58,"broadleaf":0.48,"minY":-12,"maxY":18},
     {"name":"Southeast knoll foot main canopy","x":-457,"z":-1072,"width":66,"length":47,"yaw":26,"phase":0.2,"count":83,"broadleaf":0.26,"minY":-12,"maxY":26},
     {"name":"Southeast shoulder small copse","x":-387,"z":-1090,"width":40,"length":28,"yaw":-19,"phase":1.4,"count":28,"broadleaf":0.23,"minY":-12,"maxY":30},
     {"name":"Northeast shelf copse","x":-344,"z":-475,"width":47,"length":53,"yaw":33,"phase":4.3,"count":36,"broadleaf":0.32,"minY":-12,"maxY":36},
@@ -16,6 +8,11 @@
     {"name":"Northwest meadow satellite","x":-818,"z":-493,"width":23,"length":16,"yaw":24,"phase":1,"count":7,"broadleaf":0.4,"minY":-12,"maxY":36},
     {"name":"South meadow satellite","x":-708,"z":-1110,"width":19,"length":15,"yaw":4,"phase":2,"count":6,"broadleaf":0.45,"minY":-12,"maxY":36},
     {"name":"Southeast crest satellite","x":-372,"z":-950,"width":19,"length":14,"yaw":28,"phase":2,"count":6,"broadleaf":0.2,"minY":-12,"maxY":36}
+  ],
+  "belts": [
+    {"name":"Southern hollow - winding woodland","count":255,"broadleaf":0.46,"minY":-12,"maxY":22,"phase":0.7,"knots":[{"x":-997,"z":-1025,"width":9,"density":0.63},{"x":-965,"z":-1047,"width":31,"density":0.96},{"x":-925,"z":-1064,"width":49,"density":1},{"x":-878,"z":-1046,"width":36,"density":0.94},{"x":-839,"z":-1065,"width":32,"density":0.92},{"x":-814,"z":-1095,"width":26,"density":0.88},{"x":-773,"z":-1106,"width":9,"density":0.65}],"openings":[{"x":-902,"z":-1052,"radius":17}]},
+    {"name":"Western ridge - connected S-shaped woodland","count":235,"broadleaf":0.25,"minY":-12,"maxY":36,"phase":2.2,"knots":[{"x":-985,"z":-835,"width":9,"density":0.62},{"x":-979,"z":-795,"width":24,"density":0.92},{"x":-954,"z":-752,"width":37,"density":1},{"x":-977,"z":-705,"width":33,"density":0.93},{"x":-957,"z":-664,"width":28,"density":0.98},{"x":-927,"z":-629,"width":38,"density":1},{"x":-941,"z":-578,"width":24,"density":0.9},{"x":-923,"z":-537,"width":21,"density":0.85},{"x":-899,"z":-505,"width":8,"density":0.6}],"openings":[{"x":-951,"z":-681,"radius":14}]},
+    {"name":"North drainage - hooked woodland edge","count":175,"broadleaf":0.55,"minY":-12,"maxY":22,"phase":3.4,"knots":[{"x":-773,"z":-512,"width":9,"density":0.66},{"x":-747,"z":-482,"width":27,"density":0.88},{"x":-714,"z":-453,"width":38,"density":1},{"x":-668,"z":-461,"width":29,"density":0.92},{"x":-628,"z":-438,"width":35,"density":0.96},{"x":-599,"z":-407,"width":25,"density":0.86},{"x":-560,"z":-398,"width":8,"density":0.61}],"openings":[{"x":-698,"z":-457,"radius":15}]}
   ],
   "integratedBedrock": false,
   "hideLegacyRocks": true,

@@ -46,6 +46,13 @@ namespace M01GeographyStudy02
             if(plan==null || plan.groves==null || plan.props==null) throw new InvalidDataException(PlanPath);
             var surface=new Surface(land);
             var guard=new Protection(roots);
+            // Preserve independently authored STONES02 meshes when revising forest shape.
+            var stoneRoot=parent.Find(StoneCompositionRoot);
+            var stoneBounds=stoneRoot ? stoneRoot.GetComponentsInChildren<MeshRenderer>()
+                .Where(r=>r.enabled).Select(r=>{
+                    var b=r.bounds;
+                    return Rect.MinMaxRect(b.min.x-4.5f,b.min.z-4.5f,b.max.x+4.5f,b.max.z+4.5f);
+                }).ToArray() : Array.Empty<Rect>();
             var materials=AssetDatabase.FindAssets("t:Material",new[]{Palette}).Select(AssetDatabase.GUIDToAssetPath)
                 .ToDictionary(p=>int.Parse(Path.GetFileName(p).Substring(0,3)),AssetDatabase.LoadAssetAtPath<Material>);
             var reference=EditorSceneManager.OpenPreviewScene(Locked);
@@ -55,7 +62,7 @@ namespace M01GeographyStudy02
                 var nature=reference.GetRootGameObjects().Single(r=>r.name=="01  Terrain and woodland").transform;
                 var models=new Specimens(nature.Find("North ridge woodland").GetComponent<MeshFilter>().sharedMesh,
                     nature.Find("Meadow shrubs and exposed stone").GetComponent<MeshFilter>().sharedMesh);
-                chunks=Compose(plan,surface,guard,models);
+                chunks=Compose(plan,surface,guard,models,stoneBounds);
             }
             finally { EditorSceneManager.ClosePreviewScene(reference); }
             if(chunks.Count==0) throw new InvalidOperationException("No nature generated; previous bake retained.");
@@ -116,7 +123,7 @@ namespace M01GeographyStudy02
                 AssetDatabase.SaveAssets();
                 EditorSceneManager.MarkSceneDirty(scene);
                 if(!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save F scene.");
-                Debug.Log($"F-SW-MEADOW01: {staged.Count} renderers, {keep.Sum(m=>m.vertexCount):N0} vertices / {keep.Sum(m=>m.triangles.Length/3):N0} triangles. Ground unchanged.");
+                Debug.Log($"F-SW-FOREST01: {staged.Count} renderers, {keep.Sum(m=>m.vertexCount):N0} vertices / {keep.Sum(m=>m.triangles.Length/3):N0} triangles. Ground unchanged.");
             }
             finally
             {
@@ -124,7 +131,7 @@ namespace M01GeographyStudy02
             }
         }
 
-        private static Dictionary<string,Buffer> Compose(NaturePlan plan,Surface surface,Protection guard,Specimens art)
+        private static Dictionary<string,Buffer> Compose(NaturePlan plan,Surface surface,Protection guard,Specimens art,Rect[] stoneBounds)
         {
             var result=new Dictionary<string,Buffer>();
             var random=new System.Random(plan.seed);
@@ -139,7 +146,7 @@ namespace M01GeographyStudy02
             {
                 y=0;
                 return p.x>Area.xMin+12 && p.x<Area.xMax-12 && p.y>Area.yMin+12 && p.y<Area.yMax-12 &&
-                    !guard.Excluded(p) && surface.Sample(p,out y,out var normal) && normal.y>=slope;
+                    !guard.Excluded(p) && !stoneBounds.Any(r=>r.Contains(p)) && surface.Sample(p,out y,out var normal) && normal.y>=slope;
             }
             Buffer Tile(Vector2 p,bool bed,string layer=null)
             {
@@ -206,6 +213,49 @@ namespace M01GeographyStudy02
                     }
                 }
                 Debug.Log($"SW nature / {g.name}: {placed}/{g.count} trees, {shrubs} edge shrubs.");
+            }
+            // Author the forest outline as a curved, variable-width path, not a row of ellipses.
+            // The seeded population is baked into the same spatial groups as existing groves.
+            foreach(var belt in plan.belts ?? Array.Empty<ForestBelt>())
+            {
+                var segments=BuildForestBelt(belt);
+                float total=segments[segments.Count-1].end;
+                int placed=0,shrubs=0;
+                for(int attempt=0;placed<belt.count && attempt<belt.count*55;attempt++)
+                {
+                    float pick=R()*total;
+                    int index=0;
+                    while(index<segments.Count-1 && pick>segments[index].end) index++;
+                    var segment=segments[index];
+                    float begin=index==0?0:segments[index-1].end;
+                    float t=Mathf.Clamp01((pick-begin)/(segment.end-begin));
+                    float across=R()*2f-1f;
+                    bool core=Mathf.Abs(across)<.62f;
+                    var axis=Vector2.Lerp(segment.a,segment.b,t);
+                    float width=Mathf.Lerp(segment.wa,segment.wb,t);
+                    // Slowly changing edge shape; avoid regular straight strips and a hard canopy wall.
+                    width*=.9f+.10f*Mathf.Sin(axis.x*.051f+axis.y*.034f+belt.phase);
+                    var p=axis+segment.side*(width*across);
+                    float density=Mathf.Lerp(segment.da,segment.db,t);
+                    if(R()>density*(core?1f:.52f)) continue;
+                    float opening=1f;
+                    foreach(var gap in belt.openings ?? Array.Empty<ForestOpening>())
+                    {
+                        float d=Vector2.Distance(p,new Vector2(gap.x,gap.z));
+                        opening=Mathf.Min(opening,Mathf.SmoothStep(0f,1f,(d-gap.radius*.65f)/(gap.radius*.35f)));
+                    }
+                    if(opening<1f && R()>=opening) continue;
+                    float spacing=core?4.6f:7.5f;
+                    if(!Valid(p,.92f,out float y) || y<belt.minY || y>belt.maxY || !Clear(p,spacing)) continue;
+                    if(!Spawn(R()<belt.broadleaf?"broadleaf":"pine",p,Mathf.Lerp(.82f,1.30f,R()),R()*360f,spacing)) continue;
+                    placed++;
+                    if(!core && R()<.35f)
+                    {
+                        var edge=p+segment.side*(Mathf.Sign(across)*Mathf.Lerp(3.2f,6f,R()));
+                        if(Spawn("shrub",edge,Mathf.Lerp(.9f,1.5f,R()),R()*360f)) shrubs++;
+                    }
+                }
+                Debug.Log($"SW forest belt / {belt.name}: {placed}/{belt.count} trees, {shrubs} edge shrubs.");
             }
             // Sculpt exposed bedrock over the actual triangulated ground. Each source
             // face is locally subdivided; its interpolated Y is the exact base height.
@@ -325,7 +375,67 @@ namespace M01GeographyStudy02
             return result;
         }
 
-        [Serializable] private sealed class NaturePlan { public int seed; public Grove[] groves; public Prop[] props; public Outcrop[] outcrops; public bool integratedBedrock; public bool hideLegacyRocks; }
+        [Serializable] private sealed class NaturePlan { public int seed; public Grove[] groves; public ForestBelt[] belts; public Prop[] props; public Outcrop[] outcrops; public bool integratedBedrock; public bool hideLegacyRocks; }
+        [Serializable] private sealed class ForestBelt
+        {
+            public string name; public ForestKnot[] knots; public ForestOpening[] openings;
+            public int count; public float broadleaf,minY,maxY,phase;
+        }
+        [Serializable] private sealed class ForestKnot { public float x,z,width,density; }
+        [Serializable] private sealed class ForestOpening { public float x,z,radius; }
+        private readonly struct BeltSegment
+        {
+            internal readonly Vector2 a,b,side;
+            internal readonly float wa,wb,da,db,end;
+            internal BeltSegment(Vector2 a,Vector2 b,float wa,float wb,float da,float db,float end)
+            {
+                this.a=a;this.b=b;this.wa=wa;this.wb=wb;this.da=da;this.db=db;this.end=end;
+                var dir=(b-a).normalized;side=new Vector2(-dir.y,dir.x);
+            }
+        }
+        private static List<BeltSegment> BuildForestBelt(ForestBelt belt)
+        {
+            if(belt==null || string.IsNullOrWhiteSpace(belt.name) || belt.knots==null || belt.knots.Length<2 || belt.knots.Length>32 ||
+               belt.count<1 || belt.count>600 || belt.broadleaf<0 || belt.broadleaf>1 || belt.minY>belt.maxY)
+                throw new InvalidDataException("Invalid forest belt.");
+            foreach(var k in belt.knots)
+                if(k==null || k.width<4 || k.width>110 || k.density<=0 || k.density>1 || !Area.Contains(new Vector2(k.x,k.z)))
+                    throw new InvalidDataException("Invalid forest knot: "+belt.name);
+            foreach(var gap in belt.openings ?? Array.Empty<ForestOpening>())
+                if(gap==null || gap.radius<3 || gap.radius>80)
+                    throw new InvalidDataException("Invalid forest opening: "+belt.name);
+            Vector2 Point(int i)
+            {
+                var k=belt.knots[Mathf.Clamp(i,0,belt.knots.Length-1)];return new Vector2(k.x,k.z);
+            }
+            var result=new List<BeltSegment>();
+            float end=0f;
+            for(int i=0;i<belt.knots.Length-1;i++)
+            {
+                var p0=Point(i-1);var p1=Point(i);var p2=Point(i+1);var p3=Point(i+2);
+                if(Vector2.Distance(p1,p2)<2f) throw new InvalidDataException("Repeated forest knot: "+belt.name);
+                var k0=belt.knots[i];var k1=belt.knots[i+1];
+                // Catmull-Rom centerline; widths and density are independently editable at each knot.
+                int steps=Mathf.Clamp(Mathf.CeilToInt(Vector2.Distance(p1,p2)/6f),4,32);
+                Vector2 a=p1;
+                for(int j=1;j<=steps;j++)
+                {
+                    float t=j/(float)steps,prev=(j-1)/(float)steps;
+                    var b=.5f*((2f*p1)+(-p0+p2)*t+(2f*p0-5f*p1+4f*p2-p3)*t*t+(-p0+3f*p1-3f*p2+p3)*t*t*t);
+                    float length=Vector2.Distance(a,b);
+                    if(length>.001f)
+                    {
+                        float wa=Mathf.Lerp(k0.width,k1.width,prev),wb=Mathf.Lerp(k0.width,k1.width,t);
+                        float da=Mathf.Lerp(k0.density,k1.density,prev),db=Mathf.Lerp(k0.density,k1.density,t);
+                        end+=length*(wa+wb)*.5f;
+                        result.Add(new BeltSegment(a,b,wa,wb,da,db,end));
+                    }
+                    a=b;
+                }
+            }
+            if(result.Count==0 || end<=0) throw new InvalidDataException("Empty forest belt: "+belt.name);
+            return result;
+        }
         [Serializable] private sealed class Outcrop { public string name; public float x,z,length,width,yaw,relief,phase; }
         [Serializable] private sealed class Grove { public string name; public float x,z,width,length,yaw,phase,broadleaf,minY,maxY; public int count; }
         [Serializable] private sealed class Prop { public string kind; public float x,z,scale,yaw; }

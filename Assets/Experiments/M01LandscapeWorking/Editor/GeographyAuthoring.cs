@@ -172,6 +172,8 @@ namespace M01GeographyStudy02
             var materials=AssetDatabase.FindAssets("t:Material",new[]{Art+"Materials"})
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .ToDictionary(p=>int.Parse(Path.GetFileName(p).Substring(0,3)),AssetDatabase.LoadAssetAtPath<Material>);
+            // COLOR02 uses a single F-owned material, including on subsequent sector bakes.
+            if(variant=="F") materials[8]=LandscapeColor02.GetOrCreate(materials[6],materials[8]);
             if(softHighMeadow)
             {
                 // Only replace the high-meadow slot for this variant's baked tiles.
