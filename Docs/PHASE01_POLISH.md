@@ -2,6 +2,10 @@
 
 2026-12-08 | The user accepts the five-mission prototype as Good Enough and moves from content prototyping to playtest preparation. Goal: a cohesive, attractive first act that external players can judge as a game, not a collection of placeholders. No M06–M10 production before external feedback. Do not promise release readiness or treat two-to-three weeks (user estimate) as a fixed delivery date.
 
+## M01 terrain production and performance
+
+User selects baked, chunked mesh geometry as the default visible landscape for Phase 01. Start M01 with ground alone (approved green palette), then adapt the existing triangular mountain formation to green/white, add gentle relief and vegetation, roads and sparse human geography, then compose the compact frontier airbase and polish the actual sortie. Preserve gameplay; legacy Terrain may remain as a hidden data source until dependencies are audited. Performance is part of production, not a later rescue pass: bake static data in Editor, bound render/physics work, compare CPU/GPU frame-time distributions and spikes in standalone builds, validate on representative mid-range hardware. See [M01-TERRAIN01](M01_TERRAIN01.md) for initial implementation and profiling procedure.
+
 ## Codex asset production workflow
 
 2026-12-09 | OUTSOURCE01. Agreed after the Frontier Airbase and Rural Infrastructure experiment. The two review scenes provided useful individual models, but the frontier airbase composition was rejected and the rural layout read more as an asset showcase than a lived-in region. Neither layout is approved for mission integration. Review and retain usable individual assets.

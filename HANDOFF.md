@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 / Codex asset outsourcing
+## RESUME HERE — M01-TERRAIN01
+
+2026-12-09 | Start M01 with baked visual mesh terrain, not another Unity Terrain visual experiment. First atom replaces only the flat visible core/surround with chunked approved meadow geometry and hides legacy ENV01/02/03 desert decor, preserving ground data, cliff geometry, combat and map. Install via `AirCombat.Phase01MeshGroundAuthoring.Install()` after compile; flight review pending. Next mountains, relief, vegetation, roads, frontier base and mission polish. Performance is an explicit gate: editor-baked static assets, no runtime global geometry work, real player profiling including handover/map/flight and lower-spec validation. [M01-TERRAIN01](Docs/M01_TERRAIN01.md).
+
+## Previous production decision — M01 / Codex asset outsourcing
 
 2026-12-09 | User reviewed the Frontier Airbase and Rural Infrastructure scenes. Frontier composition rejected; rural scene is an asset showcase, not a production layout. Preserve both reviews and assess individual prefabs. Next active task: M01, compact functioning friendly frontier airbase and green/white landscape. Compose the base and mission ourselves, preserving existing gameplay. Do not integrate the Frontier layout as-is. The Locked airfield is the approved static visual reference; RADAR01 and WRECK03 are visually accepted. In-flight validation and mission integration remain pending. [Asset inventory](Docs/PHASE01_FRONTIER.md).
 
