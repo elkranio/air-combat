@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — TRACER01 / slim autocannon streak
+## RESUME HERE — TRACER02 / radiant slim autocannon streak
+
+2026-12-09 | TRACER01 width accepted; raise perceived energy without returning the bolt silhouette. TRACER02 retains length/core width, increases additive core intensity 50%, halo intensity 60% and halo width 20%, near-white leading core and amber fade. Two lines, no radial head or outer glow, per-renderer property overrides only. F8 cycles 02/01/stock for new rounds; F6/F7 unchanged. Compile and play existing flight review; no rebake. ENGINE04, gameplay, audio and hit FX unchanged. Unity render and profile checks pending. [Review notes](Assets/Experiments/Lynx02/README.md).
+
+## Previous pass — TRACER01 / slim autocannon streak
 
 2026-12-09 | ENGINE04 W accepted. Refine AC-01 tracer on the review player only: narrow hot core, soft amber fade, no leading disc or outer halo, two lines instead of four. Keep physical and audio parameters, muzzle flash and hit FX. F8 switches new rounds between TRACER01 and stock; F6/F7 retain engine comparison. Compile and play the existing flight review scene; no rebake. Unity visual/readability and performance verification pending. [Review notes](Assets/Experiments/Lynx02/README.md).
 

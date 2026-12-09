@@ -42,6 +42,8 @@ namespace AirCombat
         private Transform owner;
         private AutocannonTracerStyle tracerStyle;
         private bool tracerStyleResolved;
+        private static readonly int TracerIntensity = Shader.PropertyToID("_Intensity");
+        private MaterialPropertyBlock tracerProperties;
 
         public void BindOwner(Transform aircraftRoot)
         {
@@ -170,6 +172,18 @@ namespace AirCombat
             }
         }
 
+        // The renderer copies the block. Reuse a single block per emitter;
+        // never modify the shared asset or allocate a material per projectile.
+        private void SetTracerIntensity(LineRenderer line, float multiplier)
+        {
+            var material = line.sharedMaterial;
+            if (!material || !material.HasProperty(TracerIntensity)) return;
+            if (tracerProperties == null) tracerProperties = new MaterialPropertyBlock();
+            tracerProperties.Clear();
+            tracerProperties.SetFloat(TracerIntensity, material.GetFloat(TracerIntensity) * multiplier);
+            line.SetPropertyBlock(tracerProperties);
+        }
+
         public void Emit(Vector3 direction, Action onHit, int firedCount)
         {
             // Resolve once on the first actual shot, after review Awake has run.
@@ -179,6 +193,7 @@ namespace AirCombat
                 tracerStyleResolved = true;
             }
             bool slim = arcadeVisuals && tracerStyle != null && tracerStyle.Slim;
+            bool radiant = slim && tracerStyle.Radiant;
             float brightness = .94f + .025f * (firedCount % 5);
             int barrel = nextBarrel;
             nextBarrel = 1 - nextBarrel;
@@ -194,14 +209,17 @@ namespace AirCombat
             line.widthMultiplier = slim ? Mathf.Max(.22f, arcadeCoreWidth * .68f)
                 : arcadeVisuals ? arcadeCoreWidth : .50f;
             line.numCapVertices = slim ? 0 : 2;
-            line.startColor = slim ? new Color(1f, .48f, .10f, .18f * brightness)
+            line.startColor = radiant ? new Color(1f, .42f, .075f, .13f * brightness)
+                : slim ? new Color(1f, .48f, .10f, .18f * brightness)
                 : arcadeVisuals ? new Color(1f, .64f, .19f, .82f)
                 : new Color(1f, .69f, .33f, 1f);
-            line.endColor = slim ? new Color(1f, .96f, .78f, Mathf.Min(1f, .96f * brightness))
+            line.endColor = radiant ? new Color(1f, .985f, .94f, Mathf.Min(1f, .96f * brightness))
+                : slim ? new Color(1f, .96f, .78f, Mathf.Min(1f, .96f * brightness))
                 : arcadeVisuals ? new Color(1f, 1f, .94f, 1f)
                 : new Color(1f, 1f, .90f, 1f);
             line.shadowCastingMode = ShadowCastingMode.Off;
             line.receiveShadows = false;
+            if (radiant) SetTracerIntensity(line, 1.5f);
             LineRenderer halo = null;
             if (haloMaterial != null)
             {
@@ -212,17 +230,21 @@ namespace AirCombat
                 halo.sharedMaterial = haloMaterial;
                 halo.useWorldSpace = true;
                 halo.positionCount = 2;
-                halo.widthMultiplier = slim ? Mathf.Max(.65f, arcadeGlowWidth * .61f)
+                halo.widthMultiplier = radiant ? Mathf.Max(.65f, arcadeGlowWidth * .61f) * 1.2f
+                    : slim ? Mathf.Max(.65f, arcadeGlowWidth * .61f)
                     : arcadeVisuals ? arcadeGlowWidth : 1.10f;
                 halo.numCapVertices = slim ? 0 : 2;
-                halo.startColor = slim ? new Color(1f, .33f, .045f, .065f * brightness)
+                halo.startColor = radiant ? new Color(1f, .28f, .035f, .045f * brightness)
+                    : slim ? new Color(1f, .33f, .045f, .065f * brightness)
                     : arcadeVisuals ? new Color(1f, .35f, .065f, arcadeGlowAlpha * .55f)
                     : new Color(1f, .55f, .17f, .13f);
-                halo.endColor = slim ? new Color(1f, .72f, .20f, .40f * brightness)
+                halo.endColor = radiant ? new Color(1f, .63f, .16f, .40f * brightness)
+                    : slim ? new Color(1f, .72f, .20f, .40f * brightness)
                     : arcadeVisuals ? new Color(1f, .82f, .23f, arcadeGlowAlpha)
                     : new Color(1f, .91f, .50f, .22f);
                 halo.shadowCastingMode = ShadowCastingMode.Off;
                 halo.receiveShadows = false;
+                if (radiant) SetTracerIntensity(halo, 1.6f);
             }
             LineRenderer outer = null;
             LineRenderer head = null;
