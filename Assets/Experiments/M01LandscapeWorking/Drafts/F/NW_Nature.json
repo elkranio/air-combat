@@ -1,0 +1,322 @@
+{
+  "seed": 32719,
+  "groves": [
+    {
+      "name": "South meadow scattered copse",
+      "x": -710,
+      "z": -285,
+      "width": 32,
+      "length": 42,
+      "yaw": -25,
+      "phase": 0.3,
+      "count": 25,
+      "broadleaf": 0.48,
+      "minY": -12,
+      "maxY": 36
+    },
+    {
+      "name": "East meadow edge",
+      "x": -400,
+      "z": -115,
+      "width": 39,
+      "length": 30,
+      "yaw": 24,
+      "phase": 1.9,
+      "count": 33,
+      "broadleaf": 0.52,
+      "minY": -12,
+      "maxY": 36
+    },
+    {
+      "name": "Northwest shoulder copse",
+      "x": -994,
+      "z": 365,
+      "width": 31,
+      "length": 42,
+      "yaw": 12,
+      "phase": 2.4,
+      "count": 28,
+      "broadleaf": 0.26,
+      "minY": -12,
+      "maxY": 36
+    },
+    {
+      "name": "Northern meadow satellite",
+      "x": -610,
+      "z": 319,
+      "width": 19,
+      "length": 21,
+      "yaw": 35,
+      "phase": 3.8,
+      "count": 12,
+      "broadleaf": 0.48,
+      "minY": -12,
+      "maxY": 36
+    },
+    {
+      "name": "Southwestern transition copse",
+      "x": -1000,
+      "z": -290,
+      "width": 21,
+      "length": 27,
+      "yaw": 15,
+      "phase": 0.9,
+      "count": 16,
+      "broadleaf": 0.25,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Western plateau - broad broken woodland",
+      "count": 315,
+      "broadleaf": 0.29,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 1.7,
+      "knots": [
+        {
+          "x": -982,
+          "z": -190,
+          "width": 10,
+          "density": 0.65
+        },
+        {
+          "x": -961,
+          "z": -120,
+          "width": 32,
+          "density": 0.91
+        },
+        {
+          "x": -934,
+          "z": -45,
+          "width": 53,
+          "density": 0.98
+        },
+        {
+          "x": -906,
+          "z": 22,
+          "width": 55,
+          "density": 0.98
+        },
+        {
+          "x": -952,
+          "z": 83,
+          "width": 48,
+          "density": 0.94
+        },
+        {
+          "x": -980,
+          "z": 150,
+          "width": 33,
+          "density": 0.93
+        },
+        {
+          "x": -954,
+          "z": 207,
+          "width": 18,
+          "density": 0.82
+        },
+        {
+          "x": -904,
+          "z": 252,
+          "width": 11,
+          "density": 0.62
+        }
+      ],
+      "openings": [
+        {
+          "x": -931,
+          "z": 1,
+          "radius": 25
+        },
+        {
+          "x": -964,
+          "z": 116,
+          "radius": 17
+        }
+      ]
+    },
+    {
+      "name": "Northern shoulder - hooked forest",
+      "count": 245,
+      "broadleaf": 0.45,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 3.1,
+      "knots": [
+        {
+          "x": -872,
+          "z": 340,
+          "width": 9,
+          "density": 0.65
+        },
+        {
+          "x": -827,
+          "z": 354,
+          "width": 28,
+          "density": 0.88
+        },
+        {
+          "x": -768,
+          "z": 342,
+          "width": 42,
+          "density": 0.98
+        },
+        {
+          "x": -704,
+          "z": 370,
+          "width": 38,
+          "density": 0.96
+        },
+        {
+          "x": -634,
+          "z": 359,
+          "width": 25,
+          "density": 0.85
+        },
+        {
+          "x": -587,
+          "z": 311,
+          "width": 29,
+          "density": 0.92
+        },
+        {
+          "x": -532,
+          "z": 282,
+          "width": 13,
+          "density": 0.7
+        }
+      ],
+      "openings": [
+        {
+          "x": -740,
+          "z": 354,
+          "radius": 18
+        }
+      ]
+    },
+    {
+      "name": "Southern valley - branching edge",
+      "count": 155,
+      "broadleaf": 0.58,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 0.5,
+      "knots": [
+        {
+          "x": -850,
+          "z": -322,
+          "width": 8,
+          "density": 0.65
+        },
+        {
+          "x": -824,
+          "z": -288,
+          "width": 26,
+          "density": 0.93
+        },
+        {
+          "x": -797,
+          "z": -248,
+          "width": 32,
+          "density": 0.97
+        },
+        {
+          "x": -753,
+          "z": -220,
+          "width": 23,
+          "density": 0.88
+        },
+        {
+          "x": -715,
+          "z": -185,
+          "width": 15,
+          "density": 0.81
+        },
+        {
+          "x": -677,
+          "z": -164,
+          "width": 8,
+          "density": 0.65
+        }
+      ],
+      "openings": [
+        {
+          "x": -793,
+          "z": -248,
+          "radius": 12
+        }
+      ]
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": [
+    {
+      "kind": "pine",
+      "x": -875,
+      "z": -103,
+      "scale": 1.12,
+      "yaw": 35
+    },
+    {
+      "kind": "broadleaf",
+      "x": -844,
+      "z": -74,
+      "scale": 1.18,
+      "yaw": 102
+    },
+    {
+      "kind": "pine",
+      "x": -866,
+      "z": 191,
+      "scale": 0.92,
+      "yaw": 77
+    },
+    {
+      "kind": "broadleaf",
+      "x": -640,
+      "z": 285,
+      "scale": 1.16,
+      "yaw": 22
+    },
+    {
+      "kind": "pine",
+      "x": -484,
+      "z": 251,
+      "scale": 1.1,
+      "yaw": 54
+    },
+    {
+      "kind": "broadleaf",
+      "x": -570,
+      "z": -251,
+      "scale": 1.05,
+      "yaw": 87
+    },
+    {
+      "kind": "shrub",
+      "x": -831,
+      "z": -70,
+      "scale": 1.22,
+      "yaw": 18
+    },
+    {
+      "kind": "shrub",
+      "x": -565,
+      "z": -246,
+      "scale": 1.11,
+      "yaw": 55
+    },
+    {
+      "kind": "shrub",
+      "x": -631,
+      "z": 279,
+      "scale": 1.28,
+      "yaw": 27
+    }
+  ]
+}

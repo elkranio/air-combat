@@ -12,8 +12,6 @@ namespace M01GeographyStudy02
 {
     public static partial class SectorNatureAuthoring
     {
-        private const string StoneCompositionRoot="SW Authored stone compositions";
-        private const string StoneCompositionPlan=Package+"Drafts/F/SW_Stones.json";
         [Serializable] private sealed class StoneZonePlan { public StoneZone[] zones; }
         [Serializable] private sealed class StoneZone
         {
@@ -30,14 +28,22 @@ namespace M01GeographyStudy02
         }
 
         [MenuItem("Air Combat/Authoring/M01 Landscape Working/Bake F SW stone compositions")]
-        public static void BakeSWStones()
+        public static void BakeSWStones()=>BakeStones("SW");
+
+        [MenuItem("Air Combat/Authoring/M01 Landscape Working/Bake F NW stone compositions")]
+        public static void BakeNWStones()=>BakeStones("NW");
+
+        public static void BakeStones(string sector)
         {
+            var area=SectorArea(sector);
+            string stoneRoot=sector+" Authored stone compositions";
+            string stonePlan=Package+"Drafts/F/"+sector+"_Stones.json";
             if(EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling ||
                SceneManager.sceneCount!=1 || SceneManager.GetActiveScene().isDirty ||
                string.IsNullOrEmpty(SceneManager.GetActiveScene().path))
                 throw new InvalidOperationException("Use one saved scene in Edit Mode after compilation.");
-            var plan=JsonUtility.FromJson<StoneZonePlan>(File.ReadAllText(StoneCompositionPlan));
-            if(plan==null || plan.zones==null || plan.zones.Length==0) throw new InvalidDataException(StoneCompositionPlan);
+            var plan=JsonUtility.FromJson<StoneZonePlan>(File.ReadAllText(stonePlan));
+            if(plan==null || plan.zones==null || plan.zones.Length==0) throw new InvalidDataException(stonePlan);
             var shapes=StoneShapes().ToDictionary(s=>s.Name,StringComparer.Ordinal);
             var prefabs=new Dictionary<string,GameObject>(StringComparer.Ordinal);
             var names=new HashSet<string>(StringComparer.Ordinal);
@@ -63,16 +69,16 @@ namespace M01GeographyStudy02
             var scene=SceneManager.GetActiveScene();
             if(scene.path!=ScenePath) scene=EditorSceneManager.OpenScene(ScenePath,OpenSceneMode.Single);
             var roots=scene.GetRootGameObjects();
-            var land=roots.Single(r=>r.name==GeographyAuthoring.LandRoot).transform.Find("SW");
-            var parent=roots.Single(r=>r.name==GeographyAuthoring.AnchorRoot).transform.Find("SW");
-            if(!land || !parent) throw new InvalidOperationException("Expected restored SW terrain and anchors.");
-            var nature=parent.Find(RootName);
-            if(!nature) throw new InvalidOperationException("Bake SW nature before placing stones.");
-            var old=parent.Find(StoneCompositionRoot);
+            var land=roots.Single(r=>r.name==GeographyAuthoring.LandRoot).transform.Find(sector);
+            var parent=roots.Single(r=>r.name==GeographyAuthoring.AnchorRoot).transform.Find(sector);
+            if(!land || !parent) throw new InvalidOperationException("Expected restored sector terrain and anchors.");
+            var nature=parent.Find(sector+" Baked nature");
+            if(!nature) throw new InvalidOperationException("Bake sector nature before placing stones.");
+            var old=parent.Find(stoneRoot);
             if(old && (old.GetComponentsInChildren<Collider>(true).Length!=0 || old.GetComponentsInChildren<MonoBehaviour>(true).Length!=0))
                 throw new InvalidOperationException("Unexpected gameplay component in authored stone root.");
-            var surface=new Surface(land);var guard=new Protection(roots);
-            if(surface.faces.Any(f=>f.id==28 || f.id==100)) throw new InvalidOperationException("Restore SW meadow before placing stones.");
+            var surface=new Surface(land);var guard=new Protection(roots,area);
+            if(surface.faces.Any(f=>f.id==28 || f.id==100)) throw new InvalidOperationException("Restore sector meadow before placing stones.");
             var occupied=new HashSet<Vector2Int>();
             foreach(var f in nature.GetComponentsInChildren<MeshFilter>())
                 if(!f.name.StartsWith("Bed ",StringComparison.Ordinal))
@@ -90,7 +96,7 @@ namespace M01GeographyStudy02
             bool Safe(Vector2 p,out float h)
             {
                 h=0;
-                return p.x>Area.xMin+12 && p.x<Area.xMax-12 && p.y>Area.yMin+12 && p.y<Area.yMax-12 &&
+                return p.x>area.xMin+12 && p.x<area.xMax-12 && p.y>area.yMin+12 && p.y<area.yMax-12 &&
                     !guard.Excluded(p) && ClearTrees(p) && surface.Sample(p,out h,out var n) && n.y>=.975f;
             }
             // Fixed authored offsets; only bounded editor-time seating adjustments are allowed.
@@ -145,11 +151,11 @@ namespace M01GeographyStudy02
                     if(placed.Count==zone.props.Length) break;
                 }
                 if(best==null || best.stones.Count<zone.minimum)
-                    throw new InvalidOperationException("No coherent local site for "+zone.name+"; previous stone composition retained. Adjust "+StoneCompositionPlan);
+                    throw new InvalidOperationException("No coherent local site for "+zone.name+"; previous stone composition retained. Adjust "+stonePlan);
                 committed.Add(best);
             }
             // Stage all instances before replacing the owned root. No terrain, forest or prefab asset writes.
-            var staging=new GameObject(StoneCompositionRoot+" (staging)");
+            var staging=new GameObject(stoneRoot+" (staging)");
             SceneManager.MoveGameObjectToScene(staging,scene);
             staging.transform.SetParent(parent,true);
             try
@@ -171,11 +177,11 @@ namespace M01GeographyStudy02
                         obj.transform.localScale=Vector3.one*s.scale;
                         obj.name=$"{i+1:D2} {s.name}";
                     }
-                    var msg=$"SW STONES01 / {zone.name}: {zone.stones.Count}/{zone.requested} groups at X{zone.center.x:F1} Z{zone.center.y:F1}.";
+                    var msg=$"{sector} STONES / {zone.name}: {zone.stones.Count}/{zone.requested} groups at X{zone.center.x:F1} Z{zone.center.y:F1}.";
                     if(zone.stones.Count<zone.requested) Debug.LogWarning(msg);else Debug.Log(msg);
                 }
                 if(old) Object.DestroyImmediate(old.gameObject);
-                staging.name=StoneCompositionRoot;
+                staging.name=stoneRoot;
             }
             catch {if(staging) Object.DestroyImmediate(staging);throw;}
             EditorSceneManager.MarkSceneDirty(scene);
@@ -186,7 +192,7 @@ namespace M01GeographyStudy02
                 var p=committed[0].center;
                 SceneView.lastActiveSceneView.LookAt(new Vector3(p.x,0,p.y),Quaternion.Euler(50,0,0),95f);
             }
-            Debug.Log($"SW STONES01: {committed.Sum(g=>g.stones.Count)} prefab groups in {committed.Count} authored zones. Ground and nature untouched.");
+            Debug.Log($"{sector} STONES: {committed.Sum(g=>g.stones.Count)} prefab groups in {committed.Count} authored zones. Ground and nature untouched.");
         }
 
         private static Vector2[] StoneOffsets(float radius,float step)

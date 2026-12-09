@@ -19,14 +19,28 @@ namespace M01GeographyStudy02
         private const string ScenePath=GeographyAuthoring.WorkingScene;
         private const string Locked="Assets/_Project/Scenes/Polish/Phase01_Airfield_Locked.unity";
         private const string Palette="Assets/_Project/Art/Phase01VisualLock/Materials";
-        private const string PlanPath=Package+"Drafts/F/SW_Nature.json";
-        private const string BankPath=Package+"Baked/F/SW_Nature.asset";
         private const string RootName="SW Baked nature";
         private static readonly Rect Area=GeographyLayout.Sectors[0];
 
         [MenuItem("Air Combat/Authoring/M01 Landscape Working/Bake F SW nature")]
-        public static void BakeSW()
+        public static void BakeSW()=>BakeNature("SW");
+
+        [MenuItem("Air Combat/Authoring/M01 Landscape Working/Bake F NW nature")]
+        public static void BakeNW()=>BakeNature("NW");
+
+        private static Rect SectorArea(string sector)
         {
+            int index=Array.IndexOf(GeographyLayout.SectorIds,sector);
+            if(index<0) throw new ArgumentException("Unknown geography sector: "+sector);
+            return GeographyLayout.Sectors[index];
+        }
+
+        public static void BakeNature(string sector)
+        {
+            var area=SectorArea(sector);
+            string planPath=Package+"Drafts/F/"+sector+"_Nature.json";
+            string bankPath=Package+"Baked/F/"+sector+"_Nature.asset";
+            string rootName=sector+" Baked nature";
             if(EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling ||
                SceneManager.sceneCount!=1 || SceneManager.GetActiveScene().isDirty ||
                string.IsNullOrEmpty(SceneManager.GetActiveScene().path))
@@ -34,20 +48,20 @@ namespace M01GeographyStudy02
             var scene=SceneManager.GetActiveScene();
             if(scene.path!=ScenePath) scene=EditorSceneManager.OpenScene(ScenePath,OpenSceneMode.Single);
             var roots=scene.GetRootGameObjects();
-            var land=roots.Single(r=>r.name==GeographyAuthoring.LandRoot).transform.Find("SW");
-            var parent=roots.Single(r=>r.name==GeographyAuthoring.AnchorRoot).transform.Find("SW");
-            if(!land || !parent) throw new InvalidOperationException("Expected baked F ground and SW anchors.");
-            var previous=parent.Find(RootName);
+            var land=roots.Single(r=>r.name==GeographyAuthoring.LandRoot).transform.Find(sector);
+            var parent=roots.Single(r=>r.name==GeographyAuthoring.AnchorRoot).transform.Find(sector);
+            if(!land || !parent) throw new InvalidOperationException("Expected baked F ground and sector anchors.");
+            var previous=parent.Find(rootName);
             // Own only this subtree; never remove manually placed anchors or unrelated children.
             if(previous && (previous.GetComponentsInChildren<Collider>(true).Length!=0 ||
                 previous.GetComponentsInChildren<MonoBehaviour>(true).Length!=0))
                 throw new InvalidOperationException("Unexpected gameplay component in generated nature root.");
-            var plan=JsonUtility.FromJson<NaturePlan>(File.ReadAllText(PlanPath));
-            if(plan==null || plan.groves==null || plan.props==null) throw new InvalidDataException(PlanPath);
+            var plan=JsonUtility.FromJson<NaturePlan>(File.ReadAllText(planPath));
+            if(plan==null || plan.groves==null || plan.props==null) throw new InvalidDataException(planPath);
             var surface=new Surface(land);
-            var guard=new Protection(roots);
+            var guard=new Protection(roots,area);
             // Preserve independently authored STONES02 meshes when revising forest shape.
-            var stoneRoot=parent.Find(StoneCompositionRoot);
+            var stoneRoot=parent.Find(sector+" Authored stone compositions");
             var stoneBounds=stoneRoot ? stoneRoot.GetComponentsInChildren<MeshRenderer>()
                 .Where(r=>r.enabled).Select(r=>{
                     var b=r.bounds;
@@ -62,7 +76,7 @@ namespace M01GeographyStudy02
                 var nature=reference.GetRootGameObjects().Single(r=>r.name=="01  Terrain and woodland").transform;
                 var models=new Specimens(nature.Find("North ridge woodland").GetComponent<MeshFilter>().sharedMesh,
                     nature.Find("Meadow shrubs and exposed stone").GetComponent<MeshFilter>().sharedMesh);
-                chunks=Compose(plan,surface,guard,models,stoneBounds);
+                chunks=Compose(plan,surface,guard,models,stoneBounds,area,sector);
             }
             finally { EditorSceneManager.ClosePreviewScene(reference); }
             if(chunks.Count==0) throw new InvalidOperationException("No nature generated; previous bake retained.");
@@ -75,15 +89,15 @@ namespace M01GeographyStudy02
                     if(data.ids.Any(id=>!materials.ContainsKey(id))) throw new InvalidOperationException("Locked material missing.");
                     staged.Add((item.Key,data.mesh,data.ids,item.Value.origin,item.Value.bed));
                 }
-                var bank=AssetDatabase.LoadAssetAtPath<TerrainMeshBank>(BankPath);
+                var bank=AssetDatabase.LoadAssetAtPath<TerrainMeshBank>(bankPath);
                 if(!bank)
                 {
-                    if(AssetDatabase.LoadMainAssetAtPath(BankPath)) throw new InvalidOperationException("Unexpected asset at "+BankPath);
+                    if(AssetDatabase.LoadMainAssetAtPath(bankPath)) throw new InvalidOperationException("Unexpected asset at "+bankPath);
                     bank=ScriptableObject.CreateInstance<TerrainMeshBank>();
-                    AssetDatabase.CreateAsset(bank,BankPath);
+                    AssetDatabase.CreateAsset(bank,bankPath);
                 }
-                var old=AssetDatabase.LoadAllAssetsAtPath(BankPath).OfType<Mesh>().ToDictionary(m=>m.name);
-                var root=previous ? previous : new GameObject(RootName).transform;
+                var old=AssetDatabase.LoadAllAssetsAtPath(bankPath).OfType<Mesh>().ToDictionary(m=>m.name);
+                var root=previous ? previous : new GameObject(rootName).transform;
                 if(!previous) root.SetParent(parent,false);
                 if(root.position!=Vector3.zero || root.rotation!=Quaternion.identity || root.lossyScale!=Vector3.one)
                     throw new InvalidOperationException("Generated nature root must have identity world transform.");
@@ -123,7 +137,7 @@ namespace M01GeographyStudy02
                 AssetDatabase.SaveAssets();
                 EditorSceneManager.MarkSceneDirty(scene);
                 if(!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save F scene.");
-                Debug.Log($"F-SW-FOREST01: {staged.Count} renderers, {keep.Sum(m=>m.vertexCount):N0} vertices / {keep.Sum(m=>m.triangles.Length/3):N0} triangles. Ground unchanged.");
+                Debug.Log($"F-{sector}-NATURE: {staged.Count} renderers, {keep.Sum(m=>m.vertexCount):N0} vertices / {keep.Sum(m=>m.triangles.Length/3):N0} triangles. Ground unchanged.");
             }
             finally
             {
@@ -131,7 +145,7 @@ namespace M01GeographyStudy02
             }
         }
 
-        private static Dictionary<string,Buffer> Compose(NaturePlan plan,Surface surface,Protection guard,Specimens art,Rect[] stoneBounds)
+        private static Dictionary<string,Buffer> Compose(NaturePlan plan,Surface surface,Protection guard,Specimens art,Rect[] stoneBounds,Rect area,string sector)
         {
             var result=new Dictionary<string,Buffer>();
             var random=new System.Random(plan.seed);
@@ -145,14 +159,14 @@ namespace M01GeographyStudy02
             bool Valid(Vector2 p,float slope,out float y)
             {
                 y=0;
-                return p.x>Area.xMin+12 && p.x<Area.xMax-12 && p.y>Area.yMin+12 && p.y<Area.yMax-12 &&
+                return p.x>area.xMin+12 && p.x<area.xMax-12 && p.y>area.yMin+12 && p.y<area.yMax-12 &&
                     !guard.Excluded(p) && !stoneBounds.Any(r=>r.Contains(p)) && surface.Sample(p,out y,out var normal) && normal.y>=slope;
             }
             Buffer Tile(Vector2 p,bool bed,string layer=null)
             {
-                int x=Mathf.FloorToInt((p.x-Area.xMin)/160f), z=Mathf.FloorToInt((p.y-Area.yMin)/160f);
+                int x=Mathf.FloorToInt((p.x-area.xMin)/160f), z=Mathf.FloorToInt((p.y-area.yMin)/160f);
                 string key=$"{(layer ?? (bed?"Bed":"Nature"))} {x:D2}-{z:D2}";
-                if(!result.TryGetValue(key,out var b)) result.Add(key,b=new Buffer(new Vector3(Area.xMin+x*160,0,Area.yMin+z*160),bed));
+                if(!result.TryGetValue(key,out var b)) result.Add(key,b=new Buffer(new Vector3(area.xMin+x*160,0,area.yMin+z*160),bed));
                 return b;
             }
             bool Spawn(string kind,Vector2 p,float scale,float yaw,float treeSpacing=5.5f)
@@ -181,7 +195,7 @@ namespace M01GeographyStudy02
             {
                 if(p.scale<=0 || p.scale>3) throw new InvalidDataException("Invalid prop scale.");
                 if(Spawn(p.kind,new Vector2(p.x,p.z),p.scale,p.yaw)) explicitCount++;
-                else Debug.Log($"SW nature: skipped {p.kind} at {p.x}, {p.z} (clearance, slope or height).");
+                else Debug.Log($"{sector} nature: skipped {p.kind} at {p.x}, {p.z} (clearance, slope or height).");
             }
             // The manually positioned grove ellipses contain a tight core and an irregular fringe.
             // No independent per-pixel noise or scattering over the whole sector.
@@ -212,13 +226,13 @@ namespace M01GeographyStudy02
                         if(Spawn("shrub",s,Mathf.Lerp(.9f,1.5f,R()),R()*360)) shrubs++;
                     }
                 }
-                Debug.Log($"SW nature / {g.name}: {placed}/{g.count} trees, {shrubs} edge shrubs.");
+                Debug.Log($"{sector} nature / {g.name}: {placed}/{g.count} trees, {shrubs} edge shrubs.");
             }
             // Author the forest outline as a curved, variable-width path, not a row of ellipses.
             // The seeded population is baked into the same spatial groups as existing groves.
             foreach(var belt in plan.belts ?? Array.Empty<ForestBelt>())
             {
-                var segments=BuildForestBelt(belt);
+                var segments=BuildForestBelt(belt,area);
                 float total=segments[segments.Count-1].end;
                 int placed=0,shrubs=0;
                 for(int attempt=0;placed<belt.count && attempt<belt.count*55;attempt++)
@@ -255,7 +269,7 @@ namespace M01GeographyStudy02
                         if(Spawn("shrub",edge,Mathf.Lerp(.9f,1.5f,R()),R()*360f)) shrubs++;
                     }
                 }
-                Debug.Log($"SW forest belt / {belt.name}: {placed}/{belt.count} trees, {shrubs} edge shrubs.");
+                Debug.Log($"{sector} forest belt / {belt.name}: {placed}/{belt.count} trees, {shrubs} edge shrubs.");
             }
             // Sculpt exposed bedrock over the actual triangulated ground. Each source
             // face is locally subdivided; its interpolated Y is the exact base height.
@@ -315,12 +329,12 @@ namespace M01GeographyStudy02
                             count++;
                         }
                     }
-                    Debug.Log($"SW erosion / {o.name}: {count} triangles.");
+                    Debug.Log($"{sector} erosion / {o.name}: {count} triangles.");
 
                     float Offset(Vector3 p)
                     {
                         var pos=new Vector2(p.x,p.z);
-                        if(pos.x<=Area.xMin+12 || pos.x>=Area.xMax-12 || pos.y<=Area.yMin+12 || pos.y>=Area.yMax-12 || guard.Excluded(pos)) return -.42f;
+                        if(pos.x<=area.xMin+12 || pos.x>=area.xMax-12 || pos.y<=area.yMin+12 || pos.y>=area.yMax-12 || guard.Excluded(pos)) return -.42f;
                         float dx=p.x-o.x,dz=p.z-o.z;
                         float u=(co*dx-si*dz)/o.length;
                         float v=(si*dx+co*dz)/o.width;
@@ -371,7 +385,7 @@ namespace M01GeographyStudy02
                 var lift=Vector3.up*.16f;
                 Tile(p,true).Add(f.a+lift,f.b+lift,f.c+lift,core>=7?13:12);
             }
-            Debug.Log($"SW nature: {trees.Count} total trees; {explicitCount}/{plan.props.Length} explicit markers accepted; hide legacy rocks: {hideLegacyRocks}.");
+            Debug.Log($"{sector} nature: {trees.Count} total trees; {explicitCount}/{plan.props.Length} explicit markers accepted; hide legacy rocks: {hideLegacyRocks}.");
             return result;
         }
 
@@ -393,13 +407,13 @@ namespace M01GeographyStudy02
                 var dir=(b-a).normalized;side=new Vector2(-dir.y,dir.x);
             }
         }
-        private static List<BeltSegment> BuildForestBelt(ForestBelt belt)
+        private static List<BeltSegment> BuildForestBelt(ForestBelt belt,Rect area)
         {
             if(belt==null || string.IsNullOrWhiteSpace(belt.name) || belt.knots==null || belt.knots.Length<2 || belt.knots.Length>32 ||
                belt.count<1 || belt.count>600 || belt.broadleaf<0 || belt.broadleaf>1 || belt.minY>belt.maxY)
                 throw new InvalidDataException("Invalid forest belt.");
             foreach(var k in belt.knots)
-                if(k==null || k.width<4 || k.width>110 || k.density<=0 || k.density>1 || !Area.Contains(new Vector2(k.x,k.z)))
+                if(k==null || k.width<4 || k.width>110 || k.density<=0 || k.density>1 || !area.Contains(new Vector2(k.x,k.z)))
                     throw new InvalidDataException("Invalid forest knot: "+belt.name);
             foreach(var gap in belt.openings ?? Array.Empty<ForestOpening>())
                 if(gap==null || gap.radius<3 || gap.radius>80)
@@ -516,7 +530,7 @@ namespace M01GeographyStudy02
                         }
                     }
                 }
-                if(faces.Count==0) throw new InvalidOperationException("SW terrain is empty.");
+                if(faces.Count==0) throw new InvalidOperationException("Sector terrain is empty.");
             }
             internal bool Sample(Vector2 p,out float y,out Vector3 normal)
             {
@@ -539,7 +553,8 @@ namespace M01GeographyStudy02
         {
             private readonly Transform airfield; private readonly Rect field;
             private readonly List<Rect> excluded=new List<Rect>();
-            internal Protection(GameObject[] roots)
+            internal Protection(GameObject[] roots):this(roots,Area) {}
+            internal Protection(GameObject[] roots,Rect area)
             {
                 airfield=roots.Single(r=>r.name=="Mission01 / Airfield").transform.GetChild(0);
                 field=new GroundPads(roots).AirfieldLocalBounds;
@@ -549,7 +564,7 @@ namespace M01GeographyStudy02
                     {
                         var b=renderer.bounds;
                         var rect=Rect.MinMaxRect(b.min.x-10,b.min.z-10,b.max.x+10,b.max.z+10);
-                        if(Area.Overlaps(rect)) excluded.Add(rect);
+                        if(area.Overlaps(rect)) excluded.Add(rect);
                     }
             }
             internal bool Excluded(Vector2 p)

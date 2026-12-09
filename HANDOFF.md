@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 F COLOR02 / SW FOREST01
+## RESUME HERE — M01 F NW NATURE01 / sector population
+
+2026-12-09 | SW FOREST01 accepted in flight. Generalize nature and StoneKit placement to existing sector IDs, retain SW wrappers and assets. NW has three distinct authored woodland belts, five copses and two sparse stone pockets; keep the central meadow open. Run `M01GeographyStudy02.SectorNatureAuthoring.BakeNW()` then `M01GeographyStudy02.SectorNatureAuthoring.BakeNWStones()` in saved Edit Mode. No terrain rebake, no SW changes, no runtime generators. Review NW in flight; actual bake and profiling pending. [Pass notes](Assets/Experiments/M01LandscapeWorking/NW_NATURE01.md).
+
+## Previous pass — M01 F COLOR02 / SW FOREST01
 
 2026-12-09 | User reports large dark green patches in flight and asks for varied, winding forest silhouettes instead of round clumps. COLOR02 reduces Locked 008 contrast toward 006 by 60% in a single F-owned material; no terrain rebuild or Locked edits. FOREST01 adds optional variable-width, variable-density spline woodland belts with clearings, replaces eight SW grove lobes with three authored belts and preserves seven other groves. Existing STONES02 compositions are protected from new tree roots, no new rock props. Compile, run `M01GeographyStudy02.LandscapeColor02.Apply()` then `M01GeographyStudy02.SectorNatureAuthoring.BakeSW()` in saved Edit Mode. Verify both dark patches and SW forest shapes in flight; actual bake/profiling pending. Then generalize authoring to the playable area in additional sectors, preserving meadow space. [Pass notes](Assets/Experiments/M01LandscapeWorking/SW_FOREST01.md).
 

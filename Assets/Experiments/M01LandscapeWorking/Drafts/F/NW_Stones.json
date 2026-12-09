@@ -1,0 +1,57 @@
+{
+  "zones": [
+    {
+      "name": "01 Open central meadow - buried stone pocket",
+      "x": -621,
+      "z": -62,
+      "search": 65,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "StoneCluster",
+          "x": -8,
+          "z": -4,
+          "scale": 1.02,
+          "yaw": 32
+        },
+        {
+          "prefab": "BuriedCrown",
+          "x": 8,
+          "z": 5,
+          "scale": 0.93,
+          "yaw": 78
+        },
+        {
+          "prefab": "SmallChips",
+          "x": 2,
+          "z": -11,
+          "scale": 0.84,
+          "yaw": 121
+        }
+      ]
+    },
+    {
+      "name": "02 Northern meadow - mossy margin",
+      "x": -726,
+      "z": 217,
+      "search": 65,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "MossyBank",
+          "x": -5,
+          "z": 1,
+          "scale": 1.05,
+          "yaw": 41
+        },
+        {
+          "prefab": "MossyPair",
+          "x": 8,
+          "z": -5,
+          "scale": 0.92,
+          "yaw": 96
+        }
+      ]
+    }
+  ]
+}
