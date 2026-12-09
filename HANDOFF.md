@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — LYNX10 / Vandal aft refinements
+## RESUME HERE — LYNX11 / Vandal L5 exhaust definition
+
+2026-12-09 | User prefers L4B slightly over L4A; wants L4B silhouette with stronger nozzle definition. L5 adds short 0.34-unit faceted exhaust collars to L4B, matching existing custom nozzle socket metadata. Existing outer airframe and M2 untouched. F6 original, F7 L5, F8 L4B, F9 L4A, F10 M2, F11 L3S, F12 L2. Compile and run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. Review actual flight, boost and maneuver flame clearance; livery with D1 after geometry choice. Offline checks passed, Unity pending. [Review notes](Assets/Experiments/Lynx02/README.md).
+
+## Previous pass — LYNX10 / Vandal aft refinements
 
 2026-12-09 | L3S preferred; user releases nozzle layout constraint. L4A swept pointed tail and closer aft nozzles; L4B more integrated tail and wider forward nozzles. Both retain L3S overall dimensions and front geometry; M2 untouched. F6 original, F7 L4A, F8 L4B, F9 L3S, F10 M2, F11 L3L, F12 L2. Review switch restores stock nozzle positions for old variants and moves existing socket transforms for new variants. Compile and run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. D1 emblem remains preferred for later livery. Offline checks passed; Unity flight, bank, boost and maneuver flame clearance pending. [Review notes](Assets/Experiments/Lynx02/README.md).
 
