@@ -96524,6 +96524,36 @@ MonoBehaviour:
     customNozzles: 0
     leftNozzle: {x: 0, y: 0, z: 0}
     rightNozzle: {x: 0, y: 0, z: 0}
+  - label: M3A Revenant
+    meshes:
+    - {fileID: 4300000, guid: 0bb7a513bacebfa458356d97f6354095, type: 2}
+    - {fileID: 4300000, guid: 503e1125bd5e7d04b891513b5076e34a, type: 2}
+    - {fileID: 4300000, guid: 51221990b7bd1e14b8b7deb30f2e6a52, type: 2}
+    - {fileID: 4300000, guid: d8ae27c0729bdbc419d171149a0f79e4, type: 2}
+    - {fileID: 4300000, guid: 80e66d6d7f5218e49b9b4b2e95d60ebd, type: 2}
+    customNozzles: 1
+    leftNozzle: {x: -1.34, y: -0.16, z: -6.572}
+    rightNozzle: {x: 1.34, y: -0.16, z: -6.572}
+  - label: M3B Revenant
+    meshes:
+    - {fileID: 4300000, guid: 29bc222c3e1a6d742955d19c1e46a82e, type: 2}
+    - {fileID: 4300000, guid: bd362d1bf748e4840b5085453c03bb4d, type: 2}
+    - {fileID: 4300000, guid: aba56966a06ea6f47a94c3cd508657ae, type: 2}
+    - {fileID: 4300000, guid: 13346e6207e754c409441fcc7d541b17, type: 2}
+    - {fileID: 4300000, guid: 65d60eae3b28bd34db58fecbe82a53fd, type: 2}
+    customNozzles: 1
+    leftNozzle: {x: -1.43, y: -0.14, z: -6.102}
+    rightNozzle: {x: 1.43, y: -0.14, z: -6.102}
+  - label: M2 Revenant
+    meshes:
+    - {fileID: 4300000, guid: 8e09deab8e58ab8479cfef3276807c0d, type: 2}
+    - {fileID: 4300000, guid: bdd3c338cae20314a83d0ebefa9e1701, type: 2}
+    - {fileID: 4300000, guid: e16a2ae0f5a94a54db7cb3b3ef9eacef, type: 2}
+    - {fileID: 4300000, guid: de5cbcebceef4904ca519d2a16048e77, type: 2}
+    - {fileID: 4300000, guid: 39f8b276b08d71048a205cab883f534e, type: 2}
+    customNozzles: 0
+    leftNozzle: {x: 0, y: 0, z: 0}
+    rightNozzle: {x: 0, y: 0, z: 0}
   - label: L5 Vandal
     meshes:
     - {fileID: 4300000, guid: 14c0eca116c3cfe48af43711a7a31fef, type: 2}
@@ -96544,26 +96574,6 @@ MonoBehaviour:
     customNozzles: 1
     leftNozzle: {x: -1.48, y: -0.16, z: -6.122}
     rightNozzle: {x: 1.48, y: -0.16, z: -6.122}
-  - label: L4A Vandal
-    meshes:
-    - {fileID: 4300000, guid: 3409fc7acb2e4874dbce544acaa26135, type: 2}
-    - {fileID: 4300000, guid: 1725b2b56c9ed4741b1f2f8ce1dd2caa, type: 2}
-    - {fileID: 4300000, guid: d3bdb3f0074be734aaf3e272dc13e188, type: 2}
-    - {fileID: 4300000, guid: 84b2718f43394534a9ac7131c3439083, type: 2}
-    - {fileID: 4300000, guid: ab426ede4e886554fb205490c54d0260, type: 2}
-    customNozzles: 1
-    leftNozzle: {x: -1.18, y: -0.16, z: -6.482}
-    rightNozzle: {x: 1.18, y: -0.16, z: -6.482}
-  - label: M2 Revenant
-    meshes:
-    - {fileID: 4300000, guid: 8e09deab8e58ab8479cfef3276807c0d, type: 2}
-    - {fileID: 4300000, guid: bdd3c338cae20314a83d0ebefa9e1701, type: 2}
-    - {fileID: 4300000, guid: e16a2ae0f5a94a54db7cb3b3ef9eacef, type: 2}
-    - {fileID: 4300000, guid: de5cbcebceef4904ca519d2a16048e77, type: 2}
-    - {fileID: 4300000, guid: 39f8b276b08d71048a205cab883f534e, type: 2}
-    customNozzles: 0
-    leftNozzle: {x: 0, y: 0, z: 0}
-    rightNozzle: {x: 0, y: 0, z: 0}
   - label: L3S Vandal
     meshes:
     - {fileID: 4300000, guid: 85a078f66fcc40d40b91b4aeff43950f, type: 2}
@@ -96571,16 +96581,6 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 0284fcb2bbfbd204c8ae2660afa8e628, type: 2}
     - {fileID: 4300000, guid: 0b5e99128dba637439c7d1094202c94f, type: 2}
     - {fileID: 4300000, guid: 323d911ab432d6943a9931bc9cc20f44, type: 2}
-    customNozzles: 0
-    leftNozzle: {x: 0, y: 0, z: 0}
-    rightNozzle: {x: 0, y: 0, z: 0}
-  - label: L2 Vandal
-    meshes:
-    - {fileID: 4300000, guid: 6fccca74ac8a752419728bbd3c0448e2, type: 2}
-    - {fileID: 4300000, guid: 7addb702efaa2374d936e2a85e610b1d, type: 2}
-    - {fileID: 4300000, guid: c210a905f27b1fa45bc2f35535da2dea, type: 2}
-    - {fileID: 4300000, guid: 8e2d1c07cedbd9f4e84bf3c043cbc377, type: 2}
-    - {fileID: 4300000, guid: 48df38bb696791047b18133aea9f4aab, type: 2}
     customNozzles: 0
     leftNozzle: {x: 0, y: 0, z: 0}
     rightNozzle: {x: 0, y: 0, z: 0}

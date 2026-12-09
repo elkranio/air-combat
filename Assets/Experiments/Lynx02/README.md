@@ -89,3 +89,14 @@ Source: `Source/build_vandal.py` reuses LYNX08 build and changes only the tail s
 ## LYNX11 — Vandal L5 exhaust definition
 
 2026-12-09 | L4B preferred for its integrated silhouette; L4A has appealing visible nozzles. L5 retains L4B shell, fins, tailplanes, front geometry, materials and overall dimensions. Add two faceted nozzle collars extending 0.34 units aft, with a short dark end band and the original recessed liners moved to the new exit. Existing custom nozzle metadata moves the original sockets to X +/-1.48, Y -0.16, Z -6.462. 808 triangles; no extra material slots or runtime geometry. F6 original, F7 L5, F8 L4B, F9 L4A, F10 M2, F11 L3S, F12 L2. M2 and older models untouched. Re-run Install in saved Edit Mode. `Source/build_vandal_l5.py` regenerates only L5 from L4B. Offline geometry checks passed; Unity compile/render, plume clearance and W/S review pending. Next livery only after geometry approval.
+
+## LYNX12 — Revenant M3 independent aft study
+
+2026-12-09 | L5 is promising; retain it unchanged for later livery and compare the independent tough M branch. M3A shortens the central spear and tailplanes into a compact power block, with broader aft exhausts. M3B prioritizes the long centerline spear, shorter side planes and wider-set tucked nozzles. Both retain M2 front geometry, main wings, fins, five material slots and weapon sockets. Existing custom nozzle metadata moves the original engine sockets on selection. No production changes. F6 original, F7 M3A, F8 M3B, F9 M2, F10 L5, F11 L4B, F12 L3S. Re-run Install in saved Edit Mode.
+
+| Model | Triangles | Span / length / height | Nozzle center (abs X / Y / Z) |
+| --- | ---: | --- | --- |
+| M3A Revenant | 784 | 10.20 / 14.952 / 1.93 | 1.34 / -0.16 / -6.572 |
+| M3B Revenant | 784 | 10.20 / 15.86 / 1.93 | 1.43 / -0.14 / -6.102 |
+
+Source: `Source/build_revenant_m3.py` regenerates both from the tracked M2 JSON with explicit aft vertex mapping, retaining topology and unchanged forward triangles. Offline generation, finite vertices, bilateral symmetry and triangle-area checks passed. Unity compile, lighting, flight and W/S plume clearance require local verification.
