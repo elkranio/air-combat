@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 F / SW nature 02
+## RESUME HERE — M01 F / SW erosion 01
+
+2026-12-09 | User flight-reviewed NATURE02: vegetation improved, standalone boulders look artificial. Freeze grove composition; EROSION01 hides legacy rock meshes while keeping their NATURE02 reservations and random sequence. Six authored terrain-conforming rock exposures in `Drafts/F/SW_Nature.json`; bake via `M01GeographyStudy02.SectorNatureAuthoring.BakeSW()`. No global/sector ground bake, no gameplay or cliff changes. Review exposure shapes, palette, tree intersections and buried edges in flight; check Console counts. [Erosion pass](Assets/Experiments/M01GeographyStudy02/SW_EROSION01.md).
+
+## Previous pass — M01 F / SW nature 02
 
 2026-12-09 | User flight-reviewed NATURE01: no flicker, but fragmented sparse groves. NATURE02 increases requested grove trees to 722, authors overlapping canopy lobes, woodland ribbon and small satellites, reduces dense core spacing and tightens Forest Bed thresholds. Run `M01GeographyStudy02.SectorNatureAuthoring.BakeSW()` after compilation; no terrain bake. SW only, no production changes. Review in flight and check actual counts and shadow cost. [Nature passes](Assets/Experiments/M01GeographyStudy02/SW_NATURE01.md).
 

@@ -116,7 +116,7 @@ namespace M01GeographyStudy02
                 AssetDatabase.SaveAssets();
                 EditorSceneManager.MarkSceneDirty(scene);
                 if(!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save F scene.");
-                Debug.Log($"F-SW-NATURE02: {staged.Count} renderers, {keep.Sum(m=>m.vertexCount):N0} vertices / {keep.Sum(m=>m.triangles.Length/3):N0} triangles. Ground unchanged.");
+                Debug.Log($"F-SW-EROSION01: {staged.Count} renderers, {keep.Sum(m=>m.vertexCount):N0} vertices / {keep.Sum(m=>m.triangles.Length/3):N0} triangles. Ground unchanged.");
             }
             finally
             {
@@ -130,6 +130,8 @@ namespace M01GeographyStudy02
             var random=new System.Random(plan.seed);
             var trees=new List<Vector2>();
             var occupied=new List<Vector2>();
+            var liveRoots=new List<Vector2>();
+            bool erosion=plan.outcrops!=null && plan.outcrops.Length>0;
             float R()=> (float)random.NextDouble();
             bool Clear(Vector2 p,float spacing)=>occupied.All(q=>(q-p).sqrMagnitude>=spacing*spacing);
             bool Valid(Vector2 p,float slope,out float y)
@@ -138,10 +140,10 @@ namespace M01GeographyStudy02
                 return p.x>Area.xMin+12 && p.x<Area.xMax-12 && p.y>Area.yMin+12 && p.y<Area.yMax-12 &&
                     !guard.Excluded(p) && surface.Sample(p,out y,out var normal) && normal.y>=slope;
             }
-            Buffer Tile(Vector2 p,bool bed)
+            Buffer Tile(Vector2 p,bool bed,string layer=null)
             {
                 int x=Mathf.FloorToInt((p.x-Area.xMin)/160f), z=Mathf.FloorToInt((p.y-Area.yMin)/160f);
-                string key=$"{(bed?"Bed":"Nature")} {x:D2}-{z:D2}";
+                string key=$"{(layer ?? (bed?"Bed":"Nature"))} {x:D2}-{z:D2}";
                 if(!result.TryGetValue(key,out var b)) result.Add(key,b=new Buffer(new Vector3(Area.xMin+x*160,0,Area.yMin+z*160),bed));
                 return b;
             }
@@ -154,8 +156,14 @@ namespace M01GeographyStudy02
                 if(y+max*scale>50f) return false;
                 var origin=new Vector3(p.x,y-.22f,p.y);
                 var q=Quaternion.Euler(0,yaw,0);
-                var buffer=Tile(p,false);
-                foreach(var f in model) buffer.Add(origin+q*(f.a*scale),origin+q*(f.b*scale),origin+q*(f.c*scale),f.id);
+                // Keep NATURE02's random stream and spacing reservations intact.
+                // The old standalone rock entries become invisible legacy markers.
+                if(!erosion || kind!="rock")
+                {
+                    var buffer=Tile(p,false);
+                    foreach(var f in model) buffer.Add(origin+q*(f.a*scale),origin+q*(f.b*scale),origin+q*(f.c*scale),f.id);
+                    liveRoots.Add(p);
+                }
                 occupied.Add(p);
                 if(tree) trees.Add(p);
                 return true;
@@ -198,6 +206,90 @@ namespace M01GeographyStudy02
                 }
                 Debug.Log($"SW nature / {g.name}: {placed}/{g.count} trees, {shrubs} edge shrubs.");
             }
+            // Sculpt exposed bedrock over the actual triangulated ground. Each source
+            // face is locally subdivided; its interpolated Y is the exact base height.
+            // Negative outer offsets bury the rim instead of placing a floating boulder.
+            if(erosion)
+            {
+                foreach(var o in plan.outcrops)
+                {
+                    if(o.length<=0 || o.width<=0 || o.relief<=0 || o.relief>7 || o.length>80 || o.width>40)
+                        throw new InvalidDataException("Invalid outcrop: "+o.name);
+                    var center=new Vector2(o.x,o.z);
+                    float angle=o.yaw*Mathf.Deg2Rad, co=Mathf.Cos(angle), si=Mathf.Sin(angle);
+                    float reach=Mathf.Max(o.length,o.width)*1.25f;
+                    var nearby=liveRoots.Where(p=>(p-center).sqrMagnitude<(reach+10)*(reach+10)).ToArray();
+                    int count=0;
+                    foreach(var f in surface.faces)
+                    {
+                        var lo=Vector3.Min(f.a,Vector3.Min(f.b,f.c));
+                        var hi=Vector3.Max(f.a,Vector3.Max(f.b,f.c));
+                        if(hi.x<o.x-reach || lo.x>o.x+reach || hi.z<o.z-reach || lo.z>o.z+reach) continue;
+                        // Shared interpolation on source edges, deterministic world-space profile.
+                        const int steps=4;
+                        var grid=new Vector3[steps+1,steps+1];
+                        var heights=new float[steps+1,steps+1];
+                        for(int i=0;i<=steps;i++) for(int j=0;j<=steps-i;j++)
+                        {
+                            var p=f.a+(f.b-f.a)*(i/(float)steps)+(f.c-f.a)*(j/(float)steps);
+                            float d=Offset(p);
+                            heights[i,j]=d;
+                            grid[i,j]=p+Vector3.up*d;
+                        }
+                        for(int i=0;i<steps;i++) for(int j=0;j<steps-i;j++)
+                        {
+                            Emit(i,j,i+1,j,i,j+1);
+                            if(i+j<steps-1) Emit(i+1,j,i+1,j+1,i,j+1);
+                        }
+                        void Emit(int i,int j,int k,int l,int m,int n)
+                        {
+                            if(Mathf.Max(heights[i,j],heights[k,l],heights[m,n])<=.20f) return;
+                            var a=grid[i,j];var b=grid[k,l];var c=grid[m,n];
+                            var mid=(a+b+c)/3f;
+                            var p=new Vector2(mid.x,mid.z);
+                            if(guard.Excluded(p) || guard.Excluded(new Vector2(a.x,a.z)) ||
+                                guard.Excluded(new Vector2(b.x,b.z)) || guard.Excluded(new Vector2(c.x,c.z))) return;
+                            var normal=Vector3.Cross(b-a,c-a).normalized;
+                            if(normal.y<0) { var t=b;b=c;c=t;normal=-normal; }
+                            // Restrained light stone on sunward angled facets; no white cap.
+                            int material=normal.y<.96f && Vector3.Dot(normal,new Vector3(.534f,.707f,-.464f))>.79f?29:28;
+                            Tile(p,false,"Outcrop").Add(a,b,c,material);
+                            count++;
+                        }
+                    }
+                    Debug.Log($"SW erosion / {o.name}: {count} triangles.");
+
+                    float Offset(Vector3 p)
+                    {
+                        var pos=new Vector2(p.x,p.z);
+                        if(pos.x<=Area.xMin+12 || pos.x>=Area.xMax-12 || pos.y<=Area.yMin+12 || pos.y>=Area.yMax-12 || guard.Excluded(pos)) return -.42f;
+                        float dx=p.x-o.x,dz=p.z-o.z;
+                        float u=(co*dx-si*dz)/o.length;
+                        float v=(si*dx+co*dz)/o.width;
+                        // A broken, elongated exposure, with tapering ends and asymmetric cross-section.
+                        v-=.15f*Mathf.Sin(3.2f*u+o.phase);
+                        float radius=Mathf.Sqrt(u*u+v*v);
+                        float rim=1f+.10f*Mathf.Sin(9f*u+o.phase)+.07f*Mathf.Cos(7f*v-3f*u);
+                        float edge=rim-radius;
+                        if(edge<=0) return -.42f;
+                        float clearance=1f;
+                        foreach(var r in nearby)
+                        {
+                            float distance=Vector2.Distance(pos,r);
+                            if(distance<3.8f) return -.42f;
+                            if(distance<8f) clearance=Mathf.Min(clearance,Mathf.SmoothStep(0f,1f,(distance-3.8f)/4.2f));
+                        }
+                        float form=Mathf.SmoothStep(0f,1f,edge/.49f);
+                        float ledge=Mathf.Lerp(.70f,1f,Mathf.SmoothStep(0f,1f,(v+.3f)/.8f));
+                        float facet=.82f+.18f*Mathf.Sin(5.5f*u+2.7f*v+o.phase);
+                        float height=Mathf.Lerp(-.42f,o.relief*ledge*facet,form*clearance);
+                        // Preserve the approved Y36 budget even over high ground.
+                        float room=36f-p.y;
+                        if(height>0) height=room<=0 ? -.42f : room*(1f-Mathf.Exp(-height/room));
+                        return height;
+                    }
+                }
+            }
             // Use exact baked triangles, lifted slightly to avoid coplanar depth fighting.
             // Actual tree density controls bed placement, not a solid ellipse/height mask.
             foreach(var f in surface.faces)
@@ -217,11 +309,12 @@ namespace M01GeographyStudy02
                 var lift=Vector3.up*.16f;
                 Tile(p,true).Add(f.a+lift,f.b+lift,f.c+lift,core>=7?13:12);
             }
-            Debug.Log($"SW nature: {trees.Count} total trees; {explicitCount}/{plan.props.Length} explicit props placed.");
+            Debug.Log($"SW nature: {trees.Count} total trees; {explicitCount}/{plan.props.Length} explicit markers accepted (legacy rocks hidden when erosion is enabled).");
             return result;
         }
 
-        [Serializable] private sealed class NaturePlan { public int seed; public Grove[] groves; public Prop[] props; }
+        [Serializable] private sealed class NaturePlan { public int seed; public Grove[] groves; public Prop[] props; public Outcrop[] outcrops; }
+        [Serializable] private sealed class Outcrop { public string name; public float x,z,length,width,yaw,relief,phase; }
         [Serializable] private sealed class Grove { public string name; public float x,z,width,length,yaw,phase,broadleaf,minY,maxY; public int count; }
         [Serializable] private sealed class Prop { public string kind; public float x,z,scale,yaw; }
         private readonly struct Face
