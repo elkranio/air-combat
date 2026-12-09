@@ -1,0 +1,84 @@
+{
+  "seed": 41413,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": 1632.0,
+      "z": 2330.0,
+      "width": 54,
+      "length": 46,
+      "yaw": -9,
+      "phase": 2.48,
+      "count": 44,
+      "broadleaf": 0.4,
+      "minY": -12,
+      "maxY": 36
+    },
+    {
+      "name": "Meadow copse 02",
+      "x": 2032.0,
+      "z": 2237.2,
+      "width": 28,
+      "length": 36,
+      "yaw": 22,
+      "phase": 3.08,
+      "count": 19,
+      "broadleaf": 0.29,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Northeast broken woodland",
+      "count": 250,
+      "broadleaf": 0.21,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 0.23,
+      "knots": [
+        {
+          "x": 1496.0,
+          "z": 2968.0,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": 1656.0,
+          "z": 2840.4,
+          "width": 42,
+          "density": 0.97
+        },
+        {
+          "x": 1824.0,
+          "z": 2863.6,
+          "width": 69,
+          "density": 1
+        },
+        {
+          "x": 1904.0,
+          "z": 2654.8,
+          "width": 51,
+          "density": 1
+        },
+        {
+          "x": 2040.0,
+          "z": 2538.8,
+          "width": 14,
+          "density": 0.67
+        }
+      ],
+      "openings": [
+        {
+          "x": 1824.0,
+          "z": 2863.6,
+          "radius": 23
+        }
+      ]
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

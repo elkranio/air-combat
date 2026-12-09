@@ -1,0 +1,59 @@
+{
+  "seed": 41578,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": 2971.2,
+      "z": -1714.4,
+      "width": 48,
+      "length": 39,
+      "yaw": 51,
+      "phase": 1.24,
+      "count": 31,
+      "broadleaf": 0.45,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Outer southeast meadow fringe",
+      "count": 130,
+      "broadleaf": 0.36,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 2.99,
+      "knots": [
+        {
+          "x": 2295.2,
+          "z": -1311.2,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": 2461.6,
+          "z": -1403.6,
+          "width": 43,
+          "density": 0.97
+        },
+        {
+          "x": 2607.2,
+          "z": -1395.2,
+          "width": 50,
+          "density": 1.0
+        },
+        {
+          "x": 2784.0,
+          "z": -1529.6,
+          "width": 13,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

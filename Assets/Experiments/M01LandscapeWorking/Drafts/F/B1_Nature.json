@@ -1,0 +1,94 @@
+{
+  "seed": 41113,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": -328.0,
+      "z": 2991.2,
+      "width": 40,
+      "length": 33,
+      "yaw": 6,
+      "phase": 2.17,
+      "count": 23,
+      "broadleaf": 0.28,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Northern conifer shoulder",
+      "count": 230,
+      "broadleaf": 0.18,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 1.61,
+      "knots": [
+        {
+          "x": -944.0,
+          "z": 2782.4,
+          "width": 13,
+          "density": 0.67
+        },
+        {
+          "x": -824.0,
+          "z": 2875.2,
+          "width": 44,
+          "density": 0.98
+        },
+        {
+          "x": -688.0,
+          "z": 2736.0,
+          "width": 65,
+          "density": 1
+        },
+        {
+          "x": -520.0,
+          "z": 2817.2,
+          "width": 41,
+          "density": 0.97
+        },
+        {
+          "x": -400.0,
+          "z": 2643.2,
+          "width": 13,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    },
+    {
+      "name": "Broken south meadow edge",
+      "count": 100,
+      "broadleaf": 0.38,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 2.78,
+      "knots": [
+        {
+          "x": -664.0,
+          "z": 2248.8,
+          "width": 11,
+          "density": 0.67
+        },
+        {
+          "x": -528.0,
+          "z": 2341.6,
+          "width": 39,
+          "density": 0.96
+        },
+        {
+          "x": -360.0,
+          "z": 2237.2,
+          "width": 16,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

@@ -1,0 +1,100 @@
+{
+  "seed": 41039,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": -1616.0,
+      "z": 1064.0,
+      "width": 49,
+      "length": 38,
+      "yaw": 37,
+      "phase": 3.41,
+      "count": 29,
+      "broadleaf": 0.4,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Western foothill continuous edge",
+      "count": 330,
+      "broadleaf": 0.28,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 0.23,
+      "knots": [
+        {
+          "x": -1280.0,
+          "z": 1160.0,
+          "width": 14,
+          "density": 0.67
+        },
+        {
+          "x": -1347.2,
+          "z": 1016.0,
+          "width": 43,
+          "density": 0.97
+        },
+        {
+          "x": -1232.0,
+          "z": 880.0,
+          "width": 66,
+          "density": 1
+        },
+        {
+          "x": -1366.4,
+          "z": 744.0,
+          "width": 55,
+          "density": 1
+        },
+        {
+          "x": -1299.2,
+          "z": 560.0,
+          "width": 19,
+          "density": 0.67
+        }
+      ],
+      "openings": [
+        {
+          "x": -1232.0,
+          "z": 880.0,
+          "radius": 22
+        }
+      ]
+    },
+    {
+      "name": "Outer open woodland",
+      "count": 130,
+      "broadleaf": 0.45,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 1.4,
+      "knots": [
+        {
+          "x": -1865.6,
+          "z": 840.0,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": -1692.8,
+          "z": 768.0,
+          "width": 38,
+          "density": 0.96
+        },
+        {
+          "x": -1769.6,
+          "z": 624.0,
+          "width": 17,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

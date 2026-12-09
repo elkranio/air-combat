@@ -1,0 +1,28 @@
+{
+  "zones": [
+    {
+      "name": "B1 quiet meadow pocket 1",
+      "x": -800.0,
+      "z": 2434.4,
+      "search": 60,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "MossyPair",
+          "x": -7,
+          "z": -3,
+          "scale": 0.88,
+          "yaw": 73
+        },
+        {
+          "prefab": "SmallChips",
+          "x": 8,
+          "z": 6,
+          "scale": 0.9,
+          "yaw": 146
+        }
+      ],
+      "optional": true
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "zones": [
+    {
+      "name": "F2 quiet meadow pocket 1",
+      "x": 2846.4,
+      "z": 1600.0,
+      "search": 60,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "BuriedCrown",
+          "x": -7,
+          "z": -3,
+          "scale": 0.88,
+          "yaw": 126
+        },
+        {
+          "prefab": "MeadowRubble",
+          "x": 8,
+          "z": 6,
+          "scale": 0.9,
+          "yaw": 19
+        }
+      ],
+      "optional": true
+    }
+  ]
+}

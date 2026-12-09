@@ -1,0 +1,100 @@
+{
+  "seed": 41465,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": 2000.0,
+      "z": -1016.0,
+      "width": 43,
+      "length": 35,
+      "yaw": 43,
+      "phase": 2.48,
+      "count": 28,
+      "broadleaf": 0.38,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Southeast ridge open forest",
+      "count": 290,
+      "broadleaf": 0.26,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 0.46,
+      "knots": [
+        {
+          "x": 1544.0,
+          "z": -456.0,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": 1672.0,
+          "z": -576.0,
+          "width": 42,
+          "density": 0.97
+        },
+        {
+          "x": 1744.0,
+          "z": -696.0,
+          "width": 57,
+          "density": 1
+        },
+        {
+          "x": 1656.0,
+          "z": -864.0,
+          "width": 44,
+          "density": 0.98
+        },
+        {
+          "x": 1752.0,
+          "z": -1000.0,
+          "width": 17,
+          "density": 0.67
+        }
+      ],
+      "openings": [
+        {
+          "x": 1744.0,
+          "z": -696.0,
+          "radius": 22
+        }
+      ]
+    },
+    {
+      "name": "Eastern meadow broken fringe",
+      "count": 155,
+      "broadleaf": 0.5,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 1.63,
+      "knots": [
+        {
+          "x": 2048.0,
+          "z": -472.0,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": 1976.0,
+          "z": -600.0,
+          "width": 42,
+          "density": 0.97
+        },
+        {
+          "x": 2048.0,
+          "z": -704.0,
+          "width": 15,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

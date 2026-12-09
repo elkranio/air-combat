@@ -1,0 +1,119 @@
+{
+  "seed": 41226,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": 192.0,
+      "z": 1656.0,
+      "width": 34,
+      "length": 42,
+      "yaw": 14,
+      "phase": 0.93,
+      "count": 29,
+      "broadleaf": 0.48,
+      "minY": -12,
+      "maxY": 36
+    },
+    {
+      "name": "Meadow copse 02",
+      "x": 256.0,
+      "z": 1320.0,
+      "width": 25,
+      "length": 26,
+      "yaw": 45,
+      "phase": 1.53,
+      "count": 13,
+      "broadleaf": 0.4,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Northern valley shoulder",
+      "count": 290,
+      "broadleaf": 0.35,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 0.23,
+      "knots": [
+        {
+          "x": -160.0,
+          "z": 1784.0,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": -32.0,
+          "z": 1880.0,
+          "width": 51,
+          "density": 1
+        },
+        {
+          "x": 120.0,
+          "z": 1824.0,
+          "width": 66,
+          "density": 1
+        },
+        {
+          "x": 272.0,
+          "z": 1904.0,
+          "width": 52,
+          "density": 1
+        },
+        {
+          "x": 448.0,
+          "z": 1792.0,
+          "width": 14,
+          "density": 0.67
+        }
+      ],
+      "openings": [
+        {
+          "x": 120.0,
+          "z": 1824.0,
+          "radius": 31
+        }
+      ]
+    },
+    {
+      "name": "Woodland along western descent",
+      "count": 205,
+      "broadleaf": 0.25,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 1.4,
+      "knots": [
+        {
+          "x": -96.0,
+          "z": 1656.0,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": -8.0,
+          "z": 1560.0,
+          "width": 45,
+          "density": 0.98
+        },
+        {
+          "x": -48.0,
+          "z": 1424.0,
+          "width": 53,
+          "density": 1
+        },
+        {
+          "x": 104.0,
+          "z": 1352.0,
+          "width": 17,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

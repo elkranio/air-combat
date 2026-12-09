@@ -1,0 +1,88 @@
+{
+  "seed": 41013,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": -1337.6,
+      "z": 2318.4,
+      "width": 45,
+      "length": 33,
+      "yaw": 11,
+      "phase": 3.41,
+      "count": 23,
+      "broadleaf": 0.4,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Outer northwest shelter",
+      "count": 180,
+      "broadleaf": 0.24,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 2.07,
+      "knots": [
+        {
+          "x": -1587.2,
+          "z": 3026.0,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": -1472.0,
+          "z": 2863.6,
+          "width": 44,
+          "density": 0.98
+        },
+        {
+          "x": -1299.2,
+          "z": 2840.4,
+          "width": 53,
+          "density": 1
+        },
+        {
+          "x": -1164.8,
+          "z": 2712.8,
+          "width": 19,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    },
+    {
+      "name": "West fringe",
+      "count": 95,
+      "broadleaf": 0.35,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 3.24,
+      "knots": [
+        {
+          "x": -1884.8,
+          "z": 2538.8,
+          "width": 9,
+          "density": 0.67
+        },
+        {
+          "x": -1769.6,
+          "z": 2411.2,
+          "width": 31,
+          "density": 0.93
+        },
+        {
+          "x": -1683.2,
+          "z": 2202.4,
+          "width": 13,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

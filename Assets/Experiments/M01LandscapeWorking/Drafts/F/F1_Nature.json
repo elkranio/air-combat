@@ -1,0 +1,88 @@
+{
+  "seed": 41513,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": 2659.2,
+      "z": 2225.6,
+      "width": 38,
+      "length": 33,
+      "yaw": -14,
+      "phase": 1.24,
+      "count": 22,
+      "broadleaf": 0.45,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Outer northeast windbreak",
+      "count": 145,
+      "broadleaf": 0.27,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 3.68,
+      "knots": [
+        {
+          "x": 2264.0,
+          "z": 2631.6,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": 2430.4,
+          "z": 2782.4,
+          "width": 43,
+          "density": 0.97
+        },
+        {
+          "x": 2617.6,
+          "z": 2724.4,
+          "width": 47,
+          "density": 0.99
+        },
+        {
+          "x": 2773.6,
+          "z": 2562.0,
+          "width": 14,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    },
+    {
+      "name": "Outer ridge fringe",
+      "count": 100,
+      "broadleaf": 0.31,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 4.85,
+      "knots": [
+        {
+          "x": 2919.2,
+          "z": 2353.2,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": 3023.2,
+          "z": 2283.6,
+          "width": 32,
+          "density": 0.93
+        },
+        {
+          "x": 3127.2,
+          "z": 2144.4,
+          "width": 12,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

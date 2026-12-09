@@ -1,0 +1,21 @@
+{
+  "zones": [
+    {
+      "name": "D5 quiet meadow pocket 1",
+      "x": 1320.0,
+      "z": -496.0,
+      "search": 60,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "SmallChips",
+          "x": 0,
+          "z": 0,
+          "scale": 0.78,
+          "yaw": 145
+        }
+      ],
+      "optional": true
+    }
+  ]
+}

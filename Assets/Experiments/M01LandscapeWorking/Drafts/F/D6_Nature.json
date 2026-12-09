@@ -1,0 +1,65 @@
+{
+  "seed": 41378,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": 1240.0,
+      "z": -1840.4,
+      "width": 36,
+      "length": 31,
+      "yaw": -44,
+      "phase": 3.72,
+      "count": 22,
+      "broadleaf": 0.42,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Southern massif meadow edge",
+      "count": 180,
+      "broadleaf": 0.26,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 0.0,
+      "knots": [
+        {
+          "x": 1240.0,
+          "z": -1470.8,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": 1144.0,
+          "z": -1571.6,
+          "width": 37,
+          "density": 0.95
+        },
+        {
+          "x": 1032.0,
+          "z": -1697.6,
+          "width": 52,
+          "density": 1
+        },
+        {
+          "x": 896.0,
+          "z": -1781.6,
+          "width": 39,
+          "density": 0.96
+        },
+        {
+          "x": 712.0,
+          "z": -1857.2,
+          "width": 12,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

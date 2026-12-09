@@ -1,0 +1,118 @@
+{
+  "seed": 41439,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": 1992.0,
+      "z": 1128.0,
+      "width": 41,
+      "length": 38,
+      "yaw": 17,
+      "phase": 2.48,
+      "count": 28,
+      "broadleaf": 0.27,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Eastern saddle curved forest",
+      "count": 355,
+      "broadleaf": 0.34,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 2.3,
+      "knots": [
+        {
+          "x": 1480.0,
+          "z": 1064.0,
+          "width": 15,
+          "density": 0.67
+        },
+        {
+          "x": 1640.0,
+          "z": 936.0,
+          "width": 55,
+          "density": 1
+        },
+        {
+          "x": 1752.0,
+          "z": 1024.0,
+          "width": 64,
+          "density": 1
+        },
+        {
+          "x": 1872.0,
+          "z": 952.0,
+          "width": 55,
+          "density": 1
+        },
+        {
+          "x": 1952.0,
+          "z": 800.0,
+          "width": 40,
+          "density": 0.96
+        },
+        {
+          "x": 2064.0,
+          "z": 704.0,
+          "width": 16,
+          "density": 0.67
+        }
+      ],
+      "openings": [
+        {
+          "x": 1752.0,
+          "z": 1024.0,
+          "radius": 27
+        }
+      ]
+    },
+    {
+      "name": "Southern winding edge",
+      "count": 210,
+      "broadleaf": 0.52,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 3.47,
+      "knots": [
+        {
+          "x": 1480.0,
+          "z": 632.0,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": 1640.0,
+          "z": 688.0,
+          "width": 39,
+          "density": 0.96
+        },
+        {
+          "x": 1768.0,
+          "z": 568.0,
+          "width": 51,
+          "density": 1
+        },
+        {
+          "x": 1936.0,
+          "z": 536.0,
+          "width": 15,
+          "density": 0.67
+        }
+      ],
+      "openings": [
+        {
+          "x": 1768.0,
+          "z": 568.0,
+          "radius": 21
+        }
+      ]
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

@@ -1,0 +1,119 @@
+{
+  "seed": 41326,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": 984.0,
+      "z": 1552.0,
+      "width": 44,
+      "length": 34,
+      "yaw": 9,
+      "phase": 3.72,
+      "count": 34,
+      "broadleaf": 0.5,
+      "minY": -12,
+      "maxY": 36
+    },
+    {
+      "name": "Meadow copse 02",
+      "x": 1040.0,
+      "z": 1328.0,
+      "width": 29,
+      "length": 25,
+      "yaw": 40,
+      "phase": 4.32,
+      "count": 16,
+      "broadleaf": 0.47,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Upper east basin fringe",
+      "count": 300,
+      "broadleaf": 0.42,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 3.68,
+      "knots": [
+        {
+          "x": 688.0,
+          "z": 1896.0,
+          "width": 13,
+          "density": 0.67
+        },
+        {
+          "x": 808.0,
+          "z": 1792.0,
+          "width": 43,
+          "density": 0.97
+        },
+        {
+          "x": 968.0,
+          "z": 1840.0,
+          "width": 74,
+          "density": 1
+        },
+        {
+          "x": 1080.0,
+          "z": 1728.0,
+          "width": 50,
+          "density": 1.0
+        },
+        {
+          "x": 1224.0,
+          "z": 1696.0,
+          "width": 17,
+          "density": 0.67
+        }
+      ],
+      "openings": [
+        {
+          "x": 968.0,
+          "z": 1840.0,
+          "radius": 28
+        }
+      ]
+    },
+    {
+      "name": "Long valley east rim",
+      "count": 220,
+      "broadleaf": 0.37,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 4.85,
+      "knots": [
+        {
+          "x": 1256.0,
+          "z": 1624.0,
+          "width": 13,
+          "density": 0.67
+        },
+        {
+          "x": 1192.0,
+          "z": 1512.0,
+          "width": 38,
+          "density": 0.96
+        },
+        {
+          "x": 1288.0,
+          "z": 1416.0,
+          "width": 41,
+          "density": 0.97
+        },
+        {
+          "x": 1184.0,
+          "z": 1320.0,
+          "width": 15,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

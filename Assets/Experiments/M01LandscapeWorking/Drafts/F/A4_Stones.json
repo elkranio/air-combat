@@ -1,0 +1,28 @@
+{
+  "zones": [
+    {
+      "name": "A4 quiet meadow pocket 1",
+      "x": -1587.2,
+      "z": -168.0,
+      "search": 60,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "MeadowRubble",
+          "x": -7,
+          "z": -3,
+          "scale": 0.88,
+          "yaw": 12
+        },
+        {
+          "prefab": "StoneCluster",
+          "x": 8,
+          "z": 6,
+          "scale": 0.9,
+          "yaw": 85
+        }
+      ],
+      "optional": true
+    }
+  ]
+}

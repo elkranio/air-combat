@@ -1,0 +1,59 @@
+{
+  "seed": 41078,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": -1232.0,
+      "z": -1823.6,
+      "width": 42,
+      "length": 33,
+      "yaw": -29,
+      "phase": 3.41,
+      "count": 24,
+      "broadleaf": 0.34,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Southern western backdrop",
+      "count": 140,
+      "broadleaf": 0.38,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 1.38,
+      "knots": [
+        {
+          "x": -1788.8,
+          "z": -1370.0,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": -1616.0,
+          "z": -1479.2,
+          "width": 45,
+          "density": 0.98
+        },
+        {
+          "x": -1424.0,
+          "z": -1437.2,
+          "width": 43,
+          "density": 0.97
+        },
+        {
+          "x": -1260.8,
+          "z": -1554.8,
+          "width": 14,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

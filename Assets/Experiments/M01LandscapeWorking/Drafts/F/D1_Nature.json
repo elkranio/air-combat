@@ -1,0 +1,106 @@
+{
+  "seed": 41313,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": 1224.0,
+      "z": 2283.6,
+      "width": 34,
+      "length": 29,
+      "yaw": -4,
+      "phase": 3.72,
+      "count": 19,
+      "broadleaf": 0.3,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Broad northern woodland",
+      "count": 280,
+      "broadleaf": 0.27,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 0.69,
+      "knots": [
+        {
+          "x": 656.0,
+          "z": 2852.0,
+          "width": 18,
+          "density": 0.67
+        },
+        {
+          "x": 768.0,
+          "z": 2678.0,
+          "width": 51,
+          "density": 1
+        },
+        {
+          "x": 896.0,
+          "z": 2631.6,
+          "width": 70,
+          "density": 1
+        },
+        {
+          "x": 1000.0,
+          "z": 2770.8,
+          "width": 57,
+          "density": 1
+        },
+        {
+          "x": 1136.0,
+          "z": 2747.6,
+          "width": 42,
+          "density": 0.97
+        },
+        {
+          "x": 1272.0,
+          "z": 2585.2,
+          "width": 14,
+          "density": 0.67
+        }
+      ],
+      "openings": [
+        {
+          "x": 896.0,
+          "z": 2631.6,
+          "radius": 27
+        }
+      ]
+    },
+    {
+      "name": "Southern fringe",
+      "count": 105,
+      "broadleaf": 0.48,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 1.86,
+      "knots": [
+        {
+          "x": 648.0,
+          "z": 2260.4,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": 776.0,
+          "z": 2330.0,
+          "width": 37,
+          "density": 0.95
+        },
+        {
+          "x": 904.0,
+          "z": 2190.8,
+          "width": 18,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

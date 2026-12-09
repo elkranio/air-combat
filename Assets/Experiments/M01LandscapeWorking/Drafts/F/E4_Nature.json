@@ -1,0 +1,112 @@
+{
+  "seed": 41452,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": 2072.0,
+      "z": 264.0,
+      "width": 35,
+      "length": 32,
+      "yaw": 30,
+      "phase": 2.48,
+      "count": 22,
+      "broadleaf": 0.35,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "East shelf irregular crescent",
+      "count": 320,
+      "broadleaf": 0.27,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 1.38,
+      "knots": [
+        {
+          "x": 1560.0,
+          "z": 344.0,
+          "width": 13,
+          "density": 0.67
+        },
+        {
+          "x": 1648.0,
+          "z": 248.0,
+          "width": 48,
+          "density": 0.99
+        },
+        {
+          "x": 1704.0,
+          "z": 136.0,
+          "width": 58,
+          "density": 1
+        },
+        {
+          "x": 1840.0,
+          "z": 48.0,
+          "width": 50,
+          "density": 1.0
+        },
+        {
+          "x": 1952.0,
+          "z": 80.0,
+          "width": 36,
+          "density": 0.95
+        },
+        {
+          "x": 2040.0,
+          "z": -56.0,
+          "width": 14,
+          "density": 0.67
+        }
+      ],
+      "openings": [
+        {
+          "x": 1704.0,
+          "z": 136.0,
+          "radius": 21
+        }
+      ]
+    },
+    {
+      "name": "South pasture edge",
+      "count": 200,
+      "broadleaf": 0.55,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 2.55,
+      "knots": [
+        {
+          "x": 1464.0,
+          "z": -152.0,
+          "width": 13,
+          "density": 0.67
+        },
+        {
+          "x": 1576.0,
+          "z": -240.0,
+          "width": 49,
+          "density": 0.99
+        },
+        {
+          "x": 1784.0,
+          "z": -168.0,
+          "width": 53,
+          "density": 1
+        },
+        {
+          "x": 1912.0,
+          "z": -256.0,
+          "width": 17,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

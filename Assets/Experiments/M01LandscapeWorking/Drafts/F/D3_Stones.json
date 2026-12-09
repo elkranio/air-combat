@@ -1,0 +1,28 @@
+{
+  "zones": [
+    {
+      "name": "D3 quiet meadow pocket 1",
+      "x": 1248.0,
+      "z": 816.0,
+      "search": 60,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "StoneCluster",
+          "x": -7,
+          "z": -3,
+          "scale": 0.88,
+          "yaw": 119
+        },
+        {
+          "prefab": "CliffScree",
+          "x": 8,
+          "z": 6,
+          "scale": 0.9,
+          "yaw": 12
+        }
+      ],
+      "optional": true
+    }
+  ]
+}

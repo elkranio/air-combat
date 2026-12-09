@@ -1,0 +1,59 @@
+{
+  "seed": 41265,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": -152.0,
+      "z": -440.0,
+      "width": 16,
+      "length": 18,
+      "yaw": -52,
+      "phase": 0.93,
+      "count": 8,
+      "broadleaf": 0.35,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Small west-facing foothill fringe",
+      "count": 90,
+      "broadleaf": 0.32,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 1.38,
+      "knots": [
+        {
+          "x": -136.0,
+          "z": -440.0,
+          "width": 9,
+          "density": 0.67
+        },
+        {
+          "x": -120.0,
+          "z": -544.0,
+          "width": 20,
+          "density": 0.89
+        },
+        {
+          "x": -152.0,
+          "z": -664.0,
+          "width": 19,
+          "density": 0.89
+        },
+        {
+          "x": -160.0,
+          "z": -768.0,
+          "width": 9,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

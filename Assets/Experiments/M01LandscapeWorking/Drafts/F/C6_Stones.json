@@ -1,0 +1,28 @@
+{
+  "zones": [
+    {
+      "name": "C6 quiet meadow pocket 1",
+      "x": 192.0,
+      "z": -1865.6,
+      "search": 60,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "BuriedCrown",
+          "x": -7,
+          "z": -3,
+          "scale": 0.88,
+          "yaw": 58
+        },
+        {
+          "prefab": "MeadowRubble",
+          "x": 8,
+          "z": 6,
+          "scale": 0.9,
+          "yaw": 131
+        }
+      ],
+      "optional": true
+    }
+  ]
+}

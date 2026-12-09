@@ -1,0 +1,90 @@
+{
+  "seed": 41213,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": -56.0,
+      "z": 2944.8,
+      "width": 56,
+      "length": 41,
+      "yaw": 1,
+      "phase": 0.93,
+      "count": 38,
+      "broadleaf": 0.44,
+      "minY": -12,
+      "maxY": 36
+    },
+    {
+      "name": "Meadow copse 02",
+      "x": 384.0,
+      "z": 2863.6,
+      "width": 39,
+      "length": 34,
+      "yaw": 32,
+      "phase": 1.53,
+      "count": 25,
+      "broadleaf": 0.33,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "North watershed woodland",
+      "count": 260,
+      "broadleaf": 0.24,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 1.15,
+      "knots": [
+        {
+          "x": -112.0,
+          "z": 2527.2,
+          "width": 14,
+          "density": 0.67
+        },
+        {
+          "x": 24.0,
+          "z": 2678.0,
+          "width": 43,
+          "density": 0.97
+        },
+        {
+          "x": 144.0,
+          "z": 2631.6,
+          "width": 68,
+          "density": 1
+        },
+        {
+          "x": 240.0,
+          "z": 2434.4,
+          "width": 50,
+          "density": 1.0
+        },
+        {
+          "x": 376.0,
+          "z": 2353.2,
+          "width": 35,
+          "density": 0.94
+        },
+        {
+          "x": 472.0,
+          "z": 2469.2,
+          "width": 12,
+          "density": 0.67
+        }
+      ],
+      "openings": [
+        {
+          "x": 144.0,
+          "z": 2631.6,
+          "radius": 23
+        }
+      ]
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

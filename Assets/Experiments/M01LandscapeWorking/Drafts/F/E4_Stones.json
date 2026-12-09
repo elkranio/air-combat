@@ -1,0 +1,52 @@
+{
+  "zones": [
+    {
+      "name": "E4 quiet meadow pocket 1",
+      "x": 1920.0,
+      "z": -104.0,
+      "search": 60,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "MeadowRubble",
+          "x": -7,
+          "z": -3,
+          "scale": 0.88,
+          "yaw": 52
+        },
+        {
+          "prefab": "StoneCluster",
+          "x": 8,
+          "z": 6,
+          "scale": 0.9,
+          "yaw": 125
+        }
+      ],
+      "optional": true
+    },
+    {
+      "name": "E4 quiet meadow pocket 2",
+      "x": 1488.0,
+      "z": 64.0,
+      "search": 60,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "MossyPair",
+          "x": -7,
+          "z": -3,
+          "scale": 0.88,
+          "yaw": 69
+        },
+        {
+          "prefab": "SmallChips",
+          "x": 8,
+          "z": 6,
+          "scale": 0.9,
+          "yaw": 142
+        }
+      ],
+      "optional": true
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "seed": 41026,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": -1222.4,
+      "z": 1448.0,
+      "width": 47,
+      "length": 34,
+      "yaw": 24,
+      "phase": 3.41,
+      "count": 32,
+      "broadleaf": 0.37,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Western broad woodland",
+      "count": 310,
+      "broadleaf": 0.31,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 1.15,
+      "knots": [
+        {
+          "x": -1299.2,
+          "z": 1936.0,
+          "width": 16,
+          "density": 0.67
+        },
+        {
+          "x": -1472.0,
+          "z": 1808.0,
+          "width": 59,
+          "density": 1
+        },
+        {
+          "x": -1443.2,
+          "z": 1688.0,
+          "width": 77,
+          "density": 1
+        },
+        {
+          "x": -1625.6,
+          "z": 1592.0,
+          "width": 57,
+          "density": 1
+        },
+        {
+          "x": -1683.2,
+          "z": 1440.0,
+          "width": 43,
+          "density": 0.97
+        },
+        {
+          "x": -1529.6,
+          "z": 1336.0,
+          "width": 17,
+          "density": 0.67
+        }
+      ],
+      "openings": [
+        {
+          "x": -1443.2,
+          "z": 1688.0,
+          "radius": 26
+        }
+      ]
+    },
+    {
+      "name": "West scattered woodland",
+      "count": 110,
+      "broadleaf": 0.46,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 2.32,
+      "knots": [
+        {
+          "x": -1884.8,
+          "z": 1912.0,
+          "width": 10,
+          "density": 0.67
+        },
+        {
+          "x": -1788.8,
+          "z": 1784.0,
+          "width": 31,
+          "density": 0.93
+        },
+        {
+          "x": -1856.0,
+          "z": 1648.0,
+          "width": 13,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

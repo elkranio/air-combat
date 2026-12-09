@@ -1,0 +1,78 @@
+{
+  "seed": 41252,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": 56.0,
+      "z": 304.0,
+      "width": 29,
+      "length": 24,
+      "yaw": 40,
+      "phase": 0.93,
+      "count": 18,
+      "broadleaf": 0.38,
+      "minY": -12,
+      "maxY": 36
+    },
+    {
+      "name": "Meadow copse 02",
+      "x": -144.0,
+      "z": -280.0,
+      "width": 23,
+      "length": 20,
+      "yaw": -34,
+      "phase": 1.53,
+      "count": 12,
+      "broadleaf": 0.49,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "West massif narrow woodland",
+      "count": 210,
+      "broadleaf": 0.28,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 2.3,
+      "knots": [
+        {
+          "x": -120.0,
+          "z": 344.0,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": -56.0,
+          "z": 208.0,
+          "width": 33,
+          "density": 0.94
+        },
+        {
+          "x": -120.0,
+          "z": 88.0,
+          "width": 45,
+          "density": 0.98
+        },
+        {
+          "x": -56.0,
+          "z": -56.0,
+          "width": 37,
+          "density": 0.95
+        },
+        {
+          "x": -120.0,
+          "z": -200.0,
+          "width": 11,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

@@ -15,7 +15,7 @@ namespace M01GeographyStudy02
         [Serializable] private sealed class StoneZonePlan { public StoneZone[] zones; }
         [Serializable] private sealed class StoneZone
         {
-            public string name; public float x,z,search; public int minimum; public StonePlacement[] props;
+            public string name; public float x,z,search; public int minimum; public bool optional; public StonePlacement[] props;
         }
         [Serializable] private sealed class StonePlacement { public string prefab; public float x,z,scale,yaw; }
         private sealed class SeatedStone
@@ -152,9 +152,16 @@ namespace M01GeographyStudy02
                     if(placed.Count==zone.props.Length) break;
                 }
                 if(best==null || best.stones.Count<zone.minimum)
-                    throw new InvalidOperationException("No coherent local site for "+zone.name+"; previous stone composition retained. Adjust "+stonePlan);
+                {
+                    if(!zone.optional)
+                        throw new InvalidOperationException("No coherent local site for "+zone.name+"; previous stone composition retained. Adjust "+stonePlan);
+                    Debug.LogWarning($"{sector} STONES: optional pocket {zone.name} has no safe seating; omitted.");
+                    continue;
+                }
                 committed.Add(best);
             }
+            if(committed.Count==0)
+                throw new InvalidOperationException("No safe optional stone pocket in "+sector+"; previous stone composition retained.");
             // Stage all instances before replacing the owned root. No terrain, forest or prefab asset writes.
             var staging=new GameObject(stoneRoot+" (staging)");
             SceneManager.MoveGameObjectToScene(staging,scene);

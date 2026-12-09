@@ -1,0 +1,100 @@
+{
+  "seed": 41339,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": 1264.0,
+      "z": 1128.0,
+      "width": 30,
+      "length": 31,
+      "yaw": 22,
+      "phase": 3.72,
+      "count": 19,
+      "broadleaf": 0.4,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "East of massif tip",
+      "count": 265,
+      "broadleaf": 0.25,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 2.76,
+      "knots": [
+        {
+          "x": 912.0,
+          "z": 1136.0,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": 1096.0,
+          "z": 1040.0,
+          "width": 43,
+          "density": 0.97
+        },
+        {
+          "x": 1200.0,
+          "z": 920.0,
+          "width": 63,
+          "density": 1
+        },
+        {
+          "x": 1128.0,
+          "z": 760.0,
+          "width": 42,
+          "density": 0.97
+        },
+        {
+          "x": 1264.0,
+          "z": 624.0,
+          "width": 18,
+          "density": 0.67
+        }
+      ],
+      "openings": [
+        {
+          "x": 1200.0,
+          "z": 920.0,
+          "radius": 23
+        }
+      ]
+    },
+    {
+      "name": "Low meadow arm",
+      "count": 115,
+      "broadleaf": 0.52,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 3.93,
+      "knots": [
+        {
+          "x": 1032.0,
+          "z": 736.0,
+          "width": 10,
+          "density": 0.67
+        },
+        {
+          "x": 1056.0,
+          "z": 624.0,
+          "width": 35,
+          "density": 0.94
+        },
+        {
+          "x": 1184.0,
+          "z": 520.0,
+          "width": 12,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

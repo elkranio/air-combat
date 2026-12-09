@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 DECORATION_GRID01 / B3 population
+## RESUME HERE — M01 COVERAGE01 / full-map decoration
+
+2026-12-09 | User accepts B3/B4/B5, delegates all remaining cells, then overview review, explicit seam pass and indexed gameplay-camera atlas. COVERAGE01 adds 33 individually authored nature and rare-stone plans; preserve the accepted cells, terrain, cliffs and lighting. Run `M01GeographyStudy02.CoverageAuthoring.BakeCell("A1")` etc. or `BakeRow(1)` through `BakeRow(6)` in saved Edit Mode with the working scene open. Completed roots are skipped on retry, optional stone pockets without safe sites are omitted, empty/no-site cells are logged for review, unexpected errors stop the batch. Local report: `Library/M01Coverage01/`; `PrintReport()` summarizes it. FrameAll after bake. Review seams and actual flight coverage before building automated screenshot atlas; no atlas tool or performance verification in this patch. [Coverage notes](Assets/Experiments/M01LandscapeWorking/COVERAGE01.md).
+
+## Previous pass — M01 DECORATION_GRID01 / B3 population
 
 2026-12-09 | User accepts NW as baseline and requests a complete sector grid, then populate all relevant areas with forest/rare stone groups before Codex captures an indexed gameplay-camera atlas. New independent 6×6 decoration grid A1–F6, legacy aliases B4=NW, B5=SW, C4=NE, C5=SE. No relief rebake or migration of existing roots/GUIDs. Frame all with `M01GeographyStudy02.SectorOverlay.FrameAll()`; B3 first new cell via `M01GeographyStudy02.SectorNatureAuthoring.BakeNature("B3")` and `BakeStones("B3")`. Labels reflect actual nonempty baked roots, not approval. Verify compilation and actual placement; keep deliberate meadows, do not populate rock-only or irrelevant off-playable cells blindly. [Grid and pass notes](Assets/Experiments/M01LandscapeWorking/DECORATION_GRID01.md).
 

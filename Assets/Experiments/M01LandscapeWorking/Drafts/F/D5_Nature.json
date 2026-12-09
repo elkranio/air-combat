@@ -1,0 +1,45 @@
+{
+  "seed": 41365,
+  "groves": [],
+  "belts": [
+    {
+      "name": "Far east edge of massif",
+      "count": 95,
+      "broadleaf": 0.23,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 0.92,
+      "knots": [
+        {
+          "x": 1280.0,
+          "z": -456.0,
+          "width": 9,
+          "density": 0.67
+        },
+        {
+          "x": 1288.0,
+          "z": -592.0,
+          "width": 19,
+          "density": 0.89
+        },
+        {
+          "x": 1312.0,
+          "z": -720.0,
+          "width": 14,
+          "density": 0.87
+        },
+        {
+          "x": 1320.0,
+          "z": -832.0,
+          "width": 8,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

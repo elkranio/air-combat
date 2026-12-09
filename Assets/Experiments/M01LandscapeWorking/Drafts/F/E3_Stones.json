@@ -1,0 +1,52 @@
+{
+  "zones": [
+    {
+      "name": "E3 quiet meadow pocket 1",
+      "x": 1600.0,
+      "z": 816.0,
+      "search": 60,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "StoneCluster",
+          "x": -7,
+          "z": -3,
+          "scale": 0.88,
+          "yaw": 39
+        },
+        {
+          "prefab": "CliffScree",
+          "x": 8,
+          "z": 6,
+          "scale": 0.9,
+          "yaw": 112
+        }
+      ],
+      "optional": true
+    },
+    {
+      "name": "E3 quiet meadow pocket 2",
+      "x": 2056.0,
+      "z": 568.0,
+      "search": 60,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "MeadowRubble",
+          "x": -7,
+          "z": -3,
+          "scale": 0.88,
+          "yaw": 56
+        },
+        {
+          "prefab": "StoneCluster",
+          "x": 8,
+          "z": 6,
+          "scale": 0.9,
+          "yaw": 129
+        }
+      ],
+      "optional": true
+    }
+  ]
+}

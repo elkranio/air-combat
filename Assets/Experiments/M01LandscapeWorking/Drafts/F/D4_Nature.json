@@ -1,0 +1,65 @@
+{
+  "seed": 41352,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": 1088.0,
+      "z": 344.0,
+      "width": 26,
+      "length": 22,
+      "yaw": 35,
+      "phase": 3.72,
+      "count": 16,
+      "broadleaf": 0.42,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "East massif long foot woodland",
+      "count": 220,
+      "broadleaf": 0.3,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 1.84,
+      "knots": [
+        {
+          "x": 1216.0,
+          "z": 352.0,
+          "width": 11,
+          "density": 0.67
+        },
+        {
+          "x": 1192.0,
+          "z": 208.0,
+          "width": 27,
+          "density": 0.92
+        },
+        {
+          "x": 1256.0,
+          "z": 48.0,
+          "width": 31,
+          "density": 0.93
+        },
+        {
+          "x": 1272.0,
+          "z": -120.0,
+          "width": 21,
+          "density": 0.89
+        },
+        {
+          "x": 1264.0,
+          "z": -264.0,
+          "width": 10,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

@@ -1,0 +1,78 @@
+{
+  "seed": 41178,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": -840.0,
+      "z": -1790.0,
+      "width": 47,
+      "length": 34,
+      "yaw": -34,
+      "phase": 2.17,
+      "count": 31,
+      "broadleaf": 0.5,
+      "minY": -12,
+      "maxY": 36
+    },
+    {
+      "name": "Meadow copse 02",
+      "x": -456.0,
+      "z": -1857.2,
+      "width": 32,
+      "length": 28,
+      "yaw": -3,
+      "phase": 2.77,
+      "count": 20,
+      "broadleaf": 0.36,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Southern meadow forest edge",
+      "count": 210,
+      "broadleaf": 0.37,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 0.92,
+      "knots": [
+        {
+          "x": -944.0,
+          "z": -1260.8,
+          "width": 12,
+          "density": 0.67
+        },
+        {
+          "x": -784.0,
+          "z": -1403.6,
+          "width": 49,
+          "density": 0.99
+        },
+        {
+          "x": -624.0,
+          "z": -1378.4,
+          "width": 53,
+          "density": 1
+        },
+        {
+          "x": -488.0,
+          "z": -1504.4,
+          "width": 37,
+          "density": 0.95
+        },
+        {
+          "x": -368.0,
+          "z": -1496.0,
+          "width": 13,
+          "density": 0.67
+        }
+      ],
+      "openings": []
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

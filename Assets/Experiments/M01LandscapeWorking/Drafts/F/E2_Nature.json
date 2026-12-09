@@ -1,0 +1,112 @@
+{
+  "seed": 41426,
+  "groves": [
+    {
+      "name": "Meadow copse 01",
+      "x": 1520.0,
+      "z": 1424.0,
+      "width": 38,
+      "length": 34,
+      "yaw": 4,
+      "phase": 2.48,
+      "count": 23,
+      "broadleaf": 0.42,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Northern shelf contour",
+      "count": 320,
+      "broadleaf": 0.28,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 3.22,
+      "knots": [
+        {
+          "x": 1472.0,
+          "z": 1784.0,
+          "width": 11,
+          "density": 0.67
+        },
+        {
+          "x": 1600.0,
+          "z": 1888.0,
+          "width": 49,
+          "density": 0.99
+        },
+        {
+          "x": 1744.0,
+          "z": 1832.0,
+          "width": 61,
+          "density": 1
+        },
+        {
+          "x": 1880.0,
+          "z": 1880.0,
+          "width": 55,
+          "density": 1
+        },
+        {
+          "x": 2040.0,
+          "z": 1728.0,
+          "width": 21,
+          "density": 0.67
+        }
+      ],
+      "openings": [
+        {
+          "x": 1744.0,
+          "z": 1832.0,
+          "radius": 26
+        }
+      ]
+    },
+    {
+      "name": "East valley woodland",
+      "count": 230,
+      "broadleaf": 0.5,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 4.39,
+      "knots": [
+        {
+          "x": 2016.0,
+          "z": 1632.0,
+          "width": 13,
+          "density": 0.67
+        },
+        {
+          "x": 1888.0,
+          "z": 1552.0,
+          "width": 40,
+          "density": 0.96
+        },
+        {
+          "x": 1840.0,
+          "z": 1416.0,
+          "width": 62,
+          "density": 1
+        },
+        {
+          "x": 1696.0,
+          "z": 1344.0,
+          "width": 19,
+          "density": 0.67
+        }
+      ],
+      "openings": [
+        {
+          "x": 1840.0,
+          "z": 1416.0,
+          "radius": 21
+        }
+      ]
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

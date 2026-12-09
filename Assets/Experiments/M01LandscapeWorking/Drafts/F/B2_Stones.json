@@ -1,0 +1,52 @@
+{
+  "zones": [
+    {
+      "name": "B2 quiet meadow pocket 1",
+      "x": -736.0,
+      "z": 1696.0,
+      "search": 60,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "BuriedCrown",
+          "x": -7,
+          "z": -3,
+          "scale": 0.88,
+          "yaw": 86
+        },
+        {
+          "prefab": "MeadowRubble",
+          "x": 8,
+          "z": 6,
+          "scale": 0.9,
+          "yaw": 159
+        }
+      ],
+      "optional": true
+    },
+    {
+      "name": "B2 quiet meadow pocket 2",
+      "x": -320.0,
+      "z": 1464.0,
+      "search": 60,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "StoneCluster",
+          "x": -7,
+          "z": -3,
+          "scale": 0.88,
+          "yaw": 103
+        },
+        {
+          "prefab": "CliffScree",
+          "x": 8,
+          "z": 6,
+          "scale": 0.9,
+          "yaw": 176
+        }
+      ],
+      "optional": true
+    }
+  ]
+}
