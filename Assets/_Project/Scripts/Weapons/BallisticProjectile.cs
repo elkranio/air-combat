@@ -88,6 +88,7 @@ namespace AirCombat
             int count = Physics.RaycastNonAlloc(start, direction, HitBuffer, travel, ~0, QueryTriggerInteraction.Ignore);
             DamageableTarget nearest = null;
             Vector3 hitPoint = default;
+            RaycastHit surfaceHit = default;
             float best = float.PositiveInfinity;
             for (int i = 0; i < count; i++)
             {
@@ -95,7 +96,8 @@ namespace AirCombat
                 if (candidate == null || candidate.Domain != CombatTargetDomain.Air ||
                     HitBuffer[i].distance >= best || IsFriendly(candidate)) continue;
                 nearest = candidate;
-                hitPoint = HitBuffer[i].point;
+                surfaceHit = HitBuffer[i];
+                hitPoint = surfaceHit.point;
                 best = HitBuffer[i].distance;
             }
             if (RadarTerrainObstacle.TryProjectileHit(gameObject.scene, start, start + direction * travel,
@@ -113,7 +115,9 @@ namespace AirCombat
                 if (nearest.ApplyDamage(hitPoint, damage))
                 {
                     onHit?.Invoke();
-                    onImpactFx?.Invoke(hitPoint);
+                    if (!ImpactFxService.TryPlay(ImpactWeaponKind.Autocannon, surfaceHit.collider,
+                            hitPoint, surfaceHit.normal, direction))
+                        onImpactFx?.Invoke(hitPoint);
                 }
                 Destroy(gameObject);
                 return;

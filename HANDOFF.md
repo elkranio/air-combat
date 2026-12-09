@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — WATCHER03 / red nose Recon paint
+## RESUME HERE — HIT01 / Watcher destruction range
+
+2026-12-10 | User selects R1 on original Watcher. HIT01 adds a real Lynx/AC-01 versus three R1 RE01 flat-ground flight sandbox and opt-in AircraftSkin impact profile with bounded mesh-particle pools. Compile and run `AirCombat.WatcherDestructionAuthoring.Install()` in saved Edit Mode; F6 new/legacy impact, R reset. No production repaint, target logic, mission edits or terrain-hit changes. Existing damage smoke/fall/crash remain legacy. Local compile, visuals and performance pending; next DAMAGE01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+
+## Previous pass — WATCHER03 / red nose Recon paint
 
 2026-12-10 | User prefers P1 light gray but requests no logos, burgundy nose and wider P3-style wing bars; P2/P3 rejected. WATCHER03 replaces P1–P3 display slots with R1 thick bands, R2 thin bands and R3 spine/tip bars on identical original RE01. Compile and run `AirCombat.WatcherPaintAuthoring.Install()`; existing WatcherPaintSandbox refreshed in place, W0/scene GUID/UV meshes/controls retained. Historical P paint assets remain unused by the comparison. No production or mission changes. Select livery after local visual review; [Watcher paint](Docs/WATCHER_PAINT02.md).
 
