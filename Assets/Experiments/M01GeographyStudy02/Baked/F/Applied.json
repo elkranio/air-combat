@@ -762,6 +762,16 @@
                     "radius": 105.0,
                     "spacing": 14.0
                 }
+            ],
+            "bedrock": [
+                {
+                    "name": "West woodland ridge east scarp",
+                    "x": -936.0,
+                    "z": -625.0,
+                    "halfLength": 62.0,
+                    "depth": 16.0,
+                    "lean": -0.23999999463558197
+                }
             ]
         },
         {
@@ -769,21 +779,24 @@
             "masses": [],
             "ridges": [],
             "controls": [],
-            "density": []
+            "density": [],
+            "bedrock": []
         },
         {
             "feather": 90.0,
             "masses": [],
             "ridges": [],
             "controls": [],
-            "density": []
+            "density": [],
+            "bedrock": []
         },
         {
             "feather": 90.0,
             "masses": [],
             "ridges": [],
             "controls": [],
-            "density": []
+            "density": [],
+            "bedrock": []
         }
     ],
     "seams": [

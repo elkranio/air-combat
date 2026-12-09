@@ -17,6 +17,7 @@
     {"name":"South meadow satellite","x":-708,"z":-1110,"width":19,"length":15,"yaw":4,"phase":2,"count":6,"broadleaf":0.45,"minY":-12,"maxY":36},
     {"name":"Southeast crest satellite","x":-372,"z":-950,"width":19,"length":14,"yaw":28,"phase":2,"count":6,"broadleaf":0.2,"minY":-12,"maxY":36}
   ],
+  "integratedBedrock": true,
   "outcrops": [
     {"name":"West ridge exposed crest","x":-922,"z":-650,"length":30,"width":10,"yaw":76,"relief":5.0,"phase":0.4},
     {"name":"West shoulder eroded ledge","x":-905,"z":-600,"length":26,"width":8,"yaw":65,"relief":3.8,"phase":2.2},

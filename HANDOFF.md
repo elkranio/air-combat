@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 F / SW erosion 02
+## RESUME HERE — M01 F / SW erosion 03
+
+2026-12-09 | EROSION02 still looked artificial. EROSION03 trials one subtractive scarp in the actual western SW ground mesh, not an overlay; `Drafts/F/SW.json` has an authored bedrock cut and `SW_Nature.json` disables old outcrop overlays. Bake `M01GeographyStudy02.GeographyAuthoring.BakeSector("F","SW")`, then `M01GeographyStudy02.SectorNatureAuthoring.BakeSW()` after compilation. Review scarp profile, integrated rock/grass boundary, tree reproject, and performance. F global plan, other sectors, production M01, cliffs and gameplay remain unchanged. [Erosion notes](Assets/Experiments/M01GeographyStudy02/SW_EROSION01.md).
+
+## Previous pass — M01 F / SW erosion 02
 
 2026-12-09 | User accepted exposed bedrock direction but asked to soften stone/grass seams. EROSION02 tightens all authored outcrop footprints in `Drafts/F/SW_Nature.json`, changes the displacement profile so the rim climbs more gradually, and renders low-height border triangles with existing green bed materials before the stone core starts. Bake via `M01GeographyStudy02.SectorNatureAuthoring.BakeSW()`. Review seam quality, over-dark green rings, remaining floating/buried edges and overall legibility in flight. [Follow-up notes](Assets/Experiments/M01GeographyStudy02/SW_EROSION01.md).
 

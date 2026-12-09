@@ -152,6 +152,72 @@ namespace M01GeographyStudy02
         public Ridgeline[] ridges=Array.Empty<Ridgeline>();
         public LocalControl[] controls=Array.Empty<LocalControl>();
         public Density[] density=Array.Empty<Density>();
+        public BedrockCut[] bedrock=Array.Empty<BedrockCut>();
+    }
+
+    // Authored east-facing erosion of an existing ridge, not an additive rock mesh.
+    [Serializable]
+    internal sealed class BedrockCut
+    {
+        public string name;
+        public float x,z,halfLength,depth,lean;
+        private static readonly float[] CrossSections={-34,-22,-9,3,14,25,44,65,78};
+
+        internal void Validate(Rect sector)
+        {
+            if(halfLength<24 || halfLength>100 || depth<3 || depth>18 || Mathf.Abs(lean)>.6f ||
+               !sector.Contains(new Vector2(x-Mathf.Abs(lean)*halfLength-45,z-halfLength-12)) ||
+               !sector.Contains(new Vector2(x+Mathf.Abs(lean)*halfLength+90,z+halfLength+12)))
+                throw new InvalidDataException("Invalid or boundary-crossing bedrock cut: "+name);
+        }
+
+        private float Axis(float worldZ)
+        {
+            float dz=worldZ-z;
+            return x+lean*dz+3f*Mathf.Sin(dz*.065f)+1.5f*Mathf.Sin(dz*.14f);
+        }
+        private float Weight(float worldZ)
+        {
+            float a=Mathf.Abs(worldZ-z)/halfLength;
+            return 1f-Mathf.SmoothStep(0f,1f,(a-.60f)/.40f);
+        }
+        internal float Sample(Vector2 p)
+        {
+            float w=Weight(p.y);
+            if(w<=0) return 0;
+            float u=p.x-Axis(p.y);
+            if(u<=-34 || u>=78) return 0;
+            // Lower the crest gently, cut a steep face, then recover gradually at the toe.
+            float shape;
+            if(u<-9) shape=.13f*Mathf.SmoothStep(0f,1f,(u+34)/25f);
+            else if(u<14) shape=Mathf.Lerp(.13f,1f,(u+9)/23f);
+            else if(u<25) shape=Mathf.Lerp(1f,.88f,(u-14)/11f);
+            else shape=.88f*(1f-Mathf.SmoothStep(0f,1f,(u-25)/53f));
+            return -depth*shape*w;
+        }
+        internal void AddSamples(Rect rect,Action<Vector2> add)
+        {
+            if(!rect.Overlaps(Rect.MinMaxRect(x-110,z-halfLength,x+140,z+halfLength))) return;
+            int count=Mathf.CeilToInt(2*halfLength/12f);
+            for(int i=0;i<=count;i++)
+            {
+                float worldZ=Mathf.Lerp(z-halfLength,z+halfLength,i/(float)count);
+                float axis=Axis(worldZ);
+                foreach(float u in CrossSections) add(new Vector2(axis+u,worldZ));
+            }
+        }
+        // Slots in GeographyMesh.MaterialIds. Only the exposed descending face is stone.
+        internal int MaterialSlot(Vector3 p,Vector3 normal,float exposure)
+        {
+            float w=Weight(p.z);
+            if(w<.18f || p.y<2f || normal.x<.12f) return -1;
+            float u=p.x-Axis(p.z);
+            float breakLine=2.5f*Mathf.Sin((p.z-z)*.12f);
+            if(w>.45f && u>-8+breakLine && u<17+breakLine && normal.y<.955f && normal.x>.23f)
+                return normal.y<.90f && exposure>.83f ? 5 : 4;
+            if(u>-16+breakLine && u<29+breakLine && normal.y<.985f) return 6;
+            return -1;
+        }
     }
 
     [Serializable]
@@ -204,6 +270,8 @@ namespace M01GeographyStudy02
                 if(sector.feather<24 || sector.feather>230 || sector.controls.Any(c=>c.radius<12))
                     throw new InvalidDataException("Sector feather must be 24–230 and control radii at least 12.");
                 PrepareRegion(sector.masses,sector.ridges,sector.density);
+                foreach(var cut in sector.bedrock ?? Array.Empty<BedrockCut>())
+                    cut.Validate(GeographyLayout.Sectors[Array.IndexOf(sectors,sector)]);
             }
             foreach(var edge in seams) edge.Validate();
         }

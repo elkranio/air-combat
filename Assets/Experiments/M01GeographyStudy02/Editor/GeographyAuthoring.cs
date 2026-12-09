@@ -211,6 +211,25 @@ namespace M01GeographyStudy02
                 AssetDatabase.SaveAssetIfDirty(soft);
                 materials[9]=soft;
             }
+            // Shared, variant-local thin-soil material; never modify Locked assets.
+            if(tiles.Any(t=>t.Slots.Contains(100)))
+            {
+                var meadow=materials[6];
+                var tint=Color.Lerp(meadow.GetColor("_BaseColor"),materials[28].GetColor("_BaseColor"),.55f);
+                var materialPath=$"{Package}Baked/{variant}/BedrockThinSoil.mat";
+                var soil=AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+                if(!soil)
+                {
+                    if(AssetDatabase.LoadMainAssetAtPath(materialPath)) throw new InvalidOperationException(materialPath);
+                    soil=new Material(meadow) {name="BedrockThinSoil"};
+                    AssetDatabase.CreateAsset(soil,materialPath);
+                }
+                soil.SetColor("_BaseColor",tint);
+                if(soil.HasProperty("_Color")) soil.SetColor("_Color",tint);
+                EditorUtility.SetDirty(soil);
+                AssetDatabase.SaveAssetIfDirty(soil);
+                materials[100]=soil;
+            }
             foreach(var group in tiles.GroupBy(t=>GeographyLayout.BankName(t.Rect)))
             {
                 var path=$"{Package}Baked/{variant}/{group.Key}.asset";

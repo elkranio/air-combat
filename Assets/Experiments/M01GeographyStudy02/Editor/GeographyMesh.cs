@@ -9,7 +9,7 @@ namespace M01GeographyStudy02
     {
         private readonly AppliedGeography model;
         private readonly GroundPads pads;
-        private static readonly int[] MaterialIds={6,8,9,11};
+        private static readonly int[] MaterialIds={6,8,9,11,28,29,100};
         private static readonly Vector3 GoldenDaylight=new Vector3(.534f,.707f,-.464f);
 
         internal GeographyMesh(AppliedGeography model,GroundPads pads)
@@ -66,6 +66,8 @@ namespace M01GeographyStudy02
                     value=lowStart-room*(1f-Mathf.Exp((value-lowStart)/room));
                 }
             }
+            if(owner>=0)
+                foreach(var cut in model.sectors[owner].bedrock ?? Array.Empty<BedrockCut>()) value+=cut.Sample(p);
             return pads.Apply(p,Mathf.Clamp(value,plan.minHeight,plan.maxHeight));
         }
 
@@ -90,7 +92,7 @@ namespace M01GeographyStudy02
                 covered+=cross.y*.5;
                 var normal=cross.normalized;
                 var center=(a+b+c)/3f+origin;
-                int material=Material(center,normal);
+                int material=Material(center,normal,owner);
                 var slot=lists[material];
                 slot.Add(v.Count); slot.Add(v.Count+1); slot.Add(v.Count+2);
                 v.Add(a); v.Add(b); v.Add(c);
@@ -142,7 +144,11 @@ namespace M01GeographyStudy02
             var sector=owner>=0 ? model.sectors[owner] : null;
             float spacing=model.geography.spacing;
             if(sector!=null)
+            {
                 foreach(var c in sector.controls) Interior(new Vector2(c.x,c.z),4f);
+                foreach(var cut in sector.bedrock ?? Array.Empty<BedrockCut>())
+                    cut.AddSamples(r,p=>Interior(p,5.5f));
+            }
             var focused=sector==null ? model.geography.density : model.geography.density.Concat(sector.density);
             foreach(var d in focused)
             {
@@ -173,9 +179,15 @@ namespace M01GeographyStudy02
                 (float)random.NextDouble()-.5f)*scale*.58f;
         }
 
-        private int Material(Vector3 p,Vector3 normal)
+        private int Material(Vector3 p,Vector3 normal,int owner)
         {
             float exposure=Vector3.Dot(normal,GoldenDaylight);
+            if(owner>=0)
+                foreach(var cut in model.sectors[owner].bedrock ?? Array.Empty<BedrockCut>())
+                {
+                    int slot=cut.MaterialSlot(p,normal,exposure);
+                    if(slot>=0) return slot;
+                }
             if(normal.y<.945f && exposure<.49f) return 3;
             // Select a smaller subset of genuinely high, sun-facing facets.
             float highY=model.geography.softHighMeadow ? 20f : 12f;

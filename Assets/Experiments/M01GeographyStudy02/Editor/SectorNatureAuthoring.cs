@@ -116,7 +116,7 @@ namespace M01GeographyStudy02
                 AssetDatabase.SaveAssets();
                 EditorSceneManager.MarkSceneDirty(scene);
                 if(!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save F scene.");
-                Debug.Log($"F-SW-EROSION02: {staged.Count} renderers, {keep.Sum(m=>m.vertexCount):N0} vertices / {keep.Sum(m=>m.triangles.Length/3):N0} triangles. Ground unchanged.");
+                Debug.Log($"F-SW-EROSION03: {staged.Count} renderers, {keep.Sum(m=>m.vertexCount):N0} vertices / {keep.Sum(m=>m.triangles.Length/3):N0} triangles. Ground unchanged.");
             }
             finally
             {
@@ -131,7 +131,8 @@ namespace M01GeographyStudy02
             var trees=new List<Vector2>();
             var occupied=new List<Vector2>();
             var liveRoots=new List<Vector2>();
-            bool erosion=plan.outcrops!=null && plan.outcrops.Length>0;
+            bool erosion=!plan.integratedBedrock && plan.outcrops!=null && plan.outcrops.Length>0;
+            bool hideLegacyRocks=erosion || plan.integratedBedrock;
             float R()=> (float)random.NextDouble();
             bool Clear(Vector2 p,float spacing)=>occupied.All(q=>(q-p).sqrMagnitude>=spacing*spacing);
             bool Valid(Vector2 p,float slope,out float y)
@@ -158,7 +159,7 @@ namespace M01GeographyStudy02
                 var q=Quaternion.Euler(0,yaw,0);
                 // Keep NATURE02's random stream and spacing reservations intact.
                 // The old standalone rock entries become invisible legacy markers.
-                if(!erosion || kind!="rock")
+                if(!hideLegacyRocks || kind!="rock")
                 {
                     var buffer=Tile(p,false);
                     foreach(var f in model) buffer.Add(origin+q*(f.a*scale),origin+q*(f.b*scale),origin+q*(f.c*scale),f.id);
@@ -303,6 +304,8 @@ namespace M01GeographyStudy02
             // Actual tree density controls bed placement, not a solid ellipse/height mask.
             foreach(var f in surface.faces)
             {
+                // Forest Bed must not paint over exposed terrain stone or thin soil.
+                if(f.id==28 || f.id==100) continue;
                 var center=(f.a+f.b+f.c)/3f;
                 var p=new Vector2(center.x,center.z);
                 if(guard.Excluded(p) || guard.Excluded(new Vector2(f.a.x,f.a.z)) ||
@@ -318,11 +321,11 @@ namespace M01GeographyStudy02
                 var lift=Vector3.up*.16f;
                 Tile(p,true).Add(f.a+lift,f.b+lift,f.c+lift,core>=7?13:12);
             }
-            Debug.Log($"SW nature: {trees.Count} total trees; {explicitCount}/{plan.props.Length} explicit markers accepted (legacy rocks hidden when erosion is enabled).");
+            Debug.Log($"SW nature: {trees.Count} total trees; {explicitCount}/{plan.props.Length} explicit markers accepted (legacy rocks hidden in bedrock mode).");
             return result;
         }
 
-        [Serializable] private sealed class NaturePlan { public int seed; public Grove[] groves; public Prop[] props; public Outcrop[] outcrops; }
+        [Serializable] private sealed class NaturePlan { public int seed; public Grove[] groves; public Prop[] props; public Outcrop[] outcrops; public bool integratedBedrock; }
         [Serializable] private sealed class Outcrop { public string name; public float x,z,length,width,yaw,relief,phase; }
         [Serializable] private sealed class Grove { public string name; public float x,z,width,length,yaw,phase,broadleaf,minY,maxY; public int count; }
         [Serializable] private sealed class Prop { public string kind; public float x,z,scale,yaw; }
@@ -382,15 +385,25 @@ namespace M01GeographyStudy02
             {
                 foreach(var f in land.GetComponentsInChildren<MeshFilter>())
                 {
-                    var v=f.sharedMesh.vertices.Select(f.transform.TransformPoint).ToArray(); var t=f.sharedMesh.triangles;
-                    for(int i=0;i<t.Length;i+=3)
+                    var mesh=f.sharedMesh;
+                    var v=mesh.vertices.Select(f.transform.TransformPoint).ToArray();
+                    var materials=f.GetComponent<MeshRenderer>().sharedMaterials;
+                    for(int slot=0;slot<mesh.subMeshCount;slot++)
                     {
-                        var a=v[t[i]];var b=v[t[i+1]];var c=v[t[i+2]];
-                        var face=new Face(a,b,c); faces.Add(face);
-                        var min=Vector3.Min(a,Vector3.Min(b,c));var max=Vector3.Max(a,Vector3.Max(b,c));
-                        var lo=Key(min.x,min.z);var hi=Key(max.x,max.z);
-                        for(int z=lo.y;z<=hi.y;z++) for(int x=lo.x;x<=hi.x;x++)
-                        { var k=new Vector2Int(x,z);if(!bins.TryGetValue(k,out var list)) bins.Add(k,list=new List<Face>());list.Add(face); }
+                        var path=AssetDatabase.GetAssetPath(materials[slot]);
+                        int id=path.EndsWith("/BedrockThinSoil.mat",StringComparison.Ordinal) ? 100 :
+                            (Path.GetFileName(path).StartsWith("028_",StringComparison.Ordinal) ||
+                             Path.GetFileName(path).StartsWith("029_",StringComparison.Ordinal)) ? 28 : 0;
+                        var t=mesh.GetTriangles(slot);
+                        for(int i=0;i<t.Length;i+=3)
+                        {
+                            var a=v[t[i]];var b=v[t[i+1]];var c=v[t[i+2]];
+                            var face=new Face(a,b,c,id); faces.Add(face);
+                            var min=Vector3.Min(a,Vector3.Min(b,c));var max=Vector3.Max(a,Vector3.Max(b,c));
+                            var lo=Key(min.x,min.z);var hi=Key(max.x,max.z);
+                            for(int z=lo.y;z<=hi.y;z++) for(int x=lo.x;x<=hi.x;x++)
+                            { var k=new Vector2Int(x,z);if(!bins.TryGetValue(k,out var list)) bins.Add(k,list=new List<Face>());list.Add(face); }
+                        }
                     }
                 }
                 if(faces.Count==0) throw new InvalidOperationException("SW terrain is empty.");
@@ -406,7 +419,8 @@ namespace M01GeographyStudy02
                     float x=p.x-f.a.x,z=p.y-f.a.z;
                     float b=(x*v.z-z*v.x)/d,c=(u.x*z-u.z*x)/d;
                     if(b<-.00001f || c<-.00001f || b+c>1.00001f) continue;
-                    y=f.a.y+b*u.y+c*v.y;normal=Vector3.Cross(u,v).normalized;return true;
+                    y=f.a.y+b*u.y+c*v.y;normal=Vector3.Cross(u,v).normalized;
+                    return f.id!=28; // No vegetation roots on exposed stone.
                 }
                 return false;
             }
