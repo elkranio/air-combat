@@ -23,3 +23,7 @@ M01GeographyStudy02.SectorNatureAuthoring.BakeSWStones();
 ```
 
 Review actual flight scale, density contrast, proximity to the cliff/woodland, and seating. This is a first placement pass, not an accepted final sector composition. Unity compile/bake and player performance remain local checks.
+
+## STONES02 — readable small pockets
+
+2026-12-09. Flight review accepted the larger groups, but the sparse meadow specimens read as isolated stones or tiny specks at normal flight altitude. Replace only zone 02's three low/undersized specimens with three compact, clearly multi-stone compositions: StoneCluster (3 stones, scale 1.02), MeadowRubble (5 stones, scale 1.08), and CliffScree (6 stones, scale 0.96). Bring the preferred offsets closer without filling the open meadow. Zone 02 remains within its original bounded search, with a minimum of two accepted groups. The other two zone definitions are identical to STONES01; the deterministic seating solver runs again, so final positions remain subject to its guards. Small chips elsewhere remain satellites of larger compositions, not isolated accents. No new zones, meshes, materials or renderers: at most 12 prefab instances and 1,162 source triangles (384 in zone 02). No C# changes; rerun the existing BakeSWStones command in saved Edit Mode. Terrain, vegetation, other sectors and gameplay are untouched. Visual seating and readability remain to be checked in Unity.

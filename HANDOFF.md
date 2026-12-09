@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 SW STONES01 / natural pockets
+## RESUME HERE — M01 SW STONES02 / readable small pockets
+
+2026-12-09 | Flight review accepted the dense and woodland groups; isolated meadow stones read poorly at gameplay altitude. Replace zone 02's three tiny specimens with small multi-stone StoneCluster, MeadowRubble and CliffScree groups, slightly closer together. No additional zones or assets. Retain the other two zone definitions and existing seating safeguards. Run the existing `M01GeographyStudy02.SectorNatureAuthoring.BakeSWStones()` in saved Edit Mode; no recompilation or terrain/nature rebake required for this data-only pass. Review actual placement and readability in flight. [Pass notes](Assets/Experiments/M01LandscapeWorking/SW_STONES01.md).
+
+## Previous pass — M01 SW STONES01 / natural pockets
 
 2026-12-09 | User accepted STONEKIT02 in flight. Place three deliberately separated SW stone pockets using the approved kit: dense west-foot composition, sparse open meadow, small mossy woodland edge. Edit `Assets/Experiments/M01LandscapeWorking/Drafts/F/SW_Stones.json`; compile and run `M01GeographyStudy02.SectorNatureAuthoring.BakeSWStones()` in saved Edit Mode. The command modifies only a dedicated prefab hierarchy in working F, validates terrain and protection masks, and logs actual counts/centers. No terrain or nature rebake, no other sectors. Review in flight; actual seating, placement and Unity compilation pending. [Pass notes](Assets/Experiments/M01LandscapeWorking/SW_STONES01.md).
 

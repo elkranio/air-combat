@@ -9,11 +9,11 @@
        {"prefab":"SmallChips", "x":17,"z":-4,"scale":0.81,"yaw":119},
        {"prefab":"TwinShards", "x":-3,"z":-20,"scale":0.76,"yaw":36}
      ]},
-    {"name":"02 Open meadow - sparse traces", "x":-750, "z":-795, "search":45, "minimum":2,
+    {"name":"02 Open meadow - small stone pockets", "x":-750, "z":-795, "search":45, "minimum":2,
      "props":[
-       {"prefab":"FlatSlabs", "x":-19,"z":-10,"scale":0.86,"yaw":37},
-       {"prefab":"BuriedCrown", "x":18,"z":6,"scale":0.74,"yaw":124},
-       {"prefab":"SmallChips", "x":-5,"z":22,"scale":0.69,"yaw":71}
+       {"prefab":"StoneCluster", "x":-14,"z":-8,"scale":1.02,"yaw":37},
+       {"prefab":"MeadowRubble", "x":12,"z":-2,"scale":1.08,"yaw":124},
+       {"prefab":"CliffScree", "x":-2,"z":17,"scale":0.96,"yaw":71}
      ]},
     {"name":"03 Southern woodland - mossy edge", "x":-775, "z":-1050, "search":40, "minimum":2,
      "props":[
