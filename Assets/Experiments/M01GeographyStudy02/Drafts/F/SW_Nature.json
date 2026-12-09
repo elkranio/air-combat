@@ -1,12 +1,21 @@
 {
   "seed": 8191,
   "groves": [
-    {"name":"Southwest hollow core","x":-920,"z":-1042,"width":86,"length":79,"yaw":-24,"phase":0.6,"count":90,"broadleaf":0.40,"minY":-12,"maxY":12},
-    {"name":"South hollow broken fringe","x":-801,"z":-1094,"width":55,"length":43,"yaw":35,"phase":2.1,"count":30,"broadleaf":0.52,"minY":-12,"maxY":18},
-    {"name":"Western slope woodland ribbon","x":-974,"z":-673,"width":42,"length":112,"yaw":-14,"phase":1.9,"count":73,"broadleaf":0.19,"minY":-12,"maxY":36},
-    {"name":"North drainage woodland","x":-664,"z":-446,"width":105,"length":57,"yaw":-18,"phase":2.5,"count":77,"broadleaf":0.54,"minY":-12,"maxY":16},
-    {"name":"Southeast knoll foot","x":-457,"z":-1074,"width":77,"length":51,"yaw":26,"phase":0.2,"count":61,"broadleaf":0.26,"minY":-12,"maxY":26},
-    {"name":"Northeast shelf scattered copse","x":-343,"z":-475,"width":51,"length":57,"yaw":33,"phase":4.3,"count":24,"broadleaf":0.32,"minY":-12,"maxY":36}
+    {"name":"Southwest hollow main canopy","x":-925,"z":-1045,"width":72,"length":72,"yaw":-24,"phase":0.6,"count":116,"broadleaf":0.4,"minY":-12,"maxY":16},
+    {"name":"Southwest hollow east lobe","x":-859,"z":-1068,"width":58,"length":50,"yaw":23,"phase":1.3,"count":73,"broadleaf":0.5,"minY":-12,"maxY":18},
+    {"name":"South hollow taper","x":-789,"z":-1095,"width":44,"length":32,"yaw":35,"phase":2.1,"count":34,"broadleaf":0.52,"minY":-12,"maxY":18},
+    {"name":"Western slope lower canopy","x":-975,"z":-747,"width":43,"length":76,"yaw":-14,"phase":1.9,"count":80,"broadleaf":0.18,"minY":-12,"maxY":36},
+    {"name":"Western slope upper canopy","x":-951,"z":-631,"width":43,"length":76,"yaw":15,"phase":2.8,"count":80,"broadleaf":0.23,"minY":-12,"maxY":36},
+    {"name":"Western shoulder stepping copse","x":-936,"z":-523,"width":25,"length":46,"yaw":24,"phase":0.4,"count":31,"broadleaf":0.33,"minY":-12,"maxY":36},
+    {"name":"North drainage west lobe","x":-713,"z":-462,"width":62,"length":47,"yaw":-18,"phase":2.5,"count":77,"broadleaf":0.58,"minY":-12,"maxY":18},
+    {"name":"North drainage east lobe","x":-614,"z":-435,"width":60,"length":44,"yaw":7,"phase":3.8,"count":58,"broadleaf":0.48,"minY":-12,"maxY":18},
+    {"name":"Southeast knoll foot main canopy","x":-457,"z":-1072,"width":66,"length":47,"yaw":26,"phase":0.2,"count":83,"broadleaf":0.26,"minY":-12,"maxY":26},
+    {"name":"Southeast shoulder small copse","x":-387,"z":-1090,"width":40,"length":28,"yaw":-19,"phase":1.4,"count":28,"broadleaf":0.23,"minY":-12,"maxY":30},
+    {"name":"Northeast shelf copse","x":-344,"z":-475,"width":47,"length":53,"yaw":33,"phase":4.3,"count":36,"broadleaf":0.32,"minY":-12,"maxY":36},
+    {"name":"West meadow stone satellite","x":-878,"z":-709,"width":17,"length":14,"yaw":34,"phase":2,"count":7,"broadleaf":0.35,"minY":-12,"maxY":36},
+    {"name":"Northwest meadow satellite","x":-818,"z":-493,"width":23,"length":16,"yaw":24,"phase":1,"count":7,"broadleaf":0.4,"minY":-12,"maxY":36},
+    {"name":"South meadow satellite","x":-708,"z":-1110,"width":19,"length":15,"yaw":4,"phase":2,"count":6,"broadleaf":0.45,"minY":-12,"maxY":36},
+    {"name":"Southeast crest satellite","x":-372,"z":-950,"width":19,"length":14,"yaw":28,"phase":2,"count":6,"broadleaf":0.2,"minY":-12,"maxY":36}
   ],
   "props": [
     {"kind":"rock","x":-926,"z":-650,"scale":2.1,"yaw":27},
@@ -22,13 +31,22 @@
     {"kind":"pine","x":-899,"z":-564,"scale":1.15,"yaw":96},
     {"kind":"broadleaf","x":-744,"z":-508,"scale":1.28,"yaw":7},
     {"kind":"pine","x":-741,"z":-1086,"scale":1.14,"yaw":23},
-    {"kind":"broadleaf","x":-705,"z":-1111,"scale":1.10,"yaw":112},
-    {"kind":"pine","x":-368,"z":-960,"scale":1.20,"yaw":42},
+    {"kind":"broadleaf","x":-705,"z":-1111,"scale":1.1,"yaw":112},
+    {"kind":"pine","x":-368,"z":-960,"scale":1.2,"yaw":42},
     {"kind":"pine","x":-358,"z":-949,"scale":0.86,"yaw":13},
     {"kind":"shrub","x":-866,"z":-693,"scale":1.35,"yaw":62},
     {"kind":"shrub","x":-854,"z":-694,"scale":1.0,"yaw":22},
     {"kind":"shrub","x":-748,"z":-525,"scale":1.22,"yaw":51},
     {"kind":"shrub","x":-718,"z":-1104,"scale":1.4,"yaw":121},
-    {"kind":"shrub","x":-431,"z":-1020,"scale":1.12,"yaw":90}
+    {"kind":"shrub","x":-431,"z":-1020,"scale":1.12,"yaw":90},
+    {"kind":"shrub","x":-922,"z":-645,"scale":1.2,"yaw":32},
+    {"kind":"shrub","x":-911,"z":-662,"scale":1.15,"yaw":78},
+    {"kind":"pine","x":-940,"z":-654,"scale":1.02,"yaw":97},
+    {"kind":"shrub","x":-397,"z":-1015,"scale":1.25,"yaw":44},
+    {"kind":"shrub","x":-377,"z":-1004,"scale":1.1,"yaw":104},
+    {"kind":"broadleaf","x":-409,"z":-1013,"scale":1.08,"yaw":56},
+    {"kind":"rock","x":-374,"z":-515,"scale":0.85,"yaw":82},
+    {"kind":"shrub","x":-359,"z":-511,"scale":1.3,"yaw":27},
+    {"kind":"pine","x":-377,"z":-500,"scale":1.12,"yaw":18}
   ]
 }

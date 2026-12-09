@@ -116,7 +116,7 @@ namespace M01GeographyStudy02
                 AssetDatabase.SaveAssets();
                 EditorSceneManager.MarkSceneDirty(scene);
                 if(!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save F scene.");
-                Debug.Log($"F-SW-NATURE01: {staged.Count} renderers, {keep.Sum(m=>m.vertexCount):N0} vertices / {keep.Sum(m=>m.triangles.Length/3):N0} triangles. Ground unchanged.");
+                Debug.Log($"F-SW-NATURE02: {staged.Count} renderers, {keep.Sum(m=>m.vertexCount):N0} vertices / {keep.Sum(m=>m.triangles.Length/3):N0} triangles. Ground unchanged.");
             }
             finally
             {
@@ -145,10 +145,10 @@ namespace M01GeographyStudy02
                 if(!result.TryGetValue(key,out var b)) result.Add(key,b=new Buffer(new Vector3(Area.xMin+x*160,0,Area.yMin+z*160),bed));
                 return b;
             }
-            bool Spawn(string kind,Vector2 p,float scale,float yaw)
+            bool Spawn(string kind,Vector2 p,float scale,float yaw,float treeSpacing=5.5f)
             {
                 bool tree=kind=="pine" || kind=="broadleaf";
-                if(!Valid(p,tree ? .92f : .82f,out float y) || !Clear(p,tree ? 5.5f : 2.7f)) return false;
+                if(!Valid(p,tree ? .92f : .82f,out float y) || !Clear(p,tree ? treeSpacing : 2.7f)) return false;
                 var model=art.Get(kind,random);
                 float max=model.Max(f=>Mathf.Max(f.a.y,f.b.y,f.c.y));
                 if(y+max*scale>50f) return false;
@@ -177,15 +177,18 @@ namespace M01GeographyStudy02
                 for(int attempt=0;placed<g.count && attempt<g.count*45;attempt++)
                 {
                     float angle=R()*Mathf.PI*2;
-                    bool core=R()<.68f;
-                    float radius=core ? Mathf.Sqrt(R())*.56f : Mathf.Lerp(.49f,1f,Mathf.Sqrt(R()));
+                    // Dense lobes have a compact canopy; satellite groves remain loose.
+                    bool satellite=g.count<=12;
+                    bool core=!satellite && R()<.84f;
+                    float radius=core ? Mathf.Sqrt(R())*.58f : Mathf.Lerp(satellite?0f:.53f,1f,Mathf.Sqrt(R()));
                     radius*=.87f+.13f*Mathf.Sin(3*angle+g.phase);
                     var v=rotation*new Vector3(Mathf.Cos(angle)*g.width*radius,0,Mathf.Sin(angle)*g.length*radius);
                     var p=new Vector2(g.x+v.x,g.z+v.z);
                     // Leave occasional small openings on the edge; dense cores remain contiguous.
                     if(!core && Mathf.Sin(angle*2+g.phase)>.72f && R()<.65f) continue;
-                    if(!Valid(p,.92f,out float y) || y<g.minY || y>g.maxY || !Clear(p,core?5.5f:9f)) continue;
-                    if(!Spawn(R()<g.broadleaf?"broadleaf":"pine",p,Mathf.Lerp(.82f,1.30f,R()),R()*360)) continue;
+                    float spacing=core?4f:satellite?5.5f:8f;
+                    if(!Valid(p,.92f,out float y) || y<g.minY || y>g.maxY || !Clear(p,spacing)) continue;
+                    if(!Spawn(R()<g.broadleaf?"broadleaf":"pine",p,Mathf.Lerp(.82f,1.30f,R()),R()*360,spacing)) continue;
                     placed++;
                     if(!core && R()<.48f)
                     {
@@ -210,9 +213,9 @@ namespace M01GeographyStudy02
                     if(d<18f*18f) close++;
                     if(d<12f*12f) core++;
                 }
-                if(close<3 || core<1) continue;
+                if(close<4 || core<2) continue;
                 var lift=Vector3.up*.16f;
-                Tile(p,true).Add(f.a+lift,f.b+lift,f.c+lift,core>=4?13:12);
+                Tile(p,true).Add(f.a+lift,f.b+lift,f.c+lift,core>=7?13:12);
             }
             Debug.Log($"SW nature: {trees.Count} total trees; {explicitCount}/{plan.props.Length} explicit props placed.");
             return result;
