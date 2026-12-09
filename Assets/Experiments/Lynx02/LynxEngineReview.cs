@@ -134,7 +134,7 @@ namespace Lynx02Study
                 tracerStyle = flight.gameObject.AddComponent<AutocannonTracerStyle>();
                 ownsTracerStyle = true;
             }
-            tracerStyle.Variant = 2;
+            tracerStyle.Variant = 3;
             ready = true;
         }
 
@@ -145,7 +145,7 @@ namespace Lynx02Study
             if (keyboard != null && keyboard.f6Key.wasPressedThisFrame) polished = !polished;
             if (keyboard != null && keyboard.f7Key.wasPressedThisFrame) boostStyle = (boostStyle + BoostLabels.Length - 1) % BoostLabels.Length;
             if (keyboard != null && keyboard.f8Key.wasPressedThisFrame && tracerStyle)
-                tracerStyle.Variant = (tracerStyle.Variant + 2) % 3;
+                tracerStyle.Variant = (tracerStyle.Variant + 3) % 4;
             // Scripted takeoff and landing/death retain the legacy path; don't
             // swallow the launch sequence's SetManeuverFlames requests.
             flying = flight && flight.isActiveAndEnabled && boost && boost.isActiveAndEnabled;
@@ -240,7 +240,8 @@ namespace Lynx02Study
             GUI.Box(new Rect((Screen.width - w) * .5f, 10f, w, 42f),
                 "LYNX / L5 + A2   |   ENGINE04\nF6: " + (polished ? "NEW / " + status : "STOCK EFFECTS") +
                 "   |   F7 W: " + BoostLabels[boostStyle] + ((boostStyle == 2 && !fluidMaterial || boostStyle == 3 && !nozzleTailMaterial) ? " (fallback)" : "") +
-                "   |   F8 AC: " + (tracerStyle && tracerStyle.Radiant ? "TRACER02" :
+                "   |   F8 AC: " + (tracerStyle && tracerStyle.HotTip ? "TRACER03" :
+                    tracerStyle && tracerStyle.Radiant ? "TRACER02" :
                     tracerStyle && tracerStyle.Slim ? "TRACER01" : "STOCK"));
         }
 

@@ -43,6 +43,7 @@ namespace AirCombat
         private AutocannonTracerStyle tracerStyle;
         private bool tracerStyleResolved;
         private static readonly int TracerIntensity = Shader.PropertyToID("_Intensity");
+        private static readonly int TracerHotTip = Shader.PropertyToID("_HotTip");
         private MaterialPropertyBlock tracerProperties;
 
         public void BindOwner(Transform aircraftRoot)
@@ -174,13 +175,15 @@ namespace AirCombat
 
         // The renderer copies the block. Reuse a single block per emitter;
         // never modify the shared asset or allocate a material per projectile.
-        private void SetTracerIntensity(LineRenderer line, float multiplier)
+        private void SetTracerIntensity(LineRenderer line, float multiplier, bool hotTip = false)
         {
             var material = line.sharedMaterial;
             if (!material || !material.HasProperty(TracerIntensity)) return;
             if (tracerProperties == null) tracerProperties = new MaterialPropertyBlock();
             tracerProperties.Clear();
             tracerProperties.SetFloat(TracerIntensity, material.GetFloat(TracerIntensity) * multiplier);
+            if (hotTip && material.HasProperty(TracerHotTip))
+                tracerProperties.SetFloat(TracerHotTip, 1f);
             line.SetPropertyBlock(tracerProperties);
         }
 
@@ -194,6 +197,7 @@ namespace AirCombat
             }
             bool slim = arcadeVisuals && tracerStyle != null && tracerStyle.Slim;
             bool radiant = slim && tracerStyle.Radiant;
+            bool hotTip = radiant && tracerStyle.HotTip && haloMaterial != null && haloMaterial.HasProperty(TracerHotTip);
             float brightness = .94f + .025f * (firedCount % 5);
             int barrel = nextBarrel;
             nextBarrel = 1 - nextBarrel;
@@ -233,6 +237,9 @@ namespace AirCombat
                 halo.widthMultiplier = radiant ? Mathf.Max(.65f, arcadeGlowWidth * .61f) * 1.2f
                     : slim ? Mathf.Max(.65f, arcadeGlowWidth * .61f)
                     : arcadeVisuals ? arcadeGlowWidth : 1.10f;
+                // Extra raster area only: the shader retains the previous halo width
+                // over the tail and expands smoothly around the leading hot region.
+                if (hotTip) halo.widthMultiplier *= 1.35f;
                 halo.numCapVertices = slim ? 0 : 2;
                 halo.startColor = radiant ? new Color(1f, .28f, .035f, .045f * brightness)
                     : slim ? new Color(1f, .33f, .045f, .065f * brightness)
@@ -244,7 +251,7 @@ namespace AirCombat
                     : new Color(1f, .91f, .50f, .22f);
                 halo.shadowCastingMode = ShadowCastingMode.Off;
                 halo.receiveShadows = false;
-                if (radiant) SetTracerIntensity(halo, 1.6f);
+                if (radiant) SetTracerIntensity(halo, 1.6f, hotTip);
             }
             LineRenderer outer = null;
             LineRenderer head = null;
