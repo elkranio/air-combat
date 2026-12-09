@@ -20,8 +20,12 @@ namespace AirCombat
         private SceneHandle sceneHandle;
         private bool registered;
         public bool UseProfiles { get; set; } = true;
-        public bool UseMetalChips { get; private set; }
+        public int FragmentVariant { get; private set; } = 1;
+        public bool UseMetalChips => FragmentVariant >= 2;
         public int PlayedCount { get; private set; }
+        public int FragmentBurstCount { get; private set; }
+        public int SuppressedFragmentHits { get; private set; }
+        private int fragmentHistoryVersion;
 
         public void Configure(Shader shader) => meshParticleShader = shader;
 
@@ -60,7 +64,7 @@ namespace AirCombat
             var surface = surfaceCollider.GetComponentInParent<ImpactSurface>();
             var profile = surface ? surface.Resolve(weapon) : null;
             if (!profile) return false;
-            service.Emit(profile, point, normal, incoming, surfaceVelocity);
+            service.Emit(surface, profile, point, normal, incoming, surfaceVelocity);
             return true;
         }
 
@@ -113,9 +117,13 @@ namespace AirCombat
 
         // Change only the fragment pool; flashes and sparks keep their original setup.
         // No new systems/materials or mesh allocation on a hit.
-        public void SetMetalChips(bool enabled)
+        public void SetMetalChips(bool enabled) => SetFragmentVariant(enabled ? 2 : 1);
+
+        public void SetFragmentVariant(int variant)
         {
-            UseMetalChips = enabled;
+            FragmentVariant = Mathf.Clamp(variant, 1, 3);
+            bool enabled = UseMetalChips;
+            ResetFragmentHistory();
             if (!fragments) return;
             fragments.Clear();
             var main = fragments.main;
@@ -131,7 +139,7 @@ namespace AirCombat
             renderer.SetMeshes(enabled ? new[] { plateMesh, sliverMesh } : new[] { chipMesh });
         }
 
-        private void Emit(ImpactSurfaceProfile profile, Vector3 point, Vector3 normal, Vector3 incoming, Vector3 surfaceVelocity)
+        private void Emit(ImpactSurface surface, ImpactSurfaceProfile profile, Vector3 point, Vector3 normal, Vector3 incoming, Vector3 surfaceVelocity)
         {
             PlayedCount++;
             Vector3 n = normal.sqrMagnitude > .0001f ? normal.normalized : -incoming.normalized;
@@ -159,7 +167,16 @@ namespace AirCombat
                     Quaternion.FromToRotation(Vector3.up, v));
             }
             int fragmentCount = Mathf.Clamp(profile.fragmentCount,0,8);
-            if (UseMetalChips && fragmentCount > 0)
+            if (fragmentCount <= 0 || profile.fragmentSize <= 0f) return;
+            // Flash/sparks and hit counters have already been processed for EVERY hit.
+            if (FragmentVariant == 3 && !surface.TryReserveFragmentSite(this,
+                    fragmentHistoryVersion, profile, point, Time.time))
+            {
+                SuppressedFragmentHits++;
+                return;
+            }
+            FragmentBurstCount++;
+            if (UseMetalChips)
             {
                 EmitMetalChips(profile, fragmentCount, origin, n, axis, tangent, bitangent, surfaceVelocity);
                 return;
@@ -230,8 +247,14 @@ namespace AirCombat
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
             return mesh;
         }
+        private void ResetFragmentHistory()
+        {
+            unchecked { fragmentHistoryVersion++; }
+            FragmentBurstCount = SuppressedFragmentHits = 0;
+        }
         public void Clear()
         {
+            ResetFragmentHistory();
             if (flashes) flashes.Clear();
             if (sparks) sparks.Clear();
             if (fragments) fragments.Clear();

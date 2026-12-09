@@ -16,6 +16,9 @@ namespace AirCombat
         [Min(0f)] public float sparkSize = 1.05f;
         [Min(0f)] public float fragmentSpeed = 13f;
         [Min(0f)] public float fragmentSize = .48f;
+        // HIT03: object-local radius and scaled-time interval. Zero disables suppression.
+        [Min(0f)] public float fragmentSuppressionRadius = 3f;
+        [Min(0f)] public float fragmentSuppressionSeconds = .45f;
         public Color flashColor = new Color(1f, .51f, .10f, .85f);
         public Color sparkColor = new Color(1f, .73f, .24f, 1f);
         public Color fragmentColor = new Color(.40f, .42f, .43f, 1f);
