@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — LIVERY01 / Lynx paint comparison
+## RESUME HERE — LIVERY02 / dark navy Trident paint
+
+2026-12-09 | LIVERY01 white-heavy schemes rejected after sandbox review. Dark navy dominant, sky blue and gold as limited graphic accents, gold D1. LIVERY02 compares original L5, A Raptor, B Interceptor and C Sentinel in the same livery sandbox; geometry remains identical. Compile and run `Lynx02Study.LynxLiveryAuthoring.Install()` in saved Edit Mode. `InstallFirstPass()` restores LIVERY01 without replacing its source or paint textures. F6 scale, F7 rotate, F8 top, F9 bank, F10 ground, R reset. L5 is the player geometry candidate; M4 reserved for Dominion. Offline projection checked; local Unity bake and visual review pending. [Review notes](Assets/Experiments/Lynx02/README.md).
+
+## Previous pass — LIVERY01 / Lynx paint comparison
 
 2026-12-09 | User selects L5 as player Lynx and retains M4 for a future Dominion fighter. Blue/white/matte-gold Trident identity, D1 three-piece emblem; use Harrier-style baked paint maps, not added geometry. LIVERY01 presents original L5, A Spearhead, B Vanguard and C Falcon side by side in `Scenes/Sandboxes/LynxLiverySandbox.unity`. Compile and run `Lynx02Study.LynxLiveryAuthoring.Install()` in saved Edit Mode. Play F6 scale, F7 rotate, F8 top, F9 bank, F10 ground, R reset. Choose paint composition and revisit shape if necessary; no production changes. Offline projection checked, Unity compile/bake/visual review pending. [Review notes](Assets/Experiments/Lynx02/README.md).
 
