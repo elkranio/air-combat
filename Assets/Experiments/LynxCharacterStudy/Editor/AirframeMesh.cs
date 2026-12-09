@@ -97,6 +97,14 @@ namespace LynxCharacterStudy
                 Triangle(Paint.Dark,Centre(throat),throat[k],throat[j]);
             }
         }
+        // Raised shoulder lip folds over a dark, forward-facing inlet.
+        internal void Scoop(float sign)
+        {
+            Vector3 V(float x,float y,float z)=>new Vector3(sign*x,y,z);
+            var aft=new[]{V(.88f,.32f,-3.45f),V(.98f,.54f,-3.45f),V(1.40f,.38f,-3.72f),V(1.46f,.22f,-3.72f)};
+            var lip=new[]{V(.91f,.40f,.85f),V(1.01f,.69f,1.18f),V(1.59f,.51f,.70f),V(1.70f,.25f,.37f)};
+            Shell(new[]{aft,lip},(i,j)=>Paint.Hull,Paint.Hull,Paint.Dark);
+        }
         internal void Mounts()
         {
             foreach(float s in new[]{-1f,1f})
