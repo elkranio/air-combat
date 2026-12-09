@@ -194,8 +194,11 @@ namespace AirCombat
         private void EmitMetalChips(ImpactSurfaceProfile profile, int count, Vector3 origin,
             Vector3 n, Vector3 axis, Vector3 tangent, Vector3 bitangent, Vector3 surfaceVelocity)
         {
-            // Four to six pieces for the current AircraftSkin recipe; still honor a zero count.
-            count = Mathf.Clamp(count + random.Next(0, 3), 0, 8);
+            // HIT03: halve the base count and narrow the random spread (AircraftSkin: 2–3).
+            // Preserve HIT02's original 4–6 pieces for direct A/B comparison.
+            count = FragmentVariant == 3
+                ? Mathf.Clamp((count + 1) / 2 + random.Next(0, 2), 0, 8)
+                : Mathf.Clamp(count + random.Next(0, 3), 0, 8);
             for (int i = 0; i < count; i++)
             {
                 Vector3 v = Fan(axis, tangent, bitangent, n, R(0f, 2f * Mathf.PI), R(.65f, 2.1f));

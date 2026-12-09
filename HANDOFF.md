@@ -4,7 +4,7 @@
 
 ## RESUME HERE — HIT03 / spatial fragment suppression
 
-2026-12-10 | User likes individual HIT02 chips but concentrated AC-01 bursts create confetti. HIT03 defaults on in existing range: F7 HIT03/HIT01/HIT02, F6 profile/legacy, R reset. Keep all HIT02 chip parameters and every hit's flash/sparks/damage; gate chip bursts by same ImpactSurface/profile within 3 local units and 0.45s of the last emitted burst. Fixed 16-site history per surface, shared across Watcher colliders, reset on F6/F7/R. HUD chip bursts/suppressed counts. Compile and Play existing range, no installer, scene, production or gameplay edits. Local compile/visual/profile pending; next DAMAGE01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+2026-12-10 | User likes individual HIT02 chips but concentrated AC-01 bursts create confetti. HIT03 defaults on in existing range: F7 HIT03/HIT01/HIT02, F6 profile/legacy, R reset. Local review: spatial suppression much better; tune HIT03 only to 2–3 pieces per allowed hit (HIT02 still 4–6 for comparison). Keep other chip parameters and every hit's flash/sparks/damage; gate chip bursts by same ImpactSurface/profile within 3 local units and 0.45s of the last emitted burst. Fixed 16-site history per surface, shared across Watcher colliders, reset on F6/F7/R. HUD chip bursts/suppressed counts. Compile and Play existing range, no installer, scene, production or gameplay edits. Recompile and re-check density; profile pending; next DAMAGE01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 
 ## Previous pass — HIT02 / readable metal chips
 
