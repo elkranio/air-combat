@@ -25,20 +25,22 @@ namespace Lynx02Study
         [Serializable] sealed class Designs { public Design[] designs; }
 
         [MenuItem("Air Combat/Authoring/Phase 01/Lynx livery comparison")]
-        public static void Install() => InstallPass(true);
+        public static void Install() => InstallPass(3);
 
         // Keep the previous paint study reproducible without overwriting its textures.
-        public static void InstallFirstPass() => InstallPass(false);
+        public static void InstallFirstPass() => InstallPass(1);
+        public static void InstallSecondPass() => InstallPass(2);
 
-        private static void InstallPass(bool navyPass)
+        private static void InstallPass(int pass)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorUtility.scriptCompilationFailed)
                 throw new InvalidOperationException("LIVERY01: use saved Edit Mode after successful compilation.");
             for (int i = 0; i < SceneManager.sceneCount; i++)
                 if (SceneManager.GetSceneAt(i).isDirty) throw new InvalidOperationException("LIVERY01: save dirty scenes first.");
             var frame = JsonUtility.FromJson<Airframe>(Require<TextAsset>(Root + "/Models/L5_Vandal.json").text);
-            string paintFile = navyPass ? "Livery02_Paint.json" : "Livery01_Paint.json";
-            var expectedNames = navyPass ? new[] { "Raptor", "Interceptor", "Sentinel" } : new[] { "Spearhead", "Vanguard", "Falcon" };
+            string paintFile = $"Livery{pass:00}_Paint.json";
+            var expectedNames = pass == 3 ? new[] { "RaptorA2", "RaptorA3", "SentinelC2" } :
+                pass == 2 ? new[] { "Raptor", "Interceptor", "Sentinel" } : new[] { "Spearhead", "Vanguard", "Falcon" };
             var designs = JsonUtility.FromJson<Designs>(Require<TextAsset>(Root + "/Source/" + paintFile).text).designs;
             if (frame == null || frame.name != "L5_Vandal" || frame.parts == null || frame.parts.Length != 5 || designs == null || designs.Length != 3 ||
                 !designs.Select(d => d.name).SequenceEqual(expectedNames)) throw new Exception("LIVERY01: invalid input.");
@@ -52,11 +54,15 @@ namespace Lynx02Study
             var lighting = Require<GameObject>("Assets/_Project/Prefabs/Environment/CombatLightingRig.prefab");
             var floor = Require<Material>("Assets/_Project/Art/Aircraft/Dominion/Jackal/ComparisonGround.mat");
             foreach (var d in designs) Validate(d);
+            Design baseline = pass == 3 ? JsonUtility.FromJson<Designs>(
+                Require<TextAsset>(Root + "/Source/Livery02_Paint.json").text).designs.Single(d => d.name == "Raptor") : null;
+            if (baseline != null) Validate(baseline);
             if (!AssetDatabase.IsValidFolder(Root + "/Generated")) AssetDatabase.CreateFolder(Root, "Generated");
             if (!AssetDatabase.IsValidFolder(Paint.TrimEnd('/'))) AssetDatabase.CreateFolder(Root + "/Generated", "Livery01");
             var meshes = new Mesh[5];
             for (int i = 0; i < 5; i++) meshes[i] = BakeMesh(Slots[i], vertices[i], bounds);
             var painted = designs.Select(d => BakeMaterial(originals[0], d.name, BakeTexture(d, bounds))).ToArray();
+            var baselinePaint = baseline != null ? BakeMaterial(originals[0], baseline.name, BakeTexture(baseline, bounds)) : null;
             var green = BakeMaterial(floor, "Meadow", null);
             SetColor(green, new Color32(145, 170, 98, 255));
             EditorUtility.SetDirty(green);
@@ -86,7 +92,8 @@ namespace Lynx02Study
             var groundRenderer = ground.GetComponent<MeshRenderer>();
             groundRenderer.sharedMaterial = green;
             var displays = new Transform[4];
-            var names = new[] { "L5 / original", "A / " + expectedNames[0], "B / " + expectedNames[1], "C / " + expectedNames[2] };
+            var names = pass == 3 ? new[] { "A / Raptor", "A2 / refined", "A3 / aggressive", "C2 / Sentinel" } :
+                new[] { "L5 / original", "A / " + expectedNames[0], "B / " + expectedNames[1], "C / " + expectedNames[2] };
             for (int i = 0; i < 4; i++)
             {
                 var model = new GameObject(names[i]);
@@ -98,7 +105,8 @@ namespace Lynx02Study
                     var part = new GameObject(Slots[p], typeof(MeshFilter), typeof(MeshRenderer));
                     part.transform.SetParent(model.transform, false);
                     part.GetComponent<MeshFilter>().sharedMesh = meshes[p];
-                    part.GetComponent<MeshRenderer>().sharedMaterial = i == 0 || p == 2 || p == 3 ? originals[p] : painted[i - 1];
+                    part.GetComponent<MeshRenderer>().sharedMaterial = p == 2 || p == 3 ? originals[p] :
+                        i == 0 ? (baselinePaint != null ? baselinePaint : originals[p]) : painted[i - 1];
                 }
             }
             var camObject = new GameObject("LIVERY01 / camera", typeof(Camera), typeof(AudioListener));
@@ -113,7 +121,7 @@ namespace Lynx02Study
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new Exception("LIVERY01: save failed.");
             Selection.activeGameObject = displays[1].gameObject;
-            Debug.Log((navyPass ? "LIVERY02" : "LIVERY01") + ": saved four L5 displays; F6 scale / F7 yaw / F8 top / F9 bank / F10 ground / R reset.");
+            Debug.Log($"LIVERY{pass:00}" + ": saved four L5 displays; F6 scale / F7 yaw / F8 top / F9 bank / F10 ground / R reset.");
         }
 
         static Vector3[] ReadVertices(Part p)
