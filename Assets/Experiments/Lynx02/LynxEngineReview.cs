@@ -23,9 +23,12 @@ namespace Lynx02Study
         private readonly Mesh[] shapes = new Mesh[5];
         private readonly MeshRenderer[] jetRenderers = new MeshRenderer[2];
         private Material fluidMaterial;
+        private Material nozzleTailMaterial, nozzleGlowMaterial;
+        private Mesh nozzleTailMesh, nozzleGlowMesh;
+        private readonly Transform[] nozzleGlows = new Transform[2];
         private bool polished = true, ownsStock, ready, flying;
-        private int boostStyle = 2; // ENGINE01, ENGINE02, ENGINE03 (default)
-        private static readonly string[] BoostLabels = { "ENGINE01", "ENGINE02", "ENGINE03" };
+        private int boostStyle = 3; // ENGINE04 default; previous passes retained.
+        private static readonly string[] BoostLabels = { "ENGINE01", "ENGINE02", "ENGINE03", "ENGINE04" };
         private int mode = -1;
         private float width, height, length, spread, kick, clock;
         private string status = "CRUISE";
@@ -75,6 +78,16 @@ namespace Lynx02Study
             if (fluidShader && fluidShader.isSupported)
                 fluidMaterial = new Material(fluidShader) { name = "ENGINE03 fluid exhaust" };
             else Debug.LogWarning("ENGINE03: fluid shader unavailable; using continuous vertex-color fallback.", this);
+            var nozzleShader = Shader.Find("AirCombat/Experiments/LynxNozzleRadiance");
+            if (nozzleShader && nozzleShader.isSupported)
+            {
+                nozzleTailMaterial = new Material(nozzleShader) { name = "ENGINE04 gas" };
+                nozzleGlowMaterial = new Material(nozzleShader) { name = "ENGINE04 nozzle glow" };
+                nozzleGlowMaterial.SetFloat("_Glow", 1f);
+                nozzleTailMesh = BuildRadianceStrip();
+                nozzleGlowMesh = BuildRadianceGlow();
+            }
+            else Debug.LogWarning("ENGINE04: radiance shader unavailable; using ENGINE03 fallback.", this);
             for (int i = 0; i < jets.Length; i++)
             {
                 var go = new GameObject("ENGINE01 / exhaust " + i, typeof(MeshFilter), typeof(MeshRenderer));
@@ -85,7 +98,7 @@ namespace Lynx02Study
                 var renderer = go.GetComponent<MeshRenderer>();
                 jetRenderers[i] = renderer;
                 renderer.sharedMaterial = flameMaterial;
-                if (fluidMaterial)
+                if (fluidMaterial || nozzleTailMaterial)
                 {
                     var props = new MaterialPropertyBlock();
                     props.SetFloat("_Phase", i * 2.17f);
@@ -94,6 +107,23 @@ namespace Lynx02Study
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
                 go.SetActive(false);
+                if (nozzleGlowMaterial)
+                {
+                    var glow = new GameObject("ENGINE04 / nozzle radiance " + i, typeof(MeshFilter), typeof(MeshRenderer));
+                    nozzleGlows[i] = glow.transform;
+                    nozzleGlows[i].SetParent(i == 0 ? chassis.EngineLeft : chassis.EngineRight, false);
+                    // The luminous source sits at the mouth, independent of jet length/yaw.
+                    nozzleGlows[i].localScale = Vector3.one * 1.95f;
+                    glow.GetComponent<MeshFilter>().sharedMesh = nozzleGlowMesh;
+                    var glowRenderer = glow.GetComponent<MeshRenderer>();
+                    glowRenderer.sharedMaterial = nozzleGlowMaterial;
+                    glowRenderer.shadowCastingMode = ShadowCastingMode.Off;
+                    glowRenderer.receiveShadows = false;
+                    var glowProps = new MaterialPropertyBlock();
+                    glowProps.SetFloat("_Phase", i * 2.17f);
+                    glowRenderer.SetPropertyBlock(glowProps);
+                    glow.SetActive(false);
+                }
             }
             ready = true;
         }
@@ -103,7 +133,7 @@ namespace Lynx02Study
             if (!ready) return;
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.f6Key.wasPressedThisFrame) polished = !polished;
-            if (keyboard != null && keyboard.f7Key.wasPressedThisFrame) boostStyle = (boostStyle + 2) % 3;
+            if (keyboard != null && keyboard.f7Key.wasPressedThisFrame) boostStyle = (boostStyle + BoostLabels.Length - 1) % BoostLabels.Length;
             // Scripted takeoff and landing/death retain the legacy path; don't
             // swallow the launch sequence's SetManeuverFlames requests.
             flying = flight && flight.isActiveAndEnabled && boost && boost.isActiveAndEnabled;
@@ -122,20 +152,23 @@ namespace Lynx02Study
                 kick = mode == 1 && !entering ? 1f : 0f;
             }
             bool refined = mode == 1 && boostStyle != 0;
-            bool fluid = mode == 1 && boostStyle == 2;
-            var shape = shapes[fluid ? 4 : refined ? 3 : mode];
-            var material = fluid && fluidMaterial ? fluidMaterial : flameMaterial;
+            bool nozzle = mode == 1 && boostStyle == 3 && nozzleTailMaterial && nozzleGlowMaterial;
+            bool fluid = mode == 1 && (boostStyle == 2 || (boostStyle == 3 && !nozzle));
+            var shape = nozzle ? nozzleTailMesh : shapes[fluid ? 4 : refined ? 3 : mode];
+            var material = nozzle ? nozzleTailMaterial : fluid && fluidMaterial ? fluidMaterial : flameMaterial;
             for (int i = 0; i < jets.Length; i++)
             {
                 if (jetFilters[i].sharedMesh != shape) jetFilters[i].sharedMesh = shape;
                 if (jetRenderers[i].sharedMaterial != material) jetRenderers[i].sharedMaterial = material;
+                if (nozzleGlows[i] && nozzleGlows[i].gameObject.activeSelf != nozzle)
+                    nozzleGlows[i].gameObject.SetActive(nozzle);
             }
             float dt = Time.deltaTime;
             clock = Mathf.Repeat(clock + dt, 60f);
             kick = Mathf.MoveTowards(kick, 0f, dt * 5.5f);
             float targetWidth = mode == 1 ? (refined ? .77f : .67f) : mode == 2 ? .70f : .48f;
             float targetHeight = mode == 1 ? (refined ? .50f : .44f) : mode == 2 ? .44f : .27f;
-            float targetLength = mode == 1 ? (refined ? 7.38f : 8.2f) : mode == 2 ? 4.1f : 1.65f;
+            float targetLength = mode == 1 ? (nozzle ? 6.7f : refined ? 7.38f : 8.2f) : mode == 2 ? 4.1f : 1.65f;
             float targetSpread = mode == 2 ? 40f : 0f;
             // Quick ignition and smooth contraction, with a brief expansion
             // at W onset. The actual state switches the color/shape immediately.
@@ -152,8 +185,8 @@ namespace Lynx02Study
                 float phase = clock * (mode == 1 ? 43f : mode == 2 ? 36f : 23f) + i * 1.31f;
                 float flutter = mode == 0 ? .045f : .09f;
                 // Refined W holds its nozzle footprint steadier while the tail pulses.
-                float w = 1f + (refined ? .035f : flutter) * Mathf.Sin(phase);
-                float l = 1f + (fluid ? .055f : refined ? .13f : flutter) * Mathf.Sin(phase * (fluid ? .63f : 1.29f) + .7f) + (refined ? .09f : .13f) * kick;
+                float w = 1f + (nozzle ? 0f : refined ? .035f : flutter) * Mathf.Sin(phase);
+                float l = 1f + (nozzle ? .018f : fluid ? .055f : refined ? .13f : flutter) * Mathf.Sin(phase * (fluid || nozzle ? .63f : 1.29f) + .7f) + (nozzle ? .035f : refined ? .09f : .13f) * kick;
                 // Equal directions, small independent fluctuations; S jets
                 // diverge outwards as in the original powered-turn feedback.
                 jets[i].localRotation = Quaternion.Euler(0f, (i == 0 ? 1f : -1f) * spread, 0f);
@@ -165,7 +198,10 @@ namespace Lynx02Study
         private void ReleaseStock()
         {
             for (int i = 0; i < jets.Length; i++)
+            {
                 if (jets[i] && jets[i].gameObject.activeSelf) jets[i].gameObject.SetActive(false);
+                if (nozzleGlows[i] && nozzleGlows[i].gameObject.activeSelf) nozzleGlows[i].gameObject.SetActive(false);
+            }
             if (ownsStock && stock) stock.enabled = true;
             ownsStock = false;
             mode = -1;
@@ -177,6 +213,11 @@ namespace Lynx02Study
             for (int i = 0; i < jets.Length; i++) if (jets[i]) Destroy(jets[i].gameObject);
             for (int i = 0; i < shapes.Length; i++) if (shapes[i]) Destroy(shapes[i]);
             if (fluidMaterial) Destroy(fluidMaterial);
+            foreach (var glow in nozzleGlows) if (glow) Destroy(glow.gameObject);
+            if (nozzleTailMesh) Destroy(nozzleTailMesh);
+            if (nozzleGlowMesh) Destroy(nozzleGlowMesh);
+            if (nozzleTailMaterial) Destroy(nozzleTailMaterial);
+            if (nozzleGlowMaterial) Destroy(nozzleGlowMaterial);
         }
 
         private void OnGUI()
@@ -184,8 +225,8 @@ namespace Lynx02Study
             if (!ready || !flying) return;
             float w = Mathf.Min(700f, Screen.width - 20f);
             GUI.Box(new Rect((Screen.width - w) * .5f, 10f, w, 42f),
-                "LYNX / L5 + A2   |   ENGINE03\nF6: " + (polished ? "NEW / " + status : "STOCK EFFECTS") +
-                "   |   F7 W: " + BoostLabels[boostStyle] + (boostStyle == 2 && !fluidMaterial ? " (fallback)" : ""));
+                "LYNX / L5 + A2   |   ENGINE04\nF6: " + (polished ? "NEW / " + status : "STOCK EFFECTS") +
+                "   |   F7 W: " + BoostLabels[boostStyle] + ((boostStyle == 2 && !fluidMaterial || boostStyle == 3 && !nozzleTailMaterial) ? " (fallback)" : ""));
         }
 
         // The unlit stock material blends vertex color with no depth writes.
@@ -229,6 +270,39 @@ namespace Lynx02Study
                 C(1f, .44f, .075f, 1f), C(1f, .37f, .052f, .99f), C(1f, .30f, .035f, .96f),
                 C(1f, .24f, .023f, .90f), C(1f, .18f, .014f, .79f), C(1f, .13f, .009f, .59f),
                 C(1f, .095f, .006f, .28f), C(1f, .07f, .004f, 0f) }, 12);
+        }
+
+        // Static strip, expanded toward the camera around the actual exhaust axis
+        // in the shader. No hard cone surface or front/back alpha accumulation.
+        private static Mesh BuildRadianceStrip()
+        {
+            const int segments = 12;
+            var vertices = new Vector3[(segments + 1) * 2];
+            var triangles = new int[segments * 6];
+            for (int i = 0; i <= segments; i++)
+            {
+                float t = (float)i / segments;
+                vertices[i * 2] = new Vector3(-1f, 0f, -t);
+                vertices[i * 2 + 1] = new Vector3(1f, 0f, -t);
+                if (i == segments) continue;
+                int p = i * 2, k = i * 6;
+                triangles[k] = p; triangles[k+1] = p+1; triangles[k+2] = p+2;
+                triangles[k+3] = p+1; triangles[k+4] = p+3; triangles[k+5] = p+2;
+            }
+            var mesh = new Mesh { name = "ENGINE04 gas strip", vertices = vertices, triangles = triangles };
+            // Include the camera-facing expansion and downstream distortion in culling bounds.
+            mesh.bounds = new Bounds(new Vector3(0f, 0f, -.5f), new Vector3(4f, 6f, 1.5f));
+            return mesh;
+        }
+
+        private static Mesh BuildRadianceGlow()
+        {
+            var mesh = new Mesh { name = "ENGINE04 nozzle glow", vertices = new[] {
+                new Vector3(-1f,-1f,0f), new Vector3(1f,-1f,0f),
+                new Vector3(-1f,1f,0f), new Vector3(1f,1f,0f) },
+                triangles = new[] {0,1,2,1,3,2} };
+            mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 3f);
+            return mesh;
         }
 
         private static Color C(float r, float g, float b, float a) => new Color(r,g,b,a);
