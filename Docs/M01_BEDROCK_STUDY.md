@@ -1,5 +1,47 @@
 # M01 — Bedrock / mountain foothill study (Codex)
 
+## Saved study
+
+2026-12-09 · Ready for art review in Unity 6000.6.10f1. Three playable copies of F use independently baked ground and woodland at the western SW ridge. The footprint is X −1026…−846, Z −725…−525. The production decision is pending.
+
+![Matched gameplay views of EROSION03, A, B and C](M01_BEDROCK/Comparison.png)
+
+| Alternative | Flight camera | Oblique Scene View | What to look for |
+| --- | --- | --- | --- |
+| EROSION03 | [Baseline](M01_BEDROCK/EROSION03-flight.png) | — | The pale cut in the original working scene. |
+| [A · Asymmetric hill](../Assets/Experiments/M01BedrockStudy/A/Bedrock_A.unity) | [Game](M01_BEDROCK/A-flight.png) | [Geometry](M01_BEDROCK/A-oblique.png) | One grassy crown with a broad exposed face. The western stand screens the toe. The main turf tongue breaks up the upper contact. |
+| [B · Inclined beds](../Assets/Experiments/M01BedrockStudy/B/Bedrock_B.unity) | [Game](M01_BEDROCK/B-flight.png) | [Geometry](M01_BEDROCK/B-oblique.png) | A dominant ledge and shorter adjacent beds. Look along the shared strike and at the trees rooted on the intervening shelves. |
+| [C · Jointed outcrop](../Assets/Experiments/M01BedrockStudy/C/Bedrock_C.unity) | [Game](M01_BEDROCK/C-flight.png) | [Geometry](M01_BEDROCK/C-oblique.png) | Rounded rock backs meet at shallow joints. Their crowns and sheltered turf pockets all belong to one continuous surface. |
+
+**Art assessment.** A is my first choice for a general campaign hill. Its outline remains legible over the wing and the artist controls the amount of exposed slope directly. B gives the clearest sense of a specific geology and suits a ridge where repeated beds are intentional. Its parallel rhythm is conspicuous in the north-up camera. C reads as a compact weathered outcrop and has the highest geometry cost. These are candidates for the user's review.
+
+### Local geometry
+
+| Measurement | A | B | C |
+| --- | ---: | ---: | ---: |
+| Terrain triangles in the 180 × 200 replacement | 3,431 | 3,595 | 5,256 |
+| Of those, stone triangles | 498 | 865 | 1,086 |
+| Nature triangles from specimens rooted inside | 7,032 | 7,384 | 7,244 |
+| New terrain renderers / material slots | 1 / 6 | 1 / 7 | 1 / 7 |
+| Local baked renderers / distinct materials, including original chunks | 8 / 14 | 8 / 15 | 8 / 15 |
+| Retained / removed from 141 original local trees and shrubs | 116 / 25 | 121 / 20 | 118 / 23 |
+| Of those retained, roots moved horizontally | 5 | 7 | 6 |
+| Terrain Y range | 12.09–34.68 | 12.09–34.65 | 12.09–35.63 |
+| Highest local crown Y | 40.78 | 40.27 | 41.68 |
+
+The renderer count uses the saved ground and nature renderers whose world bounds overlap the footprint with positive area. A chunk can also draw triangles beyond the footprint. The patch material count includes meadow and forest-bed faces. Each alternative adds one scene object with a Transform, MeshFilter and MeshRenderer.
+
+### Verification
+
+- All three saved scenes reopened and ran in Play Mode. Six final motor-driven passes crossed the ridge northbound and southbound at Y78 in mission state Flight. Minimum clearance above the highest sampled crown was 36.3 units.
+- The four flight images are 1440 × 810 renders from the actual E1 / Main Camera with the overlay omitted. The Lynx was at (−936, 78, −716), heading north. The rig snapped to (−936, 243.1143, −796.9473) with rotation (50°, 0°, 0°). The oblique captures share a second pose. All views use the scene lighting.
+- Each saved patch covered 36,000 square units. For each scene, 11,845 height samples checked the patch and its surroundings. Every sample had ground. Inside the rectangle the old SW surface had zero hits. The greatest sampled height difference outside was 0.000013 units. Maximum edge deviation from F was 0.000010. The largest vertex-to-neighbour height mismatch inside any patch was 0.000025.
+- Every retained local stem was seated in turf, with its lowest vertex 0.210–0.232 units below the supporting triangle. The study scenes use the same tree and shrub silhouettes as F. Tree crowns, shadows, contact, and surface continuity were reviewed in the captures.
+- A serialized-component reference scan found zero missing scripts or unresolved object references in F and all three copies. Each contained 21 colliders and 330 MonoBehaviours. The variant scenes resolve their own mesh banks. Scene YAML comparison found four added records per variant and changes to existing mesh/material references and the SW parent's child list. Lighting, cameras, volumes and gameplay records matched F.
+- Compilation succeeded. Final Unity Console reported zero errors and zero warnings. Git comparison with the starting commit `7ede7cfc` was clean for the entire working package, production assets, Packages and ProjectSettings. Standalone CPU/GPU performance and the full campaign regression were outside this study.
+
+[Editable shape data, authoring methods, bake commands and review procedure](../Assets/Experiments/M01BedrockStudy/README.md)
+
 ## Goal and scope
 
 Find a reusable artistic and technical method for natural low-poly exposed bedrock, mountain slopes and grass-to-rock contact. Do not polish the entire sector or mission. Study only the western SW woodland ridge, around world X=-936, Z=-625 (the existing EROSION03 scarp, halfLength=62, depth=16, lean=-0.24). Review the surrounding woods as context; work within approximately 180 x 200 units around the ridge. Adjust this envelope only if required by the existing landform; document why. The user rejected EROSION01/02 (gray separate blobs and artificial green rims) and EROSION03 (deep cut with a conspicuous stripe of pale polygons). F and the current woodland are working baselines, not approvals of the scarp.

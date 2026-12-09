@@ -2,11 +2,17 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 Landscape Working / CLEANUP01
+## RESUME HERE — M01 western ridge bedrock review
+
+2026-12-09 | Three playable study scenes are ready under `Assets/Experiments/M01BedrockStudy/{A,B,C}/`. A is a contour-sculpted hill, B uses inclined strata, and C uses a jointed dome. Start with the [matched flight comparison](Docs/M01_BEDROCK/Comparison.png), then inspect the [oblique views and measurements](Docs/M01_BEDROCK_STUDY.md#saved-study). Each scene has private baked banks, materials and an editable shape plan. [Bake and review commands](Assets/Experiments/M01BedrockStudy/README.md).
+
+The final bakes compiled, reopened, and passed six directional ridge crossings at Y78. Scene/reference audits and terrain/vegetation contact checks passed. The original F workbench still contains EROSION03. The working package, Locked art reference, production missions and project settings match the starting commit. The user selects an approach before any integration. Standalone performance remains unmeasured.
+
+## Previous pass — M01 Landscape Working / CLEANUP01
 
 2026-12-09 | User rejected EROSION03's integrated pale rock stripe. F remains the global working landscape; SW NATURE02 vegetation and compressed height range -12..36 are retained. The saved F scene is relocated (not regenerated) to `Assets/_Project/Scenes/Polish/Mission01_Landscape_Working.unity`; authoring and baked F data live in `Assets/Experiments/M01LandscapeWorking/`. Retired A–E, captures and superseded pass notes are recoverable in Git history. Existing F-only CLI namespace/entry points remain; D/E bake entry points retired. The scene still contains EROSION03 as the rejected comparison checkpoint, not an approved mountain style. No production M01/Locked changes.
 
-Next: bounded Codex bedrock study on the western SW ridge around X=-936 Z=-625. Three independently baked alternatives; no shared mutable mesh banks; user selects a reusable approach before integration. See [working authoring notes](Assets/Experiments/M01LandscapeWorking/README.md) and [Codex brief](Docs/M01_BEDROCK_STUDY.md). After CLEANUP01, compile and open the relocated saved scene; verify references, existing flight, and sector overlay. No terrain or nature rebake required for relocation alone.
+CLEANUP01 handed the western SW ridge to the isolated bedrock study above. The working F authoring paths and sector workflow are documented in the [working notes](Assets/Experiments/M01LandscapeWorking/README.md).
 
 ## Previous pass — M01-TERRAIN01–03
 

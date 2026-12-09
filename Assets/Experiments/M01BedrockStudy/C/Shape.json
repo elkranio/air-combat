@@ -1,0 +1,134 @@
+{
+  "jointShear": -0.36,
+  "jointStretch": 0.68,
+  "blocks": [
+    {
+      "site": { "x": -52, "y": -57 },
+      "drift": { "x": 0, "y": 0 },
+      "lift": 2,
+      "bevel": 0.36,
+      "dip": 0.02,
+      "exposed": false
+    },
+    {
+      "site": { "x": -1, "y": -57 },
+      "drift": { "x": 0, "y": 0 },
+      "lift": 3,
+      "bevel": 0.44,
+      "dip": 0.03,
+      "exposed": false
+    },
+    {
+      "site": { "x": 53, "y": -56 },
+      "drift": { "x": 0, "y": 0 },
+      "lift": 2,
+      "bevel": 0.44,
+      "dip": 0,
+      "exposed": false
+    },
+    {
+      "site": { "x": -55, "y": -20 },
+      "drift": { "x": 0, "y": 0 },
+      "lift": 3,
+      "bevel": 0.52,
+      "dip": 0.06,
+      "exposed": false
+    },
+    {
+      "site": { "x": -13, "y": -22 },
+      "drift": { "x": 2, "y": 1 },
+      "lift": 7,
+      "bevel": 0.5,
+      "dip": 0.17,
+      "exposed": true
+    },
+    {
+      "site": { "x": 30, "y": -28 },
+      "drift": { "x": 1, "y": 1 },
+      "lift": 3.8,
+      "bevel": 0.58,
+      "dip": 0.08,
+      "exposed": false
+    },
+    {
+      "site": { "x": 61, "y": 0 },
+      "drift": { "x": 0, "y": 0 },
+      "lift": 3,
+      "bevel": 0.58,
+      "dip": 0,
+      "exposed": false
+    },
+    {
+      "site": { "x": -54, "y": 15 },
+      "drift": { "x": 0, "y": 0 },
+      "lift": 3,
+      "bevel": 0.52,
+      "dip": 0.02,
+      "exposed": false
+    },
+    {
+      "site": { "x": -15, "y": 5 },
+      "drift": { "x": 2, "y": 1 },
+      "lift": 12,
+      "bevel": 0.27,
+      "dip": 0.12,
+      "exposed": true
+    },
+    {
+      "site": { "x": 26, "y": 3 },
+      "drift": { "x": 1, "y": 1 },
+      "lift": 7,
+      "bevel": 0.48,
+      "dip": 0.13,
+      "exposed": true
+    },
+    {
+      "site": { "x": -29, "y": 30 },
+      "drift": { "x": 2, "y": 1 },
+      "lift": 4,
+      "bevel": 0.54,
+      "dip": 0.1,
+      "exposed": false
+    },
+    {
+      "site": { "x": 12, "y": 33 },
+      "drift": { "x": 2, "y": 1 },
+      "lift": 4.2,
+      "bevel": 0.58,
+      "dip": -0.04,
+      "exposed": true
+    },
+    {
+      "site": { "x": 54, "y": 41 },
+      "drift": { "x": 0, "y": 0 },
+      "lift": 2,
+      "bevel": 0.5,
+      "dip": 0.04,
+      "exposed": false
+    },
+    {
+      "site": { "x": -51, "y": 63 },
+      "drift": { "x": 0, "y": 0 },
+      "lift": 2,
+      "bevel": 0.4,
+      "dip": 0,
+      "exposed": false
+    },
+    {
+      "site": { "x": -5, "y": 67 },
+      "drift": { "x": 0, "y": 0 },
+      "lift": 3,
+      "bevel": 0.48,
+      "dip": 0,
+      "exposed": false
+    },
+    {
+      "site": { "x": 45, "y": 70 },
+      "drift": { "x": 0, "y": 0 },
+      "lift": 1.4,
+      "bevel": 0.51,
+      "dip": 0,
+      "exposed": false
+    }
+  ]
+}

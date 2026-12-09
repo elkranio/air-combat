@@ -1,0 +1,5 @@
+{
+    "name": "M01BedrockStudy.Editor",
+    "rootNamespace": "M01BedrockStudy",
+    "includePlatforms": ["Editor"]
+}
