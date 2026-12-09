@@ -66,7 +66,10 @@ namespace AirCombat
             if (primary < 0) return true;
             bool severe = critical >= 0;
             float rate = Mathf.Clamp(velocity.magnitude / 4f, 9f, 20f);
-            EmitSmoke(primary, dt, rate * (severe ? 1.35f : 1f), severe, velocity, ref primaryDebt);
+            // Preserve the lighter first damage site if a different site catches fire.
+            // A second threshold at the same socket upgrades that existing plume.
+            bool primarySevere = severe && critical == primary;
+            EmitSmoke(primary, dt, rate * (primarySevere ? 1.35f : 1f), primarySevere, velocity, ref primaryDebt);
             if (severe && critical != primary)
                 EmitSmoke(critical, dt, rate, true, velocity, ref secondaryDebt);
             if (severe)
@@ -153,7 +156,8 @@ namespace AirCombat
             var size = ps.sizeOverLifetime; size.enabled = true;
             size.size = new ParticleSystem.MinMaxCurve(1f, hot
                 ? new AnimationCurve(new Keyframe(0f,.65f), new Keyframe(.25f,1f), new Keyframe(.65f,.85f), new Keyframe(1f,0f))
-                : new AnimationCurve(new Keyframe(0f,.75f), new Keyframe(.55f,1.65f), new Keyframe(.82f,1.85f), new Keyframe(1f,0f)));
+                : new AnimationCurve(new Keyframe(0f,.25f), new Keyframe(.20f,.43f),
+                    new Keyframe(.55f,1.40f), new Keyframe(.82f,1.85f), new Keyframe(1f,0f)));
             if (!hot)
             {
                 var spin = ps.rotationOverLifetime; spin.enabled = true; spin.separateAxes = true;
@@ -179,12 +183,10 @@ namespace AirCombat
         internal void EmitSmoke(Vector3 p, Vector3 velocity, bool severe)
         {
             Color color = severe ? Color.Lerp(Charcoal, Slate, R(0f,.8f)) : Color.Lerp(Slate, Ash, R(.2f,1f));
-            Vector3 drift = velocity * .08f + new Vector3(R(-1.3f,1.3f), R(2f,4f), R(-1.3f,1.3f));
-            // Keep the opaque plume behind and slightly below its socket so
-            // the aircraft silhouette and flame base stay readable from above.
-            Vector3 downstream = -velocity.normalized * (severe ? 3.6f : 2.0f);
-            // 0.75 * 0.90: another 10% smaller than the previous smoke pass.
-            Put(smoke, p + downstream + Vector3.down * .6f, drift, (severe ? R(2.8f,3.8f) : R(2.0f,2.9f)) * .675f,
+            Vector3 drift = velocity * .08f + new Vector3(R(-1.3f,1.3f), R(.3f,1f), R(-1.3f,1.3f));
+            // Start at the authored socket. Small newborn puffs leave the
+            // silhouette visible, then expand in the world-space wake.
+            Put(smoke, p, drift, (severe ? R(2.8f,3.8f) : R(2.0f,2.9f)) * .675f,
                 severe ? R(1.7f,2.3f) : R(1.3f,1.9f), color,
                 Quaternion.Euler(R(0f,360f),R(0f,360f),R(0f,360f)));
         }
