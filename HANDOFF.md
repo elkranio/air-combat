@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 western ridge bedrock review
+## RESUME HERE — M01 RockHill A / standalone Blender mesh
+
+2026-12-09 | User and ChatGPT prefer C relative to A/B but reject all three Bedrock variants as a final style: rock looks laid on top. Try a standalone Blender hill, one contiguous grass/stone mesh on flat ground. `Assets/Experiments/M01RockHillStudy/` contains the editable blend, FBX, authoring tool and source cage. Run `M01RockHillStudy.RockHillAuthoring.Install()` after compilation in saved Edit Mode. The separate visual review scene hides F ground/nature and uses a flat meadow at Y0; hill at X=-936 Z=-625, 150 triangles, Y-2..35. Preserve F, Locked and all production missions. Review silhouette, crest, grass contact and lighting from normal flight camera. Blender export runs locally; Unity import/visual checks pending. [RockHill A notes](Assets/Experiments/M01RockHillStudy/README.md).
+
+## Previous pass — M01 western ridge bedrock review
 
 2026-12-09 | Three playable study scenes are ready under `Assets/Experiments/M01BedrockStudy/{A,B,C}/`. A is a contour-sculpted hill, B uses inclined strata, and C uses a jointed dome. Start with the [matched flight comparison](Docs/M01_BEDROCK/Comparison.png), then inspect the [oblique views and measurements](Docs/M01_BEDROCK_STUDY.md#saved-study). Each scene has private baked banks, materials and an editable shape plan. [Bake and review commands](Assets/Experiments/M01BedrockStudy/README.md).
 
