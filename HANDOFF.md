@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — HIT01 / Watcher destruction range
+## RESUME HERE — WATCHER04 / original gray comparison
+
+2026-12-10 | R1 rejected at gameplay scale as toy-like. `AirCombat.WatcherGrayRangeAuthoring.Install()` refreshes the existing HIT01 sandbox in place: target 01 G2 thin burgundy wing bars, 02 G1 unmarked stock gray, 03 G3 wider bars. Original Hull/Upper gray colors, Gold neutralized to Upper, no red nose or logo. `UseG2()` applies G2 to all three. No production, impact or gameplay edits. Local compile/visual review pending; HIT01 impact acceptance then DAMAGE01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+
+## Previous pass — HIT01 / Watcher destruction range
 
 2026-12-10 | User selects R1 on original Watcher. HIT01 adds a real Lynx/AC-01 versus three R1 RE01 flat-ground flight sandbox and opt-in AircraftSkin impact profile with bounded mesh-particle pools. Compile and run `AirCombat.WatcherDestructionAuthoring.Install()` in saved Edit Mode; F6 new/legacy impact, R reset. No production repaint, target logic, mission edits or terrain-hit changes. Existing damage smoke/fall/crash remain legacy. HIT01 compile fix replaces the obsolete int scene-handle registry with typed SceneHandle keys (CS0619). Compile succeeded; installer fix explicitly selects AC01_Autocannon rather than requiring only one autocannon (AC02_Continuous also exists). Recompile and install; visuals and performance pending; next DAMAGE01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 
