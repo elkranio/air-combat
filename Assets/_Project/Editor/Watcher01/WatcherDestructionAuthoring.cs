@@ -13,10 +13,8 @@ namespace AirCombat
     {
         private const string Root = "Assets/_Project/";
         private const string ScenePath = Root + "Scenes/Sandboxes/WatcherDestructionSandbox.unity";
-        private const string Paint = Root + "Art/Aircraft/Dominion/RE01_Watcher/PaintReview/";
         private const string ProfileFolder = Root + "Art/Weapons/ImpactProfiles";
         private const string ProfilePath = ProfileFolder + "/AircraftSkin_AC01.asset";
-        private static readonly string[] PaintedNames = { "Hull", "Upper", "Gold" };
 
         [MenuItem("Air Combat/Sandbox/Combat/Watcher destruction (HIT01)")]
         public static void Install()
@@ -35,9 +33,7 @@ namespace AirCombat
             var lights = Require<GameObject>(Root + "Prefabs/Environment/CombatLightingRig.prefab");
             var hud = Require<GameObject>(Root + "Prefabs/UI/CombatHUD.prefab");
             var floor = Require<Material>(Root + "Art/Aircraft/Dominion/Jackal/ComparisonGround.mat");
-            var r1 = Require<Material>(Paint + "R1_Paint.mat");
             var shader = Require<Shader>(Root + "Shaders/ImpactMeshParticles.shader");
-            var uv = PaintedNames.ToDictionary(n => n, n => Require<Mesh>(Paint + n + "_PaintUV.asset"));
             var sourceGun = RequireAc01(lynx);
             var sourceRotor = watcher.GetComponentsInChildren<Transform>(true).Single(t => t.name == "PusherRotor");
             if (!sourceGun.Preset || !sourceRotor.parent || !watcher.GetComponent<WatcherTarget>() ||
@@ -46,13 +42,6 @@ namespace AirCombat
                 !lynx.GetComponent<Afterburner>() || !lynx.GetComponent<AircraftRadar>() ||
                 !lynx.GetComponent<AircraftTeam>() || !cam.GetComponent<CombatCameraRig>() || !hud.GetComponent<CombatHud>())
                 throw new InvalidOperationException("HIT01: incomplete shared prefab bindings.");
-            foreach (var name in PaintedNames)
-            {
-                var f = sourceRotor.parent.GetComponentsInChildren<MeshFilter>(true).Single(t => t.name == name);
-                if (!f.sharedMesh || !f.GetComponent<MeshRenderer>() || f.sharedMesh.vertexCount != uv[name].vertexCount ||
-                    f.sharedMesh.subMeshCount != uv[name].subMeshCount)
-                    throw new InvalidOperationException("HIT01: R1 UV source mismatch: " + name);
-            }
             var profile = AssetDatabase.LoadAssetAtPath<ImpactSurfaceProfile>(ProfilePath);
             if (!profile)
             {
@@ -100,17 +89,7 @@ namespace AirCombat
                 PrefabUtility.RecordPrefabInstancePropertyModifications(obj);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(obj.transform);
                 var visual = obj.GetComponentsInChildren<Transform>(true).Single(t => t.name == "PusherRotor").parent;
-                foreach (var f in visual.GetComponentsInChildren<MeshFilter>(true))
-                {
-                    if (!uv.TryGetValue(f.name, out var mesh)) continue;
-                    f.sharedMesh = mesh;
-                    var r = f.GetComponent<MeshRenderer>();
-                    var mats = r.sharedMaterials;
-                    for (int slot = 0; slot < mats.Length; slot++) mats[slot] = r1;
-                    r.sharedMaterials = mats;
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(f);
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(r);
-                }
+                // Keep the shared combat prefab livery; do not reapply historical R1.
                 targets[i] = obj.GetComponent<WatcherTarget>();
                 targets[i].ConfigureForAuthoring(visual, 36f, -90f, i == 2);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(targets[i]);

@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — WATCHER05 / ivory wing tips
+## RESUME HERE — WATCHERPROD01 / accepted I1
+
+2026-12-10 | User accepts I1 over I2: original gray, outer 0.8-unit ivory caps, no logos/burgundy. Compile and run `AirCombat.WatcherProductionAuthoring.Install()` in saved Edit Mode. Copies exact I1 assets to Production, updates shared combat prefab and existing HIT01 three targets in place; original art and comparisons preserved, no mission YAML or gameplay edits. M01 has three prefab instances with no visual overrides. Unity install and M01 regression pending; next HIT01 F6 impact review, then DAMAGE01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+
+## Previous pass — WATCHER05 / ivory wing tips
 
 2026-12-10 | G1 unmarked stock gray wins local flight review; burgundy bands rejected. Try ivory `#D9CEB4` only at outer wing tips. Compile and run `AirCombat.WatcherGrayRangeAuthoring.InstallIvory()` in saved Edit Mode. Existing HIT01 target 01 I1 narrow caps (0.8 units each), 02 I0 unmarked G1, 03 I2 wider caps (1.65 units each). Only marked Upper slots use new paint assets; stock gray body and neutralized Gold preserved. No production, impact or gameplay edits. If ivory reads toy-like, choose I0. Local compile/visual review pending; HIT01 impact acceptance then DAMAGE01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 

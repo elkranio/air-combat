@@ -44,6 +44,7 @@ namespace AirCombat
             var upper = Require<Material>(Source + "RE01_Upper.mat");
             var stock = new Mesh[3];
             var uv = new Mesh[3];
+            var productionUpper = AssetDatabase.LoadAssetAtPath<Mesh>(WatcherProductionAuthoring.UpperMeshPath);
             var slots = new MeshFilter[3,3];
             var renderers = new MeshRenderer[3,3];
             // Validate all source meshes and scene slots before editing any bindings.
@@ -64,7 +65,9 @@ namespace AirCombat
                 {
                     var f = visual.GetComponentsInChildren<MeshFilter>(true).Single(m => m.name == Names[k]);
                     var renderer = f.GetComponent<MeshRenderer>();
-                    if (!renderer || renderer.sharedMaterials.Length != 1 || (f.sharedMesh != stock[k] && f.sharedMesh != uv[k]))
+                    bool knownMesh = f.sharedMesh == stock[k] || f.sharedMesh == uv[k] ||
+                        (k == 1 && productionUpper && f.sharedMesh == productionUpper);
+                    if (!renderer || renderer.sharedMaterials.Length != 1 || !knownMesh)
                         throw new InvalidOperationException("WATCHER04: unexpected mesh/material slot: " + targetName + "/" + Names[k]);
                     slots[i,k] = f;
                     renderers[i,k] = renderer;
