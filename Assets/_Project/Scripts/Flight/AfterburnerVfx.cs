@@ -17,6 +17,11 @@ namespace AirCombat
         [SerializeField, Range(.1f, 1f)] private float maneuverLengthScale = .82f;
         [SerializeField, Range(.1f, 1f)] private float maneuverWidthScale = .95f;
         [SerializeField, Range(0f, 60f)] private float maneuverYaw = 40f;
+        [Header("Optional Lynx radiance profile")]
+        [SerializeField] private Shader lynxRadianceShader;
+        [SerializeField] private FlightController lynxFlight;
+        private LynxRadianceExhaust radiance;
+        private bool legacyReview;
         private Transform[] plumes;
         private Mesh flameMesh;
         private Mesh maneuverMesh;
@@ -39,16 +44,33 @@ namespace AirCombat
 
         internal void SetScriptedManeuver(bool active) => scriptedTight = active;
 
+        // Historical comparison scenes call this before Awake (execution order 39).
+        // Never disable this component: scripted takeoff/landing still own its API.
+        public void UseLegacyForReview()
+        {
+            legacyReview = true;
+            if (radiance == null) return;
+            radiance.Dispose();
+            radiance = null;
+            CreatePlumes();
+        }
+
         private void Awake()
         {
             if (afterburner == null) return;
+            if (!legacyReview && lynxRadianceShader && lynxRadianceShader.isSupported && lynxFlight &&
+                chassis && chassis.EngineLeft && chassis.EngineRight)
+            {
+                radiance = new LynxRadianceExhaust(lynxRadianceShader, chassis);
+                return;
+            }
             CreatePlumes();
         }
 
         private void CreatePlumes()
         {
             bool useSockets = chassis != null && chassis.EngineLeft != null && chassis.EngineRight != null;
-            if (plumes != null || effectMaterial == null || (!useSockets && nozzlePositions == null)) return;
+            if (radiance != null || plumes != null || effectMaterial == null || (!useSockets && nozzlePositions == null)) return;
             flameMesh = BuildFlame();
             plumes = new Transform[useSockets ? 2 : nozzlePositions.Length];
             for (int i = 0; i < plumes.Length; i++)
@@ -69,6 +91,16 @@ namespace AirCombat
 
         private void LateUpdate()
         {
+            if (radiance != null)
+            {
+                bool flying = lynxFlight && lynxFlight.isActiveAndEnabled && afterburner && afterburner.isActiveAndEnabled;
+                // Scripted takeoff and legacy Q/E request straight thrust independently
+                // of the player tank. Ready/landing/death remain dark when not powered.
+                int next = scriptedTight ? 2 : maneuverFlames ? 1 : !flying ? -1 :
+                    afterburner.IsManeuvering ? 2 : afterburner.IsActive ? 1 : 0;
+                radiance.Tick(next, Time.deltaTime);
+                return;
+            }
             if (plumes == null) return;
             // Only an actual powered S request, not the key itself, drives these
             // smaller jets. Legacy Q/E retains the original straight boost effect.
@@ -114,6 +146,7 @@ namespace AirCombat
         {
             maneuverFlames = false;
             scriptedTight = false;
+            radiance?.Hide();
             if (plumes != null)
                 foreach (var plume in plumes)
                 {
@@ -127,6 +160,8 @@ namespace AirCombat
 
         private void OnDestroy()
         {
+            radiance?.Dispose();
+            radiance = null;
             if (plumes != null)
                 foreach (var plume in plumes) if (plume != null) Destroy(plume.gameObject);
             if (flameMesh != null) Destroy(flameMesh);

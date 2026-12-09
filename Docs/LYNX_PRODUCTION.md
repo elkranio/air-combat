@@ -1,0 +1,34 @@
+# LYNXPROD01 — accepted Lynx visual production
+
+Status: accepted art/VFX in review; promotion prepared, local Unity installation and regression pending. Base: `a9fe810` (2026-12-09). The goal is the first external playtest, not further art exploration.
+
+## Accepted look
+
+| Part | Source |
+| --- | --- |
+| Airframe | L5 Vandal; 808 triangles, five slots |
+| Paint | A2 Refined (RaptorA2), 512×512, dark navy / blue / gold D1 |
+| W | ENGINE04, warm nozzle-first radiance |
+| Cruise / S | ENGINE05, cold nozzle-first radiance |
+| AC-01 tracer | TRACER03, two lines, hot tip |
+| AC-01 muzzle | MUZZLE01, pooled flash and subtle gas |
+
+## Install
+
+In saved Edit Mode, apply the patch, compile, then call `AirCombat.LynxProductionAuthoring.Install()` via Unity CLI. The authoring menu entry is also available. The installer performs a one-time production bake (repeatable with existing generated asset GUIDs), not a scene rebuild.
+
+- Copies A2 texture/material and bakes the five reviewed UV meshes to `Assets/_Project/Art/Aircraft/PF02_Lynx/Production/`. Both `_BaseMap` and legacy `_MainTex` point at the production texture. Dark/glass retain their original production materials.
+- Updates existing `PF02_Lynx.prefab` and `PlayerLynx_Combat.prefab` in place; retains their paths/GUIDs, existing root hierarchy and sockets. Only the two engine socket positions change to the accepted L5 coordinates. Gun/gauss/missile sockets, flight, resource, HP, colliders, audio and weapon parameters are unchanged.
+- Keeps the existing `AfterburnerVfx` component and its scripted API. Opted-in Lynx uses the accepted profile with four renderers and six startup materials, no per-frame mesh rebuilding, dynamic lights, particles or new gameplay input. Cruise is shown only during active flight; scripted straight thrust (takeoff/legacy Q/E) uses W; scripted tight maneuver uses S; ready/landing/death remain dark when not powered. Other aircraft retain legacy effects.
+- `AutocannonTracerStyle` is a serialized per-owner opt-in on the player root (TRACER03 + MUZZLE01), independent of weapon cadence, ballistics and impacts. The new production muzzle FX retains the four reusable quads. No comparison UI or keyboard handling on production prefabs.
+- Accepted engine and muzzle shaders move into `_Project/Shaders/` with the original meta GUIDs. Player prefab explicitly references them so production does not rely on `Shader.Find` of an experimental asset. The review still uses comparisons and legacy fallback.
+
+The original PF02 is copied once to `Assets/Experiments/Lynx02/Archive/PF02_Lynx_Original.prefab` before overwriting. Historical experiment assets, review scenes, M4 Revenant and alternatives remain in the repo. Do not regenerate old experiments from the new production baseline. M4 is reserved for a future Dominion aircraft, not an active unit. M05's unpacked static `Lynx exhibit` is a separate scene object and intentionally retains its existing appearance; it does not share the combat prefab.
+
+## Verification
+
+`AirCombat.LynxProductionAuthoring.Verify()` checks persistent mesh/material/texture bindings, player inheritance, engine sockets, serialized shader/style fields, experiment dependency leaks and mission prefab dependencies. The five mission scene YAMLs were inspected at the base commit: all use the same `PlayerLynx_Combat` GUID and none override the new visual fields, meshes or engine socket transforms. Saved mission YAML is not rewritten. Verification is not a substitute for actually opening the scenes and playing the game; Unity prefab serialization and shader compilation must be checked locally.
+
+Before committing, inspect `git status` and ensure only expected production assets/prefabs, archive, runtime/editor code and documentation changed. If installer fails, inspect the Console; do not commit a partially migrated prefab. Rerun after correcting the cause, or revert migration changes with Git.
+
+Local acceptance: M01 takeoff and flight handover, W/S/cruise/exhaustion, gun/muzzle/impact/aim, landing, death and retry; M02–M04 weapons and checkpoints; M05 airshow, dock/undock, checkpoint and combat weapon swap. Check that the player model appears in each mission, not the experimental overlay. Verify shader availability in a player build (not only Editor); profile CPU/GPU on a representative lower-spec configuration. Audio and hit/damage/destruction FX remain for later dedicated polish. No Unity runtime/build/performance result is asserted by the patch itself.

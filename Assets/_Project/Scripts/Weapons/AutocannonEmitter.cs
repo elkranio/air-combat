@@ -45,8 +45,8 @@ namespace AirCombat
         private static readonly int TracerIntensity = Shader.PropertyToID("_Intensity");
         private static readonly int TracerHotTip = Shader.PropertyToID("_HotTip");
         private MaterialPropertyBlock tracerProperties;
-        private AutocannonMuzzleReviewFx muzzleReview;
-        private bool muzzleReviewTried;
+        private AutocannonMuzzleFx muzzleFx;
+        private bool muzzleFxTried;
 
         public void BindOwner(Transform aircraftRoot)
         {
@@ -169,7 +169,7 @@ namespace AirCombat
             for (int i = 0; i < flashes.Length; i++)
             {
                 bool visible = Time.time < flashUntil[i] &&
-                    !(muzzleReview != null && muzzleReview.ReplacesStock(i));
+                    !(muzzleFx != null && muzzleFx.ReplacesStock(i));
                 if (flashes[i] != null) flashes[i].enabled = visible;
                 if (flashGlows != null && flashGlows[i] != null)
                     flashGlows[i].enabled = visible;
@@ -283,21 +283,21 @@ namespace AirCombat
             bool newFlash = false;
             if (arcadeVisuals && tracerStyle != null && tracerStyle.RadiantMuzzle && socket != null)
             {
-                if (!muzzleReviewTried)
+                if (!muzzleFxTried)
                 {
-                    muzzleReviewTried = true;
-                    var shader = Shader.Find("AirCombat/Experiments/LynxMuzzleRadiance");
+                    muzzleFxTried = true;
+                    var shader = tracerStyle.MuzzleShader;
                     if (shader != null && shader.isSupported)
                     {
-                        muzzleReview = gameObject.AddComponent<AutocannonMuzzleReviewFx>();
-                        muzzleReview.Initialize(shader, owner);
+                        muzzleFx = gameObject.AddComponent<AutocannonMuzzleFx>();
+                        muzzleFx.Initialize(shader, owner);
                     }
                     else Debug.LogWarning("MUZZLE01 shader unavailable; keeping stock muzzle flashes.", this);
                 }
-                if (muzzleReview != null)
-                    newFlash = muzzleReview.PlayShot(barrel, socket, muzzle, direction, firedCount);
+                if (muzzleFx != null)
+                    newFlash = muzzleFx.PlayShot(barrel, socket, muzzle, direction, firedCount);
             }
-            if (!newFlash && muzzleReview != null) muzzleReview.UseStock(barrel);
+            if (!newFlash && muzzleFx != null) muzzleFx.UseStock(barrel);
             flashes[barrel].enabled = !newFlash;
             if (newFlash && flashGlows != null && flashGlows[barrel] != null)
                 flashGlows[barrel].enabled = false;
@@ -342,7 +342,7 @@ namespace AirCombat
 
         private void OnDestroy()
         {
-            if (muzzleReview != null) Destroy(muzzleReview);
+            if (muzzleFx != null) Destroy(muzzleFx);
             if (ownsHaloMaterial && haloMaterial != null) Destroy(haloMaterial);
         }
     }

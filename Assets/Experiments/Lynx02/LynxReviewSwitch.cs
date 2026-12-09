@@ -43,7 +43,26 @@ namespace Lynx02Study
             selected = 0;
         }
 #endif
-        private void Awake() => Select(selected);
+        private void Awake()
+        {
+            // The production prefab now inherits A2; this archived geometry
+            // comparison deliberately keeps its original five flat materials.
+#if UNITY_EDITOR
+            string[] names = { "Hull", "Wing", "Dark", "Glass", "Mark" };
+            if (slots != null && slots.Length == names.Length)
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    var material = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(
+                        "Assets/_Project/Art/Aircraft/PF02_Lynx/PF02_" + names[i] + ".mat");
+                    if (slots[i] && material) slots[i].GetComponent<MeshRenderer>().sharedMaterial = material;
+                }
+#endif
+            var flames = GetComponentInChildren<AirCombat.AfterburnerVfx>(true);
+            if (flames) flames.UseLegacyForReview();
+            var style = GetComponent<AirCombat.AutocannonTracerStyle>();
+            if (style) { style.Variant = 0; style.RadiantMuzzle = false; }
+            Select(selected);
+        }
 
         private void Update()
         {

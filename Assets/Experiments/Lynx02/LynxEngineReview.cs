@@ -55,6 +55,7 @@ namespace Lynx02Study
                 enabled = false;
                 return;
             }
+            stock.UseLegacyForReview();
             // Five reusable meshes for two renderers; ENGINE03 deforms only on GPU.
             // In each case local -Z is the exhaust direction.
             shapes[0] = Build("Lynx cruise", new[] {0f, .20f, .63f, 1f},
@@ -83,7 +84,7 @@ namespace Lynx02Study
             if (fluidShader && fluidShader.isSupported)
                 fluidMaterial = new Material(fluidShader) { name = "ENGINE03 fluid exhaust" };
             else Debug.LogWarning("ENGINE03: fluid shader unavailable; using continuous vertex-color fallback.", this);
-            var nozzleShader = Shader.Find("AirCombat/Experiments/LynxNozzleRadiance");
+            var nozzleShader = Shader.Find("AirCombat/LynxNozzleRadiance");
             if (nozzleShader && nozzleShader.isSupported)
             {
                 nozzleTailMaterial = new Material(nozzleShader) { name = "ENGINE04 gas" };
@@ -144,6 +145,7 @@ namespace Lynx02Study
             }
             tracerStyle.Variant = 3;
             tracerStyle.RadiantMuzzle = true;
+            tracerStyle.MuzzleShader = Shader.Find("AirCombat/AutocannonMuzzleRadiance");
             ready = true;
         }
 

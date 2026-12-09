@@ -1,4 +1,4 @@
-Shader "AirCombat/Experiments/LynxMuzzleRadiance"
+Shader "AirCombat/AutocannonMuzzleRadiance"
 {
     Properties
     {

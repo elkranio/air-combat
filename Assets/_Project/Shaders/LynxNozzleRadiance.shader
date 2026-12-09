@@ -1,4 +1,4 @@
-Shader "AirCombat/Experiments/LynxNozzleRadiance"
+Shader "AirCombat/LynxNozzleRadiance"
 {
     Properties
     {

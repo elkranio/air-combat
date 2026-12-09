@@ -49,6 +49,7 @@ GameObject:
   - component: {fileID: 5909889966356477815}
   - component: {fileID: 611595460606994884}
   - component: {fileID: 611595460606994885}
+  - component: {fileID: 6190405848124532541}
   m_Layer: 0
   m_Name: PlayerLynx_Combat
   m_TagString: Untagged
@@ -56,20 +57,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &611595460606994885
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 611595460606994883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1701222d36014cd980e9f8532e57a55a, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.Mission01EngineAudio
-  flight: {fileID: 6414408027231277647}
-  profile: {fileID: 11400000, guid: 7d5e7f0afc79418a9dbce90b3b0dcf41, type: 2}
 --- !u!4 &8444738831885795403
 Transform:
   m_ObjectHideFlags: 0
@@ -90,24 +77,6 @@ Transform:
   - {fileID: 9000972567068900957}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &611595460606994884
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 611595460606994883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b8e50874514d4d02b07346ea81abf29a, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.MissionCheats
-  skipTakeoff: 0
-  tripleSpeed: 0
-  noClip: 0
-  invulnerable: 0
-  infiniteAfterburner: 0
-  allowEarlyLanding: 0
 --- !u!114 &6414408027231277647
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -126,6 +95,7 @@ MonoBehaviour:
   cruiseSpeed: 70
   maxSpeed: 70
   turnRate: 125
+  precisionTurnMultiplier: 0.4
   maxBank: 40
   bankRate: 160
   tightSpeed: 35
@@ -215,6 +185,53 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AirCombat.PlayerWeaponTrigger
   weaponComponent: {fileID: 7148021872923429938}
+--- !u!114 &611595460606994884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 611595460606994883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e50874514d4d02b07346ea81abf29a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.MissionCheats
+  skipTakeoff: 0
+  tripleSpeed: 0
+  noClip: 0
+  invulnerable: 0
+  infiniteAfterburner: 0
+  allowEarlyLanding: 0
+--- !u!114 &611595460606994885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 611595460606994883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1701222d36014cd980e9f8532e57a55a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.Mission01EngineAudio
+  flight: {fileID: 6414408027231277647}
+  profile: {fileID: 11400000, guid: 7d5e7f0afc79418a9dbce90b3b0dcf41, type: 2}
+--- !u!114 &6190405848124532541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 611595460606994883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4ffca8ef008434bb2cdd133bc91c715, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.AutocannonTracerStyle
+  variant: 3
+  radiantMuzzle: 1
+  muzzleShader: {fileID: 4800000, guid: 8eec484881714f9793f7f0aaea5e2d5a, type: 3}
 --- !u!1 &613241985221437331
 GameObject:
   m_ObjectHideFlags: 0
@@ -292,7 +309,7 @@ Transform:
   m_GameObject: {fileID: 1096992596726855516}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.3, y: -0.16, z: -6.23}
+  m_LocalPosition: {x: 1.48, y: -0.16, z: -6.462}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -351,11 +368,11 @@ MonoBehaviour:
   chassis: {fileID: 660965221671452884}
   flameRadius: 0.65122306
   flameLength: 7
-  playIgnitionSound: 1
-  ignitionVolume: 0.18
   maneuverLengthScale: 0.82
   maneuverWidthScale: 0.95
   maneuverYaw: 40
+  lynxRadianceShader: {fileID: 4800000, guid: 547f9c51f78f4ae6a1a88f991e2b14e6, type: 3}
+  lynxFlight: {fileID: 6414408027231277647}
 --- !u!1 &3926216365372853578
 GameObject:
   m_ObjectHideFlags: 0
@@ -418,7 +435,7 @@ Transform:
   m_GameObject: {fileID: 4143878968107730497}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.3, y: -0.16, z: -6.23}
+  m_LocalPosition: {x: -1.48, y: -0.16, z: -6.462}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

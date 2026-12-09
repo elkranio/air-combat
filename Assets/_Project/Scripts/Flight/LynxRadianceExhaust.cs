@@ -1,0 +1,162 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using Object = UnityEngine.Object;
+
+namespace AirCombat
+{
+    // Accepted ENGINE04/05 profile. Presentation only, owned by AfterburnerVfx.
+    // One instance per opted-in player chassis; no keyboard, GUI or experiment refs.
+    internal sealed class LynxRadianceExhaust
+    {
+        private readonly Mesh tailMesh, glowMesh;
+        private readonly Material[] tails = new Material[3], glows = new Material[3];
+        private readonly MeshRenderer[] tailRenderers = new MeshRenderer[2], glowRenderers = new MeshRenderer[2];
+        private readonly Transform[] jets = new Transform[2], sources = new Transform[2];
+        private int mode = -1;
+        private float width, height, length, spread, kick, clock;
+
+        public LynxRadianceExhaust(Shader shader, JetChassis chassis)
+        {
+            tailMesh = BuildRadianceStrip();
+            glowMesh = BuildRadianceGlow();
+            // Modes match the reviewed shader: cruise=1, W=0, maneuver=2.
+            for (int i = 0; i < 3; i++)
+            {
+                float cool = i == 0 ? 1f : i == 2 ? 2f : 0f;
+                tails[i] = MakeMaterial(shader, cool, false);
+                glows[i] = MakeMaterial(shader, cool, true);
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                var socket = i == 0 ? chassis.EngineLeft : chassis.EngineRight;
+                tailRenderers[i] = Create(socket, tailMesh, "Lynx exhaust / gas", i);
+                glowRenderers[i] = Create(socket, glowMesh, "Lynx exhaust / nozzle", i);
+                jets[i] = tailRenderers[i].transform;
+                sources[i] = glowRenderers[i].transform;
+            }
+        }
+
+        private static Material MakeMaterial(Shader shader, float cool, bool glow)
+        {
+            var material = new Material(shader) { name = "Lynx exhaust / " + cool + (glow ? " glow" : " gas") };
+            material.SetFloat("_CoolMode", cool);
+            material.SetFloat("_Glow", glow ? 1f : 0f);
+            return material;
+        }
+
+        private static MeshRenderer Create(Transform socket, Mesh mesh, string name, int index)
+        {
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(socket, false);
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.GetComponent<MeshRenderer>();
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            var block = new MaterialPropertyBlock();
+            block.SetFloat("_Phase", index * 2.17f);
+            renderer.SetPropertyBlock(block);
+            go.SetActive(false);
+            return renderer;
+        }
+
+        public void Tick(int next, float dt)
+        {
+            if (next < 0) { Hide(); return; }
+            bool entering = mode < 0;
+            if (next != mode)
+            {
+                mode = next;
+                kick = mode == 1 && !entering ? 1f : 0f;
+                float glowScale = mode == 0 ? 1.05f : mode == 2 ? 1.65f : 1.95f;
+                for (int i = 0; i < 2; i++)
+                {
+                    tailRenderers[i].sharedMaterial = tails[mode];
+                    glowRenderers[i].sharedMaterial = glows[mode];
+                    sources[i].localScale = Vector3.one * glowScale;
+                }
+            }
+            // Exact nominal sizes and transition constants from ENGINE04/05.
+            clock = Mathf.Repeat(clock + dt, 60f);
+            kick = Mathf.MoveTowards(kick, 0f, dt * 5.5f);
+            float targetWidth = mode == 0 ? .43f : mode == 2 ? .83f : .77f;
+            float targetHeight = mode == 0 ? .27f : mode == 2 ? .48f : .50f;
+            float targetLength = mode == 0 ? 1.35f : mode == 2 ? 3.8f : 6.7f;
+            float targetSpread = mode == 2 ? 40f : 0f;
+            float blend = entering ? 1f : 1f - Mathf.Exp(-dt * (mode == 0 ? 28f : 20f));
+            width = Mathf.Lerp(width, targetWidth, blend);
+            height = Mathf.Lerp(height, targetHeight, blend);
+            length = Mathf.Lerp(length, targetLength, blend);
+            spread = Mathf.Lerp(spread, targetSpread, blend);
+            if (mode == 0) length = Mathf.Min(length, 1.8f);
+            else if (mode == 2) length = Mathf.Min(length, 4.5f);
+            for (int i = 0; i < 2; i++)
+            {
+                float phase = clock * (mode == 1 ? 43f : mode == 2 ? 36f : 23f) + i * 1.31f;
+                float l = 1f + (mode == 0 ? .025f : mode == 2 ? .045f : .018f) *
+                    Mathf.Sin(phase * .63f + .7f) + (mode == 1 ? .035f : .13f) * kick;
+                jets[i].localRotation = Quaternion.Euler(0f, (i == 0 ? 1f : -1f) * spread, 0f);
+                jets[i].localScale = new Vector3(width, height, length * l);
+                if (!jets[i].gameObject.activeSelf) jets[i].gameObject.SetActive(true);
+                if (!sources[i].gameObject.activeSelf) sources[i].gameObject.SetActive(true);
+            }
+        }
+
+        public void Hide()
+        {
+            if (mode < 0) return;
+            for (int i = 0; i < 2; i++)
+            {
+                if (jets[i]) jets[i].gameObject.SetActive(false);
+                if (sources[i]) sources[i].gameObject.SetActive(false);
+            }
+            mode = -1;
+            kick = 0f;
+        }
+
+        public void Dispose()
+        {
+            Hide();
+            for (int i = 0; i < 2; i++)
+            {
+                if (jets[i]) Object.Destroy(jets[i].gameObject);
+                if (sources[i]) Object.Destroy(sources[i].gameObject);
+            }
+            foreach (var m in tails) if (m) Object.Destroy(m);
+            foreach (var m in glows) if (m) Object.Destroy(m);
+            if (tailMesh) Object.Destroy(tailMesh);
+            if (glowMesh) Object.Destroy(glowMesh);
+        }
+
+        private static Mesh BuildRadianceStrip()
+        {
+            const int segments = 12;
+            var vertices = new Vector3[(segments + 1) * 2];
+            var triangles = new int[segments * 6];
+            for (int i = 0; i <= segments; i++)
+            {
+                float t = (float)i / segments;
+                vertices[i * 2] = new Vector3(-1f, 0f, -t);
+                vertices[i * 2 + 1] = new Vector3(1f, 0f, -t);
+                if (i == segments) continue;
+                int p = i * 2, k = i * 6;
+                triangles[k] = p; triangles[k+1] = p+1; triangles[k+2] = p+2;
+                triangles[k+3] = p+1; triangles[k+4] = p+3; triangles[k+5] = p+2;
+            }
+            var mesh = new Mesh { name = "ENGINE04 gas strip", vertices = vertices, triangles = triangles };
+            // Include the camera-facing expansion and downstream distortion in culling bounds.
+            mesh.bounds = new Bounds(new Vector3(0f, 0f, -.5f), new Vector3(4f, 6f, 1.5f));
+            return mesh;
+        }
+
+        private static Mesh BuildRadianceGlow()
+        {
+            var mesh = new Mesh { name = "ENGINE04 nozzle glow", vertices = new[] {
+                new Vector3(-1f,-1f,0f), new Vector3(1f,-1f,0f),
+                new Vector3(-1f,1f,0f), new Vector3(1f,1f,0f) },
+                triangles = new[] {0,1,2,1,3,2} };
+            mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 3f);
+            return mesh;
+        }
+
+    }
+}

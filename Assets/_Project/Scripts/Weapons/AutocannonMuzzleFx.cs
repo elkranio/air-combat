@@ -3,10 +3,10 @@ using UnityEngine.Rendering;
 
 namespace AirCombat
 {
-    // Opt-in flight review only. Four reusable quads; no per-shot objects,
+    // Opt-in autocannon presentation. Four reusable quads; no per-shot objects,
     // dynamic lights, physics or particle system. Gas drifts in world space.
     [DisallowMultipleComponent]
-    public sealed class AutocannonMuzzleReviewFx : MonoBehaviour
+    public sealed class AutocannonMuzzleFx : MonoBehaviour
     {
         private const float FlashLifetime = .065f;
         private const float GasLifetime = .16f;

@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — ENGINE05 / cold cruise and maneuver radiance
+## RESUME HERE — LYNXPROD01 / accepted Lynx production promotion
+
+2026-12-09 | User accepted L5/A2, ENGINE04 W, ENGINE05 cruise/S, TRACER03 and MUZZLE01. Apply LYNXPROD01, compile, run `AirCombat.LynxProductionAuthoring.Install()` in saved Edit Mode. The installer promotes production visual assets and updates existing PF02 / PlayerLynx_Combat prefabs, preserving socket/component identity and leaving saved missions untouched. Direct shader references replace review-only lookups; production has no comparison HUD/hotkeys. Original PF02 and rejected models (including M4 for Dominion) retained in study archive. All M01–M05 YAMLs reference the shared player prefab with no art/nozzle overrides. M05 unpacked static Lynx exhibit is not migrated in this pass. Run mission playtests and build/profile before calling production green. [Production notes](Docs/LYNX_PRODUCTION.md).
+
+## Previous pass — ENGINE05 / cold cruise and maneuver radiance
 
 2026-12-09 | MUZZLE01 accepted; subtle gas is fine. ENGINE05 applies nozzle-first radiance to cruise (short, restrained blue) and S (stronger, wider, divergent white-cyan). ENGINE04 W, TRACER03 and MUZZLE01 retained. F10/F11 compare new cruise/S with ENGINE01; F6–F9 unchanged. Same four renderers and existing meshes, four startup material profiles, no new lights/particles. Compile and play existing flight review, no rebake. Unity shader, visuals and GPU cost pending; flight and production untouched. [Review notes](Assets/Experiments/Lynx02/README.md).
 
