@@ -20,8 +20,8 @@ namespace Lynx02Study
 
         private readonly Transform[] jets = new Transform[2];
         private readonly MeshFilter[] jetFilters = new MeshFilter[2];
-        private readonly Mesh[] shapes = new Mesh[3];
-        private bool polished = true, ownsStock, ready, flying;
+        private readonly Mesh[] shapes = new Mesh[4];
+        private bool polished = true, refinedBoost = true, ownsStock, ready, flying;
         private int mode = -1;
         private float width, height, length, spread, kick, clock;
         private string status = "CRUISE";
@@ -43,7 +43,7 @@ namespace Lynx02Study
                 enabled = false;
                 return;
             }
-            // Fixed, faceted silhouettes. Three reusable meshes for two renderers.
+            // Fixed, faceted silhouettes. Four reusable meshes for two renderers.
             // In each case local -Z is the exhaust direction.
             shapes[0] = Build("Lynx cruise", new[] {0f, .20f, .63f, 1f},
                 new[] {.72f, .93f, .58f, .015f}, new[] {
@@ -63,6 +63,7 @@ namespace Lynx02Study
                 C(.91f, .99f, 1f, 1f), C(.48f, .94f, 1f, 1f),
                 C(.22f, .74f, 1f, .98f), C(.14f, .48f, .96f, .80f),
                 C(.09f, .31f, .85f, 0f) });
+            shapes[3] = BuildRefinedBoost();
             for (int i = 0; i < jets.Length; i++)
             {
                 var go = new GameObject("ENGINE01 / exhaust " + i, typeof(MeshFilter), typeof(MeshRenderer));
@@ -84,6 +85,7 @@ namespace Lynx02Study
             if (!ready) return;
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.f6Key.wasPressedThisFrame) polished = !polished;
+            if (keyboard != null && keyboard.f7Key.wasPressedThisFrame) refinedBoost = !refinedBoost;
             // Scripted takeoff and landing/death retain the legacy path; don't
             // swallow the launch sequence's SetManeuverFlames requests.
             flying = flight && flight.isActiveAndEnabled && boost && boost.isActiveAndEnabled;
@@ -100,14 +102,17 @@ namespace Lynx02Study
                 mode = next;
                 status = mode == 1 ? "BOOST" : mode == 2 ? "MANEUVER" : "CRUISE";
                 kick = mode == 1 && !entering ? 1f : 0f;
-                for (int i = 0; i < jets.Length; i++) jetFilters[i].sharedMesh = shapes[mode];
             }
+            bool refined = mode == 1 && refinedBoost;
+            var shape = shapes[refined ? 3 : mode];
+            for (int i = 0; i < jets.Length; i++)
+                if (jetFilters[i].sharedMesh != shape) jetFilters[i].sharedMesh = shape;
             float dt = Time.deltaTime;
             clock = Mathf.Repeat(clock + dt, 60f);
             kick = Mathf.MoveTowards(kick, 0f, dt * 5.5f);
-            float targetWidth = mode == 1 ? .67f : mode == 2 ? .70f : .48f;
-            float targetHeight = mode == 1 ? .44f : mode == 2 ? .44f : .27f;
-            float targetLength = mode == 1 ? 8.2f : mode == 2 ? 4.1f : 1.65f;
+            float targetWidth = mode == 1 ? (refined ? .77f : .67f) : mode == 2 ? .70f : .48f;
+            float targetHeight = mode == 1 ? (refined ? .50f : .44f) : mode == 2 ? .44f : .27f;
+            float targetLength = mode == 1 ? (refined ? 7.38f : 8.2f) : mode == 2 ? 4.1f : 1.65f;
             float targetSpread = mode == 2 ? 40f : 0f;
             // Quick ignition and smooth contraction, with a brief expansion
             // at W onset. The actual state switches the color/shape immediately.
@@ -123,8 +128,9 @@ namespace Lynx02Study
             {
                 float phase = clock * (mode == 1 ? 43f : mode == 2 ? 36f : 23f) + i * 1.31f;
                 float flutter = mode == 0 ? .045f : .09f;
-                float w = 1f + flutter * Mathf.Sin(phase);
-                float l = 1f + flutter * Mathf.Sin(phase * 1.29f + .7f) + .13f * kick;
+                // Refined W holds its nozzle footprint steadier while the tail pulses.
+                float w = 1f + (refined ? .035f : flutter) * Mathf.Sin(phase);
+                float l = 1f + (refined ? .13f : flutter) * Mathf.Sin(phase * 1.29f + .7f) + (refined ? .09f : .13f) * kick;
                 // Equal directions, small independent fluctuations; S jets
                 // diverge outwards as in the original powered-turn feedback.
                 jets[i].localRotation = Quaternion.Euler(0f, (i == 0 ? 1f : -1f) * spread, 0f);
@@ -152,9 +158,41 @@ namespace Lynx02Study
         private void OnGUI()
         {
             if (!ready || !flying) return;
-            float w = Mathf.Min(510f, Screen.width - 20f);
+            float w = Mathf.Min(700f, Screen.width - 20f);
             GUI.Box(new Rect((Screen.width - w) * .5f, 10f, w, 42f),
-                "LYNX / L5 + A2   |   ENGINE01\nF6: " + (polished ? "NEW / " + status : "STOCK EFFECTS"));
+                "LYNX / L5 + A2   |   ENGINE02\nF6: " + (polished ? "NEW / " + status : "STOCK EFFECTS") +
+                "   |   F7 W: " + (refinedBoost ? "ENGINE02" : "ENGINE01"));
+        }
+
+        // The unlit stock material blends vertex color with no depth writes.
+        // Draw the orange envelope first, then the narrow shock-cell core in
+        // the SAME mesh/submesh. Both are radial, so the look survives yaw/bank.
+        private static Mesh BuildRefinedBoost()
+        {
+            var envelope = Build("W envelope", new[] {0f, .08f, .20f, .32f, .45f, .58f, .76f, 1f},
+                new[] {.68f, .98f, .78f, .90f, .61f, .69f, .38f, .015f}, new[] {
+                C(1f, .40f, .045f, 1f), C(1f, .48f, .035f, 1f),
+                C(1f, .26f, .012f, 1f), C(1f, .36f, .018f, 1f),
+                C(1f, .21f, .008f, .98f), C(1f, .27f, .012f, .95f),
+                C(1f, .12f, .005f, .72f), C(1f, .075f, .005f, 0f) });
+            // Three discrete tapered luminous cells. Keep the white area small,
+            // with a gold edge and orange visible between the cells.
+            var core = Build("W shock cells", new[] {0f, .07f, .17f, .25f, .34f, .43f, .51f, .60f, .70f, .79f},
+                new[] {.36f, .42f, .065f, .37f, .065f, .31f, .055f, .23f, .045f, .012f}, new[] {
+                C(1f, .95f, .72f, 1f), C(1f, .88f, .44f, 1f),
+                C(1f, .42f, .04f, .24f), C(1f, .83f, .27f, 1f),
+                C(1f, .38f, .025f, .18f), C(1f, .76f, .18f, .98f),
+                C(1f, .30f, .012f, .15f), C(1f, .62f, .09f, .88f),
+                C(1f, .24f, .008f, .12f), C(1f, .16f, .005f, 0f) });
+            var result = new Mesh { name = "Lynx boost refined" };
+            result.CombineMeshes(new[] {
+                new CombineInstance { mesh = envelope, transform = Matrix4x4.identity },
+                new CombineInstance { mesh = core, transform = Matrix4x4.identity }
+            }, true, false);
+            result.RecalculateBounds();
+            Destroy(envelope);
+            Destroy(core);
+            return result;
         }
 
         private static Color C(float r, float g, float b, float a) => new Color(r,g,b,a);
