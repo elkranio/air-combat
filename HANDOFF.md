@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — ENGINE02 / richer W exhaust
+## RESUME HERE — ENGINE03 / continuous W exhaust
+
+2026-12-09 | ENGINE02 screenshot rejected for segmented Contra-style fire. ENGINE03 uses a smooth envelope and continuous hot core, soft edges, downstream GPU deformation, same nominal dimensions as ENGINE02. F7 cycles 03/02/01; F6 stock/polished. Compile and play existing `Assets/Experiments/Lynx02/Lynx_Flight_Review.unity`; no rebake. Cruise/S and gameplay unchanged. Experimental shader is Editor review only with smooth vertex-color fallback; Unity shader/render and profiling unverified. [Review notes](Assets/Experiments/Lynx02/README.md).
+
+## Previous pass — ENGINE02 / richer W exhaust
 
 2026-12-09 | ENGINE01 reviewed in flight: painted L5/A2 works; W is a little long and washed out. ENGINE02 refines W only (7.38 length, .77 width, saturated orange envelope and narrow hot shock-cell core, two existing renderers). F6 stock/polished; F7 ENGINE01/ENGINE02 W. Compile and play existing `Assets/Experiments/Lynx02/Lynx_Flight_Review.unity`; no scene rebake. Cruise/S and gameplay unchanged. Unity render and profile checks pending. [Review notes](Assets/Experiments/Lynx02/README.md).
 

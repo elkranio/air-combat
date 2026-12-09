@@ -20,8 +20,12 @@ namespace Lynx02Study
 
         private readonly Transform[] jets = new Transform[2];
         private readonly MeshFilter[] jetFilters = new MeshFilter[2];
-        private readonly Mesh[] shapes = new Mesh[4];
-        private bool polished = true, refinedBoost = true, ownsStock, ready, flying;
+        private readonly Mesh[] shapes = new Mesh[5];
+        private readonly MeshRenderer[] jetRenderers = new MeshRenderer[2];
+        private Material fluidMaterial;
+        private bool polished = true, ownsStock, ready, flying;
+        private int boostStyle = 2; // ENGINE01, ENGINE02, ENGINE03 (default)
+        private static readonly string[] BoostLabels = { "ENGINE01", "ENGINE02", "ENGINE03" };
         private int mode = -1;
         private float width, height, length, spread, kick, clock;
         private string status = "CRUISE";
@@ -43,7 +47,7 @@ namespace Lynx02Study
                 enabled = false;
                 return;
             }
-            // Fixed, faceted silhouettes. Four reusable meshes for two renderers.
+            // Five reusable meshes for two renderers; ENGINE03 deforms only on GPU.
             // In each case local -Z is the exhaust direction.
             shapes[0] = Build("Lynx cruise", new[] {0f, .20f, .63f, 1f},
                 new[] {.72f, .93f, .58f, .015f}, new[] {
@@ -64,6 +68,13 @@ namespace Lynx02Study
                 C(.22f, .74f, 1f, .98f), C(.14f, .48f, .96f, .80f),
                 C(.09f, .31f, .85f, 0f) });
             shapes[3] = BuildRefinedBoost();
+            shapes[4] = BuildFluidBoost();
+            // Shader.Find is intentionally confined to this Editor flight study.
+            // A stripped/unsupported shader falls back to the smooth vertex-color mesh.
+            var fluidShader = Shader.Find("AirCombat/Experiments/LynxFluidExhaust");
+            if (fluidShader && fluidShader.isSupported)
+                fluidMaterial = new Material(fluidShader) { name = "ENGINE03 fluid exhaust" };
+            else Debug.LogWarning("ENGINE03: fluid shader unavailable; using continuous vertex-color fallback.", this);
             for (int i = 0; i < jets.Length; i++)
             {
                 var go = new GameObject("ENGINE01 / exhaust " + i, typeof(MeshFilter), typeof(MeshRenderer));
@@ -72,7 +83,14 @@ namespace Lynx02Study
                 jetFilters[i] = go.GetComponent<MeshFilter>();
                 jetFilters[i].sharedMesh = shapes[0];
                 var renderer = go.GetComponent<MeshRenderer>();
+                jetRenderers[i] = renderer;
                 renderer.sharedMaterial = flameMaterial;
+                if (fluidMaterial)
+                {
+                    var props = new MaterialPropertyBlock();
+                    props.SetFloat("_Phase", i * 2.17f);
+                    renderer.SetPropertyBlock(props);
+                }
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
                 go.SetActive(false);
@@ -85,7 +103,7 @@ namespace Lynx02Study
             if (!ready) return;
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.f6Key.wasPressedThisFrame) polished = !polished;
-            if (keyboard != null && keyboard.f7Key.wasPressedThisFrame) refinedBoost = !refinedBoost;
+            if (keyboard != null && keyboard.f7Key.wasPressedThisFrame) boostStyle = (boostStyle + 2) % 3;
             // Scripted takeoff and landing/death retain the legacy path; don't
             // swallow the launch sequence's SetManeuverFlames requests.
             flying = flight && flight.isActiveAndEnabled && boost && boost.isActiveAndEnabled;
@@ -103,10 +121,15 @@ namespace Lynx02Study
                 status = mode == 1 ? "BOOST" : mode == 2 ? "MANEUVER" : "CRUISE";
                 kick = mode == 1 && !entering ? 1f : 0f;
             }
-            bool refined = mode == 1 && refinedBoost;
-            var shape = shapes[refined ? 3 : mode];
+            bool refined = mode == 1 && boostStyle != 0;
+            bool fluid = mode == 1 && boostStyle == 2;
+            var shape = shapes[fluid ? 4 : refined ? 3 : mode];
+            var material = fluid && fluidMaterial ? fluidMaterial : flameMaterial;
             for (int i = 0; i < jets.Length; i++)
+            {
                 if (jetFilters[i].sharedMesh != shape) jetFilters[i].sharedMesh = shape;
+                if (jetRenderers[i].sharedMaterial != material) jetRenderers[i].sharedMaterial = material;
+            }
             float dt = Time.deltaTime;
             clock = Mathf.Repeat(clock + dt, 60f);
             kick = Mathf.MoveTowards(kick, 0f, dt * 5.5f);
@@ -130,7 +153,7 @@ namespace Lynx02Study
                 float flutter = mode == 0 ? .045f : .09f;
                 // Refined W holds its nozzle footprint steadier while the tail pulses.
                 float w = 1f + (refined ? .035f : flutter) * Mathf.Sin(phase);
-                float l = 1f + (refined ? .13f : flutter) * Mathf.Sin(phase * 1.29f + .7f) + (refined ? .09f : .13f) * kick;
+                float l = 1f + (fluid ? .055f : refined ? .13f : flutter) * Mathf.Sin(phase * (fluid ? .63f : 1.29f) + .7f) + (refined ? .09f : .13f) * kick;
                 // Equal directions, small independent fluctuations; S jets
                 // diverge outwards as in the original powered-turn feedback.
                 jets[i].localRotation = Quaternion.Euler(0f, (i == 0 ? 1f : -1f) * spread, 0f);
@@ -153,6 +176,7 @@ namespace Lynx02Study
         {
             for (int i = 0; i < jets.Length; i++) if (jets[i]) Destroy(jets[i].gameObject);
             for (int i = 0; i < shapes.Length; i++) if (shapes[i]) Destroy(shapes[i]);
+            if (fluidMaterial) Destroy(fluidMaterial);
         }
 
         private void OnGUI()
@@ -160,8 +184,8 @@ namespace Lynx02Study
             if (!ready || !flying) return;
             float w = Mathf.Min(700f, Screen.width - 20f);
             GUI.Box(new Rect((Screen.width - w) * .5f, 10f, w, 42f),
-                "LYNX / L5 + A2   |   ENGINE02\nF6: " + (polished ? "NEW / " + status : "STOCK EFFECTS") +
-                "   |   F7 W: " + (refinedBoost ? "ENGINE02" : "ENGINE01"));
+                "LYNX / L5 + A2   |   ENGINE03\nF6: " + (polished ? "NEW / " + status : "STOCK EFFECTS") +
+                "   |   F7 W: " + BoostLabels[boostStyle] + (boostStyle == 2 && !fluidMaterial ? " (fallback)" : ""));
         }
 
         // The unlit stock material blends vertex color with no depth writes.
@@ -195,10 +219,21 @@ namespace Lynx02Study
             return result;
         }
 
-        private static Color C(float r, float g, float b, float a) => new Color(r,g,b,a);
-        private static Mesh Build(string name, float[] z, float[] radius, Color[] colors)
+        // One uninterrupted envelope, no periodic changes to ring widths/colors.
+        // The fallback is also continuous if the review shader cannot be found.
+        private static Mesh BuildFluidBoost()
         {
-            const int sides = 8;
+            return Build("W fluid envelope", new[] {0f, .07f, .14f, .23f, .34f, .45f, .56f, .67f, .78f, .90f, 1f},
+                new[] {.68f, .87f, .98f, .97f, .91f, .81f, .69f, .56f, .42f, .24f, .015f}, new[] {
+                C(1f, .65f, .23f, 1f), C(1f, .57f, .15f, 1f), C(1f, .51f, .11f, 1f),
+                C(1f, .44f, .075f, 1f), C(1f, .37f, .052f, .99f), C(1f, .30f, .035f, .96f),
+                C(1f, .24f, .023f, .90f), C(1f, .18f, .014f, .79f), C(1f, .13f, .009f, .59f),
+                C(1f, .095f, .006f, .28f), C(1f, .07f, .004f, 0f) }, 12);
+        }
+
+        private static Color C(float r, float g, float b, float a) => new Color(r,g,b,a);
+        private static Mesh Build(string name, float[] z, float[] radius, Color[] colors, int sides = 8)
+        {
             var verts = new Vector3[z.Length * sides];
             var tint = new Color[verts.Length];
             var indices = new int[(z.Length - 1) * sides * 6];
