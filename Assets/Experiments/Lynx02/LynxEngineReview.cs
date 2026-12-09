@@ -1,0 +1,185 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using AirCombat;
+
+namespace Lynx02Study
+{
+    // Flight review only. The actual Afterburner state, not keyboard intent,
+    // drives presentation. No changes to the motor, tank, weapons or stock VFX.
+    [DisallowMultipleComponent]
+    [DefaultExecutionOrder(39)]
+    public sealed class LynxEngineReview : MonoBehaviour
+    {
+        [SerializeField] private FlightController flight;
+        [SerializeField] private Afterburner boost;
+        [SerializeField] private AfterburnerVfx stock;
+        [SerializeField] private JetChassis chassis;
+        [SerializeField] private Material flameMaterial;
+        [SerializeField] private MeshFilter[] modelSlots;
+
+        private readonly Transform[] jets = new Transform[2];
+        private readonly MeshFilter[] jetFilters = new MeshFilter[2];
+        private readonly Mesh[] shapes = new Mesh[3];
+        private bool polished = true, ownsStock, ready, flying;
+        private int mode = -1;
+        private float width, height, length, spread, kick, clock;
+        private string status = "CRUISE";
+
+#if UNITY_EDITOR
+        public MeshFilter[] ModelSlots => modelSlots;
+        public void Configure(FlightController controller, Afterburner resource,
+            AfterburnerVfx legacy, JetChassis airframe, Material material, MeshFilter[] slots)
+        {
+            flight = controller; boost = resource; stock = legacy;
+            chassis = airframe; flameMaterial = material; modelSlots = slots;
+        }
+#endif
+        private void Awake()
+        {
+            if (!flight || !boost || !stock || !chassis || !chassis.EngineLeft || !chassis.EngineRight || !flameMaterial)
+            {
+                Debug.LogError("ENGINE01: incomplete flight review wiring; keeping stock effects.", this);
+                enabled = false;
+                return;
+            }
+            // Fixed, faceted silhouettes. Three reusable meshes for two renderers.
+            // In each case local -Z is the exhaust direction.
+            shapes[0] = Build("Lynx cruise", new[] {0f, .20f, .63f, 1f},
+                new[] {.72f, .93f, .58f, .015f}, new[] {
+                C(.78f, .95f, 1f, 1f), C(.26f, .72f, 1f, .98f),
+                C(.09f, .42f, .87f, .75f), C(.10f, .35f, .85f, 0f) });
+            // Alternating wider/narrower rings create stylized shock cells,
+            // not a long smooth cone. Hot core, amber body, tapered orange tail.
+            shapes[1] = Build("Lynx boost", new[] {0f, .09f, .20f, .29f, .42f, .51f, .73f, 1f},
+                new[] {.68f, .97f, .64f, .84f, .50f, .64f, .36f, .015f}, new[] {
+                C(1f, .99f, .80f, 1f), C(1f, .81f, .30f, 1f),
+                C(1f, .97f, .68f, 1f), C(1f, .67f, .18f, .99f),
+                C(1f, .87f, .40f, 1f), C(1f, .46f, .08f, .94f),
+                C(1f, .26f, .05f, .68f), C(1f, .16f, .04f, 0f) });
+            // Deliberately short, broad, cool-white/cyan jets for powered S.
+            shapes[2] = Build("Lynx maneuver", new[] {0f, .14f, .34f, .57f, 1f},
+                new[] {.68f, .94f, .87f, .49f, .015f}, new[] {
+                C(.91f, .99f, 1f, 1f), C(.48f, .94f, 1f, 1f),
+                C(.22f, .74f, 1f, .98f), C(.14f, .48f, .96f, .80f),
+                C(.09f, .31f, .85f, 0f) });
+            for (int i = 0; i < jets.Length; i++)
+            {
+                var go = new GameObject("ENGINE01 / exhaust " + i, typeof(MeshFilter), typeof(MeshRenderer));
+                jets[i] = go.transform;
+                jets[i].SetParent(i == 0 ? chassis.EngineLeft : chassis.EngineRight, false);
+                jetFilters[i] = go.GetComponent<MeshFilter>();
+                jetFilters[i].sharedMesh = shapes[0];
+                var renderer = go.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = flameMaterial;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                go.SetActive(false);
+            }
+            ready = true;
+        }
+
+        private void LateUpdate()
+        {
+            if (!ready) return;
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.f6Key.wasPressedThisFrame) polished = !polished;
+            // Scripted takeoff and landing/death retain the legacy path; don't
+            // swallow the launch sequence's SetManeuverFlames requests.
+            flying = flight && flight.isActiveAndEnabled && boost && boost.isActiveAndEnabled;
+            if (!polished || !flying)
+            {
+                ReleaseStock();
+                return;
+            }
+            if (stock.enabled) { stock.enabled = false; ownsStock = true; }
+            int next = boost.IsManeuvering ? 2 : boost.IsActive ? 1 : 0;
+            bool entering = mode < 0;
+            if (next != mode)
+            {
+                mode = next;
+                status = mode == 1 ? "BOOST" : mode == 2 ? "MANEUVER" : "CRUISE";
+                kick = mode == 1 && !entering ? 1f : 0f;
+                for (int i = 0; i < jets.Length; i++) jetFilters[i].sharedMesh = shapes[mode];
+            }
+            float dt = Time.deltaTime;
+            clock = Mathf.Repeat(clock + dt, 60f);
+            kick = Mathf.MoveTowards(kick, 0f, dt * 5.5f);
+            float targetWidth = mode == 1 ? .67f : mode == 2 ? .70f : .48f;
+            float targetHeight = mode == 1 ? .44f : mode == 2 ? .44f : .27f;
+            float targetLength = mode == 1 ? 8.2f : mode == 2 ? 4.1f : 1.65f;
+            float targetSpread = mode == 2 ? 40f : 0f;
+            // Quick ignition and smooth contraction, with a brief expansion
+            // at W onset. The actual state switches the color/shape immediately.
+            float blend = entering ? 1f : 1f - Mathf.Exp(-dt * (mode == 0 ? 28f : 20f));
+            width = Mathf.Lerp(width, targetWidth, blend);
+            height = Mathf.Lerp(height, targetHeight, blend);
+            length = Mathf.Lerp(length, targetLength, blend);
+            spread = Mathf.Lerp(spread, targetSpread, blend);
+            // Returning to cruise should not look like power remains available.
+            if (mode == 0) length = Mathf.Min(length, 2.4f);
+            else if (mode == 2) length = Mathf.Min(length, 5f);
+            for (int i = 0; i < jets.Length; i++)
+            {
+                float phase = clock * (mode == 1 ? 43f : mode == 2 ? 36f : 23f) + i * 1.31f;
+                float flutter = mode == 0 ? .045f : .09f;
+                float w = 1f + flutter * Mathf.Sin(phase);
+                float l = 1f + flutter * Mathf.Sin(phase * 1.29f + .7f) + .13f * kick;
+                // Equal directions, small independent fluctuations; S jets
+                // diverge outwards as in the original powered-turn feedback.
+                jets[i].localRotation = Quaternion.Euler(0f, (i == 0 ? 1f : -1f) * spread, 0f);
+                jets[i].localScale = new Vector3(width * w, height * w, length * l);
+                if (!jets[i].gameObject.activeSelf) jets[i].gameObject.SetActive(true);
+            }
+        }
+
+        private void ReleaseStock()
+        {
+            for (int i = 0; i < jets.Length; i++)
+                if (jets[i] && jets[i].gameObject.activeSelf) jets[i].gameObject.SetActive(false);
+            if (ownsStock && stock) stock.enabled = true;
+            ownsStock = false;
+            mode = -1;
+            kick = 0f;
+        }
+        private void OnDisable() => ReleaseStock();
+        private void OnDestroy()
+        {
+            for (int i = 0; i < jets.Length; i++) if (jets[i]) Destroy(jets[i].gameObject);
+            for (int i = 0; i < shapes.Length; i++) if (shapes[i]) Destroy(shapes[i]);
+        }
+
+        private void OnGUI()
+        {
+            if (!ready || !flying) return;
+            float w = Mathf.Min(510f, Screen.width - 20f);
+            GUI.Box(new Rect((Screen.width - w) * .5f, 10f, w, 42f),
+                "LYNX / L5 + A2   |   ENGINE01\nF6: " + (polished ? "NEW / " + status : "STOCK EFFECTS"));
+        }
+
+        private static Color C(float r, float g, float b, float a) => new Color(r,g,b,a);
+        private static Mesh Build(string name, float[] z, float[] radius, Color[] colors)
+        {
+            const int sides = 8;
+            var verts = new Vector3[z.Length * sides];
+            var tint = new Color[verts.Length];
+            var indices = new int[(z.Length - 1) * sides * 6];
+            for (int r = 0; r < z.Length; r++)
+            for (int i = 0; i < sides; i++)
+            {
+                float a = i * (2f * Mathf.PI / sides);
+                int p = r * sides + i;
+                verts[p] = new Vector3(Mathf.Cos(a)*radius[r], Mathf.Sin(a)*radius[r], -z[r]);
+                tint[p] = colors[r];
+                if (r == z.Length - 1) continue;
+                int n = r * sides + (i + 1) % sides;
+                int t = p * 6;
+                indices[t] = p; indices[t+1] = n; indices[t+2] = p+sides;
+                indices[t+3] = n; indices[t+4] = n+sides; indices[t+5] = p+sides;
+            }
+            var mesh = new Mesh { name = name, vertices = verts, colors = tint, triangles = indices };
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+    }
+}
