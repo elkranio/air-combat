@@ -1,0 +1,50 @@
+{
+  "zones": [
+    {
+      "name": "01 Open eastern meadow",
+      "x": -435,
+      "z": 895,
+      "search": 60,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "MeadowRubble",
+          "x": -8,
+          "z": -4,
+          "scale": 0.95,
+          "yaw": 35
+        },
+        {
+          "prefab": "StoneCluster",
+          "x": 10,
+          "z": 7,
+          "scale": 1.0,
+          "yaw": 112
+        }
+      ]
+    },
+    {
+      "name": "02 South meadow edge",
+      "x": -575,
+      "z": 650,
+      "search": 60,
+      "minimum": 1,
+      "props": [
+        {
+          "prefab": "MossyPair",
+          "x": -6,
+          "z": 5,
+          "scale": 0.95,
+          "yaw": 75
+        },
+        {
+          "prefab": "SmallChips",
+          "x": 9,
+          "z": -4,
+          "scale": 0.78,
+          "yaw": 15
+        }
+      ]
+    }
+  ]
+}

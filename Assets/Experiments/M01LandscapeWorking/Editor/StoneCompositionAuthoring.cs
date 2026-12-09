@@ -35,6 +35,7 @@ namespace M01GeographyStudy02
 
         public static void BakeStones(string sector)
         {
+            sector=DecorationGrid.StorageId(sector);
             var area=SectorArea(sector);
             string stoneRoot=sector+" Authored stone compositions";
             string stonePlan=Package+"Drafts/F/"+sector+"_Stones.json";
@@ -69,7 +70,7 @@ namespace M01GeographyStudy02
             var scene=SceneManager.GetActiveScene();
             if(scene.path!=ScenePath) scene=EditorSceneManager.OpenScene(ScenePath,OpenSceneMode.Single);
             var roots=scene.GetRootGameObjects();
-            var land=roots.Single(r=>r.name==GeographyAuthoring.LandRoot).transform.Find(sector);
+            var land=DecorationGrid.Ground(roots.Single(r=>r.name==GeographyAuthoring.LandRoot).transform,sector);
             var parent=roots.Single(r=>r.name==GeographyAuthoring.AnchorRoot).transform.Find(sector);
             if(!land || !parent) throw new InvalidOperationException("Expected restored sector terrain and anchors.");
             var nature=parent.Find(sector+" Baked nature");
@@ -77,7 +78,7 @@ namespace M01GeographyStudy02
             var old=parent.Find(stoneRoot);
             if(old && (old.GetComponentsInChildren<Collider>(true).Length!=0 || old.GetComponentsInChildren<MonoBehaviour>(true).Length!=0))
                 throw new InvalidOperationException("Unexpected gameplay component in authored stone root.");
-            var surface=new Surface(land);var guard=new Protection(roots,area);
+            var surface=new Surface(land,DecorationGrid.IsLegacy(sector)?(Rect?)null:area);var guard=new Protection(roots,area);
             if(surface.faces.Any(f=>f.id==28 || f.id==100)) throw new InvalidOperationException("Restore sector meadow before placing stones.");
             var occupied=new HashSet<Vector2Int>();
             foreach(var f in nature.GetComponentsInChildren<MeshFilter>())

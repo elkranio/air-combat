@@ -1,0 +1,233 @@
+{
+  "seed": 31857,
+  "groves": [
+    {
+      "name": "Southwest transition",
+      "x": -984,
+      "z": 510,
+      "width": 30,
+      "length": 36,
+      "yaw": 20,
+      "phase": 0.8,
+      "count": 23,
+      "broadleaf": 0.32,
+      "minY": -12,
+      "maxY": 36
+    },
+    {
+      "name": "Eastern meadow shoulder",
+      "x": -377,
+      "z": 687,
+      "width": 43,
+      "length": 35,
+      "yaw": 20,
+      "phase": 2,
+      "count": 34,
+      "broadleaf": 0.5,
+      "minY": -12,
+      "maxY": 36
+    },
+    {
+      "name": "Northeast scattered pines",
+      "x": -340,
+      "z": 1145,
+      "width": 29,
+      "length": 25,
+      "yaw": -15,
+      "phase": 2.4,
+      "count": 19,
+      "broadleaf": 0.2,
+      "minY": -12,
+      "maxY": 36
+    },
+    {
+      "name": "Low eastern fringe",
+      "x": -505,
+      "z": 487,
+      "width": 24,
+      "length": 20,
+      "yaw": 30,
+      "phase": 1,
+      "count": 12,
+      "broadleaf": 0.55,
+      "minY": -12,
+      "maxY": 36
+    }
+  ],
+  "belts": [
+    {
+      "name": "Western plateau - irregular crescent",
+      "count": 275,
+      "broadleaf": 0.27,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 1.3,
+      "knots": [
+        {
+          "x": -974,
+          "z": 562,
+          "width": 13,
+          "density": 0.7
+        },
+        {
+          "x": -960,
+          "z": 639,
+          "width": 36,
+          "density": 0.94
+        },
+        {
+          "x": -942,
+          "z": 703,
+          "width": 47,
+          "density": 1
+        },
+        {
+          "x": -968,
+          "z": 779,
+          "width": 39,
+          "density": 0.92
+        },
+        {
+          "x": -983,
+          "z": 862,
+          "width": 41,
+          "density": 0.99
+        },
+        {
+          "x": -946,
+          "z": 945,
+          "width": 55,
+          "density": 1
+        },
+        {
+          "x": -904,
+          "z": 1023,
+          "width": 36,
+          "density": 0.91
+        },
+        {
+          "x": -850,
+          "z": 1071,
+          "width": 15,
+          "density": 0.7
+        }
+      ],
+      "openings": [
+        {
+          "x": -958,
+          "z": 689,
+          "radius": 18
+        },
+        {
+          "x": -947,
+          "z": 960,
+          "radius": 23
+        }
+      ]
+    },
+    {
+      "name": "Northern mixed wood - wide and broken edge",
+      "count": 245,
+      "broadleaf": 0.48,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 3.0,
+      "knots": [
+        {
+          "x": -834,
+          "z": 1167,
+          "width": 12,
+          "density": 0.65
+        },
+        {
+          "x": -773,
+          "z": 1129,
+          "width": 36,
+          "density": 0.9
+        },
+        {
+          "x": -708,
+          "z": 1149,
+          "width": 59,
+          "density": 1
+        },
+        {
+          "x": -649,
+          "z": 1123,
+          "width": 46,
+          "density": 0.95
+        },
+        {
+          "x": -585,
+          "z": 1057,
+          "width": 32,
+          "density": 0.88
+        },
+        {
+          "x": -520,
+          "z": 1049,
+          "width": 15,
+          "density": 0.67
+        }
+      ],
+      "openings": [
+        {
+          "x": -695,
+          "z": 1144,
+          "radius": 23
+        }
+      ]
+    },
+    {
+      "name": "Southern contour - low woodland strip",
+      "count": 155,
+      "broadleaf": 0.58,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 0.5,
+      "knots": [
+        {
+          "x": -864,
+          "z": 487,
+          "width": 12,
+          "density": 0.7
+        },
+        {
+          "x": -805,
+          "z": 526,
+          "width": 27,
+          "density": 0.88
+        },
+        {
+          "x": -747,
+          "z": 545,
+          "width": 36,
+          "density": 0.96
+        },
+        {
+          "x": -676,
+          "z": 518,
+          "width": 23,
+          "density": 0.9
+        },
+        {
+          "x": -623,
+          "z": 477,
+          "width": 11,
+          "density": 0.62
+        }
+      ],
+      "openings": [
+        {
+          "x": -758,
+          "z": 540,
+          "radius": 12
+        }
+      ]
+    }
+  ],
+  "integratedBedrock": false,
+  "hideLegacyRocks": true,
+  "outcrops": [],
+  "props": []
+}

@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 F NW NATURE01 / sector population
+## RESUME HERE — M01 DECORATION_GRID01 / B3 population
+
+2026-12-09 | User accepts NW as baseline and requests a complete sector grid, then populate all relevant areas with forest/rare stone groups before Codex captures an indexed gameplay-camera atlas. New independent 6×6 decoration grid A1–F6, legacy aliases B4=NW, B5=SW, C4=NE, C5=SE. No relief rebake or migration of existing roots/GUIDs. Frame all with `M01GeographyStudy02.SectorOverlay.FrameAll()`; B3 first new cell via `M01GeographyStudy02.SectorNatureAuthoring.BakeNature("B3")` and `BakeStones("B3")`. Labels reflect actual nonempty baked roots, not approval. Verify compilation and actual placement; keep deliberate meadows, do not populate rock-only or irrelevant off-playable cells blindly. [Grid and pass notes](Assets/Experiments/M01LandscapeWorking/DECORATION_GRID01.md).
+
+## Previous pass — M01 F NW NATURE01 / sector population
 
 2026-12-09 | SW FOREST01 accepted in flight. Generalize nature and StoneKit placement to existing sector IDs, retain SW wrappers and assets. NW has three distinct authored woodland belts, five copses and two sparse stone pockets; keep the central meadow open. Run `M01GeographyStudy02.SectorNatureAuthoring.BakeNW()` then `M01GeographyStudy02.SectorNatureAuthoring.BakeNWStones()` in saved Edit Mode. No terrain rebake, no SW changes, no runtime generators. Review NW in flight; actual bake and profiling pending. [Pass notes](Assets/Experiments/M01LandscapeWorking/NW_NATURE01.md).
 

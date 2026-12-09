@@ -28,15 +28,11 @@ namespace M01GeographyStudy02
         [MenuItem("Air Combat/Authoring/M01 Landscape Working/Bake F NW nature")]
         public static void BakeNW()=>BakeNature("NW");
 
-        private static Rect SectorArea(string sector)
-        {
-            int index=Array.IndexOf(GeographyLayout.SectorIds,sector);
-            if(index<0) throw new ArgumentException("Unknown geography sector: "+sector);
-            return GeographyLayout.Sectors[index];
-        }
+        private static Rect SectorArea(string sector)=>DecorationGrid.Area(sector);
 
         public static void BakeNature(string sector)
         {
+            sector=DecorationGrid.StorageId(sector);
             var area=SectorArea(sector);
             string planPath=Package+"Drafts/F/"+sector+"_Nature.json";
             string bankPath=Package+"Baked/F/"+sector+"_Nature.asset";
@@ -48,20 +44,23 @@ namespace M01GeographyStudy02
             var scene=SceneManager.GetActiveScene();
             if(scene.path!=ScenePath) scene=EditorSceneManager.OpenScene(ScenePath,OpenSceneMode.Single);
             var roots=scene.GetRootGameObjects();
-            var land=roots.Single(r=>r.name==GeographyAuthoring.LandRoot).transform.Find(sector);
-            var parent=roots.Single(r=>r.name==GeographyAuthoring.AnchorRoot).transform.Find(sector);
-            if(!land || !parent) throw new InvalidOperationException("Expected baked F ground and sector anchors.");
-            var previous=parent.Find(rootName);
+            var land=DecorationGrid.Ground(roots.Single(r=>r.name==GeographyAuthoring.LandRoot).transform,sector);
+            var anchors=roots.Single(r=>r.name==GeographyAuthoring.AnchorRoot).transform;
+            var parent=anchors.Find(sector);
+            if(!parent && DecorationGrid.IsLegacy(sector)) throw new InvalidOperationException("Expected existing F sector anchors.");
+            var previous=parent?parent.Find(rootName):null;
             // Own only this subtree; never remove manually placed anchors or unrelated children.
             if(previous && (previous.GetComponentsInChildren<Collider>(true).Length!=0 ||
                 previous.GetComponentsInChildren<MonoBehaviour>(true).Length!=0))
                 throw new InvalidOperationException("Unexpected gameplay component in generated nature root.");
             var plan=JsonUtility.FromJson<NaturePlan>(File.ReadAllText(planPath));
             if(plan==null || plan.groves==null || plan.props==null) throw new InvalidDataException(planPath);
-            var surface=new Surface(land);
+            if(!DecorationGrid.IsLegacy(sector) && (plan.integratedBedrock || (plan.outcrops!=null && plan.outcrops.Length>0)))
+                throw new InvalidDataException("New decoration sectors support vegetation and stone props only.");
+            var surface=new Surface(land,DecorationGrid.IsLegacy(sector)?(Rect?)null:area);
             var guard=new Protection(roots,area);
             // Preserve independently authored STONES02 meshes when revising forest shape.
-            var stoneRoot=parent.Find(sector+" Authored stone compositions");
+            var stoneRoot=parent?parent.Find(sector+" Authored stone compositions"):null;
             var stoneBounds=stoneRoot ? stoneRoot.GetComponentsInChildren<MeshRenderer>()
                 .Where(r=>r.enabled).Select(r=>{
                     var b=r.bounds;
@@ -97,6 +96,11 @@ namespace M01GeographyStudy02
                     AssetDatabase.CreateAsset(bank,bankPath);
                 }
                 var old=AssetDatabase.LoadAllAssetsAtPath(bankPath).OfType<Mesh>().ToDictionary(m=>m.name);
+                if(!parent)
+                {
+                    parent=new GameObject(sector).transform;
+                    parent.SetParent(anchors,false);
+                }
                 var root=previous ? previous : new GameObject(rootName).transform;
                 if(!previous) root.SetParent(parent,false);
                 if(root.position!=Vector3.zero || root.rotation!=Quaternion.identity || root.lossyScale!=Vector3.one)
@@ -372,6 +376,8 @@ namespace M01GeographyStudy02
                 if(f.id==28 || f.id==100) continue;
                 var center=(f.a+f.b+f.c)/3f;
                 var p=new Vector2(center.x,center.z);
+                // Country triangles may straddle a decoration boundary. Assign each bed face once by centroid.
+                if(!area.Contains(p)) continue;
                 if(guard.Excluded(p) || guard.Excluded(new Vector2(f.a.x,f.a.z)) ||
                    guard.Excluded(new Vector2(f.b.x,f.b.z)) || guard.Excluded(new Vector2(f.c.x,f.c.z))) continue;
                 int close=0,core=0;
@@ -505,13 +511,19 @@ namespace M01GeographyStudy02
             internal readonly List<Face> faces=new List<Face>();
             private readonly Dictionary<Vector2Int,List<Face>> bins=new Dictionary<Vector2Int,List<Face>>();
             private static Vector2Int Key(float x,float z)=>new Vector2Int(Mathf.FloorToInt(x/32f),Mathf.FloorToInt(z/32f));
-            internal Surface(Transform land)
+            internal Surface(Transform land,Rect? clip=null)
             {
                 foreach(var f in land.GetComponentsInChildren<MeshFilter>())
                 {
+                    var renderer=f.GetComponent<MeshRenderer>();
+                    if(clip.HasValue)
+                    {
+                        var bounds=renderer.bounds;
+                        if(!clip.Value.Overlaps(Rect.MinMaxRect(bounds.min.x,bounds.min.z,bounds.max.x,bounds.max.z))) continue;
+                    }
                     var mesh=f.sharedMesh;
                     var v=mesh.vertices.Select(f.transform.TransformPoint).ToArray();
-                    var materials=f.GetComponent<MeshRenderer>().sharedMaterials;
+                    var materials=renderer.sharedMaterials;
                     for(int slot=0;slot<mesh.subMeshCount;slot++)
                     {
                         var path=AssetDatabase.GetAssetPath(materials[slot]);
@@ -522,8 +534,9 @@ namespace M01GeographyStudy02
                         for(int i=0;i<t.Length;i+=3)
                         {
                             var a=v[t[i]];var b=v[t[i+1]];var c=v[t[i+2]];
-                            var face=new Face(a,b,c,id); faces.Add(face);
                             var min=Vector3.Min(a,Vector3.Min(b,c));var max=Vector3.Max(a,Vector3.Max(b,c));
+                            if(clip.HasValue && !clip.Value.Overlaps(Rect.MinMaxRect(min.x,min.z,max.x,max.z))) continue;
+                            var face=new Face(a,b,c,id); faces.Add(face);
                             var lo=Key(min.x,min.z);var hi=Key(max.x,max.z);
                             for(int z=lo.y;z<=hi.y;z++) for(int x=lo.x;x<=hi.x;x++)
                             { var k=new Vector2Int(x,z);if(!bins.TryGetValue(k,out var list)) bins.Add(k,list=new List<Face>());list.Add(face); }
