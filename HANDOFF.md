@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — LYNX02 / player model review
+## RESUME HERE — LYNX03 / A2 and C2 silhouette refinement
+
+2026-12-09 | LYNX02 tested successfully in flight. User prefers C cool factor but finds it too thick in turns; A has main-character potential; B is a good serial fighter. LYNX03 keeps old choices and adds A2 (canards, notched wing, canted fins) and C2 (slimmer body, nacelles, canopy and wing profile, longer nose). Same materials and sockets. Run `Lynx02Study.LynxReviewAuthoring.Install()` again after compilation in saved Edit Mode; upgrades existing review in place. F10 A2, F11 C2; F6–F9 unchanged. Select geometry before livery and flight FX. Production assets unchanged; Unity verification pending. [Review notes](Assets/Experiments/Lynx02/README.md).
+
+## Previous pass — LYNX02 / player model review
 
 2026-12-09 | ATLAS02 composition accepted as working nature baseline; pause environment polish. User requests Lynx geometry, livery, flight effects, Watcher/Reaper review, AC-01 shot/impact feedback, stylized airborne smoke/fire, terrain-correct crashes and persistent wrecks. LYNX02 adds three geometry choices A Sabre / B Kite / C Panther using the original five PF02 materials and six existing chassis sockets. Compile then run `Lynx02Study.LynxReviewAuthoring.Install()` from saved Edit Mode; it copies the local working F into `Assets/Experiments/Lynx02/Lynx02_Review.unity`. F6 original / F7 A / F8 B / F9 C in Play Mode. No production prefab/scene or tuning edits. Choose silhouette before livery/flight FX; existing damage anchors are not designed for mid-damage visual swapping. Unity compile/render unverified. Sparse forest ridge near recon targets deferred. WatcherTarget currently descends to fixed groundY; later crash pass must use actual baked ground. [Review notes](Assets/Experiments/Lynx02/README.md).
 

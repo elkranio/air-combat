@@ -96542,6 +96542,20 @@ MonoBehaviour:
     - {fileID: 4300000, guid: ee28ad97b56f76c439808eaa2cee072e, type: 2}
     - {fileID: 4300000, guid: a14d658128b32014eaabba3e4930c8bf, type: 2}
     - {fileID: 4300000, guid: 404f6709507ad654db3daf095be31495, type: 2}
+  - label: A2 Sabre
+    meshes:
+    - {fileID: 4300000, guid: 8fb31f1ea4bfb5443b60e714e60c5f17, type: 2}
+    - {fileID: 4300000, guid: 0f20527d5e279cd44b126282e5374274, type: 2}
+    - {fileID: 4300000, guid: 6cf642851c69af5499ad1dd6c2b9c35e, type: 2}
+    - {fileID: 4300000, guid: a6a8e1ce8dfd5aa4da8f7e740b5f8d2d, type: 2}
+    - {fileID: 4300000, guid: 663b1ba61c20ade469ab8928f246fed4, type: 2}
+  - label: C2 Panther
+    meshes:
+    - {fileID: 4300000, guid: 12f69ae6023854c4e9f627546e5add0e, type: 2}
+    - {fileID: 4300000, guid: a7b7e5e4f7c434b4481f104bb7682cf8, type: 2}
+    - {fileID: 4300000, guid: 7f63b57869e7fb44ca73157c6ebf6222, type: 2}
+    - {fileID: 4300000, guid: 991b9e699add4c947a97e96f9a6f24ec, type: 2}
+    - {fileID: 4300000, guid: daec81c52aad30446aa5c87c7cafb5a1, type: 2}
   selected: 0
 --- !u!1001 &1111646390
 PrefabInstance:

@@ -16,7 +16,7 @@ namespace Lynx02Study
         private const string ReviewScene = Root + "/Lynx02_Review.unity";
         private const string SourceArt = "Assets/_Project/Art/Aircraft/PF02_Lynx/";
         private static readonly string[] Slots = { "Hull", "Wing", "Dark", "Glass", "Mark" };
-        private static readonly string[] Models = { "A_Sabre", "B_Kite", "C_Panther" };
+        private static readonly string[] Models = { "A_Sabre", "B_Kite", "C_Panther", "A2_Sabre", "C2_Panther" };
         [Serializable] private sealed class Part { public string slot; public float[] vertices; }
         [Serializable] private sealed class Model { public string name; public Part[] parts; }
 
@@ -30,17 +30,10 @@ namespace Lynx02Study
                     throw new InvalidOperationException("Lynx02: save or discard dirty scenes yourself before installing.");
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(SourceScene) == null)
                 throw new InvalidOperationException("Lynx02: saved landscape workbench missing: " + SourceScene);
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ReviewScene) != null)
-            {
-                var existing = EditorSceneManager.OpenScene(ReviewScene, OpenSceneMode.Single);
-                if (!existing.GetRootGameObjects().Any(r => r.GetComponentInChildren<LynxReviewSwitch>(true) != null))
-                    throw new InvalidOperationException("Lynx02: incomplete review copy; inspect/delete only the review scene and rerun Install.");
-                Debug.Log("Lynx02: existing review opened without overwriting it.");
-                return;
-            }
-            // Validate all source data before creating a scene or mesh asset.
+            // Validate before touching the saved review. Upgrade in place; preserve its GUID.
             var models = Models.Select(LoadModel).ToArray();
-            if (!AssetDatabase.CopyAsset(SourceScene, ReviewScene))
+            bool exists = AssetDatabase.LoadAssetAtPath<SceneAsset>(ReviewScene) != null;
+            if (!exists && !AssetDatabase.CopyAsset(SourceScene, ReviewScene))
                 throw new InvalidOperationException("Lynx02: could not copy the workbench.");
             var scene = EditorSceneManager.OpenScene(ReviewScene, OpenSceneMode.Single);
             var players = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<FlightController>(true))
@@ -56,8 +49,14 @@ namespace Lynx02Study
             var filters = Slots.Select(s => FindSlot(candidates, s)).ToArray();
             if (filters.Distinct().Count() != Slots.Length || candidates.Length != Slots.Length)
                 throw new InvalidOperationException("Lynx02: stock model no longer has the expected five distinct mesh parts.");
+            var review = player.GetComponent<LynxReviewSwitch>();
+            if (exists && review == null)
+                throw new InvalidOperationException("Lynx02: incomplete review copy; inspect before reinstalling.");
+            var original = review != null ? review.GetOriginalMeshes() : filters.Select(f => f.sharedMesh).ToArray();
+            if (original == null || original.Length != Slots.Length || original.Any(m => m == null))
+                throw new InvalidOperationException("Lynx02: original review mesh bindings missing.");
             var choices = new List<LynxReviewSwitch.Choice> {
-                new LynxReviewSwitch.Choice { label = "Original PF02", meshes = filters.Select(f => f.sharedMesh).ToArray() }
+                new LynxReviewSwitch.Choice { label = "Original PF02", meshes = original }
             };
             if (!AssetDatabase.IsValidFolder(Root + "/Generated")) AssetDatabase.CreateFolder(Root, "Generated");
             foreach (var model in models)
@@ -78,15 +77,16 @@ namespace Lynx02Study
                 choices.Add(new LynxReviewSwitch.Choice { label = model.name.Replace('_', ' '), meshes = result });
                 Debug.Log("Lynx02: " + model.name + " / " + count + " triangles, five existing material slots.");
             }
-            var review = player.gameObject.AddComponent<LynxReviewSwitch>();
+            if (review == null) review = player.gameObject.AddComponent<LynxReviewSwitch>();
             review.Configure(filters, choices.ToArray());
+            review.Select(0);
             EditorUtility.SetDirty(review);
             PrefabUtility.RecordPrefabInstancePropertyModifications(review);
             EditorSceneManager.MarkSceneDirty(scene);
             AssetDatabase.SaveAssets();
             if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("Lynx02: review scene save failed.");
             Selection.activeGameObject = player.gameObject;
-            Debug.Log("Lynx02: installed " + ReviewScene + ". Play and use F6/F7/F8/F9. Original mission and prefabs untouched.");
+            Debug.Log("Lynx02: installed " + ReviewScene + ". Play and use F6–F11. Original mission and prefabs untouched.");
         }
 
         private static MeshFilter FindSlot(MeshFilter[] filters, string slot)
