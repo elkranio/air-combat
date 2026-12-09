@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — DAMAGE01 / localized live smoke and fire
+## RESUME HERE — DAMAGE02 / threshold cloud and surface regions
+
+2026-12-10 | User prefers one persistent plume over DAMAGE01's two sources. DAMAGE02: 60% HP crossing emits one short orange/amber flash + five gray puffs; 30% starts one persistent severe smoke/fire source with existing critical recipe. Fixed sockets replaced by authored RE01 top-skin triangles and nearest XZ projection with interpolated Y; one stored point follows model banking. Shared extra 48-particle burst pool, no gameplay/mission/prefab changes; F8 Lo-Fi/legacy, F6/F7 unchanged, R reset. Compile and Play existing range; local visual/Unity/profile pending, next DEATH01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+
+## Previous pass — DAMAGE01 / localized live smoke and fire
 
 2026-12-10 | User accepts HIT03 2–3 chips and requests localized Lo-Fi damage. Existing HIT01 range only: 6/10 HP selects nearest RE01 dorsal/wing socket to threshold hit; 3/10 HP selects critical fire socket, same socket merges, distinct adds second smoke source. Shared opaque world-space mesh pools (256 smoke / 128 fire), WRECK palette, rearward flames, no physics or lights. F8 live Lo-Fi/legacy, F6/F7 impacts unchanged, R resets sites/pools. Compile and Play, no installer or mission/prefab edits. Legacy fall/crash unchanged. Local flight review: reduce live Lo-Fi smoke puff size by 25% at both stages; fire and all other settings unchanged. Follow-up: another 10% smoke size reduction (0.675 original), spawn 1.2 units farther aft and at -0.6 world-Y relative to socket instead of +0.35; drift, flame and other parameters unchanged. Local lower/aft review rejected the gap. Restore smoke birth at socket, reduce newborn size multiplier from 0.75 to 0.25 with delayed growth and same peak, reduce rise to 0.3–1 units/s, retain moderate first site if a distinct critical fire site appears. Keep base scale 0.675, lifetimes and flame. Recompile and re-check source continuity and silhouette; profile pending; next DEATH01 after acceptance. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 

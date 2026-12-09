@@ -4,96 +4,128 @@ using UnityEngine.Rendering;
 
 namespace AirCombat
 {
-    // Per-target presentation state. Model-local sockets are supplied by the aircraft;
-    // the hit position is used only when a health threshold is crossed.
+    // A permitted top-surface triangle in model space. Project in XZ so a
+    // coarse gameplay hitbox cannot put a damage source in mid-air.
+    internal readonly struct DamageTrailRegion
+    {
+        private readonly Vector3 a, b, c;
+        internal DamageTrailRegion(Vector3 a, Vector3 b, Vector3 c)
+        { this.a = a; this.b = b; this.c = c; }
+
+        internal Vector3 Project(Vector3 point)
+        {
+            float bx = b.x - a.x, bz = b.z - a.z;
+            float cx = c.x - a.x, cz = c.z - a.z;
+            float px = point.x - a.x, pz = point.z - a.z;
+            float det = bx * cz - bz * cx;
+            if (Mathf.Abs(det) > 1e-6f)
+            {
+                float u = (px * cz - pz * cx) / det;
+                float v = (bx * pz - bz * px) / det;
+                if (u >= 0f && v >= 0f && u + v <= 1f)
+                    return a + (b - a) * u + (c - a) * v;
+            }
+            Vector3 best = Edge(point, a, b);
+            Vector3 next = Edge(point, b, c);
+            if (DistanceXZ(point, next) < DistanceXZ(point, best)) best = next;
+            next = Edge(point, c, a);
+            if (DistanceXZ(point, next) < DistanceXZ(point, best)) best = next;
+            return best;
+        }
+
+        private static Vector3 Edge(Vector3 p, Vector3 start, Vector3 end)
+        {
+            Vector3 d = end - start;
+            float length = d.x * d.x + d.z * d.z;
+            float t = length > 1e-6f
+                ? Mathf.Clamp01(((p.x - start.x) * d.x + (p.z - start.z) * d.z) / length) : 0f;
+            return start + d * t;
+        }
+
+        internal static float DistanceXZ(Vector3 a, Vector3 b)
+        {
+            float x = a.x - b.x, z = a.z - b.z;
+            return x * x + z * z;
+        }
+    }
+
+    // Per-target presentation; first threshold is a one-shot, second is a
+    // single persistent region-projected point. No changes to damage rules.
     internal sealed class LocalizedDamageTrail
     {
         private readonly Transform model;
-        private readonly Vector3[] sockets;
+        private readonly DamageTrailRegion[] regions;
         private readonly DamageTrailPool pool;
-        private int primary = -1, critical = -1;
-        private float primaryDebt, secondaryDebt, fireDebt;
+        private bool burning;
+        private Vector3 criticalPoint;
+        private float smokeDebt, fireDebt;
 
-        internal LocalizedDamageTrail(Transform model, Vector3[] sockets, DamageTrailPool pool)
+        internal LocalizedDamageTrail(Transform model, DamageTrailRegion[] regions, DamageTrailPool pool)
         {
             this.model = model;
-            this.sockets = sockets;
+            this.regions = regions;
             this.pool = pool;
         }
 
         internal void Reset()
         {
-            primary = critical = -1;
-            primaryDebt = secondaryDebt = fireDebt = 0f;
+            burning = false;
+            criticalPoint = default;
+            smokeDebt = fireDebt = 0f;
         }
 
-        internal void OnDamage(int previousHp, int hp, int maxHp, Vector3 worldHit)
+        internal void OnDamage(int previousHp, int hp, int maxHp, Vector3 worldHit, Vector3 velocity)
         {
-            if (hp <= 0 || !model || sockets == null || sockets.Length == 0) return;
-            bool first = primary < 0 && previousHp > maxHp * .6f && hp <= maxHp * .6f;
-            bool second = critical < 0 && previousHp > maxHp * .3f && hp <= maxHp * .3f;
+            if (hp <= 0 || !model || regions == null || regions.Length == 0) return;
+            bool first = previousHp > maxHp * .6f && hp <= maxHp * .6f;
+            bool second = !burning && previousHp > maxHp * .3f && hp <= maxHp * .3f;
             if (!first && !second) return;
             Vector3 local = model.InverseTransformPoint(worldHit);
-            int nearest = 0;
-            float best = float.PositiveInfinity;
-            // Top-facing sockets: use the aircraft's planform rather than the
-            // height of the broad gameplay hitboxes. No mesh/physics query.
-            for (int i = 0; i < sockets.Length; i++)
+            Vector3 nearest = regions[0].Project(local);
+            float best = DamageTrailRegion.DistanceXZ(local, nearest);
+            for (int i = 1; i < regions.Length; i++)
             {
-                float x = local.x - sockets[i].x, z = local.z - sockets[i].z;
-                float d = x * x + z * z;
-                if (d < best) { best = d; nearest = i; }
+                Vector3 candidate = regions[i].Project(local);
+                float d = DamageTrailRegion.DistanceXZ(local, candidate);
+                // Prefer the visible top surface if two regions overlap in planform.
+                if (d < best - 1e-6f || (Mathf.Abs(d - best) <= 1e-6f && candidate.y > nearest.y))
+                { best = d; nearest = candidate; }
             }
-            if (first) { primary = nearest; primaryDebt = 1f; }
+            nearest.y += .04f; // tiny clearance from the rendered skin
+            if (first && pool != null && pool.IsActive)
+                pool.EmitThresholdBurst(model.TransformPoint(nearest), velocity);
             if (second)
             {
-                critical = nearest;
-                if (primary < 0) primary = nearest;
-                if (critical != primary) secondaryDebt = 1f;
-                fireDebt = 1f;
+                burning = true;
+                criticalPoint = nearest;
+                smokeDebt = fireDebt = 1f;
             }
         }
 
-        // True also when healthy: the opted-in live damage presentation owns
-        // the smoke decision. Death and all legacy emitters remain separate.
+        // True also when healthy: opt-in replaces legacy live damage smoke.
         internal bool Tick(float dt, Vector3 velocity, Vector3 forward)
         {
             if (pool == null || !pool.IsActive || !model)
             {
-                primaryDebt = secondaryDebt = fireDebt = 0f;
+                smokeDebt = fireDebt = 0f;
                 return false;
             }
-            if (primary < 0) return true;
-            bool severe = critical >= 0;
+            if (!burning) return true;
+            Vector3 p = model.TransformPoint(criticalPoint);
             float rate = Mathf.Clamp(velocity.magnitude / 4f, 9f, 20f);
-            // Preserve the lighter first damage site if a different site catches fire.
-            // A second threshold at the same socket upgrades that existing plume.
-            bool primarySevere = severe && critical == primary;
-            EmitSmoke(primary, dt, rate * (primarySevere ? 1.35f : 1f), primarySevere, velocity, ref primaryDebt);
-            if (severe && critical != primary)
-                EmitSmoke(critical, dt, rate, true, velocity, ref secondaryDebt);
-            if (severe)
+            smokeDebt = Mathf.Min(4f, smokeDebt + dt * rate);
+            while (smokeDebt >= 1f)
             {
-                fireDebt = Mathf.Min(4f, fireDebt + dt * 24f);
-                Vector3 p = model.TransformPoint(sockets[critical]);
-                while (fireDebt >= 1f)
-                {
-                    fireDebt -= 1f;
-                    pool.EmitFlame(p, velocity, forward);
-                }
+                smokeDebt -= 1f;
+                pool.EmitSmoke(p, velocity, true);
+            }
+            fireDebt = Mathf.Min(4f, fireDebt + dt * 24f);
+            while (fireDebt >= 1f)
+            {
+                fireDebt -= 1f;
+                pool.EmitFlame(p, velocity, forward);
             }
             return true;
-        }
-
-        private void EmitSmoke(int site, float dt, float rate, bool severe, Vector3 velocity, ref float debt)
-        {
-            debt = Mathf.Min(4f, debt + dt * rate);
-            Vector3 p = model.TransformPoint(sockets[site]);
-            while (debt >= 1f)
-            {
-                debt -= 1f;
-                pool.EmitSmoke(p, velocity, severe);
-            }
         }
     }
 
@@ -109,11 +141,11 @@ namespace AirCombat
         private static readonly Color32 Core = new Color32(255,226,125,255);
         private readonly System.Random random = new System.Random(6147);
         private GameObject root;
-        private ParticleSystem smoke, fire;
+        private ParticleSystem smoke, fire, thresholdSmoke;
         private Material material;
         private Mesh puffMesh, flameMesh;
         internal bool Enabled { get; set; } = true;
-        internal bool IsActive => Enabled && smoke && fire;
+        internal bool IsActive => Enabled && smoke && fire && thresholdSmoke;
 
         internal DamageTrailPool(Transform owner, Shader shader)
         {
@@ -134,6 +166,12 @@ namespace AirCombat
             flameMesh = BuildFlame();
             smoke = MakePool("DAMAGE01 / smoke", 256, puffMesh, false);
             fire = MakePool("DAMAGE01 / fire", 128, flameMesh, true);
+            // Same puff mesh and material, but the one-shot cloud expands quickly.
+            thresholdSmoke = MakePool("DAMAGE02 / threshold cloud", 48, puffMesh, false);
+            var burstSize = thresholdSmoke.sizeOverLifetime;
+            burstSize.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f,.45f), new Keyframe(.18f,1.15f), new Keyframe(.55f,1.55f),
+                new Keyframe(.78f,1.50f), new Keyframe(1f,0f)));
         }
 
         private ParticleSystem MakePool(string label, int limit, Mesh mesh, bool hot)
@@ -191,6 +229,22 @@ namespace AirCombat
                 Quaternion.Euler(R(0f,360f),R(0f,360f),R(0f,360f)));
         }
 
+        internal void EmitThresholdBurst(Vector3 p, Vector3 velocity)
+        {
+            // One compact event, not a second sustained trail. Brief orange/amber
+            // flash gives way to an expanding group of gray puffs left in the wake.
+            var rotation = Quaternion.Euler(R(-25f,25f), R(0f,360f), R(-25f,25f));
+            Put(fire, p, velocity * .55f + Vector3.up * 2f, 2.6f, .13f, Orange, rotation);
+            Put(fire, p + Vector3.up * .15f, velocity * .55f, 1.65f, .09f, Core, rotation);
+            for (int i = 0; i < 5; i++)
+            {
+                Vector3 spread = new Vector3(R(-3f,3f), R(.5f,2f), R(-3f,3f));
+                Put(thresholdSmoke, p + spread * .08f, velocity * .12f + spread,
+                    R(1.7f,2.4f), R(.75f,1.10f), Color.Lerp(Slate, Ash, R(.2f,1f)),
+                    Quaternion.Euler(R(0f,360f),R(0f,360f),R(0f,360f)));
+            }
+        }
+
         internal void EmitFlame(Vector3 p, Vector3 velocity, Vector3 forward)
         {
             Vector3 axis = (-forward + Vector3.up * .48f).normalized;
@@ -212,6 +266,7 @@ namespace AirCombat
         {
             if (smoke) smoke.Clear();
             if (fire) fire.Clear();
+            if (thresholdSmoke) thresholdSmoke.Clear();
         }
         internal void Dispose()
         {
@@ -220,7 +275,7 @@ namespace AirCombat
             if (material) Object.Destroy(material);
             if (puffMesh) Object.Destroy(puffMesh);
             if (flameMesh) Object.Destroy(flameMesh);
-            smoke = fire = null;
+            smoke = fire = thresholdSmoke = null;
         }
 
         // Same coarse ring/lobe vocabulary and palette as Phase01WreckAuthoring.

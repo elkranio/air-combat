@@ -18,17 +18,57 @@ namespace AirCombat
         private System.Func<bool> canRun;
         private IAirTargetEffects effects;
         private LocalizedDamageTrail damageTrail;
-        // RE01 top-facing sockets, model-local. Based on Hull/Upper OBJ surfaces:
-        // wing skin y=.30, dorsal hull y~1.0-1.6. +Z is the nose.
-        private static readonly Vector3[] DamageSockets = {
-            new Vector3(0f,1.56f,5.4f), new Vector3(0f,1.12f,1.8f),
-            new Vector3(-4.2f,.34f,-.15f), new Vector3(4.2f,.34f,-.15f),
-            new Vector3(-9.0f,.34f,-.15f), new Vector3(9.0f,.34f,-.15f),
-            new Vector3(0f,1.04f,-4.8f), new Vector3(0f,.94f,-6.9f)
-        };
+        // RE01 permitted damage regions: original OBJ dorsal strips, wing root,
+        // main wing and neutralized band. Exclude ivory endcaps, rotor and hardware.
+        // +Z is nose; local positions interpolate on the selected triangle.
+        private static readonly DamageTrailRegion[] DamageRegions = BuildDamageRegions();
+        private static DamageTrailRegion[] BuildDamageRegions()
+        {
+            var result = new System.Collections.Generic.List<DamageTrailRegion>(48);
+            var spine = new[] {
+                new Vector3(0f,.83f,-8f), new Vector3(0f,1f,-6.7f),
+                new Vector3(0f,1f,-3f), new Vector3(0f,1.12f,1.8f),
+                new Vector3(0f,1.66f,4.9f), new Vector3(0f,1.6f,7.2f)
+            };
+            var shoulder = new[] {
+                new Vector3(.31f,.738897f,-8f), new Vector3(.475f,.882102f,-6.7f),
+                new Vector3(.525f,.866025f,-3f), new Vector3(.65f,.969948f,1.8f),
+                new Vector3(.76f,1.461718f,4.9f), new Vector3(.65f,1.428513f,7.2f)
+            };
+            for (int i = 0; i < spine.Length - 1; i++)
+            {
+                // Exact diagonals of RE01_Upper.obj, including mirrored side.
+                AddDamageQuad(result, shoulder[i], spine[i], spine[i+1], shoulder[i+1]);
+                AddDamageQuad(result, spine[i], MirrorDamage(shoulder[i]),
+                    MirrorDamage(shoulder[i+1]), spine[i+1]);
+            }
+            // Equipment cover is part of the visible top skin over the spine.
+            AddDamageQuad(result, new Vector3(-.36f,1.41f,-.25f), new Vector3(.36f,1.41f,-.25f),
+                new Vector3(.36f,1.41f,2.25f), new Vector3(-.36f,1.41f,2.25f));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                AddDamageQuad(result, new Vector3(side*.65f,.3f,2.1f), new Vector3(side*2.5f,.3f,1.7f),
+                    new Vector3(side*2.5f,.3f,-1.9f), new Vector3(side*.65f,.3f,-2.3f));
+                AddDamageQuad(result, new Vector3(side*2.5f,.3f,1.7f), new Vector3(side*9.8f,.3f,.85f),
+                    new Vector3(side*9.8f,.3f,-1.45f), new Vector3(side*2.5f,.3f,-1.9f));
+                AddDamageQuad(result, new Vector3(side*9.8f,.3f,.85f), new Vector3(side*10.85f,.3f,.73f),
+                    new Vector3(side*10.85f,.3f,-1.38f), new Vector3(side*9.8f,.3f,-1.45f));
+                // Outer wing panel, stopping before the accepted I1 ivory tip (X=11.7).
+                AddDamageQuad(result, new Vector3(side*10.85f,.3f,.73f), new Vector3(side*11.6f,.3f,.61636f),
+                    new Vector3(side*11.6f,.3f,-1.25273f), new Vector3(side*10.85f,.3f,-1.38f));
+            }
+            return result.ToArray();
+        }
+        private static Vector3 MirrorDamage(Vector3 p) => new Vector3(-p.x,p.y,p.z);
+        private static void AddDamageQuad(System.Collections.Generic.List<DamageTrailRegion> result,
+            Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            result.Add(new DamageTrailRegion(a,b,c));
+            result.Add(new DamageTrailRegion(a,c,d));
+        }
         internal void ConfigureDamageTrail(DamageTrailPool pool)
         {
-            damageTrail = new LocalizedDamageTrail(visual, DamageSockets, pool);
+            damageTrail = new LocalizedDamageTrail(visual, DamageRegions, pool);
         }
         private Vector3 center, fallStart, fallForward;
         private Quaternion visualRest, fallStartRotation;
@@ -108,7 +148,7 @@ namespace AirCombat
             if (!IsAlive || damage <= 0 || !canRun()) return false;
             int previousHp = hp;
             hp = Mathf.Max(0, hp - damage);
-            damageTrail?.OnDamage(previousHp, hp, maxHp, point);
+            damageTrail?.OnDamage(previousHp, hp, maxHp, point, ImpactVelocity);
             if (hp == 0)
             {
                 // Count this kill immediately; the wreck is no longer a target.
