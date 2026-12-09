@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — LYNX03 / A2 and C2 silhouette refinement
+## RESUME HERE — LYNX04 / forward-swept airframe exploration
+
+2026-12-09 | A2/C2 reviewed but not accepted as hero geometry. Codex independent five-model exploration deferred until usage reset; user requests our own forward-swept candidates first. LYNX04 adds D Fang (classic forward sweep with canards), E Scythe (cranked wing with forward-swept outer panel), F Wraith (low blended airframe). Re-run `Lynx02Study.LynxReviewAuthoring.Install()` after compile in saved Edit Mode; Shift+F7/F8/F9 select D/E/F. Existing F6–F11 choices unchanged. Same five original materials and weapon/nozzle sockets; intentionally wider span, no gameplay changes. Offline geometry validated; Unity compile/render pending. Livery after silhouette selection. [Review notes](Assets/Experiments/Lynx02/README.md).
+
+## Previous pass — LYNX03 / A2 and C2 silhouette refinement
 
 2026-12-09 | LYNX02 tested successfully in flight. User prefers C cool factor but finds it too thick in turns; A has main-character potential; B is a good serial fighter. LYNX03 keeps old choices and adds A2 (canards, notched wing, canted fins) and C2 (slimmer body, nacelles, canopy and wing profile, longer nose). Same materials and sockets. Run `Lynx02Study.LynxReviewAuthoring.Install()` again after compilation in saved Edit Mode; upgrades existing review in place. F10 A2, F11 C2; F6–F9 unchanged. Select geometry before livery and flight FX. Production assets unchanged; Unity verification pending. [Review notes](Assets/Experiments/Lynx02/README.md).
 

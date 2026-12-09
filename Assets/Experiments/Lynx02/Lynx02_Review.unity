@@ -96556,6 +96556,27 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 7f63b57869e7fb44ca73157c6ebf6222, type: 2}
     - {fileID: 4300000, guid: 991b9e699add4c947a97e96f9a6f24ec, type: 2}
     - {fileID: 4300000, guid: daec81c52aad30446aa5c87c7cafb5a1, type: 2}
+  - label: D Fang
+    meshes:
+    - {fileID: 4300000, guid: 3f1a9729be16a064eb588ec378e6c598, type: 2}
+    - {fileID: 4300000, guid: e587b4f97e45fd743af6b5d0416071fe, type: 2}
+    - {fileID: 4300000, guid: f93e7b01298b3894eb970222038bbed8, type: 2}
+    - {fileID: 4300000, guid: 8c8c36621a0b2d64692c786b9758bf40, type: 2}
+    - {fileID: 4300000, guid: 71fe20b51a5ffc542bdbe90fc58157bb, type: 2}
+  - label: E Scythe
+    meshes:
+    - {fileID: 4300000, guid: e699284437ec16942b6e26285bb23364, type: 2}
+    - {fileID: 4300000, guid: ed25931f10d314446b055b16580dab66, type: 2}
+    - {fileID: 4300000, guid: dcb8852b52783304eae9ea2e587ac9fd, type: 2}
+    - {fileID: 4300000, guid: 05e23e2daf9b58d479aa77dbf0ac75f1, type: 2}
+    - {fileID: 4300000, guid: 53b851ffc911e094c93b75d0c563edcd, type: 2}
+  - label: F Wraith
+    meshes:
+    - {fileID: 4300000, guid: 46afe72adfd519849ae84d36e7d821fa, type: 2}
+    - {fileID: 4300000, guid: e6d330313b235bd4f9db943cead0d897, type: 2}
+    - {fileID: 4300000, guid: 2618c09d642e80b4b8fc733608d39a80, type: 2}
+    - {fileID: 4300000, guid: 67abdaeeadc3a4f4b8ed2eb6f79defd0, type: 2}
+    - {fileID: 4300000, guid: 43ba89a3cb7f708489b25728dab1a092, type: 2}
   selected: 0
 --- !u!1001 &1111646390
 PrefabInstance:

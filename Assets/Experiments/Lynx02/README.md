@@ -21,3 +21,15 @@ Static checks: JSON regenerated deterministically; nonempty material slots, fini
 ## LYNX03 — A2 / C2 refinement
 
 2026-12-09 | User prefers C for cool factor but considers it too thick in a bank; A has hero potential, B is a good serial fighter. Keep A/B/C for comparison. A2 introduces forward canards, a notched trailing edge and more strongly canted fins. C2 retains broad shoulders but reduces belly/dorsal depth, lowers the canopy and engine shoulders, thins the wing and fin profiles and lengthens the nose. Keep all five original materials and existing sockets; livery is deliberately deferred. Re-run Install in saved Edit Mode to update the existing review scene. No production changes. Compare F7/F10 and F9/F11 in identical flight conditions.
+
+## LYNX04 — forward-swept airframe exploration
+
+2026-12-09 | A2 and C2 did not deliver the desired hero silhouette. Explore forward sweep independently while preserving the original PF02 blue/orange materials. Three additional geometry candidates in the existing review:
+
+| Model | Key | Geometry | Triangles | Span / length / height |
+| --- | --- | --- | ---: | --- |
+| D Fang | Shift+F7 | Slender conventional fuselage, strong forward sweep, canards and separate tailplanes | 840 | 10.60 / 13.735 / 2.19 |
+| E Scythe | Shift+F8 | Swept inner wing, forward-swept outer wing, pronounced break, no canards | 800 | 10.96 / 13.655 / 2.03 |
+| F Wraith | Shift+F9 | Wide blended low-profile body, forward-swept outer wing and short tail | 800 | 10.78 / 13.695 / 1.58 |
+
+Re-run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. F6–F11 retain their previous assignments. The new span is intentionally 11–15% greater than the original ~9.56 for silhouette readability. Length stays close to the stock envelope; existing engine/gun socket axes and nozzle/muzzle planes remain unchanged. No production prefab, camera, environment, livery, flight or gameplay changes. The source now builds eight tracked JSON choices (40 generated mesh assets); only the selected five renderers are active as before. Check banked turns, boost socket alignment and normal gameplay scale. Switch while healthy; pre-existing damage-anchor limitation remains. Offline triangle area, bilateral symmetry and dimensions verified; Unity compile/render remain local tests. Choose a winner before livery.
