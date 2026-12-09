@@ -96521,6 +96521,27 @@ MonoBehaviour:
     - {fileID: -2432090755550338912, guid: 111177281fee5f339bd8f1595cf72fa1, type: 3}
     - {fileID: -2432090755550338912, guid: e8b7fa5d169751699245579f266eb967, type: 3}
     - {fileID: -2432090755550338912, guid: a17304a5607b5df6bcc30a2a8fa39955, type: 3}
+  - label: K2 Reaver
+    meshes:
+    - {fileID: 4300000, guid: 8d5787ac65929784f8e4278496b4a0a9, type: 2}
+    - {fileID: 4300000, guid: 376f512b3f5e85e44bb0f5d2a9361d24, type: 2}
+    - {fileID: 4300000, guid: a4f6bf5f255cda14f99ad9632433b037, type: 2}
+    - {fileID: 4300000, guid: a3378822f124f324cbd3cb2d9cce0006, type: 2}
+    - {fileID: 4300000, guid: 94abf400e3da20142a5cefb23edaa3ae, type: 2}
+  - label: L2 Vandal
+    meshes:
+    - {fileID: 4300000, guid: 6fccca74ac8a752419728bbd3c0448e2, type: 2}
+    - {fileID: 4300000, guid: 7addb702efaa2374d936e2a85e610b1d, type: 2}
+    - {fileID: 4300000, guid: c210a905f27b1fa45bc2f35535da2dea, type: 2}
+    - {fileID: 4300000, guid: 8e2d1c07cedbd9f4e84bf3c043cbc377, type: 2}
+    - {fileID: 4300000, guid: 48df38bb696791047b18133aea9f4aab, type: 2}
+  - label: M2 Revenant
+    meshes:
+    - {fileID: 4300000, guid: 8e09deab8e58ab8479cfef3276807c0d, type: 2}
+    - {fileID: 4300000, guid: bdd3c338cae20314a83d0ebefa9e1701, type: 2}
+    - {fileID: 4300000, guid: e16a2ae0f5a94a54db7cb3b3ef9eacef, type: 2}
+    - {fileID: 4300000, guid: de5cbcebceef4904ca519d2a16048e77, type: 2}
+    - {fileID: 4300000, guid: 39f8b276b08d71048a205cab883f534e, type: 2}
   - label: K Reaver
     meshes:
     - {fileID: 4300000, guid: 9ce8c61147dfbb74e912e85253991a96, type: 2}
@@ -96542,20 +96563,6 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 064d918f4007f414ea31745e94986ba8, type: 2}
     - {fileID: 4300000, guid: 4f3d30bc77310124b9035cf14f381a9b, type: 2}
     - {fileID: 4300000, guid: c92291a92eed4b94382ab65abc49ccd2, type: 2}
-  - label: H Mave
-    meshes:
-    - {fileID: 4300000, guid: e2f8965d3aefb25468b4b8a40a4b79ac, type: 2}
-    - {fileID: 4300000, guid: da161ab888af7074b878d3c2639d551f, type: 2}
-    - {fileID: 4300000, guid: aa9e3ca8fe71b7a4c90eff1747365dd1, type: 2}
-    - {fileID: 4300000, guid: bedad4167feeb324980b70d6f4825399, type: 2}
-    - {fileID: 4300000, guid: 1aea5f103d0f83f42aa85422db5551b3, type: 2}
-  - label: C2 Panther
-    meshes:
-    - {fileID: 4300000, guid: 12f69ae6023854c4e9f627546e5add0e, type: 2}
-    - {fileID: 4300000, guid: a7b7e5e4f7c434b4481f104bb7682cf8, type: 2}
-    - {fileID: 4300000, guid: 7f63b57869e7fb44ca73157c6ebf6222, type: 2}
-    - {fileID: 4300000, guid: 991b9e699add4c947a97e96f9a6f24ec, type: 2}
-    - {fileID: 4300000, guid: daec81c52aad30446aa5c87c7cafb5a1, type: 2}
   selected: 0
 --- !u!1001 &1111646390
 PrefabInstance:

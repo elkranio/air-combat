@@ -40,6 +40,7 @@ namespace Lynx02Study
             else if (keyboard.f9Key.wasPressedThisFrame) Select(3);
             else if (keyboard.f10Key.wasPressedThisFrame) Select(4);
             else if (keyboard.f11Key.wasPressedThisFrame) Select(5);
+            else if (keyboard.f12Key.wasPressedThisFrame) Select(6);
         }
 
         public void Select(int index)
@@ -58,7 +59,7 @@ namespace Lynx02Study
             if (choices == null || selected < 0 || selected >= choices.Length) return;
             float width = Mathf.Min(850f, Screen.width - 20f);
             GUI.Box(new Rect((Screen.width - width) * .5f, 10f, width, 42f),
-                "LYNX MODEL REVIEW  |  " + choices[selected].label + "\nF6 Original   F7 K Reaver   F8 L Vandal   F9 M Revenant   F10 H Mave   F11 C2 Panther");
+                "LYNX MODEL REVIEW  |  " + choices[selected].label + "\nF6 Original   F7 K2   F8 L2   F9 M2   |   F10 K old   F11 L old   F12 M old");
         }
     }
 }

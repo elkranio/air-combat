@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — LYNX07 / brutal angular silhouettes
+## RESUME HERE — LYNX08 / individual aft silhouettes
+
+2026-12-09 | K/L/M have potential but user rejects the blunt common rear silhouette. LYNX08 retains forward geometry, stock materials and nozzle/muzzle coordinates, and adds K2 split-tail rails, L2 swept blade tailplanes and M2 central spear with angular side planes. F6 original, F7 K2, F8 L2, F9 M2, F10 K old, F11 L old, F12 M old. Recompile and run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. Source `build_tail.py`, three new tracked JSON models; existing variants and production unchanged. Offline geometry checks passed; Unity flight, bank, boost/socket and damage checks pending. [Review notes](Assets/Experiments/Lynx02/README.md).
+
+## Previous pass — LYNX07 / brutal angular silhouettes
 
 2026-12-09 | H/I/J not accepted. User wants elongated low-profile brutal fighters, not square or chunky Kestrel-like forms. K Reaver / L Vandal / M Revenant use unified faceted shells, recessed exhausts, clipped wings and canted tails. Existing palette and sockets retained. F6 original, F7 K, F8 L, F9 M, F10 H Mave, F11 C2 Panther. Recompile and run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. Older models retained; no production changes. Offline geometry checked, Unity flight review pending. [Review notes](Assets/Experiments/Lynx02/README.md).
 

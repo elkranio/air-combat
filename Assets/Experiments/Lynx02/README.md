@@ -51,3 +51,15 @@ Re-run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. F6–F11 
 | K Reaver | 720 | 9.82 / 14.53 / 2.37 |
 | L Vandal | 720 | 10.64 / 15.03 / 2.28 |
 | M Revenant | 752 | 10.20 / 14.61 / 2.02 |
+
+## LYNX08 — individual aft silhouettes
+
+2026-12-09 | K/L/M have potential but the common flat rear contour reads as a cut-off block in gameplay. Keep the nose, canopy, main wings, inlet, muzzle and nozzle coordinates, and original five materials. Three independent rear redesigns, with elongated rear control surfaces and shaped aft shell boundaries around the same recessed engine mouths. Previous JSON/mesh variants retained. F6 original, F7 K2, F8 L2, F9 M2, F10 K old, F11 L old, F12 M old. No modifier. Run Install in saved Edit Mode; review normal flight scale, bank and boost, especially whether elongated tailplanes clear the plume. No production or gameplay changes.
+
+| Model | Aft geometry | Triangles | Span / length / height |
+| --- | --- | ---: | --- |
+| K2 Reaver | Deep center notch, elongated side rails and outward canted fins | 752 | 9.82 / 16.18 / 2.35 |
+| L2 Vandal | Split engine outline, swept-back blade tailplanes | 752 | 10.64 / 16.42 / 2.18 |
+| M2 Revenant | Central spear, clipped outer chine and angular side planes | 784 | 10.20 / 15.64 / 1.93 |
+
+Source: `Source/build_tail.py` imports LYNX07 config and primitives. Five slots, symmetric finite vertices, nondegenerate triangles, forward triangles at Z >= -3 unchanged in offline checks. Length increases deliberately at the aft end; physical envelope and flight tuning are unchanged. Unity compile, real silhouette, lighting, plume clearance and performance are unverified locally. Choose geometry before livery/FX.
