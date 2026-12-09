@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 SW meadow restore / stone kit
+## RESUME HERE — M01 STONEKIT02 / variety pack
+
+2026-12-09 | User flight-reviewed the first four stone kit samples and accepted the direction. Expand the kit to 12 reusable compositions (48 stones, 1,188 source triangles) with small chips, buried crowns, split blocks, meadow rubble, mossy banks, a larger boulder family and cliff-foot fan. The original four meshes and palette are unchanged. Compile then run `M01GeographyStudy02.SectorNatureAuthoring.BuildStoneKitReview()` in saved Edit Mode; review `Assets/Experiments/M01StoneKit/StoneKit_Review.unity`. No terrain or nature rebake, no working F integration. [Kit notes](Assets/Experiments/M01LandscapeWorking/STONE_KIT.md). Visual acceptance and Unity compilation/bake pending.
+
+## Previous pass — M01 SW meadow restore / stone kit
 
 2026-12-09 | User rejected exposed summit experiments (EROSION01–03, Bedrock A–C, RockHill A–B): terrain and woodland are already good enough, complex rock/grass mountain integration is deferred. MEADOW01 removes SW's authored cut and outcrops, keeps old rocks invisible, and retains F height/palette and NATURE02 grove design. Apply and compile; run `M01GeographyStudy02.GeographyAuthoring.BakeSector("F","SW")` then `M01GeographyStudy02.SectorNatureAuthoring.BakeSW()`. Check restored working scene before reviewing props. The optional `M01GeographyStudy02.SectorNatureAuthoring.BuildStoneKitReview()` builds four small reusable stone composition prefabs and places them on verified flatter meadow sites in a separate review copy. No new gameplay collision or runtime generation. [Stone kit notes](Assets/Experiments/M01LandscapeWorking/STONE_KIT.md). Keep rejected studies for now; no integration without visual approval. Unity tests pending.
 
