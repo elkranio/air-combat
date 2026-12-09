@@ -135,6 +135,7 @@ namespace Lynx02Study
                 ownsTracerStyle = true;
             }
             tracerStyle.Variant = 3;
+            tracerStyle.RadiantMuzzle = true;
             ready = true;
         }
 
@@ -146,6 +147,8 @@ namespace Lynx02Study
             if (keyboard != null && keyboard.f7Key.wasPressedThisFrame) boostStyle = (boostStyle + BoostLabels.Length - 1) % BoostLabels.Length;
             if (keyboard != null && keyboard.f8Key.wasPressedThisFrame && tracerStyle)
                 tracerStyle.Variant = (tracerStyle.Variant + 3) % 4;
+            if (keyboard != null && keyboard.f9Key.wasPressedThisFrame && tracerStyle)
+                tracerStyle.RadiantMuzzle = !tracerStyle.RadiantMuzzle;
             // Scripted takeoff and landing/death retain the legacy path; don't
             // swallow the launch sequence's SetManeuverFlames requests.
             flying = flight && flight.isActiveAndEnabled && boost && boost.isActiveAndEnabled;
@@ -236,13 +239,14 @@ namespace Lynx02Study
         private void OnGUI()
         {
             if (!ready || !flying) return;
-            float w = Mathf.Min(880f, Screen.width - 20f);
+            float w = Mathf.Min(980f, Screen.width - 20f);
             GUI.Box(new Rect((Screen.width - w) * .5f, 10f, w, 42f),
                 "LYNX / L5 + A2   |   ENGINE04\nF6: " + (polished ? "NEW / " + status : "STOCK EFFECTS") +
                 "   |   F7 W: " + BoostLabels[boostStyle] + ((boostStyle == 2 && !fluidMaterial || boostStyle == 3 && !nozzleTailMaterial) ? " (fallback)" : "") +
                 "   |   F8 AC: " + (tracerStyle && tracerStyle.HotTip ? "TRACER03" :
                     tracerStyle && tracerStyle.Radiant ? "TRACER02" :
-                    tracerStyle && tracerStyle.Slim ? "TRACER01" : "STOCK"));
+                    tracerStyle && tracerStyle.Slim ? "TRACER01" : "STOCK") +
+                "   |   F9 MUZZLE: " + (tracerStyle && tracerStyle.RadiantMuzzle ? "01" : "STOCK"));
         }
 
         // The unlit stock material blends vertex color with no depth writes.

@@ -10,5 +10,6 @@ namespace AirCombat
         public bool Slim { get => Variant != 0; set => Variant = value ? 1 : 0; }
         public bool Radiant => Variant == 2 || Variant == 3;
         public bool HotTip => Variant == 3;
+        public bool RadiantMuzzle { get; set; } // Independent of the tracer comparison.
     }
 }
