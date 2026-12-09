@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 510" width="1200" height="510">
+<rect width="1200" height="510" fill="#161419"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="36" y="46" fill="#F1E9D6" font-size="25" font-weight="bold">DOMINION / INSIGNIA STUDY 01</text>
+<text x="36" y="76" fill="#B8A9A3" font-size="15">One color · broad silhouette · no ornamental detail</text>
+<defs><g id="markA"><path d="M5 10 20 24 33 31 43 23 57 23 67 31 80 24 95 10 92 32 80 45 67 48 62 70 50 85 38 70 33 48 20 45 8 32Z"/></g></defs>
+<rect x="36" y="105" width="270" height="338" rx="8" fill="#211D22" stroke="#40323A"/>
+<rect x="48" y="117" width="246" height="196" rx="4" fill="#702536"/>
+<use xlink:href="#markA" transform="translate(96 147) scale(1.5)" fill="#D9CEB4"/>
+<text x="52" y="346" font-size="19" font-weight="bold" fill="#D9CEB4">A / BULL</text>
+<text x="52" y="371" font-size="12" fill="#B8A9A3">Wide horns / compact head</text>
+<rect x="52" y="388" width="44" height="42" rx="3" fill="#702536"/>
+<use xlink:href="#markA" transform="translate(58.0 393.0) scale(0.32)" fill="#D9CEB4"/>
+<rect x="110" y="388" width="44" height="42" rx="3" fill="#702536"/>
+<use xlink:href="#markA" transform="translate(120.0 397.0) scale(0.24)" fill="#D9CEB4"/>
+<rect x="165" y="388" width="44" height="42" rx="3" fill="#702536"/>
+<use xlink:href="#markA" transform="translate(179.0 401.0) scale(0.16)" fill="#D9CEB4"/>
+<text x="219" y="412" font-size="11" fill="#B8A9A3">32/24/16</text>
+<defs><g id="markB"><path d="M47 25 36 11 19 9 5 23 5 43 17 58 34 58 39 46 22 46 16 37 19 27 29 24 38 33 36 56 50 84 64 56 62 33 71 24 81 27 84 37 78 46 61 46 66 58 83 58 95 43 95 23 81 9 64 11 53 25Z"/></g></defs>
+<rect x="321" y="105" width="270" height="338" rx="8" fill="#211D22" stroke="#40323A"/>
+<rect x="333" y="117" width="246" height="196" rx="4" fill="#702536"/>
+<use xlink:href="#markB" transform="translate(381 147) scale(1.5)" fill="#D9CEB4"/>
+<text x="337" y="346" font-size="19" font-weight="bold" fill="#D9CEB4">B / RAM</text>
+<text x="337" y="371" font-size="12" fill="#B8A9A3">Angular coils / heavy center</text>
+<rect x="337" y="388" width="44" height="42" rx="3" fill="#702536"/>
+<use xlink:href="#markB" transform="translate(343.0 393.0) scale(0.32)" fill="#D9CEB4"/>
+<rect x="395" y="388" width="44" height="42" rx="3" fill="#702536"/>
+<use xlink:href="#markB" transform="translate(405.0 397.0) scale(0.24)" fill="#D9CEB4"/>
+<rect x="450" y="388" width="44" height="42" rx="3" fill="#702536"/>
+<use xlink:href="#markB" transform="translate(464.0 401.0) scale(0.16)" fill="#D9CEB4"/>
+<text x="504" y="412" font-size="11" fill="#B8A9A3">32/24/16</text>
+<defs><g id="markC"><path d="M8 16 30 33 50 12 70 33 92 16 82 66 18 66Z M18 73H82V84H18Z"/></g></defs>
+<rect x="606" y="105" width="270" height="338" rx="8" fill="#211D22" stroke="#40323A"/>
+<rect x="618" y="117" width="246" height="196" rx="4" fill="#702536"/>
+<use xlink:href="#markC" transform="translate(666 147) scale(1.5)" fill="#D9CEB4"/>
+<text x="622" y="346" font-size="19" font-weight="bold" fill="#D9CEB4">C / CROWN</text>
+<text x="622" y="371" font-size="12" fill="#B8A9A3">Broad imperial silhouette</text>
+<rect x="622" y="388" width="44" height="42" rx="3" fill="#702536"/>
+<use xlink:href="#markC" transform="translate(628.0 393.0) scale(0.32)" fill="#D9CEB4"/>
+<rect x="680" y="388" width="44" height="42" rx="3" fill="#702536"/>
+<use xlink:href="#markC" transform="translate(690.0 397.0) scale(0.24)" fill="#D9CEB4"/>
+<rect x="735" y="388" width="44" height="42" rx="3" fill="#702536"/>
+<use xlink:href="#markC" transform="translate(749.0 401.0) scale(0.16)" fill="#D9CEB4"/>
+<text x="789" y="412" font-size="11" fill="#B8A9A3">32/24/16</text>
+<defs><g id="markD"><path fill-rule="evenodd" d="M9 13H29V30H40V13H60V30H71V13H91V57L50 87 9 57Z M29 45V52L50 69 71 52V45Z"/></g></defs>
+<rect x="891" y="105" width="270" height="338" rx="8" fill="#211D22" stroke="#40323A"/>
+<rect x="903" y="117" width="246" height="196" rx="4" fill="#702536"/>
+<use xlink:href="#markD" transform="translate(951 147) scale(1.5)" fill="#D9CEB4"/>
+<text x="907" y="346" font-size="19" font-weight="bold" fill="#D9CEB4">D / BASTION</text>
+<text x="907" y="371" font-size="12" fill="#B8A9A3">Fortress / shield</text>
+<rect x="907" y="388" width="44" height="42" rx="3" fill="#702536"/>
+<use xlink:href="#markD" transform="translate(913.0 393.0) scale(0.32)" fill="#D9CEB4"/>
+<rect x="965" y="388" width="44" height="42" rx="3" fill="#702536"/>
+<use xlink:href="#markD" transform="translate(975.0 397.0) scale(0.24)" fill="#D9CEB4"/>
+<rect x="1020" y="388" width="44" height="42" rx="3" fill="#702536"/>
+<use xlink:href="#markD" transform="translate(1034.0 401.0) scale(0.16)" fill="#D9CEB4"/>
+<text x="1074" y="412" font-size="11" fill="#B8A9A3">32/24/16</text>
+<rect x="36" y="468" width="24" height="24" rx="3" fill="#702536" stroke="#584A4B"/>
+<text x="70" y="485" font-size="13" fill="#D9CEB4">BURGUNDY  #702536</text>
+<rect x="300" y="468" width="24" height="24" rx="3" fill="#211D22" stroke="#584A4B"/>
+<text x="334" y="485" font-size="13" fill="#D9CEB4">BLACK IRON  #211D22</text>
+<rect x="580" y="468" width="24" height="24" rx="3" fill="#D9CEB4" stroke="#584A4B"/>
+<text x="614" y="485" font-size="13" fill="#D9CEB4">IVORY  #D9CEB4</text>
+</g></svg>

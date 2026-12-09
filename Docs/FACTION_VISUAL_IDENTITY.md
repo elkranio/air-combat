@@ -27,16 +27,33 @@ Authoritative recipe: [`Livery03_Paint.json`](../Assets/Experiments/Lynx02/Sourc
 
 Existing material continuity: Jackal, Viper and Interceptor already use steel-gray airframes and red markings. Examples of serialized material color channels converted to 8-bit hex for reference: Jackal hull `#7E858C`, wing `#636E7A`, mark `#B14033`; Viper hull `#58626E`, mark `#B14033`; Interceptor hull `#515D6B`, mark `#B84835`. These are existing asset values, not approved identity swatches or rendered color samples.
 
-Design direction to explore: a compact, disciplined industrial/military identity; broader, heavier graphic masses than Trident, with a warm identification color distinct from its blue/gold. M4 Revenant is a retained candidate for a future Dominion aircraft and a suitable livery test subject, not a commissioned combat unit. Also compare on an existing aircraft (e.g. Jackal) and a ground unit before locking the palette. Preserve useful Harrier livery ideas rather than flatten every vehicle into one paint recipe.
+### Current direction — Burgundy / Black Iron / Ivory
 
-| Candidate (not approved) | Base | Secondary | Identification accent |
-| --- | --- | --- | --- |
-| A — Iron / Vermilion | `#51565C` | `#858B8D` | `#D84C39` |
-| B — Ash / Carmine | `#99968C` | `#43454A` | `#AC303C` |
-| C — Graphite / Ember | `#37383D` | `#6D7075` | `#DB7040` |
+2026-12-10 | User rejects institutional gray as the primary faction identity. Concept comparison of burgundy/black with old gold (A), ivory (B), and bronze (C) favors B: ivory separates Dominion from Trident gold. A is a reserve; C lacks contrast. The comparison was conceptual, not an actual Unity Harrier render. The following sRGB swatches are working proposals for the next in-engine pass, not an approved production paint recipe.
 
-A is the suggested first test, based on existing asset continuity and stronger warm identification. B tests an inverted, light industrial silhouette; C tests darker mass and burnt-orange identity. The candidates are new proposals, not extracted or approved colors. Avoid relying on red hue alone for gameplay friend/foe recognition, especially on green terrain. Check luminance, silhouette and HUD independently.
+| Role | Working sRGB hex | Usage |
+| --- | --- | --- |
+| Burgundy | `#702536` | Primary faction paint / broad identification fields |
+| Black Iron | `#211D22` | Dark structural mass, panels, silhouette |
+| Ivory | `#D9CEB4` | Monochrome insignia, restrained high-contrast accent |
 
-Logo explorations (not approved): Bastion (compact crenellated fortress / downward shield); Crown (three heavy connected blocks with a horizontal top rhythm, not a second trident); Grip (two inward opposing angular jaws with a central negative space). Keep any selected sign one-color, solid, compact, distinct from D1 and readable on aircraft wings, vehicle hulls and tiny icons. Avoid direct copies of real-world heraldry. No lore, repaint or production logo is locked in this atom.
+Faction identity is not a mandatory three-color paint job for every vehicle. Use a family resemblance rather than identical ratios or graphic layouts. Gray remains valid as a functional equipment finish, not the defining faction palette. No change to tactical friend/foe UI or detection rules.
 
-Next decision: compare a few monochrome emblem sketches and palette tests side by side at gameplay scale. No Unity changes required for this documentation pass.
+| Vehicle family | Working art direction (not a locked material recipe) |
+| --- | --- |
+| Combat fighters / elite aircraft | Full faction livery; vary the dominant burgundy/black mass, with restrained ivory accents. Harrier, Jackal, Viper, Interceptor and future M4 Revenant are suitable tests. |
+| Reconnaissance UAV (RE01 Watcher, Reaper-like role) | Practical light or medium neutral gray body, limited burgundy identification bars, optional small contrast insignia. No ornate fighter livery. Retain the Watcher name and role. |
+| Ground combat / SAM / AA | Test functional muted armor (e.g. warm earth, dusty dark olive or brown-black) with larger coherent burgundy panels on housings or armor and small ivory identification. Avoid both a green vehicle with a token stripe and a uniformly parade-painted tank. |
+| Naval / carrier / transport | Adapt palette by role and visible scale: restrained burgundy/ivory markings on practical finishes, stronger faction graphics on command or high-visibility surfaces. Test separately; not yet approved. |
+
+### Insignia study 01 — candidates
+
+![Dominion insignia study](Dominion_Insignia_Study01.svg)
+
+[Editable vector comparison](Dominion_Insignia_Study01.svg): A Bull (broad swept horns and compact head), B Ram (angular coils), C Crown (broad imperial silhouette), D Bastion (fortress/shield). All use a single solid ivory color on burgundy. 32/24/16-pixel nominal scale samples are included; actual gameplay readability is unverified. A is the suggested working candidate, pending user choice. Avoid direct copies of existing franchise or real-world marks, and avoid fine heraldic detail. No final logo is selected or legally cleared by this study.
+
+### Next work
+
+Choose the working symbol, then make an isolated Watcher shape review using the real RE01 model: preserve baseline, compare restrained silhouette refinements before painting, preserve combat prefab and behavior. After that test the practical gray plus burgundy mark on the selected shape and the full burgundy/black/ivory palette on Harrier in its existing livery sandbox. M4 remains a reserved future Dominion aircraft, not a commissioned combat unit. Ground/sea palettes follow separate tests. No production repaint, Unity asset or mission changes in this documentation atom.
+
+Earlier Iron/Vermilion, Ash/Carmine and Graphite/Ember proposals are superseded as the primary faction direction; retain them in Git history, not as active candidates. Do not rely on red hue alone for gameplay friend/foe recognition; assess luminance, silhouettes and HUD independently.
