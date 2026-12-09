@@ -15,9 +15,9 @@ namespace AirCombat
         private const string ScenePath = "Assets/_Project/Scenes/Missions/Mission01_FirstSortie.unity";
         private const string AssetPath = "Assets/_Project/Art/Environment/Mission01_FirstSortie/Phase01GroundChunks.asset";
         private const string RootName = "Mission01 / Phase01 mesh ground";
-        private const float Blend = 72f;
+        private const float Blend = 42f;
 
-        [MenuItem("Air Combat/Polish/M01 Terrain 02 - Bake relief")]
+        [MenuItem("Air Combat/Polish/M01 Terrain 03 - Refine relief")]
         public static void Install()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
@@ -43,24 +43,24 @@ namespace AirCombat
 
             float ground = filters[0].transform.position.y;
             // Protect the known runway approach and all existing visible near-ground
-            // geometry. AABB pads are deliberately conservative in this art trial.
+            // geometry of compact objects. Large renderer/collider bounds are not reliable footprint masks.
             var pads = new List<Rect> { new Rect(-941.7468f, -1112.5f, 700f, 700f) };
             foreach (var r in scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<Renderer>(false)))
             {
                 if (!r.enabled || r.transform.IsChildOf(root.transform)) continue;
                 var b = r.bounds;
                 if (b.min.y > ground + 12f || b.max.y < ground - 12f ||
-                    b.size.x > 1500f || b.size.z > 1500f) continue;
-                pads.Add(Rect.MinMaxRect(b.min.x - 24f, b.min.z - 24f, b.max.x + 24f, b.max.z + 24f));
+                    b.size.x > 400f || b.size.z > 400f) continue;
+                pads.Add(Rect.MinMaxRect(b.min.x - 12f, b.min.z - 12f, b.max.x + 12f, b.max.z + 12f));
             }
-            // Active colliders also protect invisible gameplay footprints.
+            // Compact active colliders also protect invisible gameplay footprints.
             foreach (var c in scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<Collider>(false)))
             {
                 if (!c.enabled) continue;
                 var b = c.bounds;
                 if (b.min.y > ground + 12f || b.max.y < ground - 12f ||
-                    b.size.x > 1500f || b.size.z > 1500f) continue;
-                pads.Add(Rect.MinMaxRect(b.min.x - 24f, b.min.z - 24f, b.max.x + 24f, b.max.z + 24f));
+                    b.size.x > 400f || b.size.z > 400f) continue;
+                pads.Add(Rect.MinMaxRect(b.min.x - 12f, b.min.z - 12f, b.max.x + 12f, b.max.z + 12f));
             }
             var staged = new List<Mesh>();
             var backups = new List<Mesh>();
@@ -86,7 +86,22 @@ namespace AirCombat
                     EditorUtility.SetDirty(filters[i].sharedMesh);
                 }
                 AssetDatabase.SaveAssets();
-                Debug.Log($"M01-TERRAIN02: {filters.Length} existing chunks, {pads.Count} protected footprints, " +
+                int flat = 0, total = 0;
+                float min = float.PositiveInfinity, max = float.NegativeInfinity, steepest = 0f;
+                foreach (var m in staged)
+                {
+                    foreach (var v in m.vertices)
+                    {
+                        min = Mathf.Min(min, v.y); max = Mathf.Max(max, v.y);
+                        if (Mathf.Abs(v.y) < .05f) flat++;
+                        total++;
+                    }
+                    foreach (var n in m.normals)
+                        steepest = Mathf.Max(steepest, Vector3.Angle(n, Vector3.up));
+                }
+                Debug.Log($"M01-TERRAIN03: height {min:F2}..{max:F2}, flat vertices {100f * flat / total:F1}%, max slope {steepest:F1} deg. Largest pads: " +
+                    string.Join("; ", pads.OrderByDescending(p => p.width * p.height).Take(5).Select(p => p.ToString())), root);
+                Debug.Log($"M01-TERRAIN03: {filters.Length} existing chunks, {pads.Count} protected footprints, " +
                     $"{staged.Sum(m => m.vertexCount):N0} vertices; visual relief only. Review in flight.", root);
             }
             catch
@@ -109,9 +124,9 @@ namespace AirCombat
         private static float Height(float x, float z, Rect[] pads)
         {
             // Broad rolling landforms, a weaker secondary scale, no vertex noise.
-            float broad = Mathf.PerlinNoise((x + 1741f) / 245f, (z + 2937f) / 245f);
-            float detail = Mathf.PerlinNoise((x - 831f) / 105f, (z + 617f) / 105f);
-            float h = Mathf.Clamp((broad - .45f) * 55f + (detail - .5f) * 10f, -9f, 24f);
+            float broad = Mathf.PerlinNoise((x + 1741f) / 150f, (z + 2937f) / 150f);
+            float detail = Mathf.PerlinNoise((x - 831f) / 65f, (z + 617f) / 65f);
+            float h = Mathf.Clamp((broad - .47f) * 90f + (detail - .5f) * 20f, -15f, 32f);
             float weight = 1f;
             foreach (var pad in pads)
             {
@@ -152,8 +167,8 @@ namespace AirCombat
                     float field = Mathf.PerlinNoise((center.x + 513f) / 190f, (center.z - 731f) / 190f);
                     // Mostly the base meadow. Accents prefer higher or lower land,
                     // leaving the lighting to articulate the individual triangles.
-                    float tint = .5f + h * .012f + (field - .5f) * .28f;
-                    int color = tint > .68f ? 1 : tint < .36f ? 2 : 0;
+                    float tint = .5f + h * .006f + (field - .5f) * .65f;
+                    int color = tint > .61f ? 1 : tint < .40f ? 2 : 0;
                     Add(a); Add(b); Add(c);
                     void Add(Vector3 p)
                     {
