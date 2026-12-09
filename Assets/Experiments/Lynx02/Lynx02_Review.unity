@@ -96577,6 +96577,13 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 2618c09d642e80b4b8fc733608d39a80, type: 2}
     - {fileID: 4300000, guid: 67abdaeeadc3a4f4b8ed2eb6f79defd0, type: 2}
     - {fileID: 4300000, guid: 43ba89a3cb7f708489b25728dab1a092, type: 2}
+  - label: G Berkut
+    meshes:
+    - {fileID: 4300000, guid: 3fb3bf8410573324c85ce98be86b4720, type: 2}
+    - {fileID: 4300000, guid: 860f2666b0375254ab96a466c7374a2a, type: 2}
+    - {fileID: 4300000, guid: 4d0541eaea6163e4d81cb953e0b0ace6, type: 2}
+    - {fileID: 4300000, guid: f9d610932402b964eb7b5167c383622c, type: 2}
+    - {fileID: 4300000, guid: 254abd99fa510a640bbd36f012cc0c9d, type: 2}
   selected: 0
 --- !u!1001 &1111646390
 PrefabInstance:

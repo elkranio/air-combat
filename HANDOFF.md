@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — LYNX04 / forward-swept airframe exploration
+## RESUME HERE — LYNX05 / rounded forward sweep
+
+2026-12-09 | D/E/F reviewed, Scythe closest but no accepted silhouette. User requests a Berkut-like aircraft with rounded wings. LYNX05 adds G Berkut: elongated nose, moderate forward sweep, rounded outer panels, distinct canards and tailplanes; same five stock materials and sockets. Shift+F10 selects G; previous keys unchanged. Compile and re-run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. Production assets untouched. Offline geometry checked; Unity review pending. Livery follows geometry choice. [Review notes](Assets/Experiments/Lynx02/README.md).
+
+## Previous pass — LYNX04 / forward-swept airframe exploration
 
 2026-12-09 | A2/C2 reviewed but not accepted as hero geometry. Codex independent five-model exploration deferred until usage reset; user requests our own forward-swept candidates first. LYNX04 adds D Fang (classic forward sweep with canards), E Scythe (cranked wing with forward-swept outer panel), F Wraith (low blended airframe). Re-run `Lynx02Study.LynxReviewAuthoring.Install()` after compile in saved Edit Mode; Shift+F7/F8/F9 select D/E/F. Existing F6–F11 choices unchanged. Same five original materials and weapon/nozzle sockets; intentionally wider span, no gameplay changes. Offline geometry validated; Unity compile/render pending. Livery after silhouette selection. [Review notes](Assets/Experiments/Lynx02/README.md).
 
