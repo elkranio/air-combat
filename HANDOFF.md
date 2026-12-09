@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 COVERAGE01 / full-map decoration
+## RESUME HERE — M01 ATLAS01 / full-map visual survey
+
+2026-12-09 | COVERAGE01 accepted for review; user reports sector borders are visible from overhead but not obvious during flight. Do not blindly fix seams yet. ATLAS01 adds a local editor-only capture tool using saved gameplay camera projection, URP settings and fixed flight altitude; full 5200x5200 survey with >=20% projected overlap, overhead overview, indexed contact sheets and CSV. Open saved working F in Edit Mode; run `M01GeographyStudy02.LandscapeAtlasAuthoring.Test()` and compare representative shots with gameplay before `CaptureAll()`. `Status()` / `Stop()` available. Output `Library/M01Atlas01/` (outside Assets). No terrain, decoration or gameplay changes. Unity compile/render unverified here. Review captured frame IDs/coordinates, then targeted seam/polish and profiling. [Atlas notes](Assets/Experiments/M01LandscapeWorking/ATLAS01.md).
+
+## Previous pass — M01 COVERAGE01 / full-map decoration
 
 2026-12-09 | User accepts B3/B4/B5, delegates all remaining cells, then overview review, explicit seam pass and indexed gameplay-camera atlas. COVERAGE01 adds 33 individually authored nature and rare-stone plans; preserve the accepted cells, terrain, cliffs and lighting. Run `M01GeographyStudy02.CoverageAuthoring.BakeCell("A1")` etc. or `BakeRow(1)` through `BakeRow(6)` in saved Edit Mode with the working scene open. Completed roots are skipped on retry, optional stone pockets without safe sites are omitted, empty/no-site cells are logged for review, unexpected errors stop the batch. Local report: `Library/M01Coverage01/`; `PrintReport()` summarizes it. FrameAll after bake. Review seams and actual flight coverage before building automated screenshot atlas; no atlas tool or performance verification in this patch. [Coverage notes](Assets/Experiments/M01LandscapeWorking/COVERAGE01.md).
 
