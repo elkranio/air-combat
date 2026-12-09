@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — LYNX05 / rounded forward sweep
+## RESUME HERE — LYNX06 / anime-inspired silhouettes
+
+2026-12-09 | G Berkut rejected. Explore independent H Mave, I Valkyrie, J Lucifer; no livery changes. F6 original, F7 H, F8 I, F9 J, F10 E Scythe, F11 C2 Panther. No modifier keys. Previous candidates retained on disk. Re-run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. Production unchanged; Unity review pending. [Review notes](Assets/Experiments/Lynx02/README.md).
+
+## Previous pass — LYNX05 / rounded forward sweep
 
 2026-12-09 | D/E/F reviewed, Scythe closest but no accepted silhouette. User requests a Berkut-like aircraft with rounded wings. LYNX05 adds G Berkut: elongated nose, moderate forward sweep, rounded outer panels, distinct canards and tailplanes; same five stock materials and sockets. Shift+F10 selects G; previous keys unchanged. Compile and re-run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. Production assets untouched. Offline geometry checked; Unity review pending. Livery follows geometry choice. [Review notes](Assets/Experiments/Lynx02/README.md).
 

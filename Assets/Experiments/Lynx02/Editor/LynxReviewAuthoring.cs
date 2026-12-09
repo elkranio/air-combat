@@ -16,7 +16,7 @@ namespace Lynx02Study
         private const string ReviewScene = Root + "/Lynx02_Review.unity";
         private const string SourceArt = "Assets/_Project/Art/Aircraft/PF02_Lynx/";
         private static readonly string[] Slots = { "Hull", "Wing", "Dark", "Glass", "Mark" };
-        private static readonly string[] Models = { "A_Sabre", "B_Kite", "C_Panther", "A2_Sabre", "C2_Panther", "D_Fang", "E_Scythe", "F_Wraith", "G_Berkut" };
+        private static readonly string[] Models = { "H_Mave", "I_Valkyrie", "J_Lucifer", "E_Scythe", "C2_Panther" };
         [Serializable] private sealed class Part { public string slot; public float[] vertices; }
         [Serializable] private sealed class Model { public string name; public Part[] parts; }
 
@@ -86,7 +86,7 @@ namespace Lynx02Study
             AssetDatabase.SaveAssets();
             if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("Lynx02: review scene save failed.");
             Selection.activeGameObject = player.gameObject;
-            Debug.Log("Lynx02: installed " + ReviewScene + ". Play and use F6–F11 or Shift+F7/F8/F9/F10. Original mission and prefabs untouched.");
+            Debug.Log("Lynx02: installed " + ReviewScene + ". Play and use F6–F11 (no modifier). Original mission and prefabs untouched.");
         }
 
         private static MeshFilter FindSlot(MeshFilter[] filters, string slot)

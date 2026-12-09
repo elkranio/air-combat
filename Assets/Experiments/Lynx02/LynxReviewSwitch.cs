@@ -34,13 +34,7 @@ namespace Lynx02Study
         {
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
-            // Keep the previous review keys and add three independent silhouettes.
-            bool shift = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
-            if (shift && keyboard.f7Key.wasPressedThisFrame) Select(6);
-            else if (shift && keyboard.f8Key.wasPressedThisFrame) Select(7);
-            else if (shift && keyboard.f9Key.wasPressedThisFrame) Select(8);
-            else if (shift && keyboard.f10Key.wasPressedThisFrame) Select(9);
-            else if (keyboard.f6Key.wasPressedThisFrame) Select(0);
+            if (keyboard.f6Key.wasPressedThisFrame) Select(0);
             else if (keyboard.f7Key.wasPressedThisFrame) Select(1);
             else if (keyboard.f8Key.wasPressedThisFrame) Select(2);
             else if (keyboard.f9Key.wasPressedThisFrame) Select(3);
@@ -63,8 +57,8 @@ namespace Lynx02Study
         {
             if (choices == null || selected < 0 || selected >= choices.Length) return;
             float width = Mathf.Min(850f, Screen.width - 20f);
-            GUI.Box(new Rect((Screen.width - width) * .5f, 10f, width, 62f),
-                "LYNX MODEL REVIEW  |  " + choices[selected].label + "\nF6 Original   F7 A Sabre   F8 B Kite   F9 C Panther   F10 A2   F11 C2\nShift+F7 D Fang   Shift+F8 E Scythe   Shift+F9 F Wraith   Shift+F10 G Berkut");
+            GUI.Box(new Rect((Screen.width - width) * .5f, 10f, width, 42f),
+                "LYNX MODEL REVIEW  |  " + choices[selected].label + "\nF6 Original   F7 H Mave   F8 I Valkyrie   F9 J Lucifer   F10 E Scythe   F11 C2 Panther");
         }
     }
 }
