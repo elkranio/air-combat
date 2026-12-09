@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — MUZZLE01 / source-first shot impulse
+## RESUME HERE — ENGINE05 / cold cruise and maneuver radiance
+
+2026-12-09 | MUZZLE01 accepted; subtle gas is fine. ENGINE05 applies nozzle-first radiance to cruise (short, restrained blue) and S (stronger, wider, divergent white-cyan). ENGINE04 W, TRACER03 and MUZZLE01 retained. F10/F11 compare new cruise/S with ENGINE01; F6–F9 unchanged. Same four renderers and existing meshes, four startup material profiles, no new lights/particles. Compile and play existing flight review, no rebake. Unity shader, visuals and GPU cost pending; flight and production untouched. [Review notes](Assets/Experiments/Lynx02/README.md).
+
+## Previous pass — MUZZLE01 / source-first shot impulse
 
 2026-12-09 | TRACER03 accepted good enough; preserve ENGINE04 W. MUZZLE01 adds a short white-hot socket flash and soft warm halo, plus a subtle world-space gas puff. Review player only; four pooled quads, one shared runtime material per emitter, no extra per-shot allocations for muzzle effects. F9 compares new/stock flashes independently of F8 tracers; F6/F7 unchanged. Compile and play existing flight review, no rebake. Unity shader, motion and profile checks pending. Gameplay, sound and impact unchanged. Next cruise/S; dedicated sound pass later. [Review notes](Assets/Experiments/Lynx02/README.md).
 

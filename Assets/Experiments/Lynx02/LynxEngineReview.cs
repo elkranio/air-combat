@@ -24,6 +24,9 @@ namespace Lynx02Study
         private readonly MeshRenderer[] jetRenderers = new MeshRenderer[2];
         private Material fluidMaterial;
         private Material nozzleTailMaterial, nozzleGlowMaterial;
+        private Material cruiseTailMaterial, cruiseGlowMaterial, maneuverTailMaterial, maneuverGlowMaterial;
+        private readonly MeshRenderer[] nozzleGlowRenderers = new MeshRenderer[2];
+        private bool polishedCruise = true, polishedManeuver = true;
         private Mesh nozzleTailMesh, nozzleGlowMesh;
         private readonly Transform[] nozzleGlows = new Transform[2];
         private bool polished = true, ownsStock, ready, flying;
@@ -86,6 +89,10 @@ namespace Lynx02Study
                 nozzleTailMaterial = new Material(nozzleShader) { name = "ENGINE04 gas" };
                 nozzleGlowMaterial = new Material(nozzleShader) { name = "ENGINE04 nozzle glow" };
                 nozzleGlowMaterial.SetFloat("_Glow", 1f);
+                cruiseTailMaterial = MakeCoolMaterial(nozzleShader, "ENGINE05 cruise gas", 1f, false);
+                cruiseGlowMaterial = MakeCoolMaterial(nozzleShader, "ENGINE05 cruise glow", 1f, true);
+                maneuverTailMaterial = MakeCoolMaterial(nozzleShader, "ENGINE05 maneuver gas", 2f, false);
+                maneuverGlowMaterial = MakeCoolMaterial(nozzleShader, "ENGINE05 maneuver glow", 2f, true);
                 nozzleTailMesh = BuildRadianceStrip();
                 nozzleGlowMesh = BuildRadianceGlow();
             }
@@ -118,6 +125,7 @@ namespace Lynx02Study
                     nozzleGlows[i].localScale = Vector3.one * 1.95f;
                     glow.GetComponent<MeshFilter>().sharedMesh = nozzleGlowMesh;
                     var glowRenderer = glow.GetComponent<MeshRenderer>();
+                    nozzleGlowRenderers[i] = glowRenderer;
                     glowRenderer.sharedMaterial = nozzleGlowMaterial;
                     glowRenderer.shadowCastingMode = ShadowCastingMode.Off;
                     glowRenderer.receiveShadows = false;
@@ -139,6 +147,14 @@ namespace Lynx02Study
             ready = true;
         }
 
+        private static Material MakeCoolMaterial(Shader shader, string label, float coolMode, bool glow)
+        {
+            var material = new Material(shader) { name = label };
+            material.SetFloat("_CoolMode", coolMode);
+            material.SetFloat("_Glow", glow ? 1f : 0f);
+            return material;
+        }
+
         private void LateUpdate()
         {
             if (!ready) return;
@@ -149,6 +165,8 @@ namespace Lynx02Study
                 tracerStyle.Variant = (tracerStyle.Variant + 3) % 4;
             if (keyboard != null && keyboard.f9Key.wasPressedThisFrame && tracerStyle)
                 tracerStyle.RadiantMuzzle = !tracerStyle.RadiantMuzzle;
+            if (keyboard != null && keyboard.f10Key.wasPressedThisFrame) polishedCruise = !polishedCruise;
+            if (keyboard != null && keyboard.f11Key.wasPressedThisFrame) polishedManeuver = !polishedManeuver;
             // Scripted takeoff and landing/death retain the legacy path; don't
             // swallow the launch sequence's SetManeuverFlames requests.
             flying = flight && flight.isActiveAndEnabled && boost && boost.isActiveAndEnabled;
@@ -169,21 +187,37 @@ namespace Lynx02Study
             bool refined = mode == 1 && boostStyle != 0;
             bool nozzle = mode == 1 && boostStyle == 3 && nozzleTailMaterial && nozzleGlowMaterial;
             bool fluid = mode == 1 && (boostStyle == 2 || (boostStyle == 3 && !nozzle));
-            var shape = nozzle ? nozzleTailMesh : shapes[fluid ? 4 : refined ? 3 : mode];
-            var material = nozzle ? nozzleTailMaterial : fluid && fluidMaterial ? fluidMaterial : flameMaterial;
+            bool cruise = mode == 0 && polishedCruise && cruiseTailMaterial && cruiseGlowMaterial;
+            bool maneuver = mode == 2 && polishedManeuver && maneuverTailMaterial && maneuverGlowMaterial;
+            bool radiance = nozzle || cruise || maneuver;
+            var shape = radiance ? nozzleTailMesh : shapes[fluid ? 4 : refined ? 3 : mode];
+            var material = cruise ? cruiseTailMaterial : maneuver ? maneuverTailMaterial :
+                nozzle ? nozzleTailMaterial : fluid && fluidMaterial ? fluidMaterial : flameMaterial;
+            var glowMaterial = cruise ? cruiseGlowMaterial : maneuver ? maneuverGlowMaterial : nozzleGlowMaterial;
+            float glowScale = cruise ? 1.05f : maneuver ? 1.65f : 1.95f;
             for (int i = 0; i < jets.Length; i++)
             {
                 if (jetFilters[i].sharedMesh != shape) jetFilters[i].sharedMesh = shape;
                 if (jetRenderers[i].sharedMaterial != material) jetRenderers[i].sharedMaterial = material;
-                if (nozzleGlows[i] && nozzleGlows[i].gameObject.activeSelf != nozzle)
-                    nozzleGlows[i].gameObject.SetActive(nozzle);
+                if (nozzleGlows[i])
+                {
+                    if (radiance)
+                    {
+                        if (nozzleGlowRenderers[i].sharedMaterial != glowMaterial)
+                            nozzleGlowRenderers[i].sharedMaterial = glowMaterial;
+                        Vector3 scale = Vector3.one * glowScale;
+                        if (nozzleGlows[i].localScale != scale) nozzleGlows[i].localScale = scale;
+                    }
+                    if (nozzleGlows[i].gameObject.activeSelf != radiance)
+                        nozzleGlows[i].gameObject.SetActive(radiance);
+                }
             }
             float dt = Time.deltaTime;
             clock = Mathf.Repeat(clock + dt, 60f);
             kick = Mathf.MoveTowards(kick, 0f, dt * 5.5f);
-            float targetWidth = mode == 1 ? (refined ? .77f : .67f) : mode == 2 ? .70f : .48f;
-            float targetHeight = mode == 1 ? (refined ? .50f : .44f) : mode == 2 ? .44f : .27f;
-            float targetLength = mode == 1 ? (nozzle ? 6.7f : refined ? 7.38f : 8.2f) : mode == 2 ? 4.1f : 1.65f;
+            float targetWidth = cruise ? .43f : maneuver ? .83f : mode == 1 ? (refined ? .77f : .67f) : mode == 2 ? .70f : .48f;
+            float targetHeight = cruise ? .27f : maneuver ? .48f : mode == 1 ? (refined ? .50f : .44f) : mode == 2 ? .44f : .27f;
+            float targetLength = cruise ? 1.35f : maneuver ? 3.8f : mode == 1 ? (nozzle ? 6.7f : refined ? 7.38f : 8.2f) : mode == 2 ? 4.1f : 1.65f;
             float targetSpread = mode == 2 ? 40f : 0f;
             // Quick ignition and smooth contraction, with a brief expansion
             // at W onset. The actual state switches the color/shape immediately.
@@ -193,15 +227,15 @@ namespace Lynx02Study
             length = Mathf.Lerp(length, targetLength, blend);
             spread = Mathf.Lerp(spread, targetSpread, blend);
             // Returning to cruise should not look like power remains available.
-            if (mode == 0) length = Mathf.Min(length, 2.4f);
-            else if (mode == 2) length = Mathf.Min(length, 5f);
+            if (mode == 0) length = Mathf.Min(length, cruise ? 1.8f : 2.4f);
+            else if (mode == 2) length = Mathf.Min(length, maneuver ? 4.5f : 5f);
             for (int i = 0; i < jets.Length; i++)
             {
                 float phase = clock * (mode == 1 ? 43f : mode == 2 ? 36f : 23f) + i * 1.31f;
                 float flutter = mode == 0 ? .045f : .09f;
                 // Refined W holds its nozzle footprint steadier while the tail pulses.
-                float w = 1f + (nozzle ? 0f : refined ? .035f : flutter) * Mathf.Sin(phase);
-                float l = 1f + (nozzle ? .018f : fluid ? .055f : refined ? .13f : flutter) * Mathf.Sin(phase * (fluid || nozzle ? .63f : 1.29f) + .7f) + (nozzle ? .035f : refined ? .09f : .13f) * kick;
+                float w = 1f + (radiance ? 0f : refined ? .035f : flutter) * Mathf.Sin(phase);
+                float l = 1f + (cruise ? .025f : maneuver ? .045f : nozzle ? .018f : fluid ? .055f : refined ? .13f : flutter) * Mathf.Sin(phase * (fluid || radiance ? .63f : 1.29f) + .7f) + (nozzle ? .035f : refined ? .09f : .13f) * kick;
                 // Equal directions, small independent fluctuations; S jets
                 // diverge outwards as in the original powered-turn feedback.
                 jets[i].localRotation = Quaternion.Euler(0f, (i == 0 ? 1f : -1f) * spread, 0f);
@@ -233,6 +267,10 @@ namespace Lynx02Study
             if (nozzleGlowMesh) Destroy(nozzleGlowMesh);
             if (nozzleTailMaterial) Destroy(nozzleTailMaterial);
             if (nozzleGlowMaterial) Destroy(nozzleGlowMaterial);
+            if (cruiseTailMaterial) Destroy(cruiseTailMaterial);
+            if (cruiseGlowMaterial) Destroy(cruiseGlowMaterial);
+            if (maneuverTailMaterial) Destroy(maneuverTailMaterial);
+            if (maneuverGlowMaterial) Destroy(maneuverGlowMaterial);
             if (ownsTracerStyle && tracerStyle) Destroy(tracerStyle);
         }
 
@@ -240,13 +278,15 @@ namespace Lynx02Study
         {
             if (!ready || !flying) return;
             float w = Mathf.Min(980f, Screen.width - 20f);
-            GUI.Box(new Rect((Screen.width - w) * .5f, 10f, w, 42f),
+            GUI.Box(new Rect((Screen.width - w) * .5f, 10f, w, 60f),
                 "LYNX / L5 + A2   |   ENGINE04\nF6: " + (polished ? "NEW / " + status : "STOCK EFFECTS") +
                 "   |   F7 W: " + BoostLabels[boostStyle] + ((boostStyle == 2 && !fluidMaterial || boostStyle == 3 && !nozzleTailMaterial) ? " (fallback)" : "") +
                 "   |   F8 AC: " + (tracerStyle && tracerStyle.HotTip ? "TRACER03" :
                     tracerStyle && tracerStyle.Radiant ? "TRACER02" :
                     tracerStyle && tracerStyle.Slim ? "TRACER01" : "STOCK") +
-                "   |   F9 MUZZLE: " + (tracerStyle && tracerStyle.RadiantMuzzle ? "01" : "STOCK"));
+                "   |   F9 MUZZLE: " + (tracerStyle && tracerStyle.RadiantMuzzle ? "01" : "STOCK") +
+                "\nF10 CRUISE: " + (polishedCruise ? (cruiseTailMaterial ? "05" : "fallback") : "01") +
+                "   |   F11 S: " + (polishedManeuver ? (maneuverTailMaterial ? "05" : "fallback") : "01"));
         }
 
         // The unlit stock material blends vertex color with no depth writes.

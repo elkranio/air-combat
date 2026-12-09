@@ -4,6 +4,7 @@ Shader "AirCombat/Experiments/LynxNozzleRadiance"
     {
         _Phase ("Engine phase", Float) = 0
         _Glow ("Nozzle mode", Float) = 0
+        _CoolMode ("0 warm, 1 cruise, 2 maneuver", Float) = 0
     }
     SubShader
     {
@@ -25,6 +26,7 @@ Shader "AirCombat/Experiments/LynxNozzleRadiance"
             CBUFFER_START(UnityPerMaterial)
                 float _Phase;
                 float _Glow;
+                float _CoolMode;
             CBUFFER_END
 
             struct Attributes { float3 positionOS : POSITION; };
@@ -77,6 +79,17 @@ Shader "AirCombat/Experiments/LynxNozzleRadiance"
                     float inner = exp2(-13.0*r2) * edge;
                     float core = exp2(-37.0*r2) * edge;
                     float shimmer = 1.0 + .045*sin(time) + .025*sin(time*1.71);
+                    // Cold profiles keep the luminous source local to the nozzle.
+                    // W uses the original warm path below without color changes.
+                    if (_CoolMode > .5)
+                    {
+                        float powered = step(1.5,_CoolMode);
+                        float flicker = 1.0 + lerp(.025,.07,powered)*sin(time*1.35);
+                        float3 cold = float3(.075,.35,1)*halo*lerp(.13,.30,powered)
+                                    + float3(.22,.74,1)*inner*lerp(.24,.54,powered)
+                                    + float3(.72,.93,1)*core*lerp(.72,1.65,powered);
+                        return half4(cold*flicker,0);
+                    }
                     // True additive HDR source, with useful contrast even without Bloom.
                     float3 rgb = float3(1,.27,.055)*(.34*halo)
                                + float3(1,.56,.19)*(.65*inner)
@@ -91,6 +104,14 @@ Shader "AirCombat/Experiments/LynxNozzleRadiance"
                 float axial = exp2(-3.7*t) * (1.0-smoothstep(.62,1.0,t));
                 float turbulence = 1.0 + .10*t*sin(time-13*t+2*u) + .06*t*sin(time*1.31-21*t-3*u);
                 float core = exp2(-15.0*u*u) * exp2(-8.0*t);
+                if (_CoolMode > .5)
+                {
+                    float powered = step(1.5,_CoolMode);
+                    float coldAxial = exp2(-lerp(5.2,3.8,powered)*t) * (1.0-smoothstep(.48,1.0,t));
+                    float3 cold = float3(.065,.42,1)*radial*coldAxial*turbulence*lerp(.16,.60,powered)
+                                + float3(.46,.86,1)*core*coldAxial*lerp(.20,.62,powered);
+                    return half4(cold,0);
+                }
                 float3 rgb = float3(1,.34,.075)*(.68*radial*axial*turbulence)
                            + float3(1,.76,.44)*(.42*core*axial);
                 return half4(rgb,0);
