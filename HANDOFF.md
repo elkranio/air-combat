@@ -4,7 +4,7 @@
 
 ## RESUME HERE — HIT01 / Watcher destruction range
 
-2026-12-10 | User selects R1 on original Watcher. HIT01 adds a real Lynx/AC-01 versus three R1 RE01 flat-ground flight sandbox and opt-in AircraftSkin impact profile with bounded mesh-particle pools. Compile and run `AirCombat.WatcherDestructionAuthoring.Install()` in saved Edit Mode; F6 new/legacy impact, R reset. No production repaint, target logic, mission edits or terrain-hit changes. Existing damage smoke/fall/crash remain legacy. Local compile, visuals and performance pending; next DAMAGE01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+2026-12-10 | User selects R1 on original Watcher. HIT01 adds a real Lynx/AC-01 versus three R1 RE01 flat-ground flight sandbox and opt-in AircraftSkin impact profile with bounded mesh-particle pools. Compile and run `AirCombat.WatcherDestructionAuthoring.Install()` in saved Edit Mode; F6 new/legacy impact, R reset. No production repaint, target logic, mission edits or terrain-hit changes. Existing damage smoke/fall/crash remain legacy. HIT01 compile fix replaces the obsolete int scene-handle registry with typed SceneHandle keys (CS0619). Compile succeeded; installer fix explicitly selects AC01_Autocannon rather than requiring only one autocannon (AC02_Continuous also exists). Recompile and install; visuals and performance pending; next DAMAGE01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 
 ## Previous pass — WATCHER03 / red nose Recon paint
 

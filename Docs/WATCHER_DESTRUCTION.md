@@ -12,6 +12,14 @@ Apply, compile, run `AirCombat.WatcherDestructionAuthoring.Install()` in saved E
 
 AircraftSkin: brief additive amber/white diamond flash, seven directed hot tapered sparks, four tumbling metal chips. The spread uses incidence and normal, biased upward. Three world-space mesh ParticleSystems (64 / 192 / 128 max), three eight-triangle meshes and two scene-owned materials initialized once. No new GameObjects, materials or managed collections per profiled hit, no lights, colliders, shadows or camera shake. Shader explicitly serialized on the service; world-space particles remain behind moving aircraft. Caps are budgets, not measured performance. F6 legacy comparison retains the old allocation behavior by design. Existing legacy air/ground death bursts and smoke remain until their own passes. Sound not changed.
 
+## HIT01 compile fix — Unity 6000.6
+
+The initial compile reported CS0619 at the two `Scene.handle` uses. Store `SceneHandle` directly in the scene registry and instance field, rather than implicitly converting it to `int`. No effect or gameplay tuning changes. Recompile, then run the original installer; runtime review remains pending.
+
+## HIT01 installer fix — AC-01 selection
+
+Unity compilation succeeded after the SceneHandle fix; installer preflight failed on `Single()` at line 41. Production `PlayerLynx_Combat` contains both `AC01_Autocannon` (burst, bound to PlayerWeaponTrigger) and `AC02_Continuous` (disabled). Select the exact AC01 mount on both the source prefab and scene instance, require one match with a preset, and leave the existing sandbox-only weapon disabling logic intact. No production prefab or combat changes. The failure occurred before profile or scene creation; rerun the installer in saved Edit Mode.
+
 ## Local verification
 
 Compile and install, inspect the Console; Play, hold LMB toward first target, check hit counters and normal AC-01 cadence, flash on actual accepted hits, coherent directional sparks/chips at gameplay scale, no double legacy sparks. F6 compare, R repeatedly with rounds and falling targets active, verify no stale particles or targets. Fly around to kill the other two. Check that the existing 10-HP kill and fall work; compare missed shots, all three targets, and a production M01 run (legacy impacts). Check mesh particle shader on actual URP camera, render and CPU/GPU timings at representative scale. Unity runtime, visual review and player-build/profile checks not executed by patch author.

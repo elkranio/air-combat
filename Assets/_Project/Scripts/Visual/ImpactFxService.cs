@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 
 namespace AirCombat
 {
@@ -10,13 +11,13 @@ namespace AirCombat
     [DefaultExecutionOrder(-100)]
     public sealed class ImpactFxService : MonoBehaviour
     {
-        private static readonly Dictionary<int, ImpactFxService> Scenes = new Dictionary<int, ImpactFxService>();
+        private static readonly Dictionary<SceneHandle, ImpactFxService> Scenes = new Dictionary<SceneHandle, ImpactFxService>();
         [SerializeField] private Shader meshParticleShader;
         private readonly System.Random random = new System.Random(2719);
         private ParticleSystem flashes, sparks, fragments;
         private Material lightMaterial, chipMaterial;
         private Mesh flashMesh, sparkMesh, chipMesh;
-        private int sceneHandle;
+        private SceneHandle sceneHandle;
         private bool registered;
         public bool UseProfiles { get; set; } = true;
         public int PlayedCount { get; private set; }

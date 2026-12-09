@@ -38,7 +38,7 @@ namespace AirCombat
             var r1 = Require<Material>(Paint + "R1_Paint.mat");
             var shader = Require<Shader>(Root + "Shaders/ImpactMeshParticles.shader");
             var uv = PaintedNames.ToDictionary(n => n, n => Require<Mesh>(Paint + n + "_PaintUV.asset"));
-            var sourceGun = lynx.GetComponentsInChildren<AutocannonWeapon>(true).Single();
+            var sourceGun = RequireAc01(lynx);
             var sourceRotor = watcher.GetComponentsInChildren<Transform>(true).Single(t => t.name == "PusherRotor");
             if (!sourceGun.Preset || !sourceRotor.parent || !watcher.GetComponent<WatcherTarget>() ||
                 !lynx.GetComponent<JetAssembly>() || !lynx.GetComponent<PlayerWeaponTrigger>() ||
@@ -72,7 +72,7 @@ namespace AirCombat
             var player = (GameObject)PrefabUtility.InstantiatePrefab(lynx, scene);
             player.transform.SetPositionAndRotation(new Vector3(0,78,-300), Quaternion.identity);
             PrefabUtility.RecordPrefabInstancePropertyModifications(player.transform);
-            var gun = player.GetComponentsInChildren<AutocannonWeapon>(true).Single();
+            var gun = RequireAc01(player);
             gun.gameObject.SetActive(true); gun.enabled = true;
             PrefabUtility.RecordPrefabInstancePropertyModifications(gun.gameObject);
             PrefabUtility.RecordPrefabInstancePropertyModifications(gun);
@@ -126,6 +126,17 @@ namespace AirCombat
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new InvalidOperationException("HIT01: scene save failed.");
             Selection.activeGameObject = root;
             Debug.Log("HIT01: WatcherDestructionSandbox saved. Play / LMB AC-01 / F6 new or legacy / R reset.");
+        }
+        private static AutocannonWeapon RequireAc01(GameObject aircraft)
+        {
+            // Production Lynx carries both AC01_Autocannon and AC02_Continuous.
+            // Bind the burst mount, not the first component in traversal order.
+            var matches = aircraft.GetComponentsInChildren<AutocannonWeapon>(true)
+                .Where(w => w.gameObject.name == "AC01_Autocannon").ToArray();
+            if (matches.Length != 1 || !matches[0].Preset)
+                throw new InvalidOperationException("HIT01: expected one AC01_Autocannon with a preset on " +
+                    aircraft.name + "; found " + matches.Length + ".");
+            return matches[0];
         }
         private static T Require<T>(string path) where T : Object
         { var a = AssetDatabase.LoadAssetAtPath<T>(path); if (!a) throw new InvalidOperationException("HIT01: missing " + path); return a; }
