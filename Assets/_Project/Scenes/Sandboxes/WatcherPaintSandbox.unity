@@ -319,12 +319,12 @@ PrefabInstance:
       objectReference: {fileID: 4300000, guid: 36d5a3f44385a9c4c9c9222f912637ef, type: 2}
     - target: {fileID: 3999586388089311690, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: m_Name
-      value: P3 / DOMINION
+      value: R3 / RED SPINE
       objectReference: {fileID: 0}
     - target: {fileID: 4506030002706837604, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 35b58f1f1fb6d4d44ac8321672bcfcf1, type: 2}
+      objectReference: {fileID: 2100000, guid: 1a74c85e180d81542af75d3204972124, type: 2}
     - target: {fileID: 4943764253292718061, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: m_Mesh
       value: 
@@ -332,11 +332,11 @@ PrefabInstance:
     - target: {fileID: 7278036986173658667, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 35b58f1f1fb6d4d44ac8321672bcfcf1, type: 2}
+      objectReference: {fileID: 2100000, guid: 1a74c85e180d81542af75d3204972124, type: 2}
     - target: {fileID: 7755257658723585993, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 35b58f1f1fb6d4d44ac8321672bcfcf1, type: 2}
+      objectReference: {fileID: 2100000, guid: 1a74c85e180d81542af75d3204972124, type: 2}
     - target: {fileID: 8637405734567565376, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 19
@@ -477,12 +477,12 @@ PrefabInstance:
       objectReference: {fileID: 4300000, guid: 36d5a3f44385a9c4c9c9222f912637ef, type: 2}
     - target: {fileID: 3999586388089311690, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: m_Name
-      value: P2 / MILITARY
+      value: R2 / THIN BARS
       objectReference: {fileID: 0}
     - target: {fileID: 4506030002706837604, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 90191be7e55f50543a2407b443dd3d68, type: 2}
+      objectReference: {fileID: 2100000, guid: b9baf5c66ce3e9a4c8b1ea13ab277612, type: 2}
     - target: {fileID: 4943764253292718061, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: m_Mesh
       value: 
@@ -490,11 +490,11 @@ PrefabInstance:
     - target: {fileID: 7278036986173658667, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 90191be7e55f50543a2407b443dd3d68, type: 2}
+      objectReference: {fileID: 2100000, guid: b9baf5c66ce3e9a4c8b1ea13ab277612, type: 2}
     - target: {fileID: 7755257658723585993, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 90191be7e55f50543a2407b443dd3d68, type: 2}
+      objectReference: {fileID: 2100000, guid: b9baf5c66ce3e9a4c8b1ea13ab277612, type: 2}
     - target: {fileID: 8637405734567565376, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: m_LocalPosition.x
       value: -19
@@ -656,12 +656,12 @@ PrefabInstance:
       objectReference: {fileID: 4300000, guid: 36d5a3f44385a9c4c9c9222f912637ef, type: 2}
     - target: {fileID: 3999586388089311690, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: m_Name
-      value: P1 / RECON
+      value: R1 / RED NOSE RECON
       objectReference: {fileID: 0}
     - target: {fileID: 4506030002706837604, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ba4a1b26696f17a4183df77696b3a55e, type: 2}
+      objectReference: {fileID: 2100000, guid: ab5092b7a94ad5746911c0fae293df9d, type: 2}
     - target: {fileID: 4943764253292718061, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: m_Mesh
       value: 
@@ -669,11 +669,11 @@ PrefabInstance:
     - target: {fileID: 7278036986173658667, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ba4a1b26696f17a4183df77696b3a55e, type: 2}
+      objectReference: {fileID: 2100000, guid: ab5092b7a94ad5746911c0fae293df9d, type: 2}
     - target: {fileID: 7755257658723585993, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ba4a1b26696f17a4183df77696b3a55e, type: 2}
+      objectReference: {fileID: 2100000, guid: ab5092b7a94ad5746911c0fae293df9d, type: 2}
     - target: {fileID: 8637405734567565376, guid: e420b4844003fb94da94a9d27ea461c0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 19
@@ -1001,10 +1001,10 @@ MonoBehaviour:
   - {fileID: 354186466}
   captions:
   - W0 / ORIGINAL
-  - P1 / RECON
-  - P2 / MILITARY
-  - P3 / DOMINION
-  heading: WATCHER02 / RE01 PAINT
+  - R1 / RED NOSE RECON
+  - R2 / THIN BARS
+  - R3 / RED SPINE
+  heading: WATCHER03 / RED NOSE RECON
 --- !u!4 &1777987763
 Transform:
   m_ObjectHideFlags: 0

@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — WATCHER02 / original RE01 livery review
+## RESUME HERE — WATCHER03 / red nose Recon paint
+
+2026-12-10 | User prefers P1 light gray but requests no logos, burgundy nose and wider P3-style wing bars; P2/P3 rejected. WATCHER03 replaces P1–P3 display slots with R1 thick bands, R2 thin bands and R3 spine/tip bars on identical original RE01. Compile and run `AirCombat.WatcherPaintAuthoring.Install()`; existing WatcherPaintSandbox refreshed in place, W0/scene GUID/UV meshes/controls retained. Historical P paint assets remain unused by the comparison. No production or mission changes. Select livery after local visual review; [Watcher paint](Docs/WATCHER_PAINT02.md).
+
+## Previous pass — WATCHER02 / original RE01 livery review
 
 2026-12-10 | User prefers W0 and accepts original Watcher geometry without refinement. WATCHER02 compares W0 reference with P1 light gray/ burgundy tips, P2 warm gray/ burgundy bands, P3 gray/ dorsal burgundy panel, each with exact A3 ivory mark. Compile and run `AirCombat.WatcherPaintAuthoring.Install()`; opens separate WatcherPaintSandbox, F6/F7/F8/R unchanged. UV-only mesh copies, persistent paint maps, no production or mission changes. Choose paint after local compile and visual review; [Watcher paint](Docs/WATCHER_PAINT02.md).
 

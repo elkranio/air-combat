@@ -9,30 +9,27 @@ using Object = UnityEngine.Object;
 
 namespace AirCombat
 {
-    // WATCHER02: original W0 geometry; all UV/material changes are review assets.
+    // WATCHER03: original W0 geometry; refresh paint comparison in place.
     public static class WatcherPaintAuthoring
     {
         const string Root = "Assets/_Project/";
         const string Source = Root + "Art/Aircraft/Dominion/RE01_Watcher/";
         const string Output = Source + "PaintReview";
         const string ScenePath = Root + "Scenes/Sandboxes/WatcherPaintSandbox.unity";
-        static readonly string[] Names = { "P1 / RECON", "P2 / MILITARY", "P3 / DOMINION" };
+        static readonly string[] Names = { "R1 / RED NOSE RECON", "R2 / THIN BARS", "R3 / RED SPINE" };
+        static readonly string[] PreviousNames = { "P1 / RECON", "P2 / MILITARY", "P3 / DOMINION" };
         static readonly Color32 Burgundy = new Color32(112,37,54,255);
-        static readonly Color32 Ivory = new Color32(217,206,180,255);
-        static readonly Color32[] Base = { new Color32(172,177,177,255), new Color32(115,112,107,255), new Color32(149,155,155,255) };
-        // Exact Docs/Dominion_A3.svg outline, nose-up; no separate decal geometry.
-        static readonly Vector2[] Bull = { V(50,27),V(39,27),V(30,31),V(19,25),V(13,6),V(8,18),V(9,37),V(19,48),V(31,49),V(32,65),V(40,78),V(50,78),V(60,78),V(68,65),V(69,49),V(81,48),V(91,37),V(92,18),V(87,6),V(81,25),V(70,31),V(61,27) };
-        static Vector2 V(float x,float y) => new Vector2(x,y);
+        static readonly Color32 Recon = new Color32(172,177,177,255);
 
         [MenuItem("Air Combat/Sandbox/Art/Watcher paint comparison")]
         public static void Install()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorUtility.scriptCompilationFailed)
-                throw new InvalidOperationException("WATCHER02: use saved Edit Mode after successful compilation.");
+                throw new InvalidOperationException("WATCHER03: use saved Edit Mode after successful compilation.");
             for(int i=0;i<SceneManager.sceneCount;i++)
-                if(SceneManager.GetSceneAt(i).isDirty) throw new InvalidOperationException("WATCHER02: save dirty scenes first.");
+                if(SceneManager.GetSceneAt(i).isDirty) throw new InvalidOperationException("WATCHER03: save dirty scenes first.");
             var existing = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
-            if(existing) { EditorSceneManager.OpenScene(ScenePath,OpenSceneMode.Single); return; }
+            if(existing) { RefreshExisting(); return; }
             RefuseUnimported(ScenePath);
             var original = Require<GameObject>(Source+"RE01_Watcher.prefab");
             var combat = Require<GameObject>(Root+"Prefabs/Aircraft/RE01_Watcher_Combat.prefab");
@@ -44,12 +41,12 @@ namespace AirCombat
             var sourceCamera = Require<GameObject>(Root+"Prefabs/Camera/ArcadeCameraRig.prefab").GetComponent<Camera>();
             var floor = Require<Material>(Root+"Art/Aircraft/Dominion/Jackal/ComparisonGround.mat");
             if(!sourceCamera || !rotor.GetComponent<MeshFilter>().sharedMesh || !rotor.GetComponent<MeshRenderer>().sharedMaterial)
-                throw new InvalidOperationException("WATCHER02: missing camera or rotor.");
+                throw new InvalidOperationException("WATCHER03: missing camera or rotor.");
             if(!AssetDatabase.IsValidFolder(Output)) AssetDatabase.CreateFolder(Source.TrimEnd('/'),"PaintReview");
             // Reuse the exact original render geometry, including the original flat facets and split material slots.
             var filters = original.GetComponentsInChildren<MeshFilter>(true);
             var paintFilters = filters.Where(f=>f.GetComponent<MeshRenderer>() && f.GetComponent<MeshRenderer>().sharedMaterials.Any(m=>m==hull||m==upper||m==gold)).ToArray();
-            if(paintFilters.Length!=3) throw new InvalidOperationException("WATCHER02: expected Hull, Upper and Gold render meshes.");
+            if(paintFilters.Length!=3) throw new InvalidOperationException("WATCHER03: expected Hull, Upper and Gold render meshes.");
             var uvMeshes = paintFilters.ToDictionary(f=>f.name,f=>BakeUV(f,original.transform));
             var palettes = new Material[3];
             for(int i=0;i<3;i++) palettes[i]=BakeMaterial(hull,BakeMap(i),i);
@@ -58,7 +55,7 @@ namespace AirCombat
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             PrefabUtility.InstantiatePrefab(lighting,scene);
             var ground=GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name="WATCHER02 / comparison floor";
+            ground.name="WATCHER03 / comparison floor";
             ground.transform.position=new Vector3(0,-4.5f,0);
             ground.transform.localScale=new Vector3(35,1,35);
             Object.DestroyImmediate(ground.GetComponent<Collider>());
@@ -100,21 +97,75 @@ namespace AirCombat
                 prop.GetComponent<MeshRenderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
                 displays[i]=obj.transform;
             }
-            var cameraObject=new GameObject("WATCHER02 / art camera",typeof(Camera),typeof(AudioListener));
+            var cameraObject=new GameObject("WATCHER03 / art camera",typeof(Camera),typeof(AudioListener));
             cameraObject.tag="MainCamera";
             var cam=cameraObject.GetComponent<Camera>();cam.CopyFrom(sourceCamera);cam.orthographic=true;
-            new GameObject("WATCHER02 / controls").AddComponent<WatcherShapeComparison>()
-                .Configure(cam,displays,new[]{"W0 / ORIGINAL",Names[0],Names[1],Names[2]},"WATCHER02 / RE01 PAINT");
+            new GameObject("WATCHER03 / controls").AddComponent<WatcherShapeComparison>()
+                .Configure(cam,displays,new[]{"W0 / ORIGINAL",Names[0],Names[1],Names[2]},"WATCHER03 / RED NOSE RECON");
             EditorSceneManager.MarkSceneDirty(scene);
-            if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new InvalidOperationException("WATCHER02: failed to save scene.");
+            if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new InvalidOperationException("WATCHER03: failed to save scene.");
             Selection.activeGameObject=displays[1].gameObject;
-            Debug.Log("WATCHER02: three paint recipes and W0 saved; original shape scene preserved. F6 scale / F7 turn / F8 top / R reset.");
+            Debug.Log("WATCHER03: three paint recipes and W0 saved; original shape scene preserved. F6 scale / F7 turn / F8 top / R reset.");
+        }
+
+        // A saved WATCHER02 scene already has the correct geometry, rotor, lighting and rig.
+        // Validate its display slots before changing any asset or binding; keep its scene GUID.
+        static void RefreshExisting()
+        {
+            var scene = SceneManager.sceneCount == 1 && SceneManager.GetActiveScene().path == ScenePath
+                ? SceneManager.GetActiveScene() : EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var roots = scene.GetRootGameObjects();
+            var control = roots.SelectMany(r => r.GetComponentsInChildren<WatcherShapeComparison>(true)).Single();
+            var cam = roots.SelectMany(r => r.GetComponentsInChildren<Camera>(true)).Single(c => c.CompareTag("MainCamera"));
+            var displays = new Transform[4];
+            displays[0] = roots.Single(r => r.name == "W0 / Original").transform;
+            var paintNames = new[] { "Hull", "Upper", "Gold" };
+            var slots = new MeshRenderer[3,3];
+            var sourceMat = Require<Material>(Source + "RE01_Hull.mat");
+            for(int i=0;i<3;i++)
+            {
+                var obj = roots.Single(r => r.name == PreviousNames[i] || r.name == Names[i]);
+                displays[i+1] = obj.transform;
+                string oldPath = Output + "/P" + (i+1) + "_Paint.mat";
+                string newPath = Output + "/R" + (i+1) + "_Paint.mat";
+                foreach(var name in paintNames)
+                {
+                    var f = obj.GetComponentsInChildren<MeshFilter>(true).Single(m => m.name == name);
+                    var r = f.GetComponent<MeshRenderer>();
+                    if(!r || r.sharedMaterials.Length != 1 ||
+                        f.sharedMesh != Require<Mesh>(Output + "/" + name + "_PaintUV.asset"))
+                        throw new InvalidOperationException("WATCHER03: unexpected paint mesh/slot on " + obj.name + "/" + name);
+                    string current = AssetDatabase.GetAssetPath(r.sharedMaterial);
+                    if(current != oldPath && current != newPath)
+                        throw new InvalidOperationException("WATCHER03: unexpected material on " + obj.name + "/" + name);
+                    slots[i,Array.IndexOf(paintNames,name)] = r;
+                }
+            }
+            var palettes = new Material[3];
+            for(int i=0;i<3;i++) palettes[i]=BakeMaterial(sourceMat,BakeMap(i),i);
+            AssetDatabase.SaveAssets();
+            for(int i=0;i<3;i++)
+            {
+                for(int k=0;k<3;k++)
+                {
+                    slots[i,k].sharedMaterial=palettes[i];
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(slots[i,k]);
+                }
+                displays[i+1].gameObject.name=Names[i];
+                PrefabUtility.RecordPrefabInstancePropertyModifications(displays[i+1].gameObject);
+            }
+            control.Configure(cam,displays,new[]{"W0 / ORIGINAL",Names[0],Names[1],Names[2]},"WATCHER03 / RED NOSE RECON");
+            EditorUtility.SetDirty(control);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new InvalidOperationException("WATCHER03: failed to save scene.");
+            Selection.activeGameObject=displays[1].gameObject;
+            Debug.Log("WATCHER03: existing comparison updated in place; W0 and geometry unchanged.");
         }
 
         static Mesh BakeUV(MeshFilter f,Transform root)
         {
             var source=f.sharedMesh;
-            if(!source)throw new InvalidOperationException("WATCHER02: missing mesh "+f.name);
+            if(!source)throw new InvalidOperationException("WATCHER03: missing mesh "+f.name);
             var mesh=Object.Instantiate(source);
             // Imported OBJ assets have Read/Write disabled in players. Editor access is permitted outside Play Mode.
             var vertices=mesh.vertices;
@@ -136,11 +187,11 @@ namespace AirCombat
         static Texture2D BakeMap(int variant)
         {
             const int size=512;
-            string path=Output+"/P"+(variant+1)+"_Paint.asset";
+            string path=Output+"/R"+(variant+1)+"_Paint.asset";
             var tex=AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             if(!tex){RefuseUnimported(path);tex=new Texture2D(size,size,TextureFormat.RGBA32,true,false);AssetDatabase.CreateAsset(tex,path);}
-            if(tex.width!=size||tex.height!=size||!tex.isReadable)throw new InvalidOperationException("WATCHER02: invalid paint texture "+path);
-            tex.name="Watcher_P"+(variant+1)+"_Paint";tex.wrapMode=TextureWrapMode.Clamp;tex.filterMode=FilterMode.Trilinear;tex.anisoLevel=4;
+            if(tex.width!=size||tex.height!=size||!tex.isReadable)throw new InvalidOperationException("WATCHER03: invalid paint texture "+path);
+            tex.name="Watcher_R"+(variant+1)+"_Paint";tex.wrapMode=TextureWrapMode.Clamp;tex.filterMode=FilterMode.Trilinear;tex.anisoLevel=4;
             var pixels=new Color32[size*size];
             for(int y=0;y<size;y++)for(int x=0;x<size;x++)pixels[y*size+x]=Paint(variant,(x+.5f)*26f/size-13f,(y+.5f)*20f/size-10f);
             tex.SetPixels32(pixels);tex.Apply(true,false);EditorUtility.SetDirty(tex);return tex;
@@ -148,55 +199,29 @@ namespace AirCombat
         static Color32 Paint(int variant,float x,float z)
         {
             float a=Mathf.Abs(x);
-            bool red,mark;
-            if(variant==0)
-            {
-                red=a>=9.05f && z<2.2f && z>-2.4f;
-                mark=red&&InBull(a,z,10.8f,-.35f,1.70f);
-            }
-            else if(variant==1)
-            {
-                red=a>=5.6f&&a<=8.65f&&z<2.2f&&z>-2.4f;
-                mark=red&&InBull(a,z,7.1f,-.38f,2.25f);
-            }
-            else
-            {
-                // Long, restrained dorsal ID field, with small mirrored wing bars for game-scale reading.
-                red=(a<1.17f&&z>=-2.7f&&z<=3.35f)||(a>=8.25f&&a<=9.25f&&z<2.2f&&z>-2.4f);
-                mark=red&&InBull(x,z,0f,1.2f,1.75f);
-            }
-            if(mark)return Ivory;
-            if(red)return Burgundy;
-            return Base[variant];
-        }
-        static bool InBull(float x,float z,float cx,float cz,float width)
-        {
-            // A3 source uses x=8..92, y=6..78. Preserve its aspect ratio and orient toward +Z.
-            float px=50f+(x-cx)*84f/width,py=42f-(z-cz)*84f/width;
-            if(px<8||px>92||py<6||py>78)return false;
-            bool inside=false;
-            for(int i=0,j=Bull.Length-1;i<Bull.Length;j=i++)
-            {
-                var a=Bull[i];var b=Bull[j];
-                if((a.y>py)!=(b.y>py)&&px<(b.x-a.x)*(py-a.y)/(b.y-a.y)+a.x)inside=!inside;
-            }
-            return inside;
+            // +Z is forward. Full red nose wraps across both sides and belly via the existing XZ UVs.
+            if(z>=5f)return Burgundy;
+            // One identification band per wing, with neutral tips; no logos or ivory on the UAV.
+            if(variant==0 && a>=7.4f && a<=9.4f)return Burgundy;
+            if(variant==1 && a>=8.25f && a<=9.25f)return Burgundy;
+            if(variant==2 && ((a>=10.55f && a<=11.35f)||(a<=.23f && z>=-7.55f)))return Burgundy;
+            return Recon;
         }
         static Material BakeMaterial(Material source,Texture2D texture,int variant)
         {
-            string path=Output+"/P"+(variant+1)+"_Paint.mat";
+            string path=Output+"/R"+(variant+1)+"_Paint.mat";
             var mat=AssetDatabase.LoadAssetAtPath<Material>(path);
             if(!mat){RefuseUnimported(path);mat=new Material(source);AssetDatabase.CreateAsset(mat,path);}
             else mat.CopyPropertiesFromMaterial(source);
-            mat.name="Watcher_P"+(variant+1)+"_Paint";
+            mat.name="Watcher_R"+(variant+1)+"_Paint";
             mat.SetColor("_BaseColor",Color.white);if(mat.HasProperty("_Color"))mat.SetColor("_Color",Color.white);
             mat.SetTexture("_BaseMap",texture);mat.SetTextureScale("_BaseMap",Vector2.one);mat.SetTextureOffset("_BaseMap",Vector2.zero);
             if(mat.HasProperty("_MainTex")){mat.SetTexture("_MainTex",texture);mat.SetTextureScale("_MainTex",Vector2.one);mat.SetTextureOffset("_MainTex",Vector2.zero);}
             EditorUtility.SetDirty(mat);return mat;
         }
         static T Require<T>(string path) where T:Object
-        {var o=AssetDatabase.LoadAssetAtPath<T>(path);if(!o)throw new InvalidOperationException("WATCHER02: missing "+path);return o;}
+        {var o=AssetDatabase.LoadAssetAtPath<T>(path);if(!o)throw new InvalidOperationException("WATCHER03: missing "+path);return o;}
         static void RefuseUnimported(string path)
-        {if(File.Exists(path)||File.Exists(path+".meta"))throw new InvalidOperationException("WATCHER02: refusing to overwrite unimported "+path);}
+        {if(File.Exists(path)||File.Exists(path+".meta"))throw new InvalidOperationException("WATCHER03: refusing to overwrite unimported "+path);}
     }
 }
