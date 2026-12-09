@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 STONEKIT02 / variety pack
+## RESUME HERE — M01 SW STONES01 / natural pockets
+
+2026-12-09 | User accepted STONEKIT02 in flight. Place three deliberately separated SW stone pockets using the approved kit: dense west-foot composition, sparse open meadow, small mossy woodland edge. Edit `Assets/Experiments/M01LandscapeWorking/Drafts/F/SW_Stones.json`; compile and run `M01GeographyStudy02.SectorNatureAuthoring.BakeSWStones()` in saved Edit Mode. The command modifies only a dedicated prefab hierarchy in working F, validates terrain and protection masks, and logs actual counts/centers. No terrain or nature rebake, no other sectors. Review in flight; actual seating, placement and Unity compilation pending. [Pass notes](Assets/Experiments/M01LandscapeWorking/SW_STONES01.md).
+
+## Previous pass — M01 STONEKIT02 / variety pack
 
 2026-12-09 | User flight-reviewed the first four stone kit samples and accepted the direction. Expand the kit to 12 reusable compositions (48 stones, 1,188 source triangles) with small chips, buried crowns, split blocks, meadow rubble, mossy banks, a larger boulder family and cliff-foot fan. The original four meshes and palette are unchanged. Compile then run `M01GeographyStudy02.SectorNatureAuthoring.BuildStoneKitReview()` in saved Edit Mode; review `Assets/Experiments/M01StoneKit/StoneKit_Review.unity`. No terrain or nature rebake, no working F integration. [Kit notes](Assets/Experiments/M01LandscapeWorking/STONE_KIT.md). Visual acceptance and Unity compilation/bake pending.
 

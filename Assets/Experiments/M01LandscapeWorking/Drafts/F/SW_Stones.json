@@ -1,0 +1,25 @@
+{
+  "zones": [
+    {"name":"01 West foot - fractured pocket", "x":-830, "z":-935, "search":45, "minimum":4,
+     "props":[
+       {"prefab":"BoulderFamily", "x":-6,"z":2,"scale":1.15,"yaw":29},
+       {"prefab":"SplitBlock", "x":6,"z":8,"scale":1.06,"yaw":14},
+       {"prefab":"CliffFan", "x":4,"z":-10,"scale":0.91,"yaw":41},
+       {"prefab":"BuriedCrown", "x":-16,"z":-5,"scale":0.95,"yaw":83},
+       {"prefab":"SmallChips", "x":17,"z":-4,"scale":0.81,"yaw":119},
+       {"prefab":"TwinShards", "x":-3,"z":-20,"scale":0.76,"yaw":36}
+     ]},
+    {"name":"02 Open meadow - sparse traces", "x":-750, "z":-795, "search":45, "minimum":2,
+     "props":[
+       {"prefab":"FlatSlabs", "x":-19,"z":-10,"scale":0.86,"yaw":37},
+       {"prefab":"BuriedCrown", "x":18,"z":6,"scale":0.74,"yaw":124},
+       {"prefab":"SmallChips", "x":-5,"z":22,"scale":0.69,"yaw":71}
+     ]},
+    {"name":"03 Southern woodland - mossy edge", "x":-775, "z":-1050, "search":40, "minimum":2,
+     "props":[
+       {"prefab":"MossyBank", "x":-5,"z":1,"scale":1.05,"yaw":72},
+       {"prefab":"MossyPair", "x":6,"z":5,"scale":0.94,"yaw":127},
+       {"prefab":"SmallChips", "x":9,"z":-7,"scale":0.72,"yaw":22}
+     ]}
+  ]
+}
