@@ -45,6 +45,7 @@ namespace AirCombat
                 radar.Register(target);
             }
             initialShots = gun.FiredCount; initialHits = gun.HitCount;
+            impacts.SetMetalChips(true);
             bound = true;
             Physics.SyncTransforms();
         }
@@ -57,6 +58,8 @@ namespace AirCombat
                 impacts.UseProfiles = !impacts.UseProfiles;
                 impacts.Clear();
             }
+            if (Application.isFocused && Keyboard.current != null && Keyboard.current.f7Key.wasPressedThisFrame)
+                impacts.SetMetalChips(!impacts.UseMetalChips);
             // Exactly once here, not once per round/target. Keep the actual
             // moving collider poses visible to the swept projectile raycasts.
             Physics.SyncTransforms();
@@ -89,8 +92,8 @@ namespace AirCombat
         private void OnGUI()
         {
             if (!bound || Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
-            GUI.Box(new Rect(12, 118, 380, 64), "WATCHER DESTRUCTION / HIT01");
-            GUI.Label(new Rect(22, 140, 360, 20), $"LMB AC-01 | R reset | F6 {(impacts.UseProfiles ? "NEW" : "LEGACY")} impact");
+            GUI.Box(new Rect(12, 118, 450, 64), "WATCHER DESTRUCTION / HIT02");
+            GUI.Label(new Rect(22, 140, 430, 20), $"LMB AC-01 | R reset | F6 {(impacts.UseProfiles ? "PROFILE" : "LEGACY")} | F7 {(impacts.UseMetalChips ? "HIT02" : "HIT01")}");
             GUI.Label(new Rect(22, 160, 360, 20), DebugStatus);
         }
         private void OnDestroy()

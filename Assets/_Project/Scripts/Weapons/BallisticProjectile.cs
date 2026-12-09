@@ -112,11 +112,12 @@ namespace AirCombat
             if (nearest != null)
             {
                 transform.position = hitPoint;
+                Vector3 impactVelocity = nearest.ImpactVelocity;
                 if (nearest.ApplyDamage(hitPoint, damage))
                 {
                     onHit?.Invoke();
                     if (!ImpactFxService.TryPlay(ImpactWeaponKind.Autocannon, surfaceHit.collider,
-                            hitPoint, surfaceHit.normal, direction))
+                            hitPoint, surfaceHit.normal, direction, impactVelocity))
                         onImpactFx?.Invoke(hitPoint);
                 }
                 Destroy(gameObject);

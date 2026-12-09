@@ -9,6 +9,8 @@ namespace AirCombat
     public abstract class DamageableTarget : MonoBehaviour
     {
         public abstract CombatTargetDomain Domain { get; }
+        // Presentation only: motion inherited by emitted surface debris.
+        public virtual Vector3 ImpactVelocity => Vector3.zero;
         // True if the target accepted the hit (for hit counters/feedback).
         public abstract bool ApplyDamage(Vector3 point, int damage);
     }

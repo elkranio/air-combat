@@ -16,10 +16,11 @@ namespace AirCombat
         private readonly System.Random random = new System.Random(2719);
         private ParticleSystem flashes, sparks, fragments;
         private Material lightMaterial, chipMaterial;
-        private Mesh flashMesh, sparkMesh, chipMesh;
+        private Mesh flashMesh, sparkMesh, chipMesh, plateMesh, sliverMesh;
         private SceneHandle sceneHandle;
         private bool registered;
         public bool UseProfiles { get; set; } = true;
+        public bool UseMetalChips { get; private set; }
         public int PlayedCount { get; private set; }
 
         public void Configure(Shader shader) => meshParticleShader = shader;
@@ -40,6 +41,8 @@ namespace AirCombat
             flashMesh = Diamond("Impact flash", .5f, .5f, .5f);
             sparkMesh = Diamond("Impact spark", .13f, 1.15f, .13f);
             chipMesh = Diamond("Impact fragment", .50f, .35f, .22f);
+            plateMesh = Plate("HIT02 / chipped plate", false);
+            sliverMesh = Plate("HIT02 / narrow sliver", true);
             flashes = MakePool("Impact / flashes", 64, flashMesh, lightMaterial, 0f, true);
             sparks = MakePool("Impact / sparks", 192, sparkMesh, lightMaterial, .35f, true);
             fragments = MakePool("Impact / fragments", 128, chipMesh, chipMaterial, 1.2f, false);
@@ -48,7 +51,7 @@ namespace AirCombat
         }
 
         public static bool TryPlay(ImpactWeaponKind weapon, Collider surfaceCollider, Vector3 point,
-            Vector3 normal, Vector3 incoming)
+            Vector3 normal, Vector3 incoming, Vector3 surfaceVelocity = default)
         {
             if (!surfaceCollider || !Scenes.TryGetValue(surfaceCollider.gameObject.scene.handle, out var service) ||
                 !service || !service.isActiveAndEnabled || !service.UseProfiles) return false;
@@ -57,7 +60,7 @@ namespace AirCombat
             var surface = surfaceCollider.GetComponentInParent<ImpactSurface>();
             var profile = surface ? surface.Resolve(weapon) : null;
             if (!profile) return false;
-            service.Emit(profile, point, normal, incoming);
+            service.Emit(profile, point, normal, incoming, surfaceVelocity);
             return true;
         }
 
@@ -108,7 +111,27 @@ namespace AirCombat
             return ps;
         }
 
-        private void Emit(ImpactSurfaceProfile profile, Vector3 point, Vector3 normal, Vector3 incoming)
+        // Change only the fragment pool; flashes and sparks keep their original setup.
+        // No new systems/materials or mesh allocation on a hit.
+        public void SetMetalChips(bool enabled)
+        {
+            UseMetalChips = enabled;
+            if (!fragments) return;
+            fragments.Clear();
+            var main = fragments.main;
+            main.maxParticles = enabled ? 192 : 128;
+            main.gravityModifier = enabled ? 2.5f : 1.2f;
+            var size = fragments.sizeOverLifetime;
+            size.size = new ParticleSystem.MinMaxCurve(1f, enabled
+                ? new AnimationCurve(new Keyframe(0f,1f,0f,0f), new Keyframe(.65f,1f,0f,0f), new Keyframe(1f,0f,0f,0f))
+                : AnimationCurve.Linear(0f, 1f, 1f, .45f));
+            var color = fragments.colorOverLifetime;
+            color.enabled = !enabled; // keep the new pieces solid until they shrink away
+            var renderer = fragments.GetComponent<ParticleSystemRenderer>();
+            renderer.SetMeshes(enabled ? new[] { plateMesh, sliverMesh } : new[] { chipMesh });
+        }
+
+        private void Emit(ImpactSurfaceProfile profile, Vector3 point, Vector3 normal, Vector3 incoming, Vector3 surfaceVelocity)
         {
             PlayedCount++;
             Vector3 n = normal.sqrMagnitude > .0001f ? normal.normalized : -incoming.normalized;
@@ -136,6 +159,11 @@ namespace AirCombat
                     Quaternion.FromToRotation(Vector3.up, v));
             }
             int fragmentCount = Mathf.Clamp(profile.fragmentCount,0,8);
+            if (UseMetalChips && fragmentCount > 0)
+            {
+                EmitMetalChips(profile, fragmentCount, origin, n, axis, tangent, bitangent, surfaceVelocity);
+                return;
+            }
             for (int i = 0; i < fragmentCount; i++)
             {
                 Vector3 v = Fan(axis,tangent,bitangent,n,R(0f,2f*Mathf.PI),R(.5f,1.6f));
@@ -143,6 +171,26 @@ namespace AirCombat
                 Put(fragments, origin, v * (profile.fragmentSpeed * R(.65f,1.4f)),
                     profile.fragmentSize * R(.7f,1.4f), R(.23f,.47f), c,
                     Quaternion.Euler(R(0,360),R(0,360),R(0,360)));
+            }
+        }
+
+        private void EmitMetalChips(ImpactSurfaceProfile profile, int count, Vector3 origin,
+            Vector3 n, Vector3 axis, Vector3 tangent, Vector3 bitangent, Vector3 surfaceVelocity)
+        {
+            // Four to six pieces for the current AircraftSkin recipe; still honor a zero count.
+            count = Mathf.Clamp(count + random.Next(0, 3), 0, 8);
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 v = Fan(axis, tangent, bitangent, n, R(0f, 2f * Mathf.PI), R(.65f, 2.1f));
+                Vector3 velocity = surfaceVelocity * .70f + v * (profile.fragmentSpeed * R(.85f, 1.7f));
+                // The initial ejection must be outward in the moving target's frame,
+                // even on the nose or on a grazing hit. No collision simulation later.
+                float outward = Vector3.Dot(velocity - surfaceVelocity, n);
+                velocity += n * Mathf.Max(0f, 2f - outward);
+                Color c = profile.fragmentColor * R(.24f, .95f);
+                c.a = 1f;
+                Put(fragments, origin, velocity, profile.fragmentSize * R(1.35f, 2.7f),
+                    R(.8f, 1.4f), c, Quaternion.Euler(R(0,360),R(0,360),R(0,360)));
             }
         }
 
@@ -169,6 +217,19 @@ namespace AirCombat
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
             return mesh;
         }
+        private static Mesh Plate(string label, bool narrow)
+        {
+            // Two asymmetric, thin triangular prisms; flat silhouettes at gameplay scale.
+            Vector3 a = new Vector3(-.50f, 0f, narrow ? -.10f : -.31f);
+            Vector3 b = new Vector3(.56f, 0f, narrow ? -.17f : -.22f);
+            Vector3 c = new Vector3(narrow ? -.14f : .07f, 0f, narrow ? .17f : .49f);
+            Vector3 h = Vector3.up * (narrow ? .055f : .085f);
+            var mesh = new Mesh { name = label, vertices = new[] { a+h,b+h,c+h,a-h,b-h,c-h },
+                triangles = new[] { 0,2,1, 3,4,5, 0,1,4, 0,4,3, 1,2,5, 1,5,4, 2,0,3, 2,3,5 } };
+            mesh.uv = new Vector2[6];
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            return mesh;
+        }
         public void Clear()
         {
             if (flashes) flashes.Clear();
@@ -184,6 +245,8 @@ namespace AirCombat
             if (flashMesh) Destroy(flashMesh);
             if (sparkMesh) Destroy(sparkMesh);
             if (chipMesh) Destroy(chipMesh);
+            if (plateMesh) Destroy(plateMesh);
+            if (sliverMesh) Destroy(sliverMesh);
         }
     }
 }

@@ -26,6 +26,7 @@ namespace AirCombat
         public ObjectiveTargetState ObjectiveState => !initialized ? ObjectiveTargetState.Pending :
             hp <= 0 ? ObjectiveTargetState.Destroyed : ObjectiveTargetState.Patrolling;
         public override CombatTargetDomain Domain => CombatTargetDomain.Air;
+        public override Vector3 ImpactVelocity => initialized ? transform.forward * speed : Vector3.zero;
         public Vector3 RadarPosition => transform.position;
         public Vector3 RadarForward => transform.forward;
         public float RadarThreatRadius => 0f;
