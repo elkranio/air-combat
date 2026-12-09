@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112" role="img" aria-labelledby="title">
+  <title id="title">Trident Elite — D1, accepted A2 geometry</title>
+  <!-- Exact RaptorA2 right-wing emblem polygons from Livery03_Paint.json.
+       Uniform scale, translation and Y inversion only. -->
+  <g fill="#E8B747" transform="translate(-137.92 -66.96) scale(58 -58)">
+    <polygon points="3.0807,-1.8192 3.24,-1.2352 3.3993,-1.8192 3.3241,-1.8192 3.24,-3.0048 3.1559,-1.8192"/>
+    <polygon points="2.9126,-1.6245 2.6383,-1.8723 2.4879,-2.3147 3.0365,-2.8544 3.063,-2.35 2.9569,-2.4297 2.7445,-2.2262"/>
+    <polygon points="3.5674,-1.6245 3.8417,-1.8723 3.9921,-2.3147 3.4435,-2.8544 3.417,-2.35 3.5231,-2.4297 3.7355,-2.2262"/>
+  </g>
+</svg>

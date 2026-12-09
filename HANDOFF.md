@@ -2,6 +2,10 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
+## Faction identity — Trident locked / Dominion exploration
+
+2026-12-10 | User accepts ENGINE06 in local play. Trident visual identity fixed to the accepted A2 recipe: navy, blue, gold and the exact D1 insignia. [Faction visual identity](Docs/FACTION_VISUAL_IDENTITY.md) and [D1 vector](Docs/Trident_D1.svg). Dominion palette/logo candidates are proposals only; no repaint. Next gameplay-facing work recommended: terrain interaction on F, then crash feedback, then M01 environment composition. Full campaign regression/build/profile remain pending.
+
 ## RESUME HERE — ENGINE06 / finite ignition growth
 
 2026-12-10 | User confirms LYNXPROD01 works. ENGINE06 removes full-length first-frame jets: W ramps to 6.7 in 240 ms, S to 3.8 in 140 ms; immediate nozzle glow, current-length retargeting and existing cruise contraction. Applies to production flight and scripted takeoff through AfterburnerVfx. No prefab/scene/shader or gameplay changes. Compile and play existing missions, no installer. Verify W/S transitions, takeoff and retry; full regression/build/profile pending. [Production notes](Docs/LYNX_PRODUCTION.md).
