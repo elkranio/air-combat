@@ -1,0 +1,34 @@
+{
+  "seed": 8191,
+  "groves": [
+    {"name":"Southwest hollow core","x":-920,"z":-1042,"width":86,"length":79,"yaw":-24,"phase":0.6,"count":90,"broadleaf":0.40,"minY":-12,"maxY":12},
+    {"name":"South hollow broken fringe","x":-801,"z":-1094,"width":55,"length":43,"yaw":35,"phase":2.1,"count":30,"broadleaf":0.52,"minY":-12,"maxY":18},
+    {"name":"Western slope woodland ribbon","x":-974,"z":-673,"width":42,"length":112,"yaw":-14,"phase":1.9,"count":73,"broadleaf":0.19,"minY":-12,"maxY":36},
+    {"name":"North drainage woodland","x":-664,"z":-446,"width":105,"length":57,"yaw":-18,"phase":2.5,"count":77,"broadleaf":0.54,"minY":-12,"maxY":16},
+    {"name":"Southeast knoll foot","x":-457,"z":-1074,"width":77,"length":51,"yaw":26,"phase":0.2,"count":61,"broadleaf":0.26,"minY":-12,"maxY":26},
+    {"name":"Northeast shelf scattered copse","x":-343,"z":-475,"width":51,"length":57,"yaw":33,"phase":4.3,"count":24,"broadleaf":0.32,"minY":-12,"maxY":36}
+  ],
+  "props": [
+    {"kind":"rock","x":-926,"z":-650,"scale":2.1,"yaw":27},
+    {"kind":"rock","x":-918,"z":-659,"scale":1.25,"yaw":71},
+    {"kind":"rock","x":-934,"z":-643,"scale":0.8,"yaw":15},
+    {"kind":"rock","x":-905,"z":-598,"scale":1.45,"yaw":47},
+    {"kind":"rock","x":-389,"z":-1009,"scale":2.0,"yaw":9},
+    {"kind":"rock","x":-380,"z":-1016,"scale":1.1,"yaw":41},
+    {"kind":"rock","x":-400,"z":-1001,"scale":0.8,"yaw":112},
+    {"kind":"rock","x":-367,"z":-507,"scale":1.6,"yaw":39},
+    {"kind":"pine","x":-887,"z":-710,"scale":1.25,"yaw":24},
+    {"kind":"broadleaf","x":-857,"z":-683,"scale":1.22,"yaw":61},
+    {"kind":"pine","x":-899,"z":-564,"scale":1.15,"yaw":96},
+    {"kind":"broadleaf","x":-744,"z":-508,"scale":1.28,"yaw":7},
+    {"kind":"pine","x":-741,"z":-1086,"scale":1.14,"yaw":23},
+    {"kind":"broadleaf","x":-705,"z":-1111,"scale":1.10,"yaw":112},
+    {"kind":"pine","x":-368,"z":-960,"scale":1.20,"yaw":42},
+    {"kind":"pine","x":-358,"z":-949,"scale":0.86,"yaw":13},
+    {"kind":"shrub","x":-866,"z":-693,"scale":1.35,"yaw":62},
+    {"kind":"shrub","x":-854,"z":-694,"scale":1.0,"yaw":22},
+    {"kind":"shrub","x":-748,"z":-525,"scale":1.22,"yaw":51},
+    {"kind":"shrub","x":-718,"z":-1104,"scale":1.4,"yaw":121},
+    {"kind":"shrub","x":-431,"z":-1020,"scale":1.12,"yaw":90}
+  ]
+}

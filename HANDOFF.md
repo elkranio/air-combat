@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 F / COLOR01
+## RESUME HERE — M01 F / SW nature 01
+
+2026-12-09 | User accepted COLOR01 as better; stop bare-ground tuning and evaluate scale and relief with props. SW-NATURE01 adds independently baked Locked trees, shrubs, rocks and density-driven Forest Bed on the actual SW ground. Edit `Drafts/F/SW_Nature.json`; invoke `M01GeographyStudy02.SectorNatureAuthoring.BakeSW()` after compilation. No terrain bake. Reproject nature after future SW relief edits. Review in flight, including runway clearance, forest density, bed overlay and shadow cost; compile/bake pending local verification. [Nature pass](Assets/Experiments/M01GeographyStudy02/SW_NATURE01.md).
+
+## Previous pass — M01 F / COLOR01
 
 2026-12-09 | User flight-reviewed SW-RELIEF01: height reduction works, but bright verge bands on slopes read as white caps. F remains the working geography. COLOR01 opts F into a smaller high-meadow mask (Y>20, sun exposure>.84; previously Y>12 and >.813) and a single variant-owned material at 30% Verge / 70% Meadow. One BakeGeography("F") refreshes every tile, including SW/NW/SE/NE and previously applied local edits, using the updated base plan; no draft edits or separate sector bakes needed. Locked, D/E, production M01, height budget, topology, cliffs and gameplay unchanged. Review color in flight, then resume local SW passes. Unity compile/bake and appearance require local verification. [Geography study](Assets/Experiments/M01GeographyStudy02/README.md).
 
