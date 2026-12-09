@@ -1,7 +1,20 @@
 {
     "feather": 90.0,
-    "masses": [],
-    "ridges": [],
+    "masses": [
+        {"name":"SW southwest hollow","x":-907,"z":-1058,"width":116,"length":105,"yaw":-24,"height":-19,"plateau":0.12},
+        {"name":"SW north drainage hollow","x":-625,"z":-444,"width":120,"length":94,"yaw":-18,"height":-11,"plateau":0.05},
+        {"name":"SW northeast shoulder","x":-365,"z":-493,"width":95,"length":113,"yaw":24,"height":10,"plateau":0.12},
+        {"name":"SW southeast knoll","x":-390,"z":-1005,"width":126,"length":107,"yaw":-28,"height":17,"plateau":0.15},
+        {"name":"SW southeast lower shoulder","x":-493,"z":-1063,"width":91,"length":72,"yaw":21,"height":7,"plateau":0.0}
+    ],
+    "ridges": [
+        {"name":"SW west broken meadow ridge","width":60,"oppositeWidth":103,"spine":[-966,-820,0,-935,-754,12,-920,-678,17,-946,-593,14,-919,-515,11,-888,-460,0]}
+    ],
     "controls": [],
-    "density": []
+    "density": [
+        {"x":-924,"z":-677,"radius":155,"spacing":14},
+        {"x":-907,"z":-1058,"radius":115,"spacing":15},
+        {"x":-390,"z":-1005,"radius":140,"spacing":15},
+        {"x":-365,"z":-493,"radius":105,"spacing":14}
+    ]
 }

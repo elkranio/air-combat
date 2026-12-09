@@ -1,8 +1,9 @@
 {
   "seed": 5617,
   "spacing": 22,
-  "minHeight": -15,
-  "maxHeight": 62,
+  "minHeight": -12,
+  "maxHeight": 36,
+  "heightCompressionStart": 18,
   "masses": [
     {"name":"Low west ridge knuckle","x":-952,"z":-433,"width":136,"length":137,"yaw":-26,"height":20,"plateau":0.2},
     {"name":"Western slope hollow","x":-865,"z":-445,"width":106,"length":145,"yaw":35,"height":-14,"plateau":0},

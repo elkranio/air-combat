@@ -47,7 +47,26 @@ namespace M01GeographyStudy02
                 var edge=GeographyLayout.Seams[i];
                 value+=model.seams[i].Sample(p,edge.start,edge.end);
             }
-            return pads.Apply(p,Mathf.Clamp(value,model.geography.minHeight,model.geography.maxHeight));
+            // Compress the final composed height, not individual stamps. The
+            // same function runs on both sides of every tile/sector boundary.
+            var plan=model.geography;
+            float start=plan.heightCompressionStart;
+            if(start>0f && start<plan.maxHeight)
+            {
+                if(value>start)
+                {
+                    float room=plan.maxHeight-start;
+                    value=start+room*(1f-Mathf.Exp(-(value-start)/room));
+                }
+                // Keep shallow depressions; gently compress deep hollows too.
+                float lowStart=plan.minHeight*.5f;
+                if(value<lowStart && plan.minHeight<0f)
+                {
+                    float room=lowStart-plan.minHeight;
+                    value=lowStart-room*(1f-Mathf.Exp((value-lowStart)/room));
+                }
+            }
+            return pads.Apply(p,Mathf.Clamp(value,plan.minHeight,plan.maxHeight));
         }
 
         internal (Mesh mesh,int[] materials) Build(Rect rect)

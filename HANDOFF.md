@@ -2,9 +2,13 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 Geography Study 02
+## RESUME HERE — M01 F / SW relief 01
 
-2026-12-09 | User selected C as the artistic direction. Three M01 geography reviews under `Assets/Experiments/M01GeographyStudy02/` cover the operation and its camera margin. D explores rolling open country, E uses directional ridges and valleys, and F combines terrain regions. The four test sectors have independent drafts, applied layers and transition bakes. Choose a geography in flight before sector-by-sector art production. [Scenes, captures, geometry and CLI workflow](Assets/Experiments/M01GeographyStudy02/README.md).
+2026-12-09 | User selected F as working geography after D/E/F flight review. Work in the existing F experimental scene, sector by sector: local relief first, then nature/props and polish. No further full-map beauty passes. First atom opts F into smooth compression above Y18 (cap Y36, floor Y-12) and authors the SW airfield sector via its draft. BakeGeography("F") once, then BakeSector("F","SW"); actual flight review and Unity compile pending. Production M01, cliffs and gameplay remain unchanged. [SW relief pass](Assets/Experiments/M01GeographyStudy02/SW_RELIEF01.md).
+
+## Previous pass — M01 Geography Study 02
+
+2026-12-09 | User selected C as the artistic direction. Three M01 geography reviews under `Assets/Experiments/M01GeographyStudy02/` cover the operation and its camera margin. D explores rolling open country, E uses directional ridges and valleys, and F combines terrain regions. The four test sectors have independent drafts, applied layers and transition bakes. F selected for sector-by-sector art production. [Scenes, captures, geometry and CLI workflow](Assets/Experiments/M01GeographyStudy02/README.md).
 
 ## Previous pass — M01 Landscape Production Study
 

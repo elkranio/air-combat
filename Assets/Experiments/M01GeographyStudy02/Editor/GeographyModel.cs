@@ -135,6 +135,8 @@ namespace M01GeographyStudy02
         public int seed;
         public float spacing=23;
         public float minHeight=-15,maxHeight=60;
+        // Opt-in per plan; zero preserves the historical D/E clamp.
+        public float heightCompressionStart;
         public Landform[] masses=Array.Empty<Landform>();
         public Ridgeline[] ridges=Array.Empty<Ridgeline>();
         public Density[] density=Array.Empty<Density>();
