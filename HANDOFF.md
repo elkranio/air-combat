@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — LYNX12 / Revenant M3 independent study
+## RESUME HERE — LYNX13 / Revenant M4 reinforced shoulders
+
+2026-12-09 | M3B preferred; M3A blunt rear rejected. M4 retains M3B central spear and outline, broadens the midbody shoulder chines, and adds short defined exhaust collars with matching socket metadata. L5 remains untouched for later livery. F6 original, F7 M4, F8 M3B, F9 M2, F10 L5, F11 L4B, F12 M3A. Compile and run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. Offline geometry checks passed; Unity flight, boost and maneuver flame review pending. [Review notes](Assets/Experiments/Lynx02/README.md).
+
+## Previous pass — LYNX12 / Revenant M3 independent study
 
 2026-12-09 | L5 looks promising in flight; retain for eventual livery. User requests independent M branch exploration with free nozzle positions. M3A compact power block, shortened tailplanes and broader aft nozzles; M3B long center spear, smaller lateral tailplanes and wider-set tucked nozzles. M2 forward geometry and weapon sockets retained. F6 original, F7 M3A, F8 M3B, F9 M2, F10 L5, F11 L4B, F12 L3S. Compile and run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. Existing candidates and production unchanged. Offline checks passed; Unity visual and W/S clearance review pending. [Review notes](Assets/Experiments/Lynx02/README.md).
 

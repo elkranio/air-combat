@@ -100,3 +100,7 @@ Source: `Source/build_vandal.py` reuses LYNX08 build and changes only the tail s
 | M3B Revenant | 784 | 10.20 / 15.86 / 1.93 | 1.43 / -0.14 / -6.102 |
 
 Source: `Source/build_revenant_m3.py` regenerates both from the tracked M2 JSON with explicit aft vertex mapping, retaining topology and unchanged forward triangles. Offline generation, finite vertices, bilateral symmetry and triangle-area checks passed. Unity compile, lighting, flight and W/S plume clearance require local verification.
+
+## LYNX13 — Revenant M4 / reinforced shoulders
+
+2026-12-09 | User prefers M3B; M3A blunt rear rejected. M4 strengthens M3B shoulder chines by up to 9% at the central body stations, lifts local upper shoulder facets by at most 0.055 units, and adds short 0.28-unit exhaust collars with dark outlet bands. Preserve M3B central spear, tailplanes, fins, main wings, canopy, weapon sockets and five material slots. Dimensions 10.20 / 15.86 / 1.93 (span / length / height); 840 triangles. Custom nozzle positions X +/-1.43, Y -0.14, Z -6.382. F6 original, F7 M4, F8 M3B, F9 M2, F10 L5, F11 L4B, F12 M3A. Re-run Install in saved Edit Mode. Prior variants and production unchanged. `Source/build_revenant_m4.py` rebuilds from M3B JSON. Offline generation, symmetry, finite vertices, triangle area, preserved triangle winding and unchanged wing/glass/mark slots checked. Unity compile, normal flight readability and W/S plume clearance remain local review tasks.

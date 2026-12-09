@@ -87,7 +87,7 @@ namespace Lynx02Study
             if (choices == null || selected < 0 || selected >= choices.Length) return;
             float width = Mathf.Min(850f, Screen.width - 20f);
             GUI.Box(new Rect((Screen.width - width) * .5f, 10f, width, 42f),
-                "LYNX MODEL REVIEW  |  " + choices[selected].label + "\nF6 Original   F7 M3A   F8 M3B   F9 M2   |   F10 L5   F11 L4B   F12 L3 Short");
+                "LYNX MODEL REVIEW  |  " + choices[selected].label + "\nF6 Original   F7 M4   F8 M3B   F9 M2   |   F10 L5   F11 L4B   F12 M3A");
         }
     }
 }

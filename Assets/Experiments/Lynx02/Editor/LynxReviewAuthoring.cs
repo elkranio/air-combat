@@ -16,7 +16,7 @@ namespace Lynx02Study
         private const string ReviewScene = Root + "/Lynx02_Review.unity";
         private const string SourceArt = "Assets/_Project/Art/Aircraft/PF02_Lynx/";
         private static readonly string[] Slots = { "Hull", "Wing", "Dark", "Glass", "Mark" };
-        private static readonly string[] Models = { "M3A_Revenant", "M3B_Revenant", "M2_Revenant", "L5_Vandal", "L4B_Vandal", "L3S_Vandal" };
+        private static readonly string[] Models = { "M4_Revenant", "M3B_Revenant", "M2_Revenant", "L5_Vandal", "L4B_Vandal", "M3A_Revenant" };
         [Serializable] private sealed class Part { public string slot; public float[] vertices; }
         [Serializable] private sealed class Model
         {
