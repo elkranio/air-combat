@@ -63,3 +63,14 @@ Re-run `Lynx02Study.LynxReviewAuthoring.Install()` in saved Edit Mode. F6–F11 
 | M2 Revenant | Central spear, clipped outer chine and angular side planes | 784 | 10.20 / 15.64 / 1.93 |
 
 Source: `Source/build_tail.py` imports LYNX07 config and primitives. Five slots, symmetric finite vertices, nondegenerate triangles, forward triangles at Z >= -3 unchanged in offline checks. Length increases deliberately at the aft end; physical envelope and flight tuning are unchanged. Unity compile, real silhouette, lighting, plume clearance and performance are unverified locally. Choose geometry before livery/FX.
+
+## LYNX09 — Vandal tailplane weight A/B
+
+2026-12-09 | L2 and M2 have distinct promising characters (fast vs tough); K2 is not a priority. Both tails feel visually heavy. Refine Vandal independently, keeping M2 untouched. L3S shortens the aft outline by 0.80 units; L3L retains L2 length, with narrower swept tailplanes. Both reduce the gross projected tailplane area by about 30% (including overlap with the hull). Only the horizontal tailplane stations change; thickness rule, fins, fuselage, main wings, all five materials and stock sockets are unchanged. F6 original, F7 L3S, F8 L3L, F9 L2, F10 M2, F11 K2, F12 L old. Run Install in saved Edit Mode. Older candidates remain on disk. No production changes.
+
+| Model | Triangles | Span / length / height | Gross tailplane area vs L2 |
+| --- | ---: | --- | ---: |
+| L3S Vandal | 752 | 10.64 / 15.62 / 2.18 | -29.9% |
+| L3L Vandal | 752 | 10.64 / 16.42 / 2.18 | -30.5% |
+
+Source: `Source/build_vandal.py` reuses LYNX08 build and changes only the tail stations. Offline checks on the delivered JSON verified the exact previous tailplate sequences, unchanged other material parts, symmetric vertex positions, finite coordinates, nondegenerate triangles and measured dimensions. Unity compilation, rendering and full generator execution remain unverified here. Compare at normal flight scale and during boost; select the Vandal direction before further L/M refinement or livery.

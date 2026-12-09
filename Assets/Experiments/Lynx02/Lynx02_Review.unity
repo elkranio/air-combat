@@ -96521,13 +96521,20 @@ MonoBehaviour:
     - {fileID: -2432090755550338912, guid: 111177281fee5f339bd8f1595cf72fa1, type: 3}
     - {fileID: -2432090755550338912, guid: e8b7fa5d169751699245579f266eb967, type: 3}
     - {fileID: -2432090755550338912, guid: a17304a5607b5df6bcc30a2a8fa39955, type: 3}
-  - label: K2 Reaver
+  - label: L3S Vandal
     meshes:
-    - {fileID: 4300000, guid: 8d5787ac65929784f8e4278496b4a0a9, type: 2}
-    - {fileID: 4300000, guid: 376f512b3f5e85e44bb0f5d2a9361d24, type: 2}
-    - {fileID: 4300000, guid: a4f6bf5f255cda14f99ad9632433b037, type: 2}
-    - {fileID: 4300000, guid: a3378822f124f324cbd3cb2d9cce0006, type: 2}
-    - {fileID: 4300000, guid: 94abf400e3da20142a5cefb23edaa3ae, type: 2}
+    - {fileID: 4300000, guid: 85a078f66fcc40d40b91b4aeff43950f, type: 2}
+    - {fileID: 4300000, guid: 50d697fe1284d794aa6b4253f9846133, type: 2}
+    - {fileID: 4300000, guid: 0284fcb2bbfbd204c8ae2660afa8e628, type: 2}
+    - {fileID: 4300000, guid: 0b5e99128dba637439c7d1094202c94f, type: 2}
+    - {fileID: 4300000, guid: 323d911ab432d6943a9931bc9cc20f44, type: 2}
+  - label: L3L Vandal
+    meshes:
+    - {fileID: 4300000, guid: b7ddc7c5edf5f024c9440e44698fcf42, type: 2}
+    - {fileID: 4300000, guid: 4f25566f5b013f94a912456f83b2e61e, type: 2}
+    - {fileID: 4300000, guid: cc45ab4c0aaeee94da25426d092bb7a6, type: 2}
+    - {fileID: 4300000, guid: d13882ff29b5188459a7b44f15233935, type: 2}
+    - {fileID: 4300000, guid: af40268cd8fd0c748ab6983979848b7a, type: 2}
   - label: L2 Vandal
     meshes:
     - {fileID: 4300000, guid: 6fccca74ac8a752419728bbd3c0448e2, type: 2}
@@ -96542,13 +96549,13 @@ MonoBehaviour:
     - {fileID: 4300000, guid: e16a2ae0f5a94a54db7cb3b3ef9eacef, type: 2}
     - {fileID: 4300000, guid: de5cbcebceef4904ca519d2a16048e77, type: 2}
     - {fileID: 4300000, guid: 39f8b276b08d71048a205cab883f534e, type: 2}
-  - label: K Reaver
+  - label: K2 Reaver
     meshes:
-    - {fileID: 4300000, guid: 9ce8c61147dfbb74e912e85253991a96, type: 2}
-    - {fileID: 4300000, guid: 6cf03d3ba3f41964e995a7d0aa274c02, type: 2}
-    - {fileID: 4300000, guid: 1be75d994091ee44ea3fa96f80b2ff5d, type: 2}
-    - {fileID: 4300000, guid: 4663925a9dcd945458e3689dc218d01b, type: 2}
-    - {fileID: 4300000, guid: 81bf9468aa4ba75408ab879a7152c6bc, type: 2}
+    - {fileID: 4300000, guid: 8d5787ac65929784f8e4278496b4a0a9, type: 2}
+    - {fileID: 4300000, guid: 376f512b3f5e85e44bb0f5d2a9361d24, type: 2}
+    - {fileID: 4300000, guid: a4f6bf5f255cda14f99ad9632433b037, type: 2}
+    - {fileID: 4300000, guid: a3378822f124f324cbd3cb2d9cce0006, type: 2}
+    - {fileID: 4300000, guid: 94abf400e3da20142a5cefb23edaa3ae, type: 2}
   - label: L Vandal
     meshes:
     - {fileID: 4300000, guid: dd74904c912032a459385b276a503109, type: 2}
@@ -96556,13 +96563,6 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 07c8016a313ea42469bf26ce6f5e0ab2, type: 2}
     - {fileID: 4300000, guid: 0ed8b52c28e955d408bc5759de7a2f8e, type: 2}
     - {fileID: 4300000, guid: 763163f9b6e70e645bffa7fe268aedf1, type: 2}
-  - label: M Revenant
-    meshes:
-    - {fileID: 4300000, guid: f06e0ad39b56a62438c52ea9063133f6, type: 2}
-    - {fileID: 4300000, guid: 611a7fe67675a82458756018b10a4c30, type: 2}
-    - {fileID: 4300000, guid: 064d918f4007f414ea31745e94986ba8, type: 2}
-    - {fileID: 4300000, guid: 4f3d30bc77310124b9035cf14f381a9b, type: 2}
-    - {fileID: 4300000, guid: c92291a92eed4b94382ab65abc49ccd2, type: 2}
   selected: 0
 --- !u!1001 &1111646390
 PrefabInstance:
