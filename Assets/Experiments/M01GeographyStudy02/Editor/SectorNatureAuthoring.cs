@@ -116,7 +116,7 @@ namespace M01GeographyStudy02
                 AssetDatabase.SaveAssets();
                 EditorSceneManager.MarkSceneDirty(scene);
                 if(!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save F scene.");
-                Debug.Log($"F-SW-EROSION01: {staged.Count} renderers, {keep.Sum(m=>m.vertexCount):N0} vertices / {keep.Sum(m=>m.triangles.Length/3):N0} triangles. Ground unchanged.");
+                Debug.Log($"F-SW-EROSION02: {staged.Count} renderers, {keep.Sum(m=>m.vertexCount):N0} vertices / {keep.Sum(m=>m.triangles.Length/3):N0} triangles. Ground unchanged.");
             }
             finally
             {
@@ -243,7 +243,9 @@ namespace M01GeographyStudy02
                         }
                         void Emit(int i,int j,int k,int l,int m,int n)
                         {
-                            if(Mathf.Max(heights[i,j],heights[k,l],heights[m,n])<=.20f) return;
+                            float h0=heights[i,j], h1=heights[k,l], h2=heights[m,n];
+                            float maxHeight=Mathf.Max(h0,h1,h2), minHeight=Mathf.Min(h0,h1,h2);
+                            if(maxHeight<=.20f) return;
                             var a=grid[i,j];var b=grid[k,l];var c=grid[m,n];
                             var mid=(a+b+c)/3f;
                             var p=new Vector2(mid.x,mid.z);
@@ -251,8 +253,13 @@ namespace M01GeographyStudy02
                                 guard.Excluded(new Vector2(b.x,b.z)) || guard.Excluded(new Vector2(c.x,c.z))) return;
                             var normal=Vector3.Cross(b-a,c-a).normalized;
                             if(normal.y<0) { var t=b;b=c;c=t;normal=-normal; }
-                            // Restrained light stone on sunward angled facets; no white cap.
-                            int material=normal.y<.96f && Vector3.Dot(normal,new Vector3(.534f,.707f,-.464f))>.79f?29:28;
+                            bool transition=maxHeight<.85f || minHeight<.10f;
+                            int material;
+                            if(transition)
+                                material=normal.y>.92f ? 12 : 13;
+                            else
+                                // Restrained light stone on sunward angled facets; no white cap.
+                                material=normal.y<.96f && Vector3.Dot(normal,new Vector3(.534f,.707f,-.464f))>.81f?29:28;
                             Tile(p,false,"Outcrop").Add(a,b,c,material);
                             count++;
                         }
@@ -279,10 +286,12 @@ namespace M01GeographyStudy02
                             if(distance<3.8f) return -.42f;
                             if(distance<8f) clearance=Mathf.Min(clearance,Mathf.SmoothStep(0f,1f,(distance-3.8f)/4.2f));
                         }
-                        float form=Mathf.SmoothStep(0f,1f,edge/.49f);
+                        float apron=Mathf.SmoothStep(0f,1f,edge/.78f);
+                        float core=Mathf.SmoothStep(0f,1f,(edge-.18f)/.46f);
                         float ledge=Mathf.Lerp(.70f,1f,Mathf.SmoothStep(0f,1f,(v+.3f)/.8f));
                         float facet=.82f+.18f*Mathf.Sin(5.5f*u+2.7f*v+o.phase);
-                        float height=Mathf.Lerp(-.42f,o.relief*ledge*facet,form*clearance);
+                        float shoulder=Mathf.Lerp(.16f,o.relief*ledge*facet,core);
+                        float height=Mathf.Lerp(-.42f,shoulder,apron*clearance);
                         // Preserve the approved Y36 budget even over high ground.
                         float room=36f-p.y;
                         if(height>0) height=room<=0 ? -.42f : room*(1f-Mathf.Exp(-height/room));
