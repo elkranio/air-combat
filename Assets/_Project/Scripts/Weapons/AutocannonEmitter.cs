@@ -40,8 +40,15 @@ namespace AirCombat
         private bool configured;
         private JetChassis chassis;
         private Transform owner;
+        private AutocannonTracerStyle tracerStyle;
+        private bool tracerStyleResolved;
 
-        public void BindOwner(Transform aircraftRoot) { owner = aircraftRoot; }
+        public void BindOwner(Transform aircraftRoot)
+        {
+            owner = aircraftRoot;
+            tracerStyle = null;
+            tracerStyleResolved = false;
+        }
 
         public void BindChassis(JetChassis visualChassis) { chassis = visualChassis; }
 
@@ -165,6 +172,14 @@ namespace AirCombat
 
         public void Emit(Vector3 direction, Action onHit, int firedCount)
         {
+            // Resolve once on the first actual shot, after review Awake has run.
+            if (!tracerStyleResolved)
+            {
+                if (owner != null) tracerStyle = owner.GetComponent<AutocannonTracerStyle>();
+                tracerStyleResolved = true;
+            }
+            bool slim = arcadeVisuals && tracerStyle != null && tracerStyle.Slim;
+            float brightness = .94f + .025f * (firedCount % 5);
             int barrel = nextBarrel;
             nextBarrel = 1 - nextBarrel;
             var socket = chassis != null ? (barrel == 0 ? chassis.AutocannonLeft : chassis.AutocannonRight) : null;
@@ -176,11 +191,14 @@ namespace AirCombat
                 ? arcadeCoreMaterial : tracerMaterial;
             line.useWorldSpace = true;
             line.positionCount = 2;
-            line.widthMultiplier = arcadeVisuals ? arcadeCoreWidth : .50f;
-            line.numCapVertices = 2;
-            line.startColor = arcadeVisuals ? new Color(1f, .64f, .19f, .82f)
+            line.widthMultiplier = slim ? Mathf.Max(.22f, arcadeCoreWidth * .68f)
+                : arcadeVisuals ? arcadeCoreWidth : .50f;
+            line.numCapVertices = slim ? 0 : 2;
+            line.startColor = slim ? new Color(1f, .48f, .10f, .18f * brightness)
+                : arcadeVisuals ? new Color(1f, .64f, .19f, .82f)
                 : new Color(1f, .69f, .33f, 1f);
-            line.endColor = arcadeVisuals ? new Color(1f, 1f, .94f, 1f)
+            line.endColor = slim ? new Color(1f, .96f, .78f, Mathf.Min(1f, .96f * brightness))
+                : arcadeVisuals ? new Color(1f, 1f, .94f, 1f)
                 : new Color(1f, 1f, .90f, 1f);
             line.shadowCastingMode = ShadowCastingMode.Off;
             line.receiveShadows = false;
@@ -194,20 +212,21 @@ namespace AirCombat
                 halo.sharedMaterial = haloMaterial;
                 halo.useWorldSpace = true;
                 halo.positionCount = 2;
-                halo.widthMultiplier = arcadeVisuals ? arcadeGlowWidth : 1.10f;
-                halo.numCapVertices = 2;
-                halo.startColor = arcadeVisuals
-                    ? new Color(1f, .35f, .065f, arcadeGlowAlpha * .55f)
+                halo.widthMultiplier = slim ? Mathf.Max(.65f, arcadeGlowWidth * .61f)
+                    : arcadeVisuals ? arcadeGlowWidth : 1.10f;
+                halo.numCapVertices = slim ? 0 : 2;
+                halo.startColor = slim ? new Color(1f, .33f, .045f, .065f * brightness)
+                    : arcadeVisuals ? new Color(1f, .35f, .065f, arcadeGlowAlpha * .55f)
                     : new Color(1f, .55f, .17f, .13f);
-                halo.endColor = arcadeVisuals
-                    ? new Color(1f, .82f, .23f, arcadeGlowAlpha)
+                halo.endColor = slim ? new Color(1f, .72f, .20f, .40f * brightness)
+                    : arcadeVisuals ? new Color(1f, .82f, .23f, arcadeGlowAlpha)
                     : new Color(1f, .91f, .50f, .22f);
                 halo.shadowCastingMode = ShadowCastingMode.Off;
                 halo.receiveShadows = false;
             }
             LineRenderer outer = null;
             LineRenderer head = null;
-            if (arcadeVisuals)
+            if (arcadeVisuals && !slim)
             {
                 // The far halo is broad but soft. It is not a solid neon cylinder.
                 outer = MakeAdditiveLine(round.transform, "Tracer / soft outer glow",

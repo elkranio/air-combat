@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — ENGINE04 / nozzle-first W radiance
+## RESUME HERE — TRACER01 / slim autocannon streak
+
+2026-12-09 | ENGINE04 W accepted. Refine AC-01 tracer on the review player only: narrow hot core, soft amber fade, no leading disc or outer halo, two lines instead of four. Keep physical and audio parameters, muzzle flash and hit FX. F8 switches new rounds between TRACER01 and stock; F6/F7 retain engine comparison. Compile and play the existing flight review scene; no rebake. Unity visual/readability and performance verification pending. [Review notes](Assets/Experiments/Lynx02/README.md).
+
+## Previous pass — ENGINE04 / nozzle-first W radiance
 
 2026-12-09 | ENGINE03 judged too solid/sprite-like. ENGINE04 prioritizes white-hot nozzle cores and warm additive halos, with shorter soft transparent gas tails (6.7 units) and internal motion. Four renderers only during ENGINE04 W; no real lights or particles. F7 cycles 04/03/02/01; F6 stock/polished. Compile and play existing `Assets/Experiments/Lynx02/Lynx_Flight_Review.unity`; no rebake. Cruise/S and gameplay unchanged. Review shader/render, glow visibility and GPU cost locally. [Review notes](Assets/Experiments/Lynx02/README.md).
 
