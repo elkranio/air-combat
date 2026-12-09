@@ -2,9 +2,13 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 Landscape Production Study
+## RESUME HERE — M01 Geography Study 02
 
-2026-12-09 | Three ready-to-play copies of M01 are saved under `Assets/Experiments/M01LandscapeStudy/`. A uses broad meadow relief on a jittered grid, B builds foothills from ridge sections, and C uses authored ridgelines and locally controlled triangulation. All three use the Locked scene's grade, daylight and nature assets. Review C first for the Phase 01 visual language and B for repeatable ridge authoring. Production integration is a separate decision. [Scenes, in-flight captures, geometry counts and editing](Assets/Experiments/M01LandscapeStudy/README.md).
+2026-12-09 | User selected C as the artistic direction. Three M01 geography reviews under `Assets/Experiments/M01GeographyStudy02/` cover the operation and its camera margin. D explores rolling open country, E uses directional ridges and valleys, and F combines terrain regions. The four test sectors have independent drafts, applied layers and transition bakes. Choose a geography in flight before sector-by-sector art production. [Scenes, captures, geometry and CLI workflow](Assets/Experiments/M01GeographyStudy02/README.md).
+
+## Previous pass — M01 Landscape Production Study
+
+2026-12-09 | Three playable reference copies of M01 are saved under `Assets/Experiments/M01LandscapeStudy/`. User selected C with authored ridgelines and localized triangulation. A and B remain available for reference and technical reuse. [Original scenes, in-flight captures and geometry counts](Assets/Experiments/M01LandscapeStudy/README.md).
 
 ## Previous pass — M01-TERRAIN01–03
 

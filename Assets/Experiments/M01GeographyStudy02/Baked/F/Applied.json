@@ -1,0 +1,723 @@
+{
+    "geography": {
+        "seed": 5617,
+        "spacing": 22.0,
+        "minHeight": -15.0,
+        "maxHeight": 62.0,
+        "masses": [
+            {
+                "name": "Low west ridge knuckle",
+                "x": -952.0,
+                "z": -433.0,
+                "width": 136.0,
+                "length": 137.0,
+                "yaw": -26.0,
+                "height": 20.0,
+                "plateau": 0.20000000298023224
+            },
+            {
+                "name": "Western slope hollow",
+                "x": -865.0,
+                "z": -445.0,
+                "width": 106.0,
+                "length": 145.0,
+                "yaw": 35.0,
+                "height": -14.0,
+                "plateau": 0.0
+            },
+            {
+                "name": "Shelf above the paved strip",
+                "x": -388.0,
+                "z": -424.0,
+                "width": 119.0,
+                "length": 125.0,
+                "yaw": 24.0,
+                "height": 17.0,
+                "plateau": 0.30000001192092896
+            },
+            {
+                "name": "Trough in the southeast plain",
+                "x": 1776.0,
+                "z": -544.0,
+                "width": 161.0,
+                "length": 131.0,
+                "yaw": 15.0,
+                "height": -16.0,
+                "plateau": 0.30000001192092896
+            },
+            {
+                "name": "Low southeast pasture",
+                "x": 1909.0,
+                "z": -469.0,
+                "width": 184.0,
+                "length": 144.0,
+                "yaw": 35.0,
+                "height": 16.0,
+                "plateau": 0.23000000417232513
+            },
+            {
+                "name": "Shelf on the eastern return",
+                "x": 1858.0,
+                "z": 606.0,
+                "width": 160.0,
+                "length": 119.0,
+                "yaw": 28.0,
+                "height": 29.0,
+                "plateau": 0.3400000035762787
+            },
+            {
+                "name": "Trough under the eastern shelf",
+                "x": 1765.0,
+                "z": 558.0,
+                "width": 93.0,
+                "length": 174.0,
+                "yaw": 29.0,
+                "height": -16.0,
+                "plateau": 0.0
+            },
+            {
+                "name": "Leading plateau edge",
+                "x": 2007.0,
+                "z": 671.0,
+                "width": 171.0,
+                "length": 215.0,
+                "yaw": -30.0,
+                "height": 18.0,
+                "plateau": 0.3700000047683716
+            },
+            {
+                "name": "Upper rolling north knoll",
+                "x": 462.0,
+                "z": 1795.0,
+                "width": 171.0,
+                "length": 116.0,
+                "yaw": 34.0,
+                "height": 26.0,
+                "plateau": 0.15000000596046448
+            },
+            {
+                "name": "Small northern notch",
+                "x": 563.0,
+                "z": 1732.0,
+                "width": 100.0,
+                "length": 101.0,
+                "yaw": -22.0,
+                "height": -12.0,
+                "plateau": 0.0
+            },
+            {
+                "name": "Northeast outer shoulder",
+                "x": 2243.0,
+                "z": 2239.0,
+                "width": 212.0,
+                "length": 175.0,
+                "yaw": 40.0,
+                "height": 25.0,
+                "plateau": 0.25
+            },
+            {
+                "name": "Floor close to the map edge",
+                "x": 2114.0,
+                "z": 2165.0,
+                "width": 111.0,
+                "length": 135.0,
+                "yaw": -33.0,
+                "height": -11.0,
+                "plateau": 0.0
+            },
+            {
+                "name": "Airfield meadow shoulder",
+                "x": -846.0,
+                "z": -609.0,
+                "width": 444.0,
+                "length": 350.0,
+                "yaw": -36.0,
+                "height": 25.0,
+                "plateau": 0.0
+            },
+            {
+                "name": "Inner southern lawn",
+                "x": -660.0,
+                "z": -1190.0,
+                "width": 564.0,
+                "length": 428.0,
+                "yaw": 12.0,
+                "height": 11.0,
+                "plateau": 0.2800000011920929
+            },
+            {
+                "name": "Open valley above base",
+                "x": -604.0,
+                "z": -393.0,
+                "width": 399.0,
+                "length": 420.0,
+                "yaw": -18.0,
+                "height": -11.0,
+                "plateau": 0.11999999731779099
+            },
+            {
+                "name": "Northeast shelf",
+                "x": -402.0,
+                "z": -487.0,
+                "width": 265.0,
+                "length": 299.0,
+                "yaw": 28.0,
+                "height": 21.0,
+                "plateau": 0.2199999988079071
+            },
+            {
+                "name": "West plateau",
+                "x": -876.0,
+                "z": 486.0,
+                "width": 541.0,
+                "length": 515.0,
+                "yaw": -21.0,
+                "height": 42.0,
+                "plateau": 0.25
+            },
+            {
+                "name": "West low hills",
+                "x": -560.0,
+                "z": 130.0,
+                "width": 260.0,
+                "length": 453.0,
+                "yaw": 41.0,
+                "height": 24.0,
+                "plateau": 0.07999999821186066
+            },
+            {
+                "name": "Southern dry basin",
+                "x": 603.0,
+                "z": -1354.0,
+                "width": 880.0,
+                "length": 535.0,
+                "yaw": -19.0,
+                "height": -12.0,
+                "plateau": 0.18000000715255737
+            },
+            {
+                "name": "Southern narrow bluff",
+                "x": 1204.0,
+                "z": -1006.0,
+                "width": 493.0,
+                "length": 350.0,
+                "yaw": 34.0,
+                "height": 22.0,
+                "plateau": 0.11999999731779099
+            },
+            {
+                "name": "Wide eastern plain",
+                "x": 1706.0,
+                "z": -419.0,
+                "width": 836.0,
+                "length": 590.0,
+                "yaw": 26.0,
+                "height": 10.0,
+                "plateau": 0.4399999976158142
+            },
+            {
+                "name": "East pasture hollow",
+                "x": 1955.0,
+                "z": -702.0,
+                "width": 496.0,
+                "length": 355.0,
+                "yaw": -24.0,
+                "height": -10.0,
+                "plateau": 0.10000000149011612
+            },
+            {
+                "name": "Return plateau",
+                "x": 1897.0,
+                "z": 502.0,
+                "width": 560.0,
+                "length": 468.0,
+                "yaw": -28.0,
+                "height": 43.0,
+                "plateau": 0.3400000035762787
+            },
+            {
+                "name": "Middle saddle",
+                "x": 620.0,
+                "z": 790.0,
+                "width": 595.0,
+                "length": 436.0,
+                "yaw": 8.0,
+                "height": -11.0,
+                "plateau": 0.17000000178813934
+            },
+            {
+                "name": "Western outlying foothills",
+                "x": -1370.0,
+                "z": 926.0,
+                "width": 679.0,
+                "length": 663.0,
+                "yaw": -20.0,
+                "height": 35.0,
+                "plateau": 0.18000000715255737
+            },
+            {
+                "name": "Northern meadow",
+                "x": 623.0,
+                "z": 1613.0,
+                "width": 678.0,
+                "length": 447.0,
+                "yaw": -39.0,
+                "height": 31.0,
+                "plateau": 0.23999999463558197
+            },
+            {
+                "name": "Northern front basin",
+                "x": 1061.0,
+                "z": 1347.0,
+                "width": 712.0,
+                "length": 310.0,
+                "yaw": -22.0,
+                "height": -14.0,
+                "plateau": 0.10000000149011612
+            },
+            {
+                "name": "North shelf",
+                "x": 1480.0,
+                "z": 2171.0,
+                "width": 660.0,
+                "length": 549.0,
+                "yaw": 33.0,
+                "height": 34.0,
+                "plateau": 0.3799999952316284
+            },
+            {
+                "name": "Northwest foothills",
+                "x": -163.0,
+                "z": 1990.0,
+                "width": 643.0,
+                "length": 690.0,
+                "yaw": 25.0,
+                "height": 29.0,
+                "plateau": 0.1599999964237213
+            },
+            {
+                "name": "Beyond north wall",
+                "x": 689.0,
+                "z": 2960.0,
+                "width": 1130.0,
+                "length": 873.0,
+                "yaw": -40.0,
+                "height": 32.0,
+                "plateau": 0.23000000417232513
+            },
+            {
+                "name": "Outer east table",
+                "x": 2590.0,
+                "z": 1350.0,
+                "width": 740.0,
+                "length": 748.0,
+                "yaw": 36.0,
+                "height": 35.0,
+                "plateau": 0.4000000059604645
+            },
+            {
+                "name": "Outer southeast",
+                "x": 2670.0,
+                "z": -1670.0,
+                "width": 832.0,
+                "length": 648.0,
+                "yaw": -14.0,
+                "height": 24.0,
+                "plateau": 0.18000000715255737
+            }
+        ],
+        "ridges": [
+            {
+                "name": "Terrace at the end of the east plateau",
+                "width": 82.0,
+                "oppositeWidth": 149.0,
+                "spine": [
+                    1662.0,
+                    479.0,
+                    0.0,
+                    1746.0,
+                    536.0,
+                    17.0,
+                    1809.0,
+                    573.0,
+                    33.0,
+                    1862.0,
+                    601.0,
+                    29.0,
+                    1914.0,
+                    654.0,
+                    14.0,
+                    1958.0,
+                    705.0,
+                    0.0
+                ]
+            },
+            {
+                "name": "North near-valley ledge",
+                "width": 101.0,
+                "oppositeWidth": 153.0,
+                "spine": [
+                    395.0,
+                    1668.0,
+                    0.0,
+                    443.0,
+                    1715.0,
+                    19.0,
+                    494.0,
+                    1765.0,
+                    26.0,
+                    543.0,
+                    1827.0,
+                    11.0,
+                    633.0,
+                    1871.0,
+                    0.0
+                ]
+            },
+            {
+                "name": "Northeast rim of the open field",
+                "width": 113.0,
+                "oppositeWidth": 151.0,
+                "spine": [
+                    2049.0,
+                    2075.0,
+                    0.0,
+                    2120.0,
+                    2148.0,
+                    18.0,
+                    2202.0,
+                    2175.0,
+                    32.0,
+                    2278.0,
+                    2225.0,
+                    27.0,
+                    2376.0,
+                    2224.0,
+                    0.0
+                ]
+            },
+            {
+                "name": "Airfield bent shoulder",
+                "width": 123.0,
+                "oppositeWidth": 150.0,
+                "spine": [
+                    -1003.0,
+                    -851.0,
+                    0.0,
+                    -898.0,
+                    -737.0,
+                    15.0,
+                    -828.0,
+                    -638.0,
+                    26.0,
+                    -779.0,
+                    -554.0,
+                    17.0,
+                    -727.0,
+                    -451.0,
+                    0.0
+                ]
+            },
+            {
+                "name": "Near-base shelf crest",
+                "width": 139.0,
+                "oppositeWidth": 184.0,
+                "spine": [
+                    -580.0,
+                    -585.0,
+                    0.0,
+                    -535.0,
+                    -535.0,
+                    19.0,
+                    -488.0,
+                    -485.0,
+                    29.0,
+                    -404.0,
+                    -426.0,
+                    30.0,
+                    -331.0,
+                    -386.0,
+                    24.0,
+                    -233.0,
+                    -356.0,
+                    0.0
+                ]
+            },
+            {
+                "name": "Plateau western rim",
+                "width": 174.0,
+                "oppositeWidth": 258.0,
+                "spine": [
+                    -1172.0,
+                    -100.0,
+                    0.0,
+                    -1095.0,
+                    109.0,
+                    33.0,
+                    -1004.0,
+                    350.0,
+                    34.0,
+                    -877.0,
+                    598.0,
+                    26.0,
+                    -726.0,
+                    795.0,
+                    18.0,
+                    -517.0,
+                    890.0,
+                    0.0
+                ]
+            },
+            {
+                "name": "Ridge guiding the south valley",
+                "width": 180.0,
+                "oppositeWidth": 231.0,
+                "spine": [
+                    322.0,
+                    -1455.0,
+                    0.0,
+                    522.0,
+                    -1320.0,
+                    21.0,
+                    760.0,
+                    -1200.0,
+                    40.0,
+                    1051.0,
+                    -1160.0,
+                    43.0,
+                    1237.0,
+                    -946.0,
+                    38.0,
+                    1447.0,
+                    -802.0,
+                    0.0
+                ]
+            },
+            {
+                "name": "East shelf scarp",
+                "width": 151.0,
+                "oppositeWidth": 223.0,
+                "spine": [
+                    1430.0,
+                    107.0,
+                    0.0,
+                    1593.0,
+                    213.0,
+                    22.0,
+                    1705.0,
+                    344.0,
+                    31.0,
+                    1702.0,
+                    506.0,
+                    34.0,
+                    1857.0,
+                    695.0,
+                    29.0,
+                    2116.0,
+                    858.0,
+                    0.0
+                ]
+            },
+            {
+                "name": "Northern watershed",
+                "width": 219.0,
+                "oppositeWidth": 262.0,
+                "spine": [
+                    -119.0,
+                    1010.0,
+                    0.0,
+                    123.0,
+                    1180.0,
+                    23.0,
+                    302.0,
+                    1455.0,
+                    43.0,
+                    517.0,
+                    1640.0,
+                    34.0,
+                    744.0,
+                    1782.0,
+                    32.0,
+                    898.0,
+                    2033.0,
+                    0.0
+                ]
+            },
+            {
+                "name": "Northern valley thread",
+                "width": 161.0,
+                "oppositeWidth": 190.0,
+                "spine": [
+                    917.0,
+                    1013.0,
+                    0.0,
+                    1124.0,
+                    1254.0,
+                    -8.0,
+                    1242.0,
+                    1516.0,
+                    -12.0,
+                    1266.0,
+                    1787.0,
+                    -11.0,
+                    1321.0,
+                    1955.0,
+                    0.0
+                ]
+            },
+            {
+                "name": "Far northeast undulating edge",
+                "width": 214.0,
+                "oppositeWidth": 221.0,
+                "spine": [
+                    1607.0,
+                    2311.0,
+                    0.0,
+                    1844.0,
+                    2140.0,
+                    29.0,
+                    2191.0,
+                    1944.0,
+                    39.0,
+                    2498.0,
+                    1837.0,
+                    38.0,
+                    2682.0,
+                    1632.0,
+                    0.0
+                ]
+            },
+            {
+                "name": "Western interior spur",
+                "width": 125.0,
+                "oppositeWidth": 181.0,
+                "spine": [
+                    -1058.0,
+                    239.0,
+                    0.0,
+                    -913.0,
+                    134.0,
+                    19.0,
+                    -796.0,
+                    85.0,
+                    12.0,
+                    -630.0,
+                    21.0,
+                    0.0
+                ]
+            }
+        ],
+        "density": [
+            {
+                "x": -841.0,
+                "z": -616.0,
+                "radius": 290.0,
+                "spacing": 18.0
+            },
+            {
+                "x": -429.0,
+                "z": -472.0,
+                "radius": 340.0,
+                "spacing": 16.0
+            },
+            {
+                "x": -879.0,
+                "z": 404.0,
+                "radius": 400.0,
+                "spacing": 17.0
+            },
+            {
+                "x": 1000.0,
+                "z": -1145.0,
+                "radius": 385.0,
+                "spacing": 17.0
+            },
+            {
+                "x": 1720.0,
+                "z": 435.0,
+                "radius": 340.0,
+                "spacing": 18.0
+            },
+            {
+                "x": 386.0,
+                "z": 1483.0,
+                "radius": 408.0,
+                "spacing": 16.0
+            },
+            {
+                "x": 1490.0,
+                "z": 2140.0,
+                "radius": 340.0,
+                "spacing": 18.0
+            }
+        ]
+    },
+    "sectors": [
+        {
+            "feather": 90.0,
+            "masses": [],
+            "ridges": [],
+            "controls": [],
+            "density": []
+        },
+        {
+            "feather": 90.0,
+            "masses": [],
+            "ridges": [],
+            "controls": [],
+            "density": []
+        },
+        {
+            "feather": 90.0,
+            "masses": [],
+            "ridges": [],
+            "controls": [],
+            "density": []
+        },
+        {
+            "feather": 90.0,
+            "masses": [],
+            "ridges": [],
+            "controls": [],
+            "density": []
+        }
+    ],
+    "seams": [
+        {
+            "width": 85.0,
+            "profile": [
+                0.0,
+                0.0,
+                800.0,
+                0.0
+            ]
+        },
+        {
+            "width": 85.0,
+            "profile": [
+                0.0,
+                0.0,
+                800.0,
+                0.0
+            ]
+        },
+        {
+            "width": 85.0,
+            "profile": [
+                0.0,
+                0.0,
+                800.0,
+                0.0
+            ]
+        },
+        {
+            "width": 85.0,
+            "profile": [
+                0.0,
+                0.0,
+                800.0,
+                0.0
+            ]
+        }
+    ]
+}

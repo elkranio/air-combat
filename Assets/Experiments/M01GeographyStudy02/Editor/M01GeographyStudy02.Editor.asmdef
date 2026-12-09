@@ -1,0 +1,6 @@
+{
+    "name": "M01GeographyStudy02.Editor",
+    "rootNamespace": "M01GeographyStudy02",
+    "references": ["Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+    "includePlatforms": ["Editor"]
+}
