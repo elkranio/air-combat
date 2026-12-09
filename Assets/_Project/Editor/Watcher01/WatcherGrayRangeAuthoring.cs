@@ -18,12 +18,16 @@ namespace AirCombat
         private const string ScenePath = "Assets/_Project/Scenes/Sandboxes/WatcherDestructionSandbox.unity";
         private static readonly string[] Names = { "Hull", "Upper", "Gold" };
         private static readonly Color32 Burgundy = new Color32(112, 37, 54, 255);
+        private static readonly Color32 Ivory = new Color32(217, 206, 180, 255);
 
         [MenuItem("Air Combat/Sandbox/Combat/Watcher gray comparison (WATCHER04)")]
         public static void Install() => Apply(false);
         public static void UseG2() => Apply(true);
 
-        private static void Apply(bool allG2)
+        [MenuItem("Air Combat/Sandbox/Combat/Watcher ivory tips (WATCHER05)")]
+        public static void InstallIvory() => Apply(false, true);
+
+        private static void Apply(bool allG2, bool ivory = false)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorUtility.scriptCompilationFailed)
                 throw new InvalidOperationException("WATCHER04: use saved Edit Mode after successful compilation.");
@@ -66,12 +70,18 @@ namespace AirCombat
                     renderers[i,k] = renderer;
                 }
             }
-            var g2Hull = Bake(hull, new Color32(76,94,100,255), "G2_Hull", .5f);
-            var g2Upper = Bake(upper, new Color32(102,122,125,255), "G2_Upper", .5f);
-            var g3Hull = Bake(hull, new Color32(76,94,100,255), "G3_Hull", .85f);
-            var g3Upper = Bake(upper, new Color32(102,122,125,255), "G3_Upper", .85f);
+            // Only Upper reaches the wing tips (12.5 local units from center).
+            // Hull and the neutralized Gold slot retain their exact stock bindings.
+            var g2Hull = ivory ? hull : Bake(hull, new Color32(76,94,100,255), "G2_Hull", .5f);
+            var g3Hull = ivory ? hull : Bake(hull, new Color32(76,94,100,255), "G3_Hull", .85f);
+            var g2Upper = ivory
+                ? Bake(upper, new Color32(102,122,125,255), "I1_Upper", 11.7f, true)
+                : Bake(upper, new Color32(102,122,125,255), "G2_Upper", .5f);
+            var g3Upper = ivory
+                ? Bake(upper, new Color32(102,122,125,255), "I2_Upper", 10.85f, true)
+                : Bake(upper, new Color32(102,122,125,255), "G3_Upper", .85f);
             AssetDatabase.SaveAssets();
-            // First target is the preferred G2; second is the unmarked G1 baseline.
+            // First target has narrow markings, second is the unmarked reference, third is wider.
             var variants = allG2 ? new[] { 2, 2, 2 } : new[] { 2, 1, 3 };
             for (int i = 0; i < 3; i++)
             for (int k = 0; k < Names.Length; k++)
@@ -79,9 +89,10 @@ namespace AirCombat
                 var f = slots[i,k];
                 var renderer = renderers[i,k];
                 int variant = variants[i];
-                var mat = variant == 1 ? (k == 0 ? hull : upper) :
+                bool stockSlot = variant == 1 || (ivory && k != 1);
+                var mat = stockSlot ? (k == 0 ? hull : upper) :
                     variant == 2 ? (k == 0 ? g2Hull : g2Upper) : (k == 0 ? g3Hull : g3Upper);
-                f.sharedMesh = variant == 1 ? stock[k] : uv[k];
+                f.sharedMesh = stockSlot ? stock[k] : uv[k];
                 renderer.sharedMaterial = mat;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(f);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
@@ -91,10 +102,11 @@ namespace AirCombat
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new InvalidOperationException("WATCHER04: could not save existing range.");
-            Debug.Log(allG2 ? "WATCHER04: all three targets G2." : "WATCHER04: Watcher 01=G2, 02=G1, 03=G3. Existing scene updated in place.");
+            Debug.Log(ivory ? "WATCHER05: Watcher 01=I1, 02=I0, 03=I2. Existing scene updated in place." :
+                allG2 ? "WATCHER04: all three targets G2." : "WATCHER04: Watcher 01=G2, 02=G1, 03=G3. Existing scene updated in place.");
         }
 
-        private static Material Bake(Material source, Color32 gray, string name, float halfWidth)
+        private static Material Bake(Material source, Color32 gray, string name, float markParameter, bool ivoryTips = false)
         {
             const int size = 512;
             string texturePath = Output + name + "_Paint.asset";
@@ -113,11 +125,15 @@ namespace AirCombat
             texture.anisoLevel = 4;
             var pixels = new Color32[size * size];
             // Reuse WATCHER03's XZ UV projection: x in [-13,13], z in [-10,10].
-            // One band per wing. No red nose, logo or dorsal stripe.
+            // WATCHER04: one band per wing. WATCHER05: solid outer caps, not bands.
+            // No red nose, logo or dorsal stripe.
             for (int x = 0; x < size; x++)
             {
                 float localX = (x + .5f) * 26f / size - 13f;
-                Color32 color = Mathf.Abs(Mathf.Abs(localX) - 8.75f) <= halfWidth ? Burgundy : gray;
+                float absX = Mathf.Abs(localX);
+                Color32 color = ivoryTips
+                    ? (absX >= markParameter ? Ivory : gray)
+                    : (Mathf.Abs(absX - 8.75f) <= markParameter ? Burgundy : gray);
                 for (int y = 0; y < size; y++) pixels[y * size + x] = color;
             }
             texture.SetPixels32(pixels);

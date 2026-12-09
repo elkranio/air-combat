@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — WATCHER04 / original gray comparison
+## RESUME HERE — WATCHER05 / ivory wing tips
+
+2026-12-10 | G1 unmarked stock gray wins local flight review; burgundy bands rejected. Try ivory `#D9CEB4` only at outer wing tips. Compile and run `AirCombat.WatcherGrayRangeAuthoring.InstallIvory()` in saved Edit Mode. Existing HIT01 target 01 I1 narrow caps (0.8 units each), 02 I0 unmarked G1, 03 I2 wider caps (1.65 units each). Only marked Upper slots use new paint assets; stock gray body and neutralized Gold preserved. No production, impact or gameplay edits. If ivory reads toy-like, choose I0. Local compile/visual review pending; HIT01 impact acceptance then DAMAGE01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+
+## Previous pass — WATCHER04 / original gray comparison
 
 2026-12-10 | R1 rejected at gameplay scale as toy-like. `AirCombat.WatcherGrayRangeAuthoring.Install()` refreshes the existing HIT01 sandbox in place: target 01 G2 thin burgundy wing bars, 02 G1 unmarked stock gray, 03 G3 wider bars. Original Hull/Upper gray colors, Gold neutralized to Upper, no red nose or logo. `UseG2()` applies G2 to all three. No production, impact or gameplay edits. Local compile/visual review pending; HIT01 impact acceptance then DAMAGE01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 
