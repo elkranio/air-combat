@@ -4,7 +4,7 @@ The single active M01 landscape workbench is `Assets/_Project/Scenes/Polish/Miss
 
 ## Current status
 
-A/B/C explored landscape construction; C's authored landforms and local triangulation were selected. D/E/F explored global geography; F won. A–E and obsolete study captures were retired in CLEANUP01 and remain recoverable in Git history. F global height is capped at Y36 (floor Y-12, compression starts at Y18); flight is normally Y78. COLOR01 muted bright high-meadow caps. SW NATURE02 woodland composition is the current working baseline. EROSION01/02 separate rock overlays and EROSION03 integrated deep scarp were rejected visually. The saved EROSION03 geometry is retained solely as the starting checkpoint for the next comparison, not an accepted rock style. See [the next bedrock study](../../../Docs/M01_BEDROCK_STUDY.md).
+A/B/C explored landscape construction; C's authored landforms and local triangulation were selected. D/E/F explored global geography; F won. A–E and obsolete study captures were retired in CLEANUP01 and remain recoverable in Git history. F global height is capped at Y36 (floor Y-12, compression starts at Y18); flight is normally Y78. COLOR01 muted bright high-meadow caps. SW NATURE02 woodland composition is the current working baseline. EROSION01–03, Bedrock A–C and RockHill A–B were rejected; complex exposed summits are deferred until a mission actually needs them. MEADOW01 clears SW's bedrock cut and outcrop definitions, and keeps legacy standalone rocks hidden as spacing reservations. Rebuild SW ground, then nature. [Stone kit review](STONE_KIT.md) is a separate prefab study for flat ground and foothills. Existing gameplay cliffs are unchanged.
 
 ## Authoring
 

@@ -11,9 +11,7 @@
         {"name":"SW west broken meadow ridge","width":60,"oppositeWidth":103,"spine":[-966,-820,0,-935,-754,12,-920,-678,17,-946,-593,14,-919,-515,11,-888,-460,0]}
     ],
     "controls": [],
-    "bedrock": [
-        {"name":"West woodland ridge east scarp","x":-936,"z":-625,"halfLength":62,"depth":16,"lean":-0.24}
-    ],
+    "bedrock": [],
     "density": [
         {"x":-924,"z":-677,"radius":155,"spacing":14},
         {"x":-907,"z":-1058,"radius":115,"spacing":15},

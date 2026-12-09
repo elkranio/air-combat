@@ -13,7 +13,7 @@ namespace M01GeographyStudy02
 {
     // Independent, repeatable editor bake. Uses the actual saved F surface,
     // not the old TerrainData or the analytic height before triangulation.
-    public static class SectorNatureAuthoring
+    public static partial class SectorNatureAuthoring
     {
         private const string Package=GeographyAuthoring.Package;
         private const string ScenePath=GeographyAuthoring.WorkingScene;
@@ -116,7 +116,7 @@ namespace M01GeographyStudy02
                 AssetDatabase.SaveAssets();
                 EditorSceneManager.MarkSceneDirty(scene);
                 if(!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save F scene.");
-                Debug.Log($"F-SW-EROSION03: {staged.Count} renderers, {keep.Sum(m=>m.vertexCount):N0} vertices / {keep.Sum(m=>m.triangles.Length/3):N0} triangles. Ground unchanged.");
+                Debug.Log($"F-SW-MEADOW01: {staged.Count} renderers, {keep.Sum(m=>m.vertexCount):N0} vertices / {keep.Sum(m=>m.triangles.Length/3):N0} triangles. Ground unchanged.");
             }
             finally
             {
@@ -132,7 +132,7 @@ namespace M01GeographyStudy02
             var occupied=new List<Vector2>();
             var liveRoots=new List<Vector2>();
             bool erosion=!plan.integratedBedrock && plan.outcrops!=null && plan.outcrops.Length>0;
-            bool hideLegacyRocks=erosion || plan.integratedBedrock;
+            bool hideLegacyRocks=plan.hideLegacyRocks || erosion || plan.integratedBedrock;
             float R()=> (float)random.NextDouble();
             bool Clear(Vector2 p,float spacing)=>occupied.All(q=>(q-p).sqrMagnitude>=spacing*spacing);
             bool Valid(Vector2 p,float slope,out float y)
@@ -321,11 +321,11 @@ namespace M01GeographyStudy02
                 var lift=Vector3.up*.16f;
                 Tile(p,true).Add(f.a+lift,f.b+lift,f.c+lift,core>=7?13:12);
             }
-            Debug.Log($"SW nature: {trees.Count} total trees; {explicitCount}/{plan.props.Length} explicit markers accepted (legacy rocks hidden in bedrock mode).");
+            Debug.Log($"SW nature: {trees.Count} total trees; {explicitCount}/{plan.props.Length} explicit markers accepted; hide legacy rocks: {hideLegacyRocks}.");
             return result;
         }
 
-        [Serializable] private sealed class NaturePlan { public int seed; public Grove[] groves; public Prop[] props; public Outcrop[] outcrops; public bool integratedBedrock; }
+        [Serializable] private sealed class NaturePlan { public int seed; public Grove[] groves; public Prop[] props; public Outcrop[] outcrops; public bool integratedBedrock; public bool hideLegacyRocks; }
         [Serializable] private sealed class Outcrop { public string name; public float x,z,length,width,yaw,relief,phase; }
         [Serializable] private sealed class Grove { public string name; public float x,z,width,length,yaw,phase,broadleaf,minY,maxY; public int count; }
         [Serializable] private sealed class Prop { public string kind; public float x,z,scale,yaw; }
