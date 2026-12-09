@@ -1,0 +1,124 @@
+"""Deterministic authored low-poly Lynx meshes, +Z nose, +Y up, Unity units.
+Run with standard Python 3; writes Models/*.json beside this source. No Blender needed.
+Faces are grouped by the five existing PF02 material slots.
+"""
+from pathlib import Path
+import json, math
+
+MATS = ('Hull', 'Wing', 'Dark', 'Glass', 'Mark')
+
+def add(a,b): return tuple(x+y for x,y in zip(a,b))
+def sub(a,b): return tuple(x-y for x,y in zip(a,b))
+def mul(a,k): return tuple(x*k for x in a)
+def dot(a,b): return sum(x*y for x,y in zip(a,b))
+def cross(a,b): return (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+def mean(v): return tuple(sum(p[i] for p in v)/len(v) for i in range(3))
+
+class Model:
+    def __init__(self): self.parts={m:[] for m in MATS}
+    def tri(self,m,a,b,c,normal):
+        n=cross(sub(b,a),sub(c,a))
+        if dot(n,n)<1e-10: raise ValueError(('degenerate',m,a,b,c))
+        if dot(n,normal)<0: b,c=c,b
+        self.parts[m].extend((a,b,c))
+    def face(self,m,pts,normal):
+        for i in range(1,len(pts)-1): self.tri(m,pts[0],pts[i],pts[i+1],normal)
+    def loft(self,rings,materials,cap0=True,cap1=True):
+        # Orient lateral panels from each local station's center, cap along axis.
+        centers=[mean(r) for r in rings]
+        for k,(a,b) in enumerate(zip(rings,rings[1:])):
+            mat=materials[k] if isinstance(materials,list) else materials
+            for i in range(len(a)):
+                j=(i+1)%len(a); pts=[a[i],a[j],b[j],b[i]]
+                self.face(mat,pts,sub(mean(pts),mean([centers[k],centers[k+1]])))
+        if cap0: self.face(materials[0] if isinstance(materials,list) else materials,rings[0],sub(centers[0],centers[1]))
+        if cap1: self.face(materials[-1] if isinstance(materials,list) else materials,rings[-1],sub(centers[-1],centers[-2]))
+    def ringz(self,x,z,w,ylo,yhi):
+        # Clipped octagonal section, strong dorsal planes and shoulder chines.
+        ym=(ylo+yhi)*.5; h=(yhi-ylo)*.5
+        return [(x+u*w,ym+v*h,z) for u,v in [(1,.10),(.72,.76),(.27,1),(-.27,1),(-.72,.76),(-1,.10),(-.56,-1),(.56,-1)]]
+    def body(self,stations,x=0,mat='Hull',cap0=True,cap1=True):
+        self.loft([self.ringz(x,*r) for r in stations],mat,cap0,cap1)
+    def wing(self,s,stations,materials):
+        # (abs x, leading z, trailing z, mid-height, half thickness, ridge fraction)
+        rings=[]
+        for x,le,te,y,h,f in stations:
+            z=le+(te-le)*f
+            rings.append([(s*x,y,le),(s*x,y+h,z),(s*x,y,te),(s*x,y-h*.72,z)])
+        self.loft(rings,materials)
+    def fin(self,s,stations,mat):
+        # (abs x, y, leading z, trailing z, half width)
+        rings=[]
+        for x,y,le,te,w in stations:
+            z=le+(te-le)*.39
+            rings.append([(s*x,y,le),(s*x+w,y,z),(s*x,y,te),(s*x-w,y,z)])
+        self.loft(rings,mat)
+    def aperture(self,x,z,y,w,h,depth,front=True,rect=False,outer=None):
+        # Hollow collar: real recessed dark lining, not a painted disk on the hull.
+        if rect:
+            shape=[(1,.55),(.78,1),(-.78,1),(-1,.55),(-1,-.55),(-.78,-1),(.78,-1),(1,-.55)]
+        else: shape=[(math.cos(i*math.tau/10),math.sin(i*math.tau/10)) for i in range(10)]
+        sign=1 if front else -1
+        def ring(z0,w0,h0): return [(x+a*w0,y+b*h0,z0) for a,b in shape]
+        outer=ring(z,w,h) if outer is None else outer
+        inner=[(x+(a-x)*.73,y+(b-y)*.69,z+sign*.025) for a,b,_ in outer]
+        recess=[(x+(a-x)*.67,y+(b-y)*.62,z-sign*depth) for a,b,_ in outer]
+        for i in range(len(outer)):
+            j=(i+1)%len(outer)
+            self.face('Hull',[outer[i],outer[j],inner[j],inner[i]],(0,0,sign))
+            pts=[inner[i],inner[j],recess[j],recess[i]]
+            n=sub((x,y,mean(pts)[2]),mean(pts)); self.face('Dark',pts,n)
+        self.face('Dark',recess,(0,0,sign))
+    def build(self,c):
+        self.body(c['body'],mat=['Hull']*(len(c['body'])-2)+['Dark'])
+        self.body(c['canopy'],mat='Glass')
+        for s in (-1,1):
+            # Shoulder and engine share the same structural envelope at the original sockets.
+            self.body(c['pod'],s*1.30,cap0=False,cap1=False)
+            self.aperture(s*1.30,-6.23,-.16,.60,.47,.29,False,c['rect'],self.ringz(s*1.30,*c['pod'][0]))
+            self.aperture(s*1.30,c['intake_z'],c['intake_y'],c['intake_w'],c['intake_h'],.36,True,True,self.ringz(s*1.30,*c['pod'][-1]))
+            self.wing(s,c['wing'],['Wing']*(len(c['wing'])-2)+['Mark'])
+            self.wing(s,c['tail'],'Wing')
+            self.fin(s,c['fin'],['Hull','Hull','Dark'])
+            # Compact gun blister with recessed front, aligned to stock muzzle.
+            self.body([(1.56,.16,-.25,.04),(2.30,.14,-.24,.03)],s*1.35,'Dark',True,False)
+            self.aperture(s*1.35,2.30,-.105,.14,.135,.12,True,False,self.ringz(s*1.35,2.30,.14,-.24,.03))
+        return self
+    def data(self,name):
+        return {'name':name,'parts':[{'slot':k,'vertices':[round(t,5) for v in self.parts[k] for t in v]} for k in MATS]}
+
+# All variants share the stock socket envelope: X ±1.30, Z -6.23 nozzle;
+# guns ±1.35 at Z 2.30, nose +7.22, span ~9.56, top ~2.06.
+# Body stations are (Z, width, bottom Y, top Y), listed aft-to-forward.
+CONFIG={
+'A_Sabre':{
+'body':[(-5.96,.52,-.49,.62),(-4.3,.80,-.62,.92),(-1.6,1.10,-.75,1.04),(1.0,1.12,-.70,.96),(2.7,.82,-.53,.81),(4.5,.51,-.34,.48),(6.65,.16,-.11,.15),(7.22,.025,-.025,.025)],
+'canopy':[(1.45,.31,.54,.91),(2.18,.48,.56,1.31),(3.25,.45,.48,1.34),(4.20,.30,.34,.92),(4.78,.09,.27,.39)],
+'pod':[(-6.23,.60,-.63,.31),(-5.60,.69,-.72,.50),(-3.85,.78,-.77,.72),(-1.35,.83,-.69,.67),(.70,.78,-.58,.55),(2.17,.54,.04,.68)],
+'intake_z':2.17,'intake_y':.36,'intake_w':.54,'intake_h':.47,'rect':False,
+'wing':[(1.03,1.30,-4.06,.02,.22,.38),(2.15,.45,-3.87,.02,.18,.38),(3.90,-1.34,-3.31,.04,.10,.41),(4.75,-1.99,-2.83,.08,.04,.45)],
+ 'tail':[(1.37,-3.76,-6.10,.10,.11,.4),(2.57,-4.26,-6.03,.12,.08,.42),(3.35,-4.85,-5.84,.15,.035,.43)],
+ 'fin':[(1.58,.36,-3.39,-5.75,.22),(1.74,1.12,-3.96,-5.62,.16),(2.02,1.92,-4.60,-5.48,.075),(2.07,2.04,-4.69,-5.32,.035)]},
+'B_Kite':{
+'body':[(-5.96,.54,-.48,.60),(-4.2,1.02,-.64,.88),(-1.5,1.37,-.73,.90),(1.5,1.27,-.63,.89),(3.15,.91,-.44,.72),(4.85,.53,-.25,.44),(6.65,.16,-.10,.13),(7.22,.025,-.025,.025)],
+'canopy':[(1.15,.32,.50,.84),(1.95,.49,.50,1.19),(3.15,.46,.43,1.24),(4.30,.29,.29,.87),(4.95,.08,.22,.33)],
+'pod':[(-6.23,.67,-.56,.24),(-5.22,.67,-.71,.48),(-3.0,.83,-.74,.64),(-.2,.88,-.65,.60),(1.2,.79,-.56,.53),(2.11,.57,.035,.65)],
+'intake_z':2.11,'intake_y':.3425,'intake_w':.57,'intake_h':.45,'rect':True,
+'wing':[(.95,2.05,-5.56,.015,.25,.37),(2.08,.88,-5.30,.01,.20,.37),(3.24,-.42,-4.62,.035,.12,.39),(4.04,-1.26,-3.75,.06,.085,.41),(4.77,-2.00,-3.24,.09,.035,.44)],
+ 'tail':[(1.36,-4.31,-6.04,.16,.12,.4),(2.17,-4.55,-6.03,.18,.08,.42),(2.75,-5.18,-5.87,.20,.035,.43)],
+ 'fin':[(1.63,.34,-3.45,-5.82,.22),(1.88,.97,-4.01,-5.63,.15),(2.25,1.69,-4.63,-5.41,.07),(2.32,1.83,-4.78,-5.25,.035)]},
+'C_Panther':{
+'body':[(-5.95,.70,-.47,.62),(-4.0,1.22,-.68,.78),(-1.4,1.54,-.74,.82),(1.45,1.32,-.64,.79),(3.20,.92,-.42,.64),(5.0,.48,-.23,.40),(6.65,.15,-.10,.13),(7.22,.025,-.025,.025)],
+'canopy':[(1.35,.32,.44,.77),(2.1,.48,.46,1.10),(3.36,.40,.39,1.17),(4.45,.25,.26,.78),(5.03,.08,.19,.30)],
+'pod':[(-6.23,.72,-.52,.20),(-5.42,.77,-.72,.48),(-3.1,.87,-.76,.60),(-.1,.92,-.68,.56),(1.0,.80,-.59,.48),(1.99,.61,.03,.61)],
+'intake_z':1.99,'intake_y':.32,'intake_w':.61,'intake_h':.43,'rect':True,
+'wing':[(1.05,2.42,-4.92,0,.24,.31),(2.02,1.60,-4.73,.01,.20,.32),(3.02,-.35,-4.04,.035,.15,.34),(4.04,-.02,-3.00,.07,.095,.37),(4.78,.14,-2.40,.10,.04,.43)],
+ 'tail':[(1.44,-3.76,-6.10,.13,.13,.38),(2.58,-4.02,-6.05,.19,.08,.40),(3.60,-4.72,-5.65,.25,.035,.42)],
+ 'fin':[(1.55,.29,-3.86,-5.95,.22),(1.97,.83,-4.08,-5.70,.15),(2.61,1.43,-4.65,-5.41,.07),(2.75,1.54,-4.78,-5.19,.035)]}}
+
+if __name__=='__main__':
+    out=Path(__file__).resolve().parents[1]/'Models'; out.mkdir(exist_ok=True)
+    for name,c in CONFIG.items():
+        data=Model().build(c).data(name)
+        (out/(name+'.json')).write_text(json.dumps(data,separators=(',',':'))+'\n',encoding='utf-8')
+        print(name,sum(len(p['vertices'])//9 for p in data['parts']),'triangles')

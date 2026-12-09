@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 COMPOSITION02 / atlas corrections
+## RESUME HERE — LYNX02 / player model review
+
+2026-12-09 | ATLAS02 composition accepted as working nature baseline; pause environment polish. User requests Lynx geometry, livery, flight effects, Watcher/Reaper review, AC-01 shot/impact feedback, stylized airborne smoke/fire, terrain-correct crashes and persistent wrecks. LYNX02 adds three geometry choices A Sabre / B Kite / C Panther using the original five PF02 materials and six existing chassis sockets. Compile then run `Lynx02Study.LynxReviewAuthoring.Install()` from saved Edit Mode; it copies the local working F into `Assets/Experiments/Lynx02/Lynx02_Review.unity`. F6 original / F7 A / F8 B / F9 C in Play Mode. No production prefab/scene or tuning edits. Choose silhouette before livery/flight FX; existing damage anchors are not designed for mid-damage visual swapping. Unity compile/render unverified. Sparse forest ridge near recon targets deferred. WatcherTarget currently descends to fixed groundY; later crash pass must use actual baked ground. [Review notes](Assets/Experiments/Lynx02/README.md).
+
+## Previous pass — M01 COMPOSITION02 / atlas corrections
 
 2026-12-09 | Full ATLAS01 succeeded (736 frames / 79 sheets). User approves targeted composition pass, not universal seam filling. COMPOSITION02 revises C2, D2, D3, D4, E2, E3, E4 and B4/NW nature only; four paired forest seam windows, broader east saddle woodland, lowland fringe and a modest B4 extension. Preserve B5/SW, terrain, stones, lighting, gameplay and all other cells. Compile in saved Edit Mode, explicitly `SectorNatureAuthoring.BakeNature("C2")` etc. for all eight cells (CoverageAuthoring skips existing roots), then `SectorOverlay.FrameAll()` and `LandscapeAtlasAuthoring.CaptureAll()`. Compare matched frame IDs, review actual continuity/clearance and profile. [Pass notes](Assets/Experiments/M01LandscapeWorking/COMPOSITION02.md). Unity unverified here.
 
