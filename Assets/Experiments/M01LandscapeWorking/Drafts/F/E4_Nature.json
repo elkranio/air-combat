@@ -17,61 +17,72 @@
   ],
   "belts": [
     {
-      "name": "East shelf irregular crescent",
-      "count": 320,
+      "name": "East shelf - broad woodland below saddle",
+      "count": 335,
       "broadleaf": 0.27,
       "minY": -12,
       "maxY": 36,
       "phase": 1.38,
       "knots": [
         {
-          "x": 1560.0,
-          "z": 344.0,
-          "width": 13,
-          "density": 0.67
+          "x": 1655,
+          "z": 438,
+          "width": 56,
+          "density": 0.92
         },
         {
-          "x": 1648.0,
-          "z": 248.0,
-          "width": 48,
-          "density": 0.99
+          "x": 1620,
+          "z": 350,
+          "width": 77,
+          "density": 0.97
         },
         {
-          "x": 1704.0,
-          "z": 136.0,
-          "width": 58,
+          "x": 1690,
+          "z": 250,
+          "width": 104,
           "density": 1
         },
         {
-          "x": 1840.0,
-          "z": 48.0,
-          "width": 50,
-          "density": 1.0
+          "x": 1750,
+          "z": 136,
+          "width": 92,
+          "density": 0.98
         },
         {
-          "x": 1952.0,
-          "z": 80.0,
-          "width": 36,
-          "density": 0.95
+          "x": 1860,
+          "z": 64,
+          "width": 70,
+          "density": 0.93
         },
         {
-          "x": 2040.0,
-          "z": -56.0,
+          "x": 1960,
+          "z": 80,
+          "width": 40,
+          "density": 0.88
+        },
+        {
+          "x": 2040,
+          "z": -56,
           "width": 14,
           "density": 0.67
         }
       ],
       "openings": [
         {
-          "x": 1704.0,
-          "z": 136.0,
-          "radius": 21
+          "x": 1700,
+          "z": 250,
+          "radius": 45
+        },
+        {
+          "x": 1780,
+          "z": 120,
+          "radius": 23
         }
       ]
     },
     {
       "name": "South pasture edge",
-      "count": 200,
+      "count": 175,
       "broadleaf": 0.55,
       "minY": -12,
       "maxY": 36,
@@ -108,5 +119,12 @@
   "integratedBedrock": false,
   "hideLegacyRocks": true,
   "outcrops": [],
-  "props": []
+  "props": [],
+  "seams": [
+    {
+      "side": "north",
+      "center": 1655,
+      "halfWidth": 94
+    }
+  ]
 }

@@ -30,42 +30,54 @@
   ],
   "belts": [
     {
-      "name": "Northern valley shoulder",
-      "count": 290,
+      "name": "Northern valley shoulder - eastward opening",
+      "count": 330,
       "broadleaf": 0.35,
       "minY": -12,
       "maxY": 36,
       "phase": 0.23,
       "knots": [
         {
-          "x": -160.0,
-          "z": 1784.0,
+          "x": -160,
+          "z": 1784,
           "width": 12,
           "density": 0.67
         },
         {
-          "x": -32.0,
-          "z": 1880.0,
+          "x": -32,
+          "z": 1880,
           "width": 51,
           "density": 1
         },
         {
-          "x": 120.0,
-          "z": 1824.0,
+          "x": 120,
+          "z": 1824,
           "width": 66,
           "density": 1
         },
         {
-          "x": 272.0,
-          "z": 1904.0,
+          "x": 272,
+          "z": 1904,
           "width": 52,
           "density": 1
         },
         {
-          "x": 448.0,
-          "z": 1792.0,
-          "width": 14,
-          "density": 0.67
+          "x": 410,
+          "z": 1818,
+          "width": 49,
+          "density": 0.92
+        },
+        {
+          "x": 485,
+          "z": 1792,
+          "width": 64,
+          "density": 0.95
+        },
+        {
+          "x": 558,
+          "z": 1815,
+          "width": 57,
+          "density": 0.95
         }
       ],
       "openings": [
@@ -115,5 +127,12 @@
   "integratedBedrock": false,
   "hideLegacyRocks": true,
   "outcrops": [],
-  "props": []
+  "props": [],
+  "seams": [
+    {
+      "side": "east",
+      "center": 1815,
+      "halfWidth": 96
+    }
+  ]
 }

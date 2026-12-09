@@ -17,96 +17,113 @@
   ],
   "belts": [
     {
-      "name": "Eastern saddle curved forest",
-      "count": 355,
+      "name": "Eastern saddle - broad northern woodland",
+      "count": 360,
       "broadleaf": 0.34,
       "minY": -12,
       "maxY": 36,
       "phase": 2.3,
       "knots": [
         {
-          "x": 1480.0,
-          "z": 1064.0,
-          "width": 15,
+          "x": 1480,
+          "z": 1064,
+          "width": 16,
           "density": 0.67
         },
         {
-          "x": 1640.0,
-          "z": 936.0,
-          "width": 55,
+          "x": 1610,
+          "z": 1010,
+          "width": 90,
+          "density": 0.98
+        },
+        {
+          "x": 1730,
+          "z": 1090,
+          "width": 104,
           "density": 1
         },
         {
-          "x": 1752.0,
-          "z": 1024.0,
-          "width": 64,
-          "density": 1
+          "x": 1840,
+          "z": 1020,
+          "width": 87,
+          "density": 0.98
         },
         {
-          "x": 1872.0,
-          "z": 952.0,
-          "width": 55,
-          "density": 1
+          "x": 1950,
+          "z": 900,
+          "width": 58,
+          "density": 0.91
         },
         {
-          "x": 1952.0,
-          "z": 800.0,
-          "width": 40,
-          "density": 0.96
-        },
-        {
-          "x": 2064.0,
-          "z": 704.0,
+          "x": 2064,
+          "z": 704,
           "width": 16,
           "density": 0.67
         }
       ],
       "openings": [
         {
-          "x": 1752.0,
-          "z": 1024.0,
+          "x": 1740,
+          "z": 1090,
+          "radius": 42
+        },
+        {
+          "x": 1850,
+          "z": 1010,
           "radius": 27
         }
       ]
     },
     {
-      "name": "Southern winding edge",
-      "count": 210,
+      "name": "Eastern saddle - branching southern lobe",
+      "count": 215,
       "broadleaf": 0.52,
       "minY": -12,
       "maxY": 36,
       "phase": 3.47,
       "knots": [
         {
-          "x": 1480.0,
-          "z": 632.0,
-          "width": 12,
-          "density": 0.67
+          "x": 1640,
+          "z": 1012,
+          "width": 53,
+          "density": 0.9
         },
         {
-          "x": 1640.0,
-          "z": 688.0,
-          "width": 39,
-          "density": 0.96
+          "x": 1580,
+          "z": 890,
+          "width": 77,
+          "density": 0.98
         },
         {
-          "x": 1768.0,
-          "z": 568.0,
-          "width": 51,
+          "x": 1640,
+          "z": 758,
+          "width": 92,
           "density": 1
         },
         {
-          "x": 1936.0,
-          "z": 536.0,
-          "width": 15,
-          "density": 0.67
+          "x": 1730,
+          "z": 644,
+          "width": 95,
+          "density": 0.98
+        },
+        {
+          "x": 1690,
+          "z": 532,
+          "width": 72,
+          "density": 0.94
+        },
+        {
+          "x": 1655,
+          "z": 442,
+          "width": 56,
+          "density": 0.92
         }
       ],
       "openings": [
         {
-          "x": 1768.0,
-          "z": 568.0,
-          "radius": 21
+          "x": 1660,
+          "z": 745,
+          "radius": 40
         }
       ]
     }
@@ -114,5 +131,12 @@
   "integratedBedrock": false,
   "hideLegacyRocks": true,
   "outcrops": [],
-  "props": []
+  "props": [],
+  "seams": [
+    {
+      "side": "south",
+      "center": 1655,
+      "halfWidth": 94
+    }
+  ]
 }

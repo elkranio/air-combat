@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01 ATLAS01 / full-map visual survey
+## RESUME HERE — M01 COMPOSITION02 / atlas corrections
+
+2026-12-09 | Full ATLAS01 succeeded (736 frames / 79 sheets). User approves targeted composition pass, not universal seam filling. COMPOSITION02 revises C2, D2, D3, D4, E2, E3, E4 and B4/NW nature only; four paired forest seam windows, broader east saddle woodland, lowland fringe and a modest B4 extension. Preserve B5/SW, terrain, stones, lighting, gameplay and all other cells. Compile in saved Edit Mode, explicitly `SectorNatureAuthoring.BakeNature("C2")` etc. for all eight cells (CoverageAuthoring skips existing roots), then `SectorOverlay.FrameAll()` and `LandscapeAtlasAuthoring.CaptureAll()`. Compare matched frame IDs, review actual continuity/clearance and profile. [Pass notes](Assets/Experiments/M01LandscapeWorking/COMPOSITION02.md). Unity unverified here.
+
+## Previous pass — M01 ATLAS01 / full-map visual survey
 
 2026-12-09 | COVERAGE01 accepted for review; user reports sector borders are visible from overhead but not obvious during flight. Do not blindly fix seams yet. ATLAS01 adds a local editor-only capture tool using saved gameplay camera projection, URP settings and fixed flight altitude; full 5200x5200 survey with >=20% projected overlap, overhead overview, indexed contact sheets and CSV. Open saved working F in Edit Mode; run `M01GeographyStudy02.LandscapeAtlasAuthoring.Test()` and compare representative shots with gameplay before `CaptureAll()`. `Status()` / `Stop()` available. Output `Library/M01Atlas01/` (outside Assets). No terrain, decoration or gameplay changes. Unity compile/render unverified here. Review captured frame IDs/coordinates, then targeted seam/polish and profiling. [Atlas notes](Assets/Experiments/M01LandscapeWorking/ATLAS01.md).
 

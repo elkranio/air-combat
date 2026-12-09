@@ -249,6 +249,53 @@
           "radius": 12
         }
       ]
+    },
+    {
+      "name": "Eastern meadow - hooked shoulder extension",
+      "count": 84,
+      "broadleaf": 0.48,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 2.4,
+      "knots": [
+        {
+          "x": -548,
+          "z": 280,
+          "width": 16,
+          "density": 0.72
+        },
+        {
+          "x": -500,
+          "z": 232,
+          "width": 40,
+          "density": 0.94
+        },
+        {
+          "x": -458,
+          "z": 174,
+          "width": 48,
+          "density": 0.97
+        },
+        {
+          "x": -405,
+          "z": 143,
+          "width": 31,
+          "density": 0.85
+        },
+        {
+          "x": -365,
+          "z": 170,
+          "width": 11,
+          "density": 0.62
+        }
+      ],
+      "openings": [
+        {
+          "x": -460,
+          "z": 178,
+          "radius": 15
+        }
+      ]
     }
   ],
   "integratedBedrock": false,

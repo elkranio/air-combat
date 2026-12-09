@@ -30,40 +30,52 @@
   ],
   "belts": [
     {
-      "name": "Upper east basin fringe",
-      "count": 300,
+      "name": "Upper east basin - connected west shoulder",
+      "count": 315,
       "broadleaf": 0.42,
       "minY": -12,
       "maxY": 36,
       "phase": 3.68,
       "knots": [
         {
-          "x": 688.0,
-          "z": 1896.0,
-          "width": 13,
-          "density": 0.67
+          "x": 562,
+          "z": 1815,
+          "width": 57,
+          "density": 0.95
         },
         {
-          "x": 808.0,
-          "z": 1792.0,
-          "width": 43,
+          "x": 624,
+          "z": 1828,
+          "width": 63,
+          "density": 0.95
+        },
+        {
+          "x": 710,
+          "z": 1855,
+          "width": 48,
+          "density": 0.94
+        },
+        {
+          "x": 808,
+          "z": 1792,
+          "width": 50,
           "density": 0.97
         },
         {
-          "x": 968.0,
-          "z": 1840.0,
+          "x": 968,
+          "z": 1840,
           "width": 74,
           "density": 1
         },
         {
-          "x": 1080.0,
-          "z": 1728.0,
+          "x": 1080,
+          "z": 1728,
           "width": 50,
-          "density": 1.0
+          "density": 1
         },
         {
-          "x": 1224.0,
-          "z": 1696.0,
+          "x": 1224,
+          "z": 1696,
           "width": 17,
           "density": 0.67
         }
@@ -77,7 +89,7 @@
       ]
     },
     {
-      "name": "Long valley east rim",
+      "name": "Long valley rim - broken lowland fringe",
       "count": 220,
       "broadleaf": 0.37,
       "minY": -12,
@@ -85,35 +97,65 @@
       "phase": 4.85,
       "knots": [
         {
-          "x": 1256.0,
-          "z": 1624.0,
-          "width": 13,
-          "density": 0.67
+          "x": 1358,
+          "z": 1510,
+          "width": 46,
+          "density": 0.92
         },
         {
-          "x": 1192.0,
-          "z": 1512.0,
-          "width": 38,
-          "density": 0.96
+          "x": 1280,
+          "z": 1536,
+          "width": 64,
+          "density": 0.94
         },
         {
-          "x": 1288.0,
-          "z": 1416.0,
-          "width": 41,
-          "density": 0.97
+          "x": 1202,
+          "z": 1610,
+          "width": 52,
+          "density": 0.93
         },
         {
-          "x": 1184.0,
-          "z": 1320.0,
-          "width": 15,
-          "density": 0.67
+          "x": 1112,
+          "z": 1520,
+          "width": 77,
+          "density": 1
+        },
+        {
+          "x": 1152,
+          "z": 1405,
+          "width": 51,
+          "density": 0.88
+        },
+        {
+          "x": 1080,
+          "z": 1342,
+          "width": 18,
+          "density": 0.65
         }
       ],
-      "openings": []
+      "openings": [
+        {
+          "x": 1165,
+          "z": 1515,
+          "radius": 33
+        }
+      ]
     }
   ],
   "integratedBedrock": false,
   "hideLegacyRocks": true,
   "outcrops": [],
-  "props": []
+  "props": [],
+  "seams": [
+    {
+      "side": "west",
+      "center": 1815,
+      "halfWidth": 96
+    },
+    {
+      "side": "east",
+      "center": 1510,
+      "halfWidth": 78
+    }
+  ]
 }

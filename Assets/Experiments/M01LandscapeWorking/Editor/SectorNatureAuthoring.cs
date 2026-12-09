@@ -163,8 +163,7 @@ namespace M01GeographyStudy02
             bool Valid(Vector2 p,float slope,out float y)
             {
                 y=0;
-                return p.x>area.xMin+12 && p.x<area.xMax-12 && p.y>area.yMin+12 && p.y<area.yMax-12 &&
-                    !guard.Excluded(p) && !stoneBounds.Any(r=>r.Contains(p)) && surface.Sample(p,out y,out var normal) && normal.y>=slope;
+                return WithinNatureBounds(plan,area,p) && !guard.Excluded(p) && !stoneBounds.Any(r=>r.Contains(p)) && surface.Sample(p,out y,out var normal) && normal.y>=slope;
             }
             Buffer Tile(Vector2 p,bool bed,string layer=null)
             {
@@ -395,7 +394,24 @@ namespace M01GeographyStudy02
             return result;
         }
 
-        [Serializable] private sealed class NaturePlan { public int seed; public Grove[] groves; public ForestBelt[] belts; public Prop[] props; public Outcrop[] outcrops; public bool integratedBedrock; public bool hideLegacyRocks; }
+        // Preserve the historic 12-unit setback except in deliberately matched woodland windows.
+        // Both cells retain 3.5 units of clearance: separate ownership and no cross-border root collisions.
+        private static bool WithinNatureBounds(NaturePlan plan,Rect area,Vector2 p)
+        {
+            float west=12f,east=12f,north=12f,south=12f;
+            if(plan.seams!=null)
+                foreach(var seam in plan.seams)
+                {
+                    if(seam==null) continue;
+                    if(seam.side=="west" && Mathf.Abs(p.y-seam.center)<seam.halfWidth) west=3.5f;
+                    if(seam.side=="east" && Mathf.Abs(p.y-seam.center)<seam.halfWidth) east=3.5f;
+                    if(seam.side=="north" && Mathf.Abs(p.x-seam.center)<seam.halfWidth) north=3.5f;
+                    if(seam.side=="south" && Mathf.Abs(p.x-seam.center)<seam.halfWidth) south=3.5f;
+                }
+            return p.x>area.xMin+west && p.x<area.xMax-east && p.y>area.yMin+south && p.y<area.yMax-north;
+        }
+        [Serializable] private sealed class SeamGate { public string side; public float center,halfWidth; }
+        [Serializable] private sealed class NaturePlan { public int seed; public Grove[] groves; public ForestBelt[] belts; public Prop[] props; public Outcrop[] outcrops; public bool integratedBedrock; public bool hideLegacyRocks; public SeamGate[] seams; }
         [Serializable] private sealed class ForestBelt
         {
             public string name; public ForestKnot[] knots; public ForestOpening[] openings;

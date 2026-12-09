@@ -9,7 +9,7 @@
       "length": 34,
       "yaw": 4,
       "phase": 2.48,
-      "count": 23,
+      "count": 12,
       "broadleaf": 0.42,
       "minY": -12,
       "maxY": 36
@@ -18,7 +18,7 @@
   "belts": [
     {
       "name": "Northern shelf contour",
-      "count": 320,
+      "count": 290,
       "broadleaf": 0.28,
       "minY": -12,
       "maxY": 36,
@@ -65,7 +65,7 @@
     },
     {
       "name": "East valley woodland",
-      "count": 230,
+      "count": 195,
       "broadleaf": 0.5,
       "minY": -12,
       "maxY": 36,
@@ -103,10 +103,52 @@
           "radius": 21
         }
       ]
+    },
+    {
+      "name": "West lowland fringe - open meadow edge",
+      "count": 78,
+      "broadleaf": 0.44,
+      "minY": -12,
+      "maxY": 36,
+      "phase": 2.1,
+      "knots": [
+        {
+          "x": 1362,
+          "z": 1510,
+          "width": 46,
+          "density": 0.92
+        },
+        {
+          "x": 1438,
+          "z": 1492,
+          "width": 58,
+          "density": 0.92
+        },
+        {
+          "x": 1520,
+          "z": 1424,
+          "width": 36,
+          "density": 0.88
+        },
+        {
+          "x": 1590,
+          "z": 1408,
+          "width": 11,
+          "density": 0.66
+        }
+      ],
+      "openings": []
     }
   ],
   "integratedBedrock": false,
   "hideLegacyRocks": true,
   "outcrops": [],
-  "props": []
+  "props": [],
+  "seams": [
+    {
+      "side": "west",
+      "center": 1510,
+      "halfWidth": 78
+    }
+  ]
 }

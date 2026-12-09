@@ -17,42 +17,54 @@
   ],
   "belts": [
     {
-      "name": "East of massif tip",
-      "count": 265,
+      "name": "East of massif tip - linked foot woodland",
+      "count": 285,
       "broadleaf": 0.25,
       "minY": -12,
       "maxY": 36,
       "phase": 2.76,
       "knots": [
         {
-          "x": 912.0,
-          "z": 1136.0,
+          "x": 912,
+          "z": 1136,
           "width": 12,
           "density": 0.67
         },
         {
-          "x": 1096.0,
-          "z": 1040.0,
+          "x": 1096,
+          "z": 1040,
           "width": 43,
           "density": 0.97
         },
         {
-          "x": 1200.0,
-          "z": 920.0,
+          "x": 1200,
+          "z": 920,
           "width": 63,
           "density": 1
         },
         {
-          "x": 1128.0,
-          "z": 760.0,
-          "width": 42,
-          "density": 0.97
+          "x": 1128,
+          "z": 760,
+          "width": 51,
+          "density": 0.98
         },
         {
-          "x": 1264.0,
-          "z": 624.0,
-          "width": 18,
-          "density": 0.67
+          "x": 1240,
+          "z": 624,
+          "width": 65,
+          "density": 0.95
+        },
+        {
+          "x": 1260,
+          "z": 530,
+          "width": 51,
+          "density": 0.91
+        },
+        {
+          "x": 1225,
+          "z": 442,
+          "width": 44,
+          "density": 0.94
         }
       ],
       "openings": [
@@ -65,7 +77,7 @@
     },
     {
       "name": "Low meadow arm",
-      "count": 115,
+      "count": 90,
       "broadleaf": 0.52,
       "minY": -12,
       "maxY": 36,
@@ -96,5 +108,12 @@
   "integratedBedrock": false,
   "hideLegacyRocks": true,
   "outcrops": [],
-  "props": []
+  "props": [],
+  "seams": [
+    {
+      "side": "south",
+      "center": 1225,
+      "halfWidth": 75
+    }
+  ]
 }
