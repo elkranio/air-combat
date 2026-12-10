@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — ROCK_CLEAN01 / existing canyon wall language
+## RESUME HERE — WALL01 / existing M01 cliff kit assembly
+
+2026-12-10 | User resets the canyon work to one horizontal rectangular massif from the actual M01 CL06 prefab kit. Compile and invoke `AirCombat.Wall01Authoring.Install()` in clean saved Edit Mode. New `Wall01ChunkMassifSandbox.unity`: 25 original CL06 prefab instances, front/rear rows and provisional plateau fill, root rotates in Edit Mode, starts eastbound on the south face at Y78, normal Lynx controls/R. No new models or changes to shared CL06/M01. Raw assembly only; stop for user review before chamfering vertical edges, upper shoulder, plateau and joins. Unity execution/flight/profile pending. [WALL01](Docs/WALL01.md).
+
+## Previous checkpoint — ROCK_CLEAN01 / existing canyon wall language
 
 2026-12-10 | User rejects the latest Codex canyon art and stops expanding the mountain study collection. Retire the explicitly rejected review packages; keep CANYON01, existing campaign cliffs, the ROCK03A flight template, and useful ROCK05/05C/06 comparisons. Explicitly named local CANYON01B outputs were included in cleanup. Next task: improve joins between our existing cliff sections, selective planar chamfers on sharp edges, modest secondary forms; no new canyon generator, no campaign integration until approved. See [cleanup](Docs/ROCK_CLEAN01.md). Previous checkpoints are history, not reinstall instructions.
 
