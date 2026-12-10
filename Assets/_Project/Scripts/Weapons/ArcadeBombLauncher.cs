@@ -29,6 +29,8 @@ namespace AirCombat
         private Collider ground;
         private BombCarrierSurface carrierSurface;
         private CombatHitFeedback feedback;
+        private IBombReviewSurface reviewSurface;
+        private System.Func<Vector3,Vector3,float,bool> reviewImpact;
         private Material bodyMaterial, markerMaterial;
         private readonly LineRenderer[] arms = new LineRenderer[4];
         private Transform bomb;
@@ -60,12 +62,14 @@ namespace AirCombat
         }
 
         internal bool Bind(FlightController controller, PlayerWeaponTrigger input, Collider surface,
-            CombatHitFeedback fx, Transform carrier = null)
+            CombatHitFeedback fx, Transform carrier = null, IBombReviewSurface contactReview = null,
+            System.Func<Vector3,Vector3,float,bool> impactReview = null)
         {
             flight = controller; trigger = input; ground = surface; feedback = fx;
+            reviewSurface = contactReview; reviewImpact = impactReview;
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             var effect = Shader.Find("AirCombat/SandboxEffect");
-            if (!flight || !trigger || !ground || !feedback || !lit || !effect) return false;
+            if (!flight || !trigger || !ground || (!feedback && reviewImpact == null) || !lit || !effect) return false;
             carrierSurface = carrier ? new BombCarrierSurface(carrier) : null;
             bodyMaterial = new Material(lit) { name = "BOMB01 / olive shell" };
             bodyMaterial.SetColor("_BaseColor", new Color(.30f,.34f,.23f));
@@ -140,7 +144,10 @@ namespace AirCombat
             if (ground.Raycast(new Ray(new Vector3(x,b.max.y+1f,z), Vector3.down),
                 out var hit, b.size.y+2f))
             {
-                point = hit.point; point.y = Mathf.Max(point.y, waterSurfaceY); return true;
+                point = hit.point; point.y = Mathf.Max(point.y, waterSurfaceY);
+                if (reviewSurface != null && reviewSurface.TryHeight(x,z,out float roof))
+                    point.y = Mathf.Max(point.y,roof);
+                return true;
             }
             point = default; return false;
         }
@@ -166,6 +173,9 @@ namespace AirCombat
             if (carrierSurface != null && carrierSurface.TryHit(from, to, out var shipHit, out float shipFraction)
                 && shipFraction <= fraction)
             { point = shipHit; fraction = shipFraction; onCarrier = true; }
+            if (reviewSurface != null && reviewSurface.TryContact(from,to,out var propHit,out float propFraction)
+                && propFraction < fraction)
+            { point = propHit; fraction = propFraction; onCarrier = false; }
             return !float.IsPositiveInfinity(fraction);
         }
 
@@ -183,7 +193,13 @@ namespace AirCombat
 
         private bool TryMarkerSurface(Vector3 sample, bool onCarrier, out Vector3 point)
         {
-            if (!onCarrier || carrierSurface == null) return TrySurface(sample.x, sample.z, out point);
+            if (!onCarrier || carrierSurface == null)
+            {
+                bool valid = TrySurface(sample.x, sample.z, out point);
+                // On an intact roof, keep the cross readable across its edges.
+                if (valid && reviewSurface != null) point.y = Mathf.Max(point.y,sample.y);
+                return valid;
+            }
             // Stay at least at impact height so an arm crossing the deck edge
             // never plunges into the water or disappears underneath the ship.
             point = sample;
@@ -225,8 +241,11 @@ namespace AirCombat
                 if (FirstContact(from,to,out Vector3 impact))
                 {
                     bomb.position = impact;
-                    if (GroundBlastDamage.Apply(impact,Mathf.Max(.1f,blastRadius),Mathf.Max(1,damage)) > 0) hits++;
-                    feedback.EmitTerrainCrash(impact);
+                    float radius = Mathf.Max(.1f,blastRadius);
+                    bool hit = GroundBlastDamage.Apply(impact,radius,Mathf.Max(1,damage)) > 0;
+                    if (reviewImpact != null) hit |= reviewImpact(impact,(to-from)/(nextAge-age),radius);
+                    else feedback.EmitTerrainCrash(impact);
+                    if (hit) hits++;
                     CancelProjectiles(); return;
                 }
                 Vector3 tangent = to-from;

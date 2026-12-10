@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — CRASH03 / rock and water contact
+## RESUME HERE — DESTRUCT01 / shared building response
+
+2026-12-10 | User accepts CRASH03. DESTRUCT01 adds three render-only PG02 buildings and PG07-style static ruin variants via `AirCombat.WatcherGroundPropAuthoring.Install()` after compile, saved Edit Mode. XZ (0,-190), (42,-100), (12,35). Full body crash/F9 and real RMB BOMB01 (9.6 radius, 5s reload) publish the same GroundImpactEvent to the dry-land prop response; light section does not demolish a house. Optional bomb review contact/marker uses intact PG07 box, not mesh/physics colliders; bomb FX at actual hit, prop response projected XZ; no production change without opt-in. Ruin swaps once, small local burst and two shared ground fire sites for 20s, then persistent rubble; R restores buildings and resets bomb/pools. No propagation, per-hit building allocation, mission objectives or aircraft roof contact. Unity compile/install/flight/profile pending; next terrain/ground contact and production integration after acceptance. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+
+## Previous pass — CRASH03 / rock and water contact
 
 2026-12-10 | User accepts CRASH02B. CRASH03 adds optional flat test patches to the existing range via `AirCombat.WatcherCrashSurfaceAuthoring.Install()` (saved Edit Mode). Rock uses CRASH01 wreck/fire plus bounded ballistic stone chips; water uses pale low-poly spray and two expanding segmented foam bands (shore-limited), suppresses ground wreck, fragments, fire and legacy ground burst. Same projected contact XZ for body/section and F9 preview; shared router keeps forest events on dry ground, F8 still airborne only, R clears all particles. New pools only when surface review installed; no production/terrain physics or water shader changes. Rock center (145,-110), water (155,220). Unity compile/install/flight/profile pending; DESTRUCT01 building/prop review next. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 

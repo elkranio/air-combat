@@ -17,6 +17,9 @@ namespace AirCombat
         }
         internal static GroundImpactEvent Crash(Vector3 p, Vector3 velocity, bool body)
             => new GroundImpactEvent(p, velocity, body ? 7f : 3f, body ? 15f : 8f, body ? 1f : .43f);
+        // Bombs use their existing blast radius, not the larger body-crash ring.
+        internal static GroundImpactEvent Bomb(Vector3 p, Vector3 velocity, float radius)
+            => new GroundImpactEvent(p, velocity, radius, radius, 1f);
     }
 
     internal enum GroundSurfaceKind { Ground, Rock, Water }
@@ -32,16 +35,27 @@ namespace AirCombat
     {
         private readonly CrashForestReview forest;
         private readonly CrashSurfaceReview surfaces;
-        internal GroundImpactRouter(CrashForestReview forest, CrashSurfaceReview surfaces)
-        { this.forest = forest; this.surfaces = surfaces; }
+        private readonly GroundPropReview props;
+        internal GroundImpactRouter(CrashForestReview forest, CrashSurfaceReview surfaces, GroundPropReview props = null)
+        { this.forest = forest; this.surfaces = surfaces; this.props = props; }
         public GroundSurfaceKind KindAt(Vector3 position)
             => surfaces ? surfaces.KindAt(position) : GroundSurfaceKind.Ground;
         public void React(GroundImpactEvent impact)
         {
             var kind = KindAt(impact.Position);
             if (surfaces) surfaces.React(impact, kind);
-            if (kind != GroundSurfaceKind.Water && forest) forest.React(impact);
+            if (kind == GroundSurfaceKind.Water) return;
+            if (forest) forest.React(impact);
+            if (props) props.React(impact);
         }
+    }
+
+    // Optional authored surface for the bomb predictor and projectile. No scene
+    // lookup or production collider/target changes when the interface is absent.
+    internal interface IBombReviewSurface
+    {
+        bool TryContact(Vector3 from, Vector3 to, out Vector3 point, out float fraction);
+        bool TryHeight(float x, float z, out float y);
     }
 
     internal interface IGroundImpactResponse
