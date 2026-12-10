@@ -16,13 +16,14 @@ namespace AirCombat
         [SerializeField] private Mesh[] meshes;
         [SerializeField] private Matrix4x4[] matrices;
         [SerializeField] private string[] dependencyHashes;
+        [SerializeField] private bool presentationOnly;
         private bool registered;
 
 #if UNITY_EDITOR
         public void Configure(float y, Vector2[] outline, Vector2[] triangles,
-            RadarTerrainObstacle[] obstacles, MeshFilter[] sources)
+            RadarTerrainObstacle[] obstacles, MeshFilter[] sources, bool radarOnly = false)
         {
-            altitude = y; edges = outline; fill = triangles; rocks = obstacles; filters = sources;
+            presentationOnly = radarOnly; altitude = y; edges = outline; fill = triangles; rocks = obstacles; filters = sources;
             meshes = new Mesh[filters.Length]; matrices = new Matrix4x4[filters.Length];
             dependencyHashes = new string[filters.Length];
             for (int i = 0; i < filters.Length; i++)
@@ -39,13 +40,13 @@ namespace AirCombat
             // All scene OnEnable registrations have completed. Read-only validation
             // is intentionally done once, not on HUD rebuilds or during flight.
             if (!MatchesSources() || !TerrainSectionUnion.RegisterSandboxBaked(
-                gameObject.scene, altitude, edges, fill, rocks.Length))
+                gameObject.scene, altitude, edges, fill, rocks.Length, presentationOnly))
             {
                 Debug.LogWarning("WALL04R: baked radar snapshot missing or stale; using ordinary per-rock radar. Re-bake in Edit Mode.", this);
                 return;
             }
             registered = true;
-            Debug.Log($"WALL04R: active Y{altitude:F1} union, {rocks.Length} source rocks, {edges.Length/2} outline segments, {fill.Length/3} fill triangles.", this);
+            Debug.Log($"WALL04R: active Y{altitude:F1} union ({(presentationOnly ? "2-unit radar-only grid" : "exact")}), {rocks.Length} source rocks, {edges.Length/2} outline segments, {fill.Length/3} fill triangles.", this);
         }
 
         private bool MatchesSources()

@@ -21,13 +21,14 @@ namespace AirCombat
         private static int version = -1;
         private static float height = float.NaN;
         private static bool ready;
+        private static bool radarOnly;
 
         // Register once at scene Start, after all authored obstacles have enabled.
         // Never reconstruct a global union in gameplay, even on a cache miss.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetCache()
         {
-            ready = false; version = -1; height = float.NaN; cachedScene = default;
+            ready = false; radarOnly = false; version = -1; height = float.NaN; cachedScene = default;
             Edges.Clear(); Fill.Clear();
         }
 
@@ -47,7 +48,7 @@ namespace AirCombat
         // Scene-local sandbox snapshot. Keep the existing campaign map path intact.
         // Only copies precomputed data; no union construction in Play Mode.
         internal static bool RegisterSandboxBaked(Scene scene, float altitude,
-            Vector2[] edges, Vector2[] fill, int obstacleCount)
+            Vector2[] edges, Vector2[] fill, int obstacleCount, bool presentationOnly = false)
         {
             if (!scene.IsValid() || !scene.isLoaded || float.IsNaN(altitude) || float.IsInfinity(altitude) ||
                 edges == null || edges.Length == 0 || edges.Length % 2 != 0 ||
@@ -59,7 +60,7 @@ namespace AirCombat
             ResetCache();
             Edges.AddRange(edges); Fill.AddRange(fill);
             cachedScene = scene; version = RadarTerrainObstacle.Revision;
-            height = altitude; ready = true;
+            height = altitude; radarOnly = presentationOnly; ready = true;
             return true;
         }
 
@@ -69,12 +70,12 @@ namespace AirCombat
         }
 
         // Called by warning: never triggers a rebuild or uses stale geometry.
-        internal static bool IsCached(Scene scene, float altitude) => ready &&
+        internal static bool IsCached(Scene scene, float altitude) => !radarOnly && TryGet(scene, altitude);
+
+        // Approximate sandbox snapshots are exclusively a HUD drawing input.
+        internal static bool TryGet(Scene scene, float altitude) => ready &&
             cachedScene == scene && version == RadarTerrainObstacle.Revision &&
             Mathf.Abs(height - altitude) < HeightTolerance;
-
-        // Cache misses use the radar's existing spatially culled per-rock path.
-        internal static bool TryGet(Scene scene, float altitude) => IsCached(scene, altitude);
 
 #if UNITY_EDITOR
         // Explicit, synchronous edit-mode snapshot. Same geometry algorithm as

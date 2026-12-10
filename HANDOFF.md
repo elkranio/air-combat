@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — WALL04R / baked radar union
+## RESUME HERE — WALL04RF / radar bake fallback
+
+2026-12-10 | User accepts seam visual improvement, reports stalls; WALL04R bake failed before saving. Compile and invoke `AirCombat.Wall04RadarAuthoring.Bake()` in clean saved Edit Mode. Existing exact union first; if rejected, editor-only 2-unit sampled radar silhouette with merged fill and exterior-only edges. Approximate cache is HUD-only; warning and collision remain per-rock. Check actual saved scene, startup mode and profiler. No art or campaign edits. [WALL04](Docs/WALL04.md).
+
+## Previous checkpoint — WALL04R / baked radar union
 
 2026-12-10 | User accepts WALL04 seam infill but notices slowdown. Compile and invoke `AirCombat.Wall04RadarAuthoring.Bake()` in clean saved Edit Mode; updates only the saved WALL04 sandbox, preserves scene GUID and all geometry. Reuses the existing exact Y78 TerrainSectionUnion editor bake and registers the serialized scene-local section once at Start. Changed source identities/transforms or altitude fall back to per-rock radar; re-bake after edits. Flight/projectile collision unchanged. Compare profiler marker `AirCombat.TerrainRadar.Draw`, `Canvas.BuildBatch` and frame timings before/after; actual bottleneck and speedup not yet measured. [WALL04](Docs/WALL04.md).
 
