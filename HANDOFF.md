@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — WALL03 / top lip
+## RESUME HERE — WALL03A / fine top lip
+
+2026-12-10 | User rejects WALL03 oversized upper cuts; reduce nominal setbacks to 20%. Compile and invoke `AirCombat.Wall03AAuthoring.Install()` in clean saved Edit Mode. New `Wall03AFineLipSandbox.unity` is rebuilt directly from WALL02B; 2.6–5 units before variation/retry fractions, scaled inset thresholds and jitter, same topology guards. Keep previous versions, lower ribs, seams, plateau and M01 unchanged. Review in flight before moving on. Local Unity checks pending. [WALL03](Docs/WALL03.md).
+
+## Previous checkpoint — WALL03 / top lip
 
 2026-12-10 | User confirms WALL02B is slightly better; retain lower ribs. Compile and invoke `AirCombat.Wall03Authoring.Install()` from one saved clean Edit Mode scene. New `Wall03TopLipSandbox.unity` uses the actual upper convex wall/shoulder edges on the nine front chunks, varied supporting-plane cuts and guarded closed caps; unchanged chunks keep WALL02B mesh references, changed ones have new assets. No seam, general plateau, new prop, or mission work. Compare matched flight views; local Unity compile, topology and visual checks pending. [WALL03](Docs/WALL03.md).
 

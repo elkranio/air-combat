@@ -13,3 +13,7 @@ Identify actual convex wall-to-shoulder and shoulder-to-crown edges on the front
 ## Review
 
 Compare the exact same front-wall view in WALL02B and WALL03. HUD reads WALL03 / TOP LIP. Normal flight and R restart. Check that the transition from steep wall to upper shoulder is visible, uneven and faceted, while the accepted lower ribs and triangular repairs remain intact. Check Console, radar and deliberate contact/retry. If the upper cuts are insufficient, inspect the logged coverage before changing the algorithm. Next pass only after approval: joins, then plateau. Local Unity compilation, topology on the actual CL06 meshes, play and visual checks are pending; no performance measurement asserted.
+
+## WALL03A — fine top lip (20%)
+
+User rejects WALL03 because the upper cuts remove too much volume. Compile and invoke `AirCombat.Wall03AAuthoring.Install()` in clean saved Edit Mode. The installer copies WALL02B again, **not** WALL03; nominal setbacks are scaled by 0.2 (2.6–5 units before existing variation and retry fractions). Inset thresholds and plane jitter scale with the cut; the existing topology tolerances and safeguards remain unchanged. Output `Wall03AFineLipSandbox.unity`, independent changed meshes in `Assets/_Project/Art/Environment/Wall03AFineLip/`. WALL03, WALL02B, M01, lower ribs, seams and plateau remain untouched. Compare matched flight views (HUD WALL03A / FINE LIP 20%). Candidate coverage can differ at smaller setbacks; check actual logs. Patch applicability checked; local Unity compilation and visual review pending.

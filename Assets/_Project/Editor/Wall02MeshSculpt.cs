@@ -385,8 +385,10 @@ namespace AirCombat
 
         // WALL03: cut the actual upper shoulder of the already beveled
         // front-row chunks. Keep the lower shell and other rows intact.
-        public (int Candidates,int Beveled,int Skipped) BevelTopLip(int variationSeed)
+        public (int Candidates,int Beveled,int Skipped) BevelTopLip(int variationSeed,float sizeScale=1f)
         {
+            if(float.IsNaN(sizeScale)||float.IsInfinity(sizeScale)||sizeScale<=0f||sizeScale>1f)
+                throw new ArgumentOutOfRangeException(nameof(sizeScale));
             var bounds=Bounds;
             double initialVolume=Math.Abs(Volume());
             float sign=Volume()>0?1f:-1f;
@@ -439,14 +441,14 @@ namespace AirCombat
                 float variation=((variationSeed*13+edge.A*17+edge.B*11)%9-4)*.045f;
                 // Wide enough to read from the flight camera; avoid a uniform
                 // band by varying setback, normal bias and occasional tilt.
-                float setback=Mathf.Clamp(height*.15f,13f,25f)*(1f+variation);
+                float setback=Mathf.Clamp(height*.15f,13f,25f)*(1f+variation)*sizeScale;
                 float nominalInset=setback*edge.HalfSin;
                 float floor=Mathf.Max(bounds.min.y+height*.48f,Mathf.Min(p.y,q.y)-setback*1.25f);
                 double before=Math.Abs(Volume());bool done=false;
                 foreach(float fraction in new[]{1f,.8f,.62f,.48f})
                 {
                     float inset=nominalInset*fraction;
-                    if(inset<.9f)continue;
+                    if(inset<.9f*sizeScale)continue;
                     foreach(float bias in new[]{.42f+variation*.35f,.5f,.62f})
                     {
                         Vector3 bisector=Vector3.Lerp(edge.Wall,edge.Roof,bias).normalized;
@@ -458,9 +460,9 @@ namespace AirCombat
                             if(normal.y<.17f||normal.z>-.08f)continue;
                             foreach(float jitter in new[]{0f,.12f,-.12f,.29f,-.29f})
                             {
-                                float distance=Vector3.Dot(normal,center)-inset+jitter;
+                                float distance=Vector3.Dot(normal,center)-inset+jitter*sizeScale;
                                 float Signed(Vector3 v)=>Vector3.Dot(normal,v)-distance;
-                                if(ridge.Any(v=>Signed(v)<.55f)||PlaneClearance(normal,distance)<.018f)continue;
+                                if(ridge.Any(v=>Signed(v)<.55f*sizeScale)||PlaneClearance(normal,distance)<.018f)continue;
                                 var outside=live.Select(i=>points[i]).Where(v=>Signed(v)>CutTolerance).ToArray();
                                 float locality=Mathf.Max(18f,setback*fraction*2.35f+4f);
                                 // Allow collinear subdivisions of the same top
