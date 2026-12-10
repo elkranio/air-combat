@@ -250,6 +250,69 @@ namespace AirCombat
             }
             CutCount++;Validate("corner cut");
         }
+        // WALL05A fallback: keep both sides of the actual section, split the
+        // crossing faces, then compress only the upper part into a thin shell.
+        // Unlike a cap, this does not need a simple polygon or ear clipping.
+        // Terminal edit: call Build next, not another sculpt operation.
+        public void CompressAbove(float level,float thickness)
+        {
+            var box=Bounds;
+            if(thickness<=0f||box.max.y<=level+thickness||box.min.y>=level||
+                PlaneClearance(Vector3.up,level)<.006f)
+                throw new InvalidOperationException("WALL05A: unsafe upper compression plane.");
+            double before=Volume();
+            var old=faces;var output=new List<Face>(old.Count*2);
+            var intersections=new Dictionary<(int,int),int>();
+            float Signed(int id)=>points[id].y-level;
+            Corner Intersect(Corner a,Corner b)
+            {
+                float da=Signed(a.Id),db=Signed(b.Id);
+                float t=da/(da-db);var key=Key(a.Id,b.Id);
+                if(!intersections.TryGetValue(key,out int id))
+                {
+                    var p=Vector3.LerpUnclamped(points[a.Id],points[b.Id],t);p.y=level;
+                    // A shared original topological edge must have exactly one
+                    // split vertex. Do not spatially merge unrelated crossings.
+                    id=points.Count;points.Add(p);intersections.Add(key,id);
+                }
+                return new Corner(id,Vector2.LerpUnclamped(a.Uv,b.Uv,t),Color.LerpUnclamped(a.Color,b.Color,t));
+            }
+            void EmitHalf(Face f,bool upper)
+            {
+                var poly=new List<Corner>(4);
+                for(int j=0;j<3;j++)
+                {
+                    var a=f.At(j);var b=f.At((j+1)%3);
+                    bool ai=(Signed(a.Id)>0f)==upper,bi=(Signed(b.Id)>0f)==upper;
+                    if(ai)poly.Add(a);if(ai!=bi)poly.Add(Intersect(a,b));
+                }
+                for(int j=1;j+1<poly.Count;j++)
+                {
+                    var tri=new Face(poly[0],poly[j],poly[j+1],f.Slot);
+                    if(!Nondegenerate(tri))throw new InvalidOperationException("WALL05A: collapsed split face.");
+                    output.Add(tri);
+                }
+            }
+            foreach(var f in old)
+            {
+                int above=0;for(int j=0;j<3;j++)if(Signed(f.At(j).Id)>0f)above++;
+                if(above==0||above==3)output.Add(f);
+                else {EmitHalf(f,false);EmitHalf(f,true);}
+            }
+            faces=output;
+            Validate("WALL05A split before compression");
+            float ratio=thickness/(box.max.y-level);
+            foreach(int id in faces.SelectMany(f=>new[]{f.A.Id,f.B.Id,f.C.Id}).Distinct())
+            {
+                var p=points[id];if(p.y<=level)continue;
+                p.y=level+(p.y-level)*ratio;points[id]=p;
+            }
+            Validate("WALL05A compressed upper shell");
+            double after=Volume();
+            if(Math.Sign(after)!=Math.Sign(before)||Math.Abs(after)>=Math.Abs(before)||
+                Bounds.max.y>level+thickness+.01f)
+                throw new InvalidOperationException("WALL05A: upper compression volume/bounds guard.");
+        }
         private void Cap(List<Corner> loop,Vector3 normal,int slot)
         {
             // Ear clipping in the actual vertical cut plane. Preserve all rim

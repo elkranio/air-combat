@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — WALL04RF / radar bake fallback
+## RESUME HERE — WALL05 / continuous crest and plateau
+
+2026-12-10 | User accepts WALL04 joins and radar fix. Compile and invoke `AirCombat.Wall05Authoring.Install()` from one clean saved Edit Mode scene. New `Wall05PlateauSandbox.unity` trims only upper geometry, then builds one continuous faceted crown following the actual upper section with broad relief and small shoulder transitions. Preserve WALL04 lower wall, individual obstacle bodies, source assets and M01. Re-bake Y78 radar in editor. Review crest joins and plateau from flight and overhead; actual Unity and visual verification pending. [WALL05](Docs/WALL05.md).
+
+## Previous checkpoint — WALL04RF / radar bake fallback
 
 2026-12-10 | User accepts seam visual improvement, reports stalls; WALL04R bake failed before saving. Compile and invoke `AirCombat.Wall04RadarAuthoring.Bake()` in clean saved Edit Mode. Existing exact union first; if rejected, editor-only 2-unit sampled radar silhouette with merged fill and exterior-only edges. Approximate cache is HUD-only; warning and collision remain per-rock. Check actual saved scene, startup mode and profiler. No art or campaign edits. [WALL04](Docs/WALL04.md).
 
