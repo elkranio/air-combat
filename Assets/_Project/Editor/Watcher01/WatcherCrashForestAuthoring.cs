@@ -42,11 +42,12 @@ namespace AirCombat
             {
                 var saved=existing.GetComponent<CrashForestReview>();
                 if (!saved) throw new InvalidOperationException("CRASH02: existing yard lacks its manager.");
+                UpgradeExistingForest(existing.transform);
                 encounter.ConfigureForest(saved);
                 EditorSceneManager.MarkSceneDirty(scene);
                 if (!EditorSceneManager.SaveScene(scene,ScenePath)) throw new InvalidOperationException("CRASH02: save failed.");
                 Selection.activeGameObject=existing;
-                Debug.Log("CRASH02: existing forest rebound; no duplicate trees."); return;
+                Debug.Log("CRASH02B: existing forest rebound and upgraded with charred-tree silhouettes."); return;
             }
             var yard = new GameObject(Label);
             SceneManager.MoveGameObjectToScene(yard,scene);
@@ -72,7 +73,7 @@ namespace AirCombat
                 EditorSceneManager.MarkSceneDirty(scene);
                 if (!EditorSceneManager.SaveScene(scene,ScenePath)) throw new InvalidOperationException("CRASH02: save failed.");
                 Selection.activeGameObject=yard;
-                Debug.Log("CRASH02: "+count+" trees installed. Actual crashes affect the forest; F9 preview at player ground position; R restores it.");
+                Debug.Log("CRASH02B: "+count+" trees installed. Burned trees now remain as charred silhouettes instead of disappearing into stumps.");
             }
             catch
             {
@@ -83,6 +84,19 @@ namespace AirCombat
         private static float Range(System.Random rng,float a,float b) => Mathf.Lerp(a,b,(float)rng.NextDouble());
         private static T Require<T>(string path) where T:Object
         { var a=AssetDatabase.LoadAssetAtPath<T>(path); if (!a) throw new InvalidOperationException("CRASH02: missing "+path); return a; }
+        private static void UpgradeExistingForest(Transform yard)
+        {
+            foreach (Transform root in yard)
+            {
+                var trunk = root.Find("Trunk");
+                if (!trunk || !trunk.TryGetComponent<MeshRenderer>(out var renderer) || !renderer.sharedMaterial) continue;
+                if (!root.Find("BurntBranches")) BurntBranches(root, EstimateHeight(trunk), renderer.sharedMaterial);
+            }
+        }
+        private static float EstimateHeight(Transform trunk)
+        {
+            return Mathf.Max(1f, trunk.localScale.y / .22f);
+        }
         private static void Tree(Transform parent,Vector3 position,float height,float yaw,Mesh mesh,Material bark,Material leaf,int index)
         {
             var root=new GameObject("Tree "+index.ToString("000")).transform;
@@ -100,6 +114,30 @@ namespace AirCombat
             Vector3 scale=new Vector3(height*.64f/Mathf.Max(.01f,b.size.x),height*.74f/Mathf.Max(.01f,b.size.y),height*.64f/Mathf.Max(.01f,b.size.z));
             canopy.transform.localScale=scale;
             canopy.transform.localPosition=Vector3.up*(height*.63f)-Vector3.Scale(b.center,scale);
+            BurntBranches(root,height,bark);
+        }
+        private static void BurntBranches(Transform root,float height,Material bark)
+        {
+            var group = new GameObject("BurntBranches").transform;
+            group.SetParent(root,false);
+            // The original cylinder ends at 0.44h. Overlap the new central stem
+            // with it, then attach every branch to that stem (no floating pieces).
+            Branch(group,height,new Vector3(0f,.40f,0f),new Vector3(0f,.89f,0f),.048f,bark,"Snag");
+            Branch(group,height,new Vector3(0f,.54f,0f),new Vector3(-.22f,.73f,.045f),.027f,bark,"Branch A");
+            Branch(group,height,new Vector3(0f,.62f,0f),new Vector3(.20f,.83f,.075f),.023f,bark,"Branch B");
+            Branch(group,height,new Vector3(0f,.49f,0f),new Vector3(.035f,.67f,-.21f),.022f,bark,"Branch C");
+            group.gameObject.SetActive(false);
+        }
+        private static void Branch(Transform parent,float height,Vector3 from,Vector3 to,float width,Material bark,string label)
+        {
+            var branch=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            branch.name=label; branch.transform.SetParent(parent,false);
+            Vector3 axis=to-from;
+            branch.transform.localPosition=(from+to)*(height*.5f);
+            branch.transform.localRotation=Quaternion.FromToRotation(Vector3.up,axis);
+            branch.transform.localScale=new Vector3(height*width,height*axis.magnitude*.5f,height*width);
+            Object.DestroyImmediate(branch.GetComponent<Collider>());
+            branch.GetComponent<MeshRenderer>().sharedMaterial=bark;
         }
     }
 }

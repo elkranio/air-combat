@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — CRASH02 / forest surface response
+## RESUME HERE — CRASH02B / charred trees
+
+2026-12-10 | User likes forest response but rejects burned-out trees disappearing into stumps. Preserve original trunk height and replace leafy crown with a connected charcoal upper stem and three branches; core-impact stumps unchanged. Recompile and rerun `AirCombat.WatcherCrashForestAuthoring.Install()` in saved Edit Mode to upgrade the existing yard in place. R restores intact trees; F9, caps, timing, radii, FX and missions unchanged. Unity compile/install/visual/profile pending. Next CRASH03 rock/water and DESTRUCT01 building/prop review. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+
+## Previous pass — CRASH02 / forest surface response
 
 2026-12-10 | Agreed direction: reusable ground impact/environment response, bounded destruction (no fire spread, no physical wreck colliders, no mission logic changes). Current master already contains CRASH01 compact wrecks, corrected tail dive and ground-fire/teardown fixes. CRASH02 adds sandbox-only `GroundImpactEvent` / `IGroundImpactResponse` for body/section contact and a forest consumer. Run `AirCombat.WatcherCrashForestAuthoring.Install()` after compile, saved Edit Mode, existing breakup-enabled range. West woodland reuses TreeCrown/Bark/Foliage; body impact core/outer 7/15 units, detached 3/8; core becomes short charred stumps, up to 4/2 nearby trees burn 8–11.2s then become taller stumps, global cap 6, no spread. Shared ground FX pools, indexed XZ queries only on impact, active fire list only per frame. F9 preview at player ground position; R restores forest and clears particles. Existing flight/wreck geometry/production unchanged. Unity install/play/render/profile pending. Next CRASH03 rock/water and DESTRUCT01 building/prop review. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 

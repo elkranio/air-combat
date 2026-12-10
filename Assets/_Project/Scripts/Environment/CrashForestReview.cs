@@ -13,8 +13,9 @@ namespace AirCombat
         private enum State { Healthy, Burning, Destroyed }
         private sealed class Tree
         {
-            internal Transform trunk, crown;
+            internal Transform trunk, crown, burntBranches;
             internal MeshRenderer trunkRenderer, crownRenderer;
+            internal MeshRenderer[] burntBranchRenderers;
             internal Material bark, leaves;
             internal Vector3 position, trunkPosition, trunkScale, crownScale, firePoint, smokePoint;
             internal float remaining, smokeDebt, fireDebt;
@@ -45,8 +46,11 @@ namespace AirCombat
                 var trunk = root.Find("Trunk"); var crown = root.Find("Crown");
                 if (!trunk || !crown || !trunk.TryGetComponent<MeshRenderer>(out var tr) ||
                     !crown.TryGetComponent<MeshRenderer>(out var cr) || !tr.sharedMaterial || !cr.sharedMaterial) continue;
+                var burnt = root.Find("BurntBranches");
+                if (burnt) burnt.gameObject.SetActive(false);
                 Bounds cb = cr.bounds;
-                var tree = new Tree { trunk = trunk, crown = crown, trunkRenderer = tr, crownRenderer = cr,
+                var tree = new Tree { trunk = trunk, crown = crown, burntBranches = burnt, trunkRenderer = tr, crownRenderer = cr,
+                    burntBranchRenderers = burnt ? burnt.GetComponentsInChildren<MeshRenderer>(true) : System.Array.Empty<MeshRenderer>(),
                     bark = tr.sharedMaterial, leaves = cr.sharedMaterial, position = root.position,
                     trunkPosition = trunk.localPosition, trunkScale = trunk.localScale, crownScale = crown.localScale,
                     // Visible fire at the crown edge, with smoke rising above it.
@@ -118,6 +122,7 @@ namespace AirCombat
             if (t.crownRenderer) t.crownRenderer.sharedMaterial = scorchedLeaves;
             if (t.trunkRenderer) t.trunkRenderer.sharedMaterial = charcoal;
             if (t.crown) t.crown.localScale = t.crownScale*.85f;
+            if (t.burntBranches) t.burntBranches.gameObject.SetActive(false);
             burning.Add(index);
         }
         private void DestroyTree(int index, bool shattered)
@@ -126,14 +131,34 @@ namespace AirCombat
             if (t.state == State.Destroyed) return;
             t.state = State.Destroyed;
             DestroyedCount++;
-            if (t.crown) t.crown.gameObject.SetActive(false);
             if (t.trunkRenderer) t.trunkRenderer.sharedMaterial = charcoal;
-            // Short broken stumps in the core; taller scorched trunks in the ring.
-            float fraction = shattered ? .32f+(index%3)*.10f : .70f+(index%3)*.10f;
-            if (t.trunk)
+            if (shattered)
             {
-                t.trunk.localScale = new Vector3(t.trunkScale.x*.88f,t.trunkScale.y*fraction,t.trunkScale.z*.88f);
-                t.trunk.localPosition = t.trunkPosition - Vector3.up*(t.trunkScale.y*(1f-fraction));
+                if (t.crown) t.crown.gameObject.SetActive(false);
+                if (t.burntBranches) t.burntBranches.gameObject.SetActive(false);
+                // Direct impact core still breaks trees down to short shattered stumps.
+                float fraction = .32f+(index%3)*.10f;
+                if (t.trunk)
+                {
+                    t.trunk.localScale = new Vector3(t.trunkScale.x*.88f,t.trunkScale.y*fraction,t.trunkScale.z*.88f);
+                    t.trunk.localPosition = t.trunkPosition - Vector3.up*(t.trunkScale.y*(1f-fraction));
+                }
+            }
+            else
+            {
+                // Burned-out ring trees remain as full-height charred silhouettes,
+                // not vanishing stumps. Replace the lush crown with sparse black branches.
+                if (t.crown) t.crown.gameObject.SetActive(false);
+                if (t.trunk)
+                {
+                    t.trunk.localScale = new Vector3(t.trunkScale.x*.94f,t.trunkScale.y,t.trunkScale.z*.94f);
+                    t.trunk.localPosition = t.trunkPosition;
+                }
+                if (t.burntBranches)
+                {
+                    t.burntBranches.gameObject.SetActive(true);
+                    foreach (var r in t.burntBranchRenderers) if (r) r.sharedMaterial = charcoal;
+                }
             }
             t.remaining = t.fireDebt = t.smokeDebt = 0f;
         }
@@ -164,6 +189,7 @@ namespace AirCombat
                 t.state = State.Healthy;
                 if (t.trunk) { t.trunk.localPosition=t.trunkPosition; t.trunk.localScale=t.trunkScale; }
                 if (t.crown) { t.crown.localScale=t.crownScale; t.crown.gameObject.SetActive(true); }
+                if (t.burntBranches) t.burntBranches.gameObject.SetActive(false);
                 if (t.trunkRenderer) t.trunkRenderer.sharedMaterial=t.bark;
                 if (t.crownRenderer) t.crownRenderer.sharedMaterial=t.leaves;
                 t.remaining=t.smokeDebt=t.fireDebt=0f;
