@@ -211,6 +211,8 @@ namespace AirCombat
         public static void H2()=>InstallVariant("2");
         [MenuItem("Air Combat/Authoring/Rocks/WALL08H3 - Broken edge")]
         public static void H3()=>InstallVariant("3");
+        [MenuItem("Air Combat/Authoring/Rocks/WALL08H4 - Hybrid edge")]
+        public static void H4()=>InstallVariant("4");
         static void InstallVariant(string mode)
         {
             string destination=Destination(mode), folderName=Folder(mode), meshName=MeshName(mode);

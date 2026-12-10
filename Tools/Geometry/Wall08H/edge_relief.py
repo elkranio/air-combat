@@ -20,6 +20,11 @@ SHAPES={
 # x,z, outward angle, half-width, inland reach, retreat, drop, shape.
 SITES={'n2quiet':(126.63,137.41,106.7,48,57,23,17,'split'),'n1':(68,149,91,36,43,15,12,'corner'),'n2':(126,137,107,48,57,23,17,'split'),'n3':(170,145,84,22,25,9,7,'chip'),'n4':(222,136,82,43,39,19,11,'slab'),'n5':(281,126,60,35,34,14,9,'remnant'),'end1':(351,64,16,30,39,17,13,'step'),'end2':(362.41,-15.67,-6.3,36,36,20,12,'slab'),'end3':(342,-93,-35,31,34,12,10,'corner'),'s1':(274,-140,-69,45,43,19,13,'step'),'s2':(205,-144,-91,30,30,12,8,'chip'),'s3':(139,-151,-101,42,49,21,15,'split'),'s4':(64,-163,-88,27,28,11,7,'remnant')}
 MODES={'1':[('n2quiet',.83),('n4',.73),('n5',.62),('end1',.70),('s1',.84),('s4',.58)],'2':[('n1',.65),('n2',1.),('n3',.61),('n4',1.),('n5',.82),('end1',.85),('end3',.73),('s1',1.),('s3',.92),('s4',.69)],'3':[('n1',1.),('n2',1.12),('n3',.9),('n4',1.12),('n5',1.),('end1',1.),('end2',1.),('end3',1.),('s1',1.12),('s2',.76),('s3',1.05),('s4',1.)]}
+# H4: preserve H1's two south sites exactly, retain larger northern shapes
+# and restore the broad east slab from H3; omit H3's dense south sites and
+# overlapping small northern chip. No secondary relief.
+MODES['4']=[('n1',.65),('n2quiet',1.0),('n4',1.0),('n5',.82),('end1',.70),('end2',1.),('s1',.84),('s4',.58)]
+
 def patch(spec,strength):
  x,z,angle,width,depth,retreat,drop,kind=spec;a=np.deg2rad(angle);n=np.array([np.cos(a),np.sin(a)]);t=np.array([n[1],-n[0]])
  boundary,core=SHAPES[kind];uv=np.array(boundary+[r[:2] for r in core],float);xy=np.array([x,z])+uv[:,0,None]*width*t+uv[:,1,None]*depth*n
