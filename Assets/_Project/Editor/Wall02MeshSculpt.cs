@@ -383,6 +383,129 @@ namespace AirCombat
             return (candidates.Count,changed,skipped);
         }
 
+        // WALL03: cut the actual upper shoulder of the already beveled
+        // front-row chunks. Keep the lower shell and other rows intact.
+        public (int Candidates,int Beveled,int Skipped) BevelTopLip(int variationSeed)
+        {
+            var bounds=Bounds;
+            double initialVolume=Math.Abs(Volume());
+            float sign=Volume()>0?1f:-1f;
+            float height=bounds.size.y;
+            float width=Mathf.Min(bounds.size.x,bounds.size.z);
+            var adjacency=new Dictionary<(int,int),List<Face>>();
+            foreach(var face in faces)for(int j=0;j<3;j++)
+            {
+                var key=Key(face.At(j).Id,face.At((j+1)%3).Id);
+                if(!adjacency.TryGetValue(key,out var pair))
+                {pair=new List<Face>(2);adjacency.Add(key,pair);}
+                pair.Add(face);
+            }
+            var candidates=new List<(int A,int B,Vector3 Wall,Vector3 Roof,float Length,float HalfSin)>();
+            foreach(var pair in adjacency)
+            {
+                if(pair.Value.Count!=2)continue;
+                int a=pair.Key.Item1,b=pair.Key.Item2;
+                Vector3 p=points[a],q=points[b],d=q-p;
+                float length=d.magnitude;
+                if(length<Mathf.Max(7f,width*.075f)||Mathf.Abs(d.y)>length*.60f||
+                    Mathf.Min(p.y,q.y)<bounds.min.y+height*.56f)continue;
+                var f=pair.Value[0];var g=pair.Value[1];
+                Vector3 n=Normal(f).normalized*sign,m=Normal(g).normalized*sign;
+                if(n.y>m.y){var temp=n;n=m;m=temp;}
+                // Lower, steeper face must point toward the south/front or
+                // a nearby side return. The second face climbs toward the crown.
+                if(n.y<-.18f||n.y>.58f||m.y<.37f||m.y-n.y<.18f||n.z>-.12f)continue;
+                if((p.z+q.z)*.5f>bounds.center.z+width*.10f)continue;
+                float dot=Vector3.Dot(n,m);
+                if(dot>Mathf.Cos(15f*Mathf.Deg2Rad)||dot<-.45f)continue;
+                Vector3 fn=Normal(f).normalized*sign,gn=Normal(g).normalized*sign;
+                int otherF=Enumerable.Range(0,3).Select(i=>f.At(i).Id).Single(i=>i!=a&&i!=b);
+                int otherG=Enumerable.Range(0,3).Select(i=>g.At(i).Id).Single(i=>i!=a&&i!=b);
+                if(Vector3.Dot(fn,points[otherG]-p)>=-.025f||Vector3.Dot(gn,points[otherF]-p)>=-.025f)continue;
+                candidates.Add((a,b,n,m,length,Mathf.Sqrt(Mathf.Clamp01((1f-dot)*.5f))));
+            }
+            int changed=0,skipped=0;
+            // Fixed source list, not newly generated cap edges. Prefer the
+            // wall/shoulder break over the already sloped shoulder/crown break.
+            foreach(var edge in candidates.OrderBy(c=>c.Wall.y).ThenByDescending(c=>c.Length).ThenBy(c=>c.A))
+            {
+                Vector3 p=points[edge.A],q=points[edge.B];
+                Vector3 direction=(q-p)/edge.Length,center=(p+q)*.5f;
+                var live=faces.SelectMany(f=>new[]{f.A.Id,f.B.Id,f.C.Id}).Distinct().ToArray();
+                float Along(Vector3 v)=>Vector3.Dot(v-center,direction);
+                float OffRidge(Vector3 v)=>(v-center-direction*Along(v)).magnitude;
+                var ridge=live.Select(i=>points[i]).Where(v=>OffRidge(v)<.018f&&Mathf.Abs(Along(v))<=edge.Length*.5f+.018f).ToArray();
+                if(ridge.Length<2||ridge.Max(Along)-ridge.Min(Along)<edge.Length*.42f){skipped++;continue;}
+                float variation=((variationSeed*13+edge.A*17+edge.B*11)%9-4)*.045f;
+                // Wide enough to read from the flight camera; avoid a uniform
+                // band by varying setback, normal bias and occasional tilt.
+                float setback=Mathf.Clamp(height*.15f,13f,25f)*(1f+variation);
+                float nominalInset=setback*edge.HalfSin;
+                float floor=Mathf.Max(bounds.min.y+height*.48f,Mathf.Min(p.y,q.y)-setback*1.25f);
+                double before=Math.Abs(Volume());bool done=false;
+                foreach(float fraction in new[]{1f,.8f,.62f,.48f})
+                {
+                    float inset=nominalInset*fraction;
+                    if(inset<.9f)continue;
+                    foreach(float bias in new[]{.42f+variation*.35f,.5f,.62f})
+                    {
+                        Vector3 bisector=Vector3.Lerp(edge.Wall,edge.Roof,bias).normalized;
+                        foreach(float tiltFactor in new[]{1f,0f})
+                        {
+                            float tilt=Mathf.Min(.035f,inset*.22f/(edge.Length*.5f))*tiltFactor;
+                            if((variationSeed+edge.A+edge.B)%2==0)tilt=-tilt;
+                            Vector3 normal=(bisector+direction*tilt).normalized;
+                            if(normal.y<.17f||normal.z>-.08f)continue;
+                            foreach(float jitter in new[]{0f,.12f,-.12f,.29f,-.29f})
+                            {
+                                float distance=Vector3.Dot(normal,center)-inset+jitter;
+                                float Signed(Vector3 v)=>Vector3.Dot(normal,v)-distance;
+                                if(ridge.Any(v=>Signed(v)<.55f)||PlaneClearance(normal,distance)<.018f)continue;
+                                var outside=live.Select(i=>points[i]).Where(v=>Signed(v)>CutTolerance).ToArray();
+                                float locality=Mathf.Max(18f,setback*fraction*2.35f+4f);
+                                // Allow collinear subdivisions of the same top
+                                // break, but not a far-away bump or the rear crown.
+                                if(outside.Length==0||outside.Length==live.Length||outside.Any(v=>
+                                    v.y<floor||v.z>bounds.center.z+width*.22f||OffRidge(v)>locality||
+                                    Mathf.Abs(Along(v))>edge.Length*.5f+Mathf.Max(12f,width*.27f)))continue;
+                                // Also inspect the actual future cut intersections.
+                                // Clipping an upper vertex must not reach down and
+                                // change the already accepted lower rib or base.
+                                bool local=true;
+                                foreach(var e in Edges().Values)
+                                {
+                                    Vector3 u=points[e.A.Id],v=points[e.B.Id];
+                                    float du=Signed(u),dv=Signed(v);
+                                    if((du>CutTolerance)==(dv>CutTolerance))continue;
+                                    Vector3 hit=Vector3.LerpUnclamped(u,v,du/(du-dv));
+                                    if(hit.y<floor||hit.z>bounds.center.z+width*.26f||OffRidge(hit)>locality+3f)
+                                    {local=false;break;}
+                                }
+                                if(!local)continue;
+                                Action rollback=CutRollback();
+                                try
+                                {
+                                    int count=CutCount;Cut(normal,distance);
+                                    double after=Math.Abs(Volume());
+                                    if(CutCount!=count+1||Math.Sign(Volume())!=(int)sign||after>=before-.01||
+                                        after<before*.93||after<initialVolume*.86)
+                                        throw new InvalidOperationException("top lip volume guard");
+                                    changed++;done=true;break;
+                                }
+                                catch(InvalidOperationException){rollback();}
+                            }
+                            if(done)break;
+                        }
+                        if(done)break;
+                    }
+                    if(done)break;
+                }
+                if(!done)skipped++;
+            }
+            Validate("WALL03 upper shoulder");
+            return (candidates.Count,changed,skipped);
+        }
+
         public Mesh Build(string name)
         {
             var verts=new List<Vector3>();var uv=new List<Vector2>();var colors=new List<Color>();

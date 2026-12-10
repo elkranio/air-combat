@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — WALL02B / individual cliff ribs
+## RESUME HERE — WALL03 / top lip
+
+2026-12-10 | User confirms WALL02B is slightly better; retain lower ribs. Compile and invoke `AirCombat.Wall03Authoring.Install()` from one saved clean Edit Mode scene. New `Wall03TopLipSandbox.unity` uses the actual upper convex wall/shoulder edges on the nine front chunks, varied supporting-plane cuts and guarded closed caps; unchanged chunks keep WALL02B mesh references, changed ones have new assets. No seam, general plateau, new prop, or mission work. Compare matched flight views; local Unity compile, topology and visual checks pending. [WALL03](Docs/WALL03.md).
+
+## Previous checkpoint — WALL02B / individual cliff ribs
 
 2026-12-10 | User confirms the WALL02A triangle repairs but sees no useful change to the sharp vertical side ridges. Compile and invoke `AirCombat.Wall02BAuthoring.Install()` from saved Edit Mode; new `Wall02BEdgeBevelSandbox.unity` copies the repaired WALL02A scene and bakes independent per-chunk bevels using actual convex side-edge adjacency and supporting planes. One flat facet, modest width variation; skip unsafe cuts with explicit coverage counts, no second pocket repair, no upper shoulder/plateau/joins or mission changes. Compare same flight angle before proceeding. Unity execution and visual approval pending. [WALL02B](Docs/WALL02B.md).
 
