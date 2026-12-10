@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — CRASH01 / compact ground wreckage and tail dive
+## RESUME HERE — CRASH01 / ground fire variation and teardown fix
+
+2026-12-10 | User accepts CRASH01 ground scale and appearance; requests varied fire count/placement and reports MissingReferenceException on Play Mode exit. Per body impact choose 1–3 separated points on retained wreck roof triangles, not fixed sockets; no fire on lost sections. Guard all ground-wreck and breakup reset/disposal accesses against destroyed Unity objects. Keep geometry, air effects, pools and crash timing unchanged. Recompile and Play, no installer. Verify repeated kills/R and exiting Play Mode (healthy, falling, landed). Unity/profile pending; terrain/production integration remains next after acceptance. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+
+## Previous pass — CRASH01 / compact ground wreckage and tail dive
 
 2026-12-10 | User likes breakup, rejects end-over-end tail tumble and full-size ground pieces. Installed range: tail loss dives along velocity and rolls 28–112 deg/s with yaw wobble; wing/intact dynamics retained. Flat-ground contact uses retained extremity samples; section impacts break into 3–4 compact angular fragments; body becomes custom collapsed ~11.3-unit shell with shortened wings/tail according to lost section, 5 scattered fragments and 2 sustained ground fire sites. Separate shared opaque CRASH01 fireball/smoke/flame pools; F8 only toggles live/airborne damage, R resets all. No production edits or re-bake. Compile and Play; optional `AirCombat.WatcherCrashScaleAuthoring.Install()` adds render-only native tank/house and illustrative 7/9/11-unit trees in the range. Unity compile, installation, scale/readability, terrain and performance verification pending. Next polish after review. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 

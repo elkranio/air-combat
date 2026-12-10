@@ -21,9 +21,16 @@ namespace AirCombat
         private bool bodyLanded;
         private float revealDelay, smokeDebt, fireDebt;
         private float floor;
-        private static readonly Vector3[] FireSites = {
-            new Vector3(-.25f,1.15f,-1.7f), new Vector3(.35f,.85f,2.7f)
-        };
+        private sealed class FireZone
+        {
+            internal AircraftSection section;
+            internal Vector3[] triangles;
+        }
+        // Presentation-only random stream, independent of Unity gameplay random.
+        private static readonly System.Random FireRandom = new System.Random();
+        private readonly List<FireZone> fireZones = new List<FireZone>(7);
+        private readonly Vector3[] fireSites = new Vector3[3];
+        private int fireSiteCount;
 
         internal AircraftGroundWreck(Transform model, Transform owner, DamageTrailPool fx, MeshRenderer fallback)
         {
@@ -37,13 +44,13 @@ namespace AirCombat
             Piece(body, "collapsed shell", Prism("crushed shell", new[] {
                 P(-.75f,-5.7f),P(.55f,-5.2f),P(1.25f,-2.5f),P(1.35f,1.7f),
                 P(.7f,3.8f),P(-.95f,3.5f),P(-1.35f,.6f),P(-1.1f,-3.3f)
-            }, new[] {.35f,.48f,.9f,.75f,.63f,.9f,1.1f,.62f}, 1.18f), hull, .68f);
+            }, new[] {.35f,.48f,.9f,.75f,.63f,.9f,1.1f,.62f}, 1.18f, fireSection: AircraftSection.Body), hull, .68f);
             Piece(body, "folded nose", Prism("folded nose", new[] {
                 P(-.83f,2.7f),P(.75f,2.9f),P(.96f,4.2f),P(.12f,5.6f),P(-1.02f,4.8f)
-            }, new[] {.68f,.65f,.38f,.19f,.43f}, .84f), upper, .58f);
+            }, new[] {.68f,.65f,.38f,.19f,.43f}, .84f, fireSection: AircraftSection.Body), upper, .58f);
             Piece(body, "exposed engine bed", Prism("exposed engine bed", new[] {
                 P(-.72f,-3.65f),P(.72f,-3.25f),P(.84f,-.5f),P(-.65f,-.9f)
-            }, new[] {1.05f,.92f,1.02f,.88f}, 1.28f, .52f), dark, .60f);
+            }, new[] {1.05f,.92f,1.02f,.88f}, 1.28f, .52f, AircraftSection.Body), dark, .60f);
             left = Wing(body, upper, -1f, 5.85f);
             right = Wing(body, upper, 1f, 5.15f);
             tail = Root(body, "broken tail fins");
@@ -51,7 +58,7 @@ namespace AirCombat
             {
                 Piece(tail, "folded fin", Prism("folded fin", new[] {
                     P(side*.45f,-3.7f), P(side*2.7f,-5.0f), P(side*2.2f,-5.9f), P(side*.5f,-5.2f)
-                }, new[] {.52f,.25f,.48f,.8f}, .92f), upper, .66f);
+                }, new[] {.52f,.25f,.48f,.8f}, .92f, fireSection: AircraftSection.Tail), upper, .66f);
             }
             tail.gameObject.SetActive(true);
             // Three reusable angular panel shapes: skin, folded strip and dark core.
@@ -70,7 +77,7 @@ namespace AirCombat
             return Piece(parent, side < 0f ? "left torn wing" : "right torn wing", Prism("torn wing", new[] {
                 P(side*.9f,1.5f),P(side*span,.55f),P(side*(span-.65f),-.15f),
                 P(side*(span-.2f),-1.05f),P(side*1.1f,-1.8f)
-            }, new[] {.65f,.24f,.55f,.15f,.34f}, .72f), src, .65f);
+            }, new[] {.65f,.24f,.55f,.15f,.34f}, .72f, fireSection: side < 0f ? AircraftSection.LeftWing : AircraftSection.RightWing), src, .65f);
         }
 
         private static MeshRenderer Source(Transform model, string name, MeshRenderer fallback)
@@ -128,7 +135,8 @@ namespace AirCombat
 
         // Faceted irregular panel with a triangulated peaked roof and a flat base.
         // Mesh vertices are created once at bind; no imported mesh readability dependency.
-        private Mesh Prism(string name, Vector2[] outline, float[] heights, float roof, float bottom = .025f)
+        private Mesh Prism(string name, Vector2[] outline, float[] heights, float roof, float bottom = .025f,
+            AircraftSection? fireSection = null)
         {
             var vertices = new List<Vector3>(outline.Length * 12);
             Vector2 avg = Vector2.zero;
@@ -136,6 +144,8 @@ namespace AirCombat
             avg /= outline.Length;
             Vector3 low = new Vector3(avg.x,bottom,avg.y), high = new Vector3(avg.x,roof,avg.y);
             Vector3 center = (low + high) * .5f;
+            // Cache the actual authored roof triangles, only during bind.
+            Vector3[] fireTriangles = fireSection.HasValue ? new Vector3[outline.Length * 3] : null;
             for (int i=0;i<outline.Length;i++)
             {
                 int j = (i+1)%outline.Length;
@@ -145,6 +155,12 @@ namespace AirCombat
                 var d = new Vector3(b.x,heights[j],b.z);
                 Face(vertices, low,b,a,center);
                 Face(vertices, high,c,d,center);
+                if (fireTriangles != null)
+                {
+                    fireTriangles[i*3] = high;
+                    fireTriangles[i*3+1] = c;
+                    fireTriangles[i*3+2] = d;
+                }
                 Face(vertices, a,b,d,center);
                 Face(vertices, a,d,c,center);
             }
@@ -154,6 +170,8 @@ namespace AirCombat
                 triangles = indices, uv = new Vector2[vertices.Count] };
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
             meshes.Add(mesh);
+            if (fireTriangles != null)
+                fireZones.Add(new FireZone { section = fireSection.Value, triangles = fireTriangles });
             return mesh;
         }
         private static void Face(List<Vector3> v, Vector3 a, Vector3 b, Vector3 c, Vector3 center)
@@ -179,6 +197,7 @@ namespace AirCombat
             left.gameObject.SetActive(lost != AircraftSection.LeftWing);
             right.gameObject.SetActive(lost != AircraftSection.RightWing);
             tail.gameObject.SetActive(lost != AircraftSection.Tail);
+            ChooseFireSites(lost);
             bodyLanded = true;
             smokeDebt = fireDebt = 1f;
             bool hasFx = fx != null && fx.HasCrashFx;
@@ -188,6 +207,63 @@ namespace AirCombat
             if (hasFx) fx.EmitGroundCrash(position, velocity, true);
             return hasFx;
         }
+        private static bool Retained(FireZone zone, AircraftSection lost)
+            => zone.section == AircraftSection.Body || zone.section != lost;
+
+        private void ChooseFireSites(AircraftSection lost)
+        {
+            fireSiteCount = 0;
+            int wanted = FireRandom.Next(1, fireSites.Length + 1);
+            int used = 0;
+            // Sample different retained pieces without replacement. Try several
+            // points per piece to keep separate plumes apart at gameplay scale.
+            while (fireSiteCount < wanted)
+            {
+                int available = 0;
+                for (int i = 0; i < fireZones.Count; i++)
+                    if ((used & (1 << i)) == 0 && Retained(fireZones[i], lost)) available++;
+                if (available == 0) break;
+                int pick = FireRandom.Next(available);
+                int index = 0;
+                for (; index < fireZones.Count; index++)
+                {
+                    if ((used & (1 << index)) != 0 || !Retained(fireZones[index], lost)) continue;
+                    if (pick-- == 0) break;
+                }
+                used |= 1 << index;
+                var triangles = fireZones[index].triangles;
+                for (int attempt = 0; attempt < 8; attempt++)
+                {
+                    int start = FireRandom.Next(triangles.Length / 3) * 3;
+                    float u = (float)FireRandom.NextDouble(), v = (float)FireRandom.NextDouble();
+                    if (u + v > 1f) { u = 1f - u; v = 1f - v; }
+                    Vector3 a = triangles[start], b = triangles[start+1], c = triangles[start+2];
+                    // Bias slightly away from the raw torn edge, still continuous.
+                    Vector3 p = Vector3.Lerp(a + (b-a)*u + (c-a)*v, (a+b+c)/3f, .15f);
+                    bool separated = true;
+                    for (int j = 0; j < fireSiteCount; j++)
+                        if (DamageTrailRegion.DistanceXZ(p, fireSites[j]) < 4f) { separated = false; break; }
+                    if (!separated) continue;
+                    // Where pieces overlap, put the source on the highest retained
+                    // roof at this XZ rather than burying it in the engine or shell.
+                    foreach (var zone in fireZones)
+                    {
+                        if (!Retained(zone, lost)) continue;
+                        var roof = zone.triangles;
+                        for (int j = 0; j < roof.Length; j += 3)
+                        {
+                            var projected = new DamageTrailRegion(roof[j], roof[j+1], roof[j+2]).Project(p);
+                            if (DamageTrailRegion.DistanceXZ(p, projected) <= 1e-6f)
+                                p.y = Mathf.Max(p.y, projected.y);
+                        }
+                    }
+                    p.y += .06f;
+                    fireSites[fireSiteCount++] = p;
+                    break;
+                }
+            }
+        }
+
         private static Quaternion Heading(Vector3 direction)
         {
             direction.y = 0f;
@@ -214,7 +290,7 @@ namespace AirCombat
         {
             foreach (Fragment f in array)
             {
-                if (!f.flying) continue;
+                if (!f.flying || !f.root) continue;
                 var t = f.root;
                 Vector3 next = t.position + f.velocity*dt + Vector3.down*(14f*dt*dt);
                 f.velocity += Vector3.down*(28f*dt);
@@ -234,7 +310,7 @@ namespace AirCombat
         {
             StepFragments(sectionFragments,dt);
             StepFragments(bodyFragments,dt);
-            if (!bodyLanded) return;
+            if (!bodyLanded || !body) return;
             if (revealDelay > 0f)
             {
                 revealDelay -= dt;
@@ -247,33 +323,40 @@ namespace AirCombat
             while (smokeDebt >= 1f)
             {
                 smokeDebt -= 1f;
-                foreach (var p in FireSites) fx.EmitGroundSmoke(body.TransformPoint(p));
+                for (int i = 0; i < fireSiteCount; i++) fx.EmitGroundSmoke(body.TransformPoint(fireSites[i]));
             }
             while (fireDebt >= 1f)
             {
                 fireDebt -= 1f;
-                foreach (var p in FireSites) fx.EmitGroundFlame(body.TransformPoint(p));
+                for (int i = 0; i < fireSiteCount; i++) fx.EmitGroundFlame(body.TransformPoint(fireSites[i]));
             }
         }
         internal void Reset()
         {
-            body.gameObject.SetActive(false);
+            // The scene owner can be destroyed before its Watcher during exit.
+            // Unity destroyed objects are false even if the C# reference exists.
+            if (body) body.gameObject.SetActive(false);
             bodyLanded = false;
+            fireSiteCount = 0;
             revealDelay = smokeDebt = fireDebt = 0f;
             Hide(sectionFragments); Hide(bodyFragments);
         }
         private static void Hide(Fragment[] array)
         {
             foreach (Fragment f in array)
-            { f.flying = false; f.velocity = Vector3.zero; f.root.gameObject.SetActive(false); }
+            {
+                f.flying = false;
+                f.velocity = Vector3.zero;
+                if (f.root) f.root.gameObject.SetActive(false);
+            }
         }
         internal void Dispose()
         {
             Reset();
-            Object.Destroy(body.gameObject);
-            foreach (var f in sectionFragments) Object.Destroy(f.root.gameObject);
-            foreach (var f in bodyFragments) Object.Destroy(f.root.gameObject);
-            foreach (var mesh in meshes) Object.Destroy(mesh);
+            if (body) Object.Destroy(body.gameObject);
+            foreach (var f in sectionFragments) if (f.root) Object.Destroy(f.root.gameObject);
+            foreach (var f in bodyFragments) if (f.root) Object.Destroy(f.root.gameObject);
+            foreach (var mesh in meshes) if (mesh) Object.Destroy(mesh);
             meshes.Clear();
         }
     }

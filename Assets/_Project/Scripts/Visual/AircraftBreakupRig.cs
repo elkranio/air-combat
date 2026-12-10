@@ -22,7 +22,7 @@ namespace AirCombat
         private AircraftGroundWreck ground;
         internal AircraftSection LostSection => detached != null ? detached.data.kind : AircraftSection.Body;
         internal bool IsReady => parts.Count == 3;
-        internal bool IsFlying => detached != null && !grounded && detached.root.gameObject.activeSelf;
+        internal bool IsFlying => detached != null && !grounded && detached.root && detached.root.gameObject.activeSelf;
         internal Transform DetachedTransform => detached != null ? detached.root : null;
         internal Vector3 DetachedVelocity => velocity;
 
@@ -149,7 +149,7 @@ namespace AirCombat
             if (detached != null)
             {
                 for (int i = 0; i < detached.originals.Length; i++)
-                    detached.originals[i].sharedMesh = detached.data.pieces[i].source;
+                    if (detached.originals[i]) detached.originals[i].sharedMesh = detached.data.pieces[i].source;
                 if (detached.root) detached.root.gameObject.SetActive(false);
             }
             detached = null;
