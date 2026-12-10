@@ -11,12 +11,13 @@ namespace AirCombat
         [SerializeField] private Transform[] items;
         [SerializeField] private string[] labels;
         [SerializeField] private Vector3[] markers;
+        [SerializeField] private string reviewTitle = "ROCK02A";
         private int selected=-1;
         private bool gameScale;
         private Vector3 pan;
         private static readonly Quaternion Rotation=Quaternion.Euler(50f,0,0);
-        public void Configure(Camera camera,Transform[] groups,string[] names,Vector3[] markerPositions)
-        {view=camera;items=groups;labels=names;markers=markerPositions;Show(0);}
+        public void Configure(Camera camera,Transform[] groups,string[] names,Vector3[] markerPositions, string title = "ROCK02A")
+        {view=camera;items=groups;labels=names;markers=markerPositions;reviewTitle=title;Show(0);}
         public void Show(int choice)
         {selected=Mathf.Clamp(choice-1,-1,items.Length-1);pan=Vector3.zero;Frame();}
         private void Start(){Show(0);}
@@ -49,7 +50,7 @@ namespace AirCombat
         private void OnGUI()
         {
             if(Event.current.type!=EventType.Repaint || !view || items==null || labels==null)return;
-            GUI.Box(new Rect(12,12,Mathf.Min(Screen.width-24,650),53),"ROCK02A / "+(selected<0?"overview":labels[selected]));
+            GUI.Box(new Rect(12,12,Mathf.Min(Screen.width-24,650),53),(string.IsNullOrEmpty(reviewTitle)?"ROCK02A":reviewTitle)+" / "+(selected<0?"overview":labels[selected]));
             GUI.Label(new Rect(24,35,Mathf.Min(Screen.width-48,620),23),"0 overview | 1–4 select | G game scale | WASD pan | R reset camera");
             if(selected>=0)return;
             for(int i=0;i<items.Length;i++)

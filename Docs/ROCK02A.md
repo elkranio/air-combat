@@ -11,3 +11,7 @@ In R3, rotated walls are at X +/-90 relative to composition centre. Offline samp
 Play: 0 overview, 1–4 individual compositions, G exact nominal game-scale ortho 80, WASD pan the fixed 50-degree camera, R recenter. Render-only actual Lynx at Y78 and sparse reference pines show scale. No flyable controls, physics, collision authoring, scripted collapse or gameplay added. Review the contour and hierarchy while panning along R3 at game scale, judge passage readability and whether ridges feel continuous; tune shape before palette, shadows, terrain junctions, flight/contact and future collapse work. Unity compile/scene installation and actual visual/performance results remain local checks.
 
 ROCK02A1: local compilation succeeded, but the first installer attempt was blocked by the clean-scene guard and the second threw MissingReferenceException in CreateAsset after OpenScene(Single). Build and persist each native mesh only after opening the destination copy; reacquire source materials, tree and prefab after the transition. Original guard and rollback remain. No geometry changes. Local retry required; if a partial output survives, inspect it rather than deleting user assets blindly.
+
+## Follow-on
+
+ROCK02B adds an independent scale/readability comparison after user accepts the ridge direction. See [ROCK02B](ROCK02B.md); retain A as the visual control.
