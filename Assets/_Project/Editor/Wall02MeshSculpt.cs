@@ -276,6 +276,113 @@ namespace AirCombat
             if(loop.Count!=3||Turn(loop[0],loop[1],loop[2])<=.00001f)throw new InvalidOperationException("WALL02: collapsed cap.");
             faces.Add(new Face(loop[0],loop[1],loop[2],slot));
         }
+        // WALL02B: work on each *actual* convex side ridge, not on the
+        // assembled massif's four AABB corners. All distances are in root units.
+        public (int Candidates,int Beveled,int Skipped) BevelSideRidges()
+        {
+            var bounds=Bounds;
+            double initialVolume=Math.Abs(Volume());
+            float sign=Volume()>0?1f:-1f;
+            float width=Mathf.Min(bounds.size.x,bounds.size.z);
+            var adjacency=new Dictionary<(int,int),List<Face>>();
+            foreach(var face in faces)for(int j=0;j<3;j++)
+            {
+                var key=Key(face.At(j).Id,face.At((j+1)%3).Id);
+                if(!adjacency.TryGetValue(key,out var pair))
+                {pair=new List<Face>(2);adjacency.Add(key,pair);}
+                pair.Add(face);
+            }
+            var candidates=new List<(int A,int B,Vector3 Bisector,float Length,float HalfSin)>();
+            foreach(var pair in adjacency)
+            {
+                if(pair.Value.Count!=2)continue;
+                int a=pair.Key.Item1,b=pair.Key.Item2;
+                Vector3 p=points[a],q=points[b],d=q-p;
+                float length=d.magnitude;
+                // Exclude horizontal crown/base edges, small chips and
+                // triangulation diagonals in an otherwise flat wall.
+                if(length<Mathf.Max(18f,bounds.size.y*.23f)||Mathf.Abs(d.y)<length*.82f)continue;
+                var f=pair.Value[0];var g=pair.Value[1];
+                Vector3 n=Normal(f).normalized*sign,m=Normal(g).normalized*sign;
+                if(Mathf.Abs(n.y)>.52f||Mathf.Abs(m.y)>.52f)continue;
+                float dot=Vector3.Dot(n,m);
+                if(dot>Mathf.Cos(24f*Mathf.Deg2Rad)||dot<-.92f)continue;
+                // Both adjacent third vertices must be on the inside of the
+                // opposite face plane. Do not cut into concave seam valleys.
+                int otherF=Enumerable.Range(0,3).Select(i=>f.At(i).Id).Single(i=>i!=a&&i!=b);
+                int otherG=Enumerable.Range(0,3).Select(i=>g.At(i).Id).Single(i=>i!=a&&i!=b);
+                if(Vector3.Dot(n,points[otherG]-p)>=-.025f||Vector3.Dot(m,points[otherF]-p)>=-.025f)continue;
+                Vector3 bisector=(n+m).normalized;
+                if(bisector.sqrMagnitude<.9f)continue;
+                candidates.Add((a,b,bisector,length,Mathf.Sqrt(Mathf.Clamp01((1f-dot)*.5f))));
+            }
+            int changed=0,skipped=0;
+            // Fixed original candidate list. Never recursively bevel the new
+            // facet edges, even if a subsequent cut subdivides them.
+            foreach(var edge in candidates.OrderByDescending(c=>c.Length).ThenBy(c=>c.A).ThenBy(c=>c.B))
+            {
+                Vector3 p=points[edge.A],q=points[edge.B];
+                Vector3 direction=(q-p)/edge.Length;
+                if(direction.y<0f)direction=-direction;
+                Vector3 center=(p+q)*.5f;
+                var live=faces.SelectMany(f=>new[]{f.A.Id,f.B.Id,f.C.Id}).Distinct().ToArray();
+                float Along(Vector3 v)=>Vector3.Dot(v-center,direction);
+                float OffRidge(Vector3 v)=>(v-center-direction*Along(v)).magnitude;
+                // A previous adjacent cut may have shortened this edge. It
+                // still qualifies only if a real long part of the old ridge lives.
+                var ridge=live.Select(i=>points[i]).Where(v=>OffRidge(v)<.015f&&Mathf.Abs(Along(v))<=edge.Length*.5f+.015f).ToArray();
+                if(ridge.Length<2||ridge.Max(Along)-ridge.Min(Along)<edge.Length*.55f){skipped++;continue;}
+                float variation=((edge.A*17+edge.B*11)%7-3)*.035f;
+                // About 8–12 units along the adjoining wall planes at
+                // original CL06 scale, not a barely visible sub-unit bevel.
+                float setback=Mathf.Clamp(width*.105f,6f,12f)*(1f+variation);
+                float nominalInset=setback*edge.HalfSin;
+                double before=Math.Abs(Volume());
+                bool done=false;
+                foreach(float fraction in new[]{1f,.8f,.6f})
+                {
+                    float inset=nominalInset*fraction;
+                    if(inset<1.6f)continue;
+                    // A tiny tilt varies the facet width from bottom to top;
+                    // a purely parallel cut is the fallback for awkward caps.
+                    foreach(float tiltFactor in new[]{1f,0f})
+                    {
+                        float tilt=Mathf.Min(.028f,inset*.36f/(edge.Length*.5f))*tiltFactor;
+                        if((edge.A+edge.B)%2==0)tilt=-tilt;
+                        Vector3 normal=(edge.Bisector+direction*tilt).normalized;
+                        foreach(float jitter in new[]{0f,.11f,-.11f,.27f,-.27f})
+                        {
+                            float distance=Vector3.Dot(normal,center)-inset+jitter;
+                            if(ridge.Any(v=>Vector3.Dot(normal,v)-distance<1.0f))continue;
+                            // Half-space cuts are only valid for a local,
+                            // supporting ridge. Never shave a remote bulge
+                            // just because it lies on the same side of a plane.
+                            float locality=Mathf.Max(13f,setback*fraction*2.35f+3f);
+                            var outside=live.Select(i=>points[i]).Where(v=>Vector3.Dot(normal,v)>distance+CutTolerance).ToArray();
+                            if(outside.Length==0||outside.Length==live.Length||outside.Any(v=>OffRidge(v)>locality))continue;
+                            if(PlaneClearance(normal,distance)<.025f)continue;
+                            Action rollback=CutRollback();
+                            try
+                            {
+                                int count=CutCount;
+                                Cut(normal,distance);
+                                double after=Math.Abs(Volume());
+                                if(CutCount!=count+1||Math.Sign(Volume())!=(int)sign||after>=before-.01||after<before*.91||after<initialVolume*.74)
+                                    throw new InvalidOperationException("edge bevel volume guard");
+                                changed++;done=true;break;
+                            }
+                            catch(InvalidOperationException){rollback();}
+                        }
+                        if(done)break;
+                    }
+                    if(done)break;
+                }
+                if(!done)skipped++;
+            }
+            Validate("WALL02B side ridges");
+            return (candidates.Count,changed,skipped);
+        }
+
         public Mesh Build(string name)
         {
             var verts=new List<Vector3>();var uv=new List<Vector2>();var colors=new List<Color>();

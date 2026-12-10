@@ -13,7 +13,10 @@ namespace AirCombat
         private Quaternion rest;
         private Vector3 previous;
         private bool crashed;
-        public string DebugStatus => crashed ? "Terrain collision | R reset" : "WALL01 | A/D steer | W boost | S tight | R reset";
+        [SerializeField] private string reviewName = "WALL01 / CL06 CHUNK MASSIF";
+        private string ReviewName => string.IsNullOrEmpty(reviewName)?"WALL01 / CL06 CHUNK MASSIF":reviewName;
+        public void ConfigureReviewName(string name){reviewName=name;}
+        public string DebugStatus => crashed ? "Terrain collision | R reset" : ReviewName+" | A/D steer | W boost | S tight | R reset";
         public void Bind(JetAssembly aircraft, Camera camera, AircraftRadar sensor,
             PlayerHitPoints health, float halfExtent)
         {
@@ -59,7 +62,7 @@ namespace AirCombat
         private void OnGUI()
         {
             if(!jet||Event.current.type!=EventType.Repaint)return;
-            GUI.Box(new Rect(12,12,395,48),crashed?"WALL01 / TERRAIN COLLISION":"WALL01 / CL06 CHUNK MASSIF");
+            GUI.Box(new Rect(12,12,395,48),crashed?ReviewName.Split('/')[0].Trim()+" / TERRAIN COLLISION":ReviewName);
             GUI.Label(new Rect(22,34,375,22),crashed?"R - restart":"A/D turn   W boost   S tight   R reset");
         }
     }
