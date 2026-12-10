@@ -59,7 +59,10 @@ namespace AirCombat
         private void Awake()
         {
             RefreshWeapons();
-            if (weapons.Count == 0)
+            // Awake also runs on a disabled behaviour on an active GameObject.
+            // An explicitly disabled trigger is allowed to be unarmed (flight labs).
+            // Keep the configuration error for every enabled trigger.
+            if (enabled && weapons.Count == 0)
             {
                 Debug.LogError("PlayerWeaponTrigger needs an equipped ITriggeredWeapon.", this);
                 enabled = false;

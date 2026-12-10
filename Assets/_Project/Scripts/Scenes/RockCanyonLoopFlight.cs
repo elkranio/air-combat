@@ -29,6 +29,26 @@ namespace AirCombat
             rest = flight.Visual ? flight.Visual.localRotation : Quaternion.identity;
             previous = jet.transform.position;
             if (guide) guide.enabled = false;
+
+            // The authored CombatHUD is a root in this sandbox. Bind once,
+            // during FlightSession.Awake, using the same warning as M01.
+            // No saved scene migration or additional per-frame search required.
+            CombatHud hud = null;
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+            {
+                var candidate = root.GetComponent<CombatHud>();
+                if (!candidate) continue;
+                if (hud)
+                {
+                    Debug.LogError("ROCK03A: multiple CombatHUD roots; terrain warning not bound.", this);
+                    return;
+                }
+                hud = candidate;
+            }
+            if (hud && flight && camera)
+                TerrainCollisionWarning.Create(hud.transform, flight, camera);
+            else
+                Debug.LogError("ROCK03A: missing HUD, flight or camera for terrain warning.", this);
         }
 
         public void Restart()
