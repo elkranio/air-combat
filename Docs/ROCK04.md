@@ -1,5 +1,7 @@
 # ROCK04 — Mountain Wall Review
 
+> RETIRED by ROCK_CLEAN01 — historical review only. The rejected scene/art may no longer exist; do not reinstall it. See [cleanup and current direction](ROCK_CLEAN01.md).
+
 Откройте `Assets/_Project/Scenes/Sandboxes/ROCK04 Mountain Wall Review.unity` или выберите **Air Combat → Authoring → Rocks → ROCK04 - Open or install mountain wall review**. В Edit Mode сохранён общий кадр. В Play Mode верхняя панель и клавиши переключают станции и камеры.
 
 | Клавиши | Действие |

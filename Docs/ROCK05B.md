@@ -1,5 +1,7 @@
 # ROCK05B — connected massif / scale review
 
+> RETIRED by ROCK_CLEAN01 — historical review only. The rejected scene/art may no longer exist; do not reinstall it. See [cleanup and current direction](ROCK_CLEAN01.md).
+
 2026-12-10 | The user successfully flew ROCK05 and provided six images: full scale (1–2), x0.5 (3–4), x0.3 (5–6; last rotated). Smaller compositions suggest a usable landmark. Refine the original reference clone without replacing it or promoting anything to M01.
 
 ## Build and fly

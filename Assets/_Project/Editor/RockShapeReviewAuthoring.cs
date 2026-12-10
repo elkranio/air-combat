@@ -171,7 +171,7 @@ namespace AirCombat
         private const string SecondScene = "Assets/_Project/Scenes/Sandboxes/RockShapeReview01B.unity";
         private const string SecondArt = "Assets/_Project/Art/Environment/RockShapeReview01B";
 
-        [MenuItem("Air Combat/Authoring/Rocks/ROCK01B - Install irregular shape studies")]
+        [Obsolete("ROCK01B retired by ROCK_CLEAN01; do not reinstall.")]
         public static void InstallSecondPass()
         {
             var initial = SceneManager.GetActiveScene();

@@ -1,5 +1,7 @@
 # ROCK03C — secondary relief, G1 atom
 
+> RETIRED by ROCK_CLEAN01 — historical review only. The rejected scene/art may no longer exist; do not reinstall it. See [cleanup and current direction](ROCK_CLEAN01.md).
+
 2026-12-10 | F1 is preferred to F2 but still reads as a flat cartoon wall; F3 caps read as paint. User wants excellent art, not a Good Enough sign-off. Primary canyon-wall concept and fixed Y78 flight have passed initial subjective testing, but art is not accepted. The next two atoms are footing and pale caps, after selecting secondary relief. Keep Canyon Wall (readable nearly vertical route constraint) separate from Mountain Massif (freer landscape barrier).
 
 ## Install and compare

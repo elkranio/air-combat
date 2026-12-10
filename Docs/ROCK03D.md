@@ -1,5 +1,7 @@
 # ROCK03D — discrete masses
 
+> RETIRED by ROCK_CLEAN01 — historical review only. The rejected scene/art may no longer exist; do not reinstall it. See [cleanup and current direction](ROCK_CLEAN01.md).
+
 2026-12-10 | G1A/B still look like one folded accordion wall. Rejected for art. Keep the successful closed flight corridor and distinguish the canyon route constraint from a freer mountain massif. The target is excellent art, not Good Enough.
 
 ## Install

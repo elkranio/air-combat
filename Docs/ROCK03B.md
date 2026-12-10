@@ -1,5 +1,7 @@
 # ROCK03B — Rock Anatomy
 
+> RETIRED by ROCK_CLEAN01 — historical review only. The rejected scene/art may no longer exist; do not reinstall it. See [cleanup and current direction](ROCK_CLEAN01.md).
+
 2026-12-10 | Base `0e78b70`. User confirms ROCK03A flight corridor is readable and flyable (one partial foreground occlusion, radar helps), but rock surfaces remain placeholder-like. Canyon Wall: keep corridor-facing cliff relatively vertical and readable at the actual flight altitude. Mountain Massif: slope and shape can be more varied; preserve its gameplay barrier function. These are distinct level-design uses, not necessarily different material families.
 
 ## Install / review

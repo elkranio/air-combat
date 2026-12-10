@@ -1,5 +1,7 @@
 # ROCK03B2 — Directional facets / pale crest comparison
 
+> RETIRED by ROCK_CLEAN01 — historical review only. The rejected scene/art may no longer exist; do not reinstall it. See [cleanup and current direction](ROCK_CLEAN01.md).
+
 User ranks D2 > D3 > D1, then supplies a low-poly peak reference with stretched downhill faces and pale crest patches. Compare an anisotropic triangulation and coherent long ribs before any production hybrid. Same ROCK03B local sector, same lighting, camera, scale and original collision. Canyon-facing walls prioritize readable steep boundaries; broad massifs may have looser outer slopes. This is a review, not final production geometry or snow biome selection.
 
 ## Install

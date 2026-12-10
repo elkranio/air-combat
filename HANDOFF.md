@@ -2,7 +2,15 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — ROCK05C / keep the hero peak
+## RESUME HERE — ROCK_CLEAN01 / existing canyon wall language
+
+2026-12-10 | User rejects the latest Codex canyon art and stops expanding the mountain study collection. Retire the explicitly rejected review packages; keep CANYON01, existing campaign cliffs, the ROCK03A flight template, and useful ROCK05/05C/06 comparisons. Explicitly named local CANYON01B outputs were included in cleanup. Next task: improve joins between our existing cliff sections, selective planar chamfers on sharp edges, modest secondary forms; no new canyon generator, no campaign integration until approved. See [cleanup](Docs/ROCK_CLEAN01.md). Previous checkpoints are history, not reinstall instructions.
+
+## Previous checkpoint — CANYON01B / visual variants
+
+2026-12-10 | Saved `Assets/_Project/Scenes/Sandboxes/Canyon01BVisualVariants.unity`. Play 0 original, 1 monolith/broken, 2 steep/stepped, 3 needles/broad, R retry. Switching restarts from the same entrance and updates both active radar/collision bodies. B is the preferred art candidate for its sloping ledges and strongest changes of form in the arcade camera. Unity compile, matched captures after the correction pass, Y0/Y78 radar fills, four full automated flights and eight deliberate contacts with HUD warning/retry verified. Open the saved scene. Use `AirCombat.Canyon01BAuthoring.BakeMeshes()` only for edited profiles. [CANYON01B](Docs/CANYON01B.md).
+
+## Previous pass — ROCK05C / keep the hero peak
 
 2026-12-10 | User flew B and prefers ORIGINAL hero peak. C locks 116 original central triangles including snow, adjusts exterior support and grass contact only. Run `bash Tools/Blender/ROCK05C/run.sh --render`, wait for import/compile, invoke `AirCombat.Rock05CHybridAuthoring.Install()` in clean saved Edit Mode. New sandbox: 1 x0.3, 2 x0.5 default, 3 x1, B original/C, R retry. Same flight/palette/camera; original and B preserved. Offline topology and locked face checks pass; local Blender/Unity review pending. No collision or M01 changes. [ROCK05C](Docs/ROCK05C.md).
 
@@ -118,7 +126,7 @@
 
 2026-12-10 | User accepts ENGINE06 in local play. Trident visual identity fixed to the accepted A2 recipe: navy, blue, gold and the exact D1 insignia. [Faction visual identity](Docs/FACTION_VISUAL_IDENTITY.md) and [D1 vector](Docs/Trident_D1.svg). Dominion palette/logo candidates are proposals only; no repaint. Next gameplay-facing work recommended: terrain interaction on F, then crash feedback, then M01 environment composition. Full campaign regression/build/profile remain pending.
 
-## RESUME HERE — ENGINE06 / finite ignition growth
+## Previous checkpoint — ENGINE06 / finite ignition growth
 
 2026-12-10 | User confirms LYNXPROD01 works. ENGINE06 removes full-length first-frame jets: W ramps to 6.7 in 240 ms, S to 3.8 in 140 ms; immediate nozzle glow, current-length retargeting and existing cruise contraction. Applies to production flight and scripted takeoff through AfterburnerVfx. No prefab/scene/shader or gameplay changes. Compile and play existing missions, no installer. Verify W/S transitions, takeoff and retry; full regression/build/profile pending. [Production notes](Docs/LYNX_PRODUCTION.md).
 

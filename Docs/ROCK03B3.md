@@ -1,5 +1,7 @@
 # ROCK03B3 — monolithic flow
 
+> RETIRED by ROCK_CLEAN01 — historical review only. The rejected scene/art may no longer exist; do not reinstall it. See [cleanup and current direction](ROCK_CLEAN01.md).
+
 2026-12-10 | User rejects E1 (glitch-like local dents), prefers E2 but rejects the transverse shoulder/break in its upper third. Pale crests are worth developing. The previous flight-plane pin and the original horizontal section bands constrained the art. Retire both for this review; retain the oval centreline, fixed Y78 flight, existing camera, light, palette and standard directional terrain warning. Canyon Wall is a readable, relatively steep route constraint; Mountain Massif is a freer barrier/landscape form. Do not equate the two.
 
 ## Install
