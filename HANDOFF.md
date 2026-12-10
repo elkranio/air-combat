@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — WALL03A / fine top lip
+## RESUME HERE — WALL04 / local front joins
+
+2026-12-10 | User accepts WALL03A fine top lip. Compile and invoke `AirCombat.Wall04Authoring.Install()` in clean saved Edit Mode. New `Wall04SeamSandbox.unity`: sample actual adjacent front-row mesh profiles and bake local closed faceted seam infill, leaving a shallow groove, tapered upper termination, and retaining all 25 source meshes/positions. New bridges have matching obstacle components; skips and actual coverage logged. No plateau/mission changes. Review geometry, radar and contact locally before the next pass. [WALL04](Docs/WALL04.md).
+
+## Previous checkpoint — WALL03A / fine top lip
 
 2026-12-10 | User rejects WALL03 oversized upper cuts; reduce nominal setbacks to 20%. Compile and invoke `AirCombat.Wall03AAuthoring.Install()` in clean saved Edit Mode. New `Wall03AFineLipSandbox.unity` is rebuilt directly from WALL02B; 2.6–5 units before variation/retry fractions, scaled inset thresholds and jitter, same topology guards. Keep previous versions, lower ribs, seams, plateau and M01 unchanged. Review in flight before moving on. Local Unity checks pending. [WALL03](Docs/WALL03.md).
 
