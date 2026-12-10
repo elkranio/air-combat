@@ -1,18 +1,24 @@
 # Air Combat / Trident Elite — current handoff
 
-2026-12-10 | Unity 6000.6.10f1 / URP / Input System, `master`. M01–M05 are a playable prototype first act, not a finished player build. Active goal: production polish and external playtest. New missions and new gameplay concepts are parked. Read [AGENTS](AGENTS.md) before edits. Open saved scenes, never regenerate the project to resume.
+2026-12-11 | Unity 6000.6.10f1 / URP / Input System, `master`. M01–M05 playable prototype first act, not finished player build. Active goal: production polish and external playtest. New missions and new gameplay concepts parked. Read [AGENTS](AGENTS.md). Open saved scenes, never regenerate the project to resume.
 
-## RESUME HERE — WALL04RF / two-chunk crest experiment
+## RESUME HERE — implement WALL08G / Secondary Relief
 
-**Working scene:** `Assets/_Project/Scenes/Sandboxes/Wall04SeamSandbox.unity`. Saved and pushed at `3a8bf6a`. User accepted WALL03A fine lip, WALL04 local seam improvement and the corrected unified radar display. Actual post-revert scene reopening must still be checked locally; if the Editor shows missing meshes, do not save that view. Open the saved WALL04 scene explicitly after imports/compile. WALL05/A/B rejected and reverted: a separate crown reads as a thick lid and destroys the accepted lip. No new plateau solution is approved.
+**User selected WALL08F-A (F6, almost no shoulder).** Saved review: `Assets/_Project/Scenes/Sandboxes/Wall08FShoulderStudySandbox.unity`; confirmed present on master `4ebd030` before docs update. A mesh: `Assets/_Project/Art/Environment/Wall08FShoulderStudy/WALL08F_Shoulder_A.asset`; baked text `Assets/_Project/Editor/Wall08FShoulderAGeometry.txt`. Default review renderer is 08E; F6 selects A. F5 freeze, F7/F8 alternatives, F9 original. Previous 08E scene retained.
 
-Next task: **one local crest transition between two adjacent front-row chunks**, not the whole massif. Inspect real saved mesh topology and camera views first. Modify their original upper geometry locally (height/slope/vertex correspondence); do not introduce a continuous cap, broad horizontal trim, compressed shell or duplicate visual-only crown. Preserve all lower faces, narrow lip, existing seam bridges, Y78 flight section and other chunks. Use a separate comparison scene and new mesh assets. If existing CL06 topology prevents a clean edit, test a local replacement crest in Blender instead of forcing another global Unity clipping workaround. Stop at local user visual approval before scaling. See [cliff workflow and constraints](Docs/CLIFF_WORKFLOW.md) and [WALL04](Docs/WALL04.md).
+**Next chat starts implementation, not another plan.** Read [full current cliff workflow + exact task](Docs/CLIFF_WORKFLOW.md) and [08F generator](Tools/Geometry/Wall08F/README.md). Local test half only (positive X); no scaling, props or M01 integration yet.
 
-## Current cliff baseline
+![Two-level relief concept](Docs/WALL08G_SECONDARY_RELIEF.svg)
 
-- WALL01 assembled the existing M01 CL06 kit (9 front + 7 interior + 9 rear); WALL02/A repaired triangular pockets and attempted plan-corner cuts; WALL02B added individual vertical ridge facets. WALL03 oversized lip rejected; WALL03A fine 20% lip accepted. WALL04 added five local closed seam bridges (02, 03, 04, 05, 07). The scene contains 25 source chunks + 5 bridges, not a welded massif. Rear, ends and plateau still provisional. No campaign changes.
-- WALL04RF: exact section union rejected; editor-only 2-unit grid fallback produces an exterior-only radar silhouette at Y78. Saved snapshot present in the pushed scene. Grid is HUD-only; warning, flight collision and projectiles retain original geometry. Re-bake after changing source meshes/transforms. User confirmed visually clean radar, not a measured frame-time improvement. No runtime global bake.
-- Previous canyon/rock trials are historical. ROCK_CLEAN01 removed rejected packages; preserve retained source dependencies and M01. Do not reinstall CANYON01B, ROCK05B or WALL05 variants. Full old logs are in [Git history](https://github.com/elkranio/air-combat/blob/3a8bf6a64f56a46cddb49717e973a83fd63e1ea2/HANDOFF.md).
+- Remove residual shoulder properly (A is 96% straightening; 100% previously produced a microtriangle). No decorative rim crossing cuts, no lid. Keep accepted hard faceted wall and roof materials/shadows.
+- Level 1: reduce current edge cuts about 20–25% in plan, keep useful depth, diverse profiles and uneven spacing; add one different cut. Preserve macro heights and short ramp.
+- Level 2: broad gentler inland relief, roughly half primary depth, asymmetric large planes. Some extend existing cuts, some independent. Break the edge-only / flat-center look at actual fixed camera; unseen center can remain calm. No fine noise.
+- Save separate 08G with one authoritative visible closed exterior, matching real collision/projectile geometry, explicit radar rebake; preserve Y78 barrier and retained references. Check front/rear/ends, overhead, topology/float32 export, contact, warning and radar. Only scale after user visual approval.
+- Keep NoClip, infinite W/S fuel and hold Space x3 on scene player. **Repository caveat:** checked master still has old Wall01Flight direct TryHit ignoring NoClip; previous WALL_Review_Cheats_Fix.patch may be local/unpushed. Verify actual source and restore scoped fix if missing. 08F installer Edit Mode cheats failure already fixed in saved master. Don't touch campaign or shared prefab.
+
+## Current cliff lineage
+
+06H local union and 22-unit ramp accepted; real CGAL union, remove interfering bridge solids, preserve shadows. WALL07 full 25-body union succeeded technically but rear/ends looked flat. 08A through-cuts looked like accordion; 08B/C local inward large facets worked but repeated shapes. 08D/E deep and wide north cuts accepted, fork rejected and replaced by step collapse. 08F A chosen over B/C; previous lip decision superseded. Current 08F comparison is render-only by design: original 08E obstacle/radar remain active. Do not ship it as final geometry. No measured performance or full collision regression claimed. Read [cliff workflow](Docs/CLIFF_WORKFLOW.md) for all retired approaches, constraints and validation. WALL04RF/05 are historical, not resume tasks.
 
 ## Production baseline — M01
 
