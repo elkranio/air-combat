@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 226" width="680" height="452">
+<rect width="340" height="226" rx="4" fill="#f3eee8"/>
+<path d="M12 38 L76 16 L158 23 L236 10 L326 30 L310 153 L248 167 L173 143 L115 167 L55 144 L12 156Z" fill="#aa8562"/>
+<path d="M55 144 L76 110 L115 167 L147 151 L114 99 L96 83 L78 99Z" fill="#78563d"/>
+<path d="M55 144 L78 99 L96 83 L76 110Z" fill="#c19a72"/>
+<path d="M248 167 L214 109 L234 82 L275 119 L310 153Z" fill="#876247"/>
+<path d="M234 82 L275 119 L310 153 L278 100Z" fill="#c29a72"/>
+<path d="M96 83 L111 54 L147 47 L159 67 L130 91 L114 99Z" fill="#96704e"/>
+<path d="M96 83 L111 54 L147 47 L130 73Z" fill="#ba946e"/>
+<path d="M172 99 L185 73 L221 56 L234 82 L214 109 L193 115Z" fill="#94704f"/>
+<path d="M185 73 L221 56 L208 81 L193 91Z" fill="#bc9670"/>
+<path d="M46 66 L69 46 L89 54 L83 68 L61 78Z" fill="#b69069"/>
+<g fill="none" stroke="#e9b97c" stroke-width="1.5" stroke-dasharray="4 3">
+<path d="M48 143 L75 103 L96 78 L121 95 L154 152"/><path d="M204 111 L233 75 L280 112 L311 151"/></g>
+<g fill="none" stroke="#83c5d6" stroke-width="1.5" stroke-dasharray="4 3">
+<path d="M93 79 L108 49 L148 42 L164 66 L130 95"/><path d="M168 100 L181 70 L222 50 L240 79"/></g>
+<g font-family="sans-serif" font-size="10" fill="#362b24">
+<rect x="12" y="180" width="10" height="10" fill="#e9b97c"/><text x="29" y="189">Level 1 — large edge fractures</text>
+<rect x="12" y="196" width="10" height="10" fill="#83c5d6"/><text x="29" y="205">Level 2 — inland relief</text>
+<text x="12" y="219" font-size="8">Conceptual overhead view — not measured geometry</text></g></svg>
