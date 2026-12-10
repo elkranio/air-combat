@@ -18,6 +18,7 @@ namespace AirCombat
         private System.Func<bool> canRun;
         private IAirTargetEffects effects;
         private LocalizedDamageTrail damageTrail;
+        private DamageTrailPool crashFx;
         private AircraftBreakupRig breakup;
         private bool reviewedDeath;
         // RE01 permitted damage regions: original OBJ dorsal strips, wing root,
@@ -75,11 +76,12 @@ namespace AirCombat
         internal void ConfigureDamageTrail(DamageTrailPool pool)
         {
             damageTrail = new LocalizedDamageTrail(visual, DamageRegions, pool);
+            crashFx = pool;
         }
         internal void ConfigureBreakup(AircraftBreakupSet set, Transform owner)
         {
             breakup?.Dispose();
-            breakup = set ? new AircraftBreakupRig(visual, owner, set) : null;
+            breakup = set ? new AircraftBreakupRig(visual, owner, set, crashFx) : null;
             if (set && !breakup.IsReady) Debug.LogError("DEATH01: breakup bindings do not match " + name, this);
         }
 
@@ -216,6 +218,8 @@ namespace AirCombat
                 if (!handled && damage >= .4f) Trail(dt, 5f + damage * 7f, false);
                 return;
             }
+            // Ground fragments and wreck fire have their own lifetime after impact.
+            if (reviewedDeath) breakup.TickGround(dt);
             // The detached part has an independent flight lifetime, even after the body lands.
             if (reviewedDeath && breakup.IsFlying)
             {
@@ -260,9 +264,8 @@ namespace AirCombat
             }
         }
 
-        // DEATH02: integrate acceleration and unbounded angular displacement.
-        // Only the installed review range uses this path; the original ground
-        // burst/cutoff remains until CRASH01.
+        // Installed review only: accelerating fall, continuous roll and CRASH01
+        // transition from airborne geometry to compact grounded wreckage.
         private void TickReviewedFall(float dt)
         {
             AircraftSection lost = breakup.LostSection;
@@ -275,7 +278,7 @@ namespace AirCombat
             // never interpolated against a prescribed end time or altitude.
             float gravity = Mathf.Lerp(3f, tail ? 34f : wing ? 29f : 26f, loss);
             float yawRate = wing ? -sign * Mathf.Lerp(5f, 24f, Mathf.Clamp01(fallTime / 1.5f)) :
-                tail ? -sign * 6f : -sign * 4f;
+                tail ? -sign * Mathf.Lerp(4f, 13f, Mathf.Clamp01(fallTime / 1.3f)) : -sign * 4f;
             Vector3 heading = Quaternion.AngleAxis(yawRate * dt, Vector3.up) * deathPlanarVelocity.normalized;
             float planarSpeed = deathPlanarVelocity.magnitude;
             float forwardAccel = Mathf.Lerp(0f, tail ? 10f : 8f, loss);
@@ -284,9 +287,6 @@ namespace AirCombat
             deathPlanarVelocity = heading * (planarSpeed + forwardAccel * dt);
             deathSinkSpeed += gravity * dt;
             Vector3 fallVelocity = deathPlanarVelocity + Vector3.down * deathSinkSpeed;
-            float floor = groundY + 8f;
-            bool contact = next.y <= floor;
-            if (contact) next.y = floor;
             transform.position = next;
             // Aim the glide along the actual curved trajectory, then apply
             // continuous local-axis spin. No capped pose or shortest-path
@@ -301,9 +301,13 @@ namespace AirCombat
             }
             else if (tail)
             {
-                deathSpinAngle += Mathf.Lerp(35f, 175f, Mathf.Clamp01(fallTime / 1.45f)) * dt;
-                visual.localRotation = Quaternion.Euler(0f, yaw, 0f) * fallStartRotation
-                    * Quaternion.AngleAxis(deathSpinAngle, Vector3.right);
+                // Tail loss causes a steep unstable dive, not end-over-end flips.
+                // Slower axial spin than a missing wing, with gentle yaw oscillation.
+                deathSpinAngle += sign * Mathf.Lerp(28f, 112f, Mathf.Clamp01(fallTime / 1.65f)) * dt;
+                float wobble = 6f * Mathf.Sin(fallTime * 4.1f) * loss;
+                visual.localRotation = Quaternion.Euler(0f, yaw + wobble, 0f)
+                    * Quaternion.Euler(dive, 0f, 0f) * fallStartRotation
+                    * Quaternion.AngleAxis(deathSpinAngle, Vector3.forward);
             }
             else
             {
@@ -311,15 +315,55 @@ namespace AirCombat
                 visual.localRotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(dive, 0f, 0f)
                     * fallStartRotation * Quaternion.AngleAxis(bank, Vector3.forward);
             }
+            // Sample the retained model's extremities, not a fixed +8 altitude.
+            // A missing wing/fin is excluded, so invisible geometry cannot trigger contact.
+            Vector3 touch = LowestContact(lost);
+            bool contact = touch.y <= groundY;
             if (!contact && damageTrail != null && !damageTrail.OnDetachedPart)
                 damageTrail.Tick(dt, fallVelocity, visual.forward);
             if (contact)
             {
+                transform.position += Vector3.up * (groundY - touch.y);
+                // Wreck appears near the body's projected center, biased toward
+                // the first contact point; the burst masks the change in scale.
+                Vector3 crash = Vector3.Lerp(transform.position, touch, .30f);
+                crash.y = groundY;
                 falling = false;
                 visual.gameObject.SetActive(false);
-                Vector3 nose = visual.TransformPoint(new Vector3(0f, .25f, 9f));
-                effects.GroundBurst(new Vector3(nose.x, groundY + 1f, nose.z), heading);
+                if (!breakup.LandBody(crash, heading, fallVelocity, groundY))
+                    effects.GroundBurst(crash + Vector3.up, heading);
             }
+        }
+
+        private Vector3 LowestContact(AircraftSection lost)
+        {
+            Vector3 lowest = visual.TransformPoint(new Vector3(0f,-1.3f,0f));
+            ConsiderContact(ref lowest, new Vector3(0f,-2.33f,5.8f)); // camera pod
+            ConsiderContact(ref lowest, new Vector3(0f,.16f,9f));
+            ConsiderContact(ref lowest, new Vector3(0f,.15f,-8.7f));
+            if (lost != AircraftSection.LeftWing)
+            {
+                ConsiderContact(ref lowest, new Vector3(-12.5f,-.22f,-1.38f));
+                ConsiderContact(ref lowest, new Vector3(-12.5f,-.22f,.73f));
+            }
+            else ConsiderContact(ref lowest, new Vector3(-2.5f,-.22f,-1.9f));
+            if (lost != AircraftSection.RightWing)
+            {
+                ConsiderContact(ref lowest, new Vector3(12.5f,-.22f,-1.38f));
+                ConsiderContact(ref lowest, new Vector3(12.5f,-.22f,.73f));
+            }
+            else ConsiderContact(ref lowest, new Vector3(2.5f,-.22f,-1.9f));
+            if (lost != AircraftSection.Tail)
+            {
+                ConsiderContact(ref lowest, new Vector3(-3.7f,-1.86f,-8.15f));
+                ConsiderContact(ref lowest, new Vector3(3.7f,-1.86f,-8.15f));
+            }
+            return lowest;
+        }
+        private void ConsiderContact(ref Vector3 lowest, Vector3 local)
+        {
+            Vector3 p = visual.TransformPoint(local);
+            if (p.y < lowest.y) lowest = p;
         }
 
         private void OnDestroy() { breakup?.Dispose(); }

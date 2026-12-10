@@ -160,10 +160,13 @@ namespace AirCombat
         private readonly System.Random random = new System.Random(6147);
         private GameObject root;
         private ParticleSystem smoke, fire, thresholdSmoke;
+        private ParticleSystem groundSmoke, groundFire, fireball;
         private Material material;
         private Mesh puffMesh, flameMesh;
         internal bool Enabled { get; set; } = true;
         internal bool IsActive => Enabled && smoke && fire && thresholdSmoke;
+        // F8 compares living/airborne damage only; ground crashes remain active.
+        internal bool HasCrashFx => groundSmoke && groundFire && fireball;
 
         internal DamageTrailPool(Transform owner, Shader shader)
         {
@@ -190,6 +193,19 @@ namespace AirCombat
             burstSize.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
                 new Keyframe(0f,.45f), new Keyframe(.18f,1.15f), new Keyframe(.55f,1.55f),
                 new Keyframe(.78f,1.50f), new Keyframe(1f,0f)));
+            // Reuse the same opaque meshes and material for a separate, bounded
+            // ground budget. Ground smoke rises; it does not use the long thin air trail.
+            groundSmoke = MakePool("CRASH01 / ground smoke", 192, puffMesh, false);
+            var groundSize = groundSmoke.sizeOverLifetime;
+            groundSize.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f,.65f), new Keyframe(.18f,1.05f), new Keyframe(.68f,1.65f),
+                new Keyframe(.85f,1.8f), new Keyframe(1f,0f)));
+            groundFire = MakePool("CRASH01 / ground flames", 96, flameMesh, true);
+            fireball = MakePool("CRASH01 / fireball", 64, puffMesh, false);
+            var fireballSize = fireball.sizeOverLifetime;
+            fireballSize.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f,.8f), new Keyframe(.20f,1.5f), new Keyframe(.48f,1.1f),
+                new Keyframe(1f,0f)));
         }
 
         private ParticleSystem MakePool(string label, int limit, Mesh mesh, bool hot)
@@ -272,6 +288,58 @@ namespace AirCombat
             Put(fire, p + Vector3.up * .2f, flow, R(.9f,1.45f), R(.13f,.23f), Color.Lerp(Amber, Core, R(0f,.75f)), rotation);
         }
 
+        internal void EmitGroundCrash(Vector3 p, Vector3 impactVelocity, bool body, float lift = 0f)
+        {
+            if (!HasCrashFx) return;
+            // Compact opaque flash at contact, immediately expanding into darker
+            // smoke. Small section impacts use the same style, not the body blast.
+            Vector3 carry = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(impactVelocity,Vector3.up)*.055f,4f);
+            float scale = body ? 1f : .43f;
+            int hot = body ? 12 : 4;
+            for (int i=0;i<hot;i++)
+            {
+                float angle = R(0f,Mathf.PI*2f);
+                Vector3 dir = new Vector3(Mathf.Cos(angle),0f,Mathf.Sin(angle));
+                Vector3 offset = dir * R(.25f,3.8f)*scale + Vector3.up*(R(.8f,2.7f)*scale+(i%2==0?lift*.7f:0f));
+                Color color = i%4==0 ? Core : i%3==0 ? Amber : Orange;
+                Put(fireball,p+offset,carry+dir*R(2f,6f)*scale+Vector3.up*R(2f,5f),
+                    R(2.6f,4.6f)*scale,R(.17f,.36f),color,RandomRotation());
+            }
+            int count = body ? 16 : 6;
+            for (int i=0;i<count;i++)
+            {
+                float angle = R(0f,Mathf.PI*2f);
+                Vector3 dir = new Vector3(Mathf.Cos(angle),0f,Mathf.Sin(angle));
+                Vector3 offset = dir * R(.5f,4f)*scale + Vector3.up*(R(.65f,2.1f)*scale+(i%2==0?lift*.45f:0f));
+                Color color = body ? Color.Lerp(Charcoal,Slate,R(.1f,.75f)) : Color.Lerp(Slate,Ash,R(.25f,1f));
+                Put(groundSmoke,p+offset,carry+dir*R(1.3f,4.5f)*scale+Vector3.up*R(3f,6f),
+                    R(2.4f,3.8f)*scale,body?R(1.6f,2.8f):R(.7f,1.3f),color,RandomRotation());
+            }
+            // Brief angular sparks/fire pieces; no light or collision.
+            for (int i=0;i<(body?8:4);i++)
+            {
+                Vector3 v = new Vector3(R(-7f,7f)*scale,R(3f,7f),R(-7f,7f)*scale);
+                Put(groundFire,p+Vector3.up*.6f,v+carry,R(.65f,1.4f)*scale,R(.12f,.25f),Amber,
+                    Quaternion.FromToRotation(Vector3.up,v.normalized));
+            }
+        }
+        internal void EmitGroundSmoke(Vector3 p)
+        {
+            if (!HasCrashFx) return;
+            var drift = new Vector3(R(.5f,1.5f),R(3.2f,5.6f),R(-.6f,.6f));
+            Put(groundSmoke,p+Vector3.up*.8f,drift,R(1.35f,2.15f),R(2.0f,3.1f),
+                Color.Lerp(Charcoal,Slate,R(.05f,.75f)),RandomRotation());
+        }
+        internal void EmitGroundFlame(Vector3 p)
+        {
+            if (!HasCrashFx) return;
+            var v = new Vector3(R(-.6f,.6f),R(1.8f,3f),R(-.5f,.5f));
+            var rotation = Quaternion.Euler(R(-15f,15f),R(0f,360f),R(-15f,15f));
+            Put(groundFire,p,v,R(1.1f,1.65f),R(.25f,.40f),Orange,rotation);
+            Put(groundFire,p+Vector3.up*.12f,v,R(.55f,.9f),R(.16f,.27f),Color.Lerp(Amber,Core,R(0f,.55f)),rotation);
+        }
+        private Quaternion RandomRotation() => Quaternion.Euler(R(0f,360f),R(0f,360f),R(0f,360f));
+
         private float R(float min, float max) => Mathf.Lerp(min,max,(float)random.NextDouble());
         private static void Put(ParticleSystem pool, Vector3 p, Vector3 v, float size, float life, Color color, Quaternion rotation)
         {
@@ -280,11 +348,18 @@ namespace AirCombat
                 startLifetime = life, startColor = color, rotation3D = rotation.eulerAngles }, 1);
         }
 
-        internal void Clear()
+        internal void ClearLive()
         {
             if (smoke) smoke.Clear();
             if (fire) fire.Clear();
             if (thresholdSmoke) thresholdSmoke.Clear();
+        }
+        internal void Clear()
+        {
+            ClearLive();
+            if (groundSmoke) groundSmoke.Clear();
+            if (groundFire) groundFire.Clear();
+            if (fireball) fireball.Clear();
         }
         internal void Dispose()
         {
@@ -293,7 +368,7 @@ namespace AirCombat
             if (material) Object.Destroy(material);
             if (puffMesh) Object.Destroy(puffMesh);
             if (flameMesh) Object.Destroy(flameMesh);
-            smoke = fire = thresholdSmoke = null;
+            smoke = fire = thresholdSmoke = groundSmoke = groundFire = fireball = null;
         }
 
         // Same coarse ring/lobe vocabulary and palette as Phase01WreckAuthoring.

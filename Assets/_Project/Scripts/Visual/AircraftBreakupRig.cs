@@ -19,15 +19,14 @@ namespace AirCombat
         private Part detached;
         private Vector3 velocity, angular;
         private bool grounded;
-        private Mesh scrapMesh;
-        private readonly Transform[] scraps = new Transform[3];
+        private AircraftGroundWreck ground;
         internal AircraftSection LostSection => detached != null ? detached.data.kind : AircraftSection.Body;
         internal bool IsReady => parts.Count == 3;
         internal bool IsFlying => detached != null && !grounded && detached.root.gameObject.activeSelf;
         internal Transform DetachedTransform => detached != null ? detached.root : null;
         internal Vector3 DetachedVelocity => velocity;
 
-        internal AircraftBreakupRig(Transform model, Transform owner, AircraftBreakupSet set)
+        internal AircraftBreakupRig(Transform model, Transform owner, AircraftBreakupSet set, DamageTrailPool fx)
         {
             this.model = model;
             if (!model || !owner || !set || set.sections == null) return;
@@ -74,25 +73,12 @@ namespace AirCombat
                     child.layer = src.gameObject.layer;
                 }
             }
-            // Prepare three small static scraps once per target, not on impact.
-            var dark = model.Find("Dark");
-            var sourceRenderer = dark ? dark.GetComponent<MeshRenderer>() : null;
-            if (!sourceRenderer) sourceRenderer = parts[0].originals[0].GetComponent<MeshRenderer>();
-            scrapMesh = MakeScrapMesh();
-            for (int i = 0; i < scraps.Length; i++)
-            {
-                var go = new GameObject(model.name + " / ground scrap " + i);
-                go.SetActive(false);
-                go.layer = sourceRenderer.gameObject.layer;
-                scraps[i] = go.transform;
-                scraps[i].SetParent(owner, false);
-                go.AddComponent<MeshFilter>().sharedMesh = scrapMesh;
-                var renderer = go.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial = sourceRenderer.sharedMaterial;
-                renderer.shadowCastingMode = sourceRenderer.shadowCastingMode;
-                renderer.receiveShadows = sourceRenderer.receiveShadows;
-            }
+            ground = new AircraftGroundWreck(model, owner, fx, parts[0].originals[0].GetComponent<MeshRenderer>());
         }
+
+        internal void TickGround(float dt) => ground?.Tick(dt);
+        internal bool LandBody(Vector3 position, Vector3 heading, Vector3 impactVelocity, float groundY)
+            => ground != null && ground.LandBody(position, heading, impactVelocity, groundY, LostSection);
 
         internal Transform Detach(AircraftSection section, Vector3 aircraftVelocity)
         {
@@ -129,64 +115,32 @@ namespace AirCombat
             Bounds bounds = detached.modelBounds;
             Vector3 localCenter = bounds.center - detached.data.pivot;
             Vector3 extents = bounds.extents;
-            float lower = t.TransformVector(localCenter).y -
-                Mathf.Abs(t.TransformVector(Vector3.right * extents.x).y) -
-                Mathf.Abs(t.TransformVector(Vector3.up * extents.y).y) -
-                Mathf.Abs(t.TransformVector(Vector3.forward * extents.z).y);
-            if (next.y + lower <= groundY)
+            Vector3 x = t.TransformVector(Vector3.right * extents.x);
+            Vector3 y = t.TransformVector(Vector3.up * extents.y);
+            Vector3 z = t.TransformVector(Vector3.forward * extents.z);
+            Vector3 support = t.TransformVector(localCenter) - x * Mathf.Sign(x.y)
+                - y * Mathf.Sign(y.y) - z * Mathf.Sign(z.y);
+            if (next.y + support.y <= groundY)
             {
-                Land(next, groundY);
+                Vector3 corrected = next + Vector3.up * (groundY - next.y - support.y);
+                Land(corrected, corrected + support, groundY);
                 return;
             }
             t.position = next;
         }
 
-        private void Land(Vector3 next, float groundY)
+        private void Land(Vector3 next, Vector3 contact, float groundY)
         {
             var t = detached.root;
-            Vector3 heading = Vector3.ProjectOnPlane(t.forward, Vector3.up);
-            if (heading.sqrMagnitude < .01f) heading = Vector3.ProjectOnPlane(velocity, Vector3.up);
-            if (heading.sqrMagnitude < .01f) heading = Vector3.forward;
-            t.rotation = Quaternion.LookRotation(heading, Vector3.up);
-            Bounds bounds = detached.modelBounds;
-            float bottom = (bounds.min.y - detached.data.pivot.y) * t.lossyScale.y;
-            t.position = new Vector3(next.x, groundY - bottom + .035f, next.z);
+            Vector3 heading = Vector3.ProjectOnPlane(velocity, Vector3.up);
+            if (heading.sqrMagnitude < .01f) heading = Vector3.ProjectOnPlane(t.forward, Vector3.up);
+            // The air-scale section breaks into compact ground-scale fragments under
+            // the contact burst. Its old airborne emitter stops immediately.
+            ground?.LandSection(Vector3.Lerp(next,contact,.35f), heading, velocity, groundY, detached.data.kind);
+            t.position = next;
             grounded = true;
+            t.gameObject.SetActive(false);
             velocity = angular = Vector3.zero;
-            // Keep the large piece visible but stop its airborne fire emitter.
-            // Scatter three tiny pieces beyond the bounds of the settled section.
-            Vector3 center = t.TransformPoint(bounds.center - detached.data.pivot);
-            Vector3 extents = Vector3.Scale(bounds.extents, t.lossyScale);
-            for (int i = 0; i < scraps.Length; i++)
-            {
-                var scrap = scraps[i];
-                if (!scrap) continue;
-                float side = i == 1 ? -1f : 1f;
-                Vector3 p = center + t.right * (side * (extents.x * (i == 2 ? .75f : .45f) + .4f))
-                    + t.forward * ((i == 0 ? 1f : -1f) * (extents.z + .7f + .5f * i));
-                p.y = groundY + .025f;
-                scrap.SetPositionAndRotation(p, t.rotation * Quaternion.Euler(0f, 35f + i * 117f, 0f));
-                scrap.localScale = Vector3.one * (.72f + i * .18f);
-                scrap.gameObject.SetActive(true);
-            }
-        }
-
-        private static Mesh MakeScrapMesh()
-        {
-            var a = new Vector3(-.48f,0f,-.28f);
-            var b = new Vector3(.51f,0f,-.20f);
-            var c = new Vector3(.10f,0f,.42f);
-            var d = a + Vector3.up * .18f;
-            var e = b + Vector3.up * .28f;
-            var f = c + Vector3.up * .12f;
-            // Split faces for crisp low-poly normals, flat underside.
-            var vertices = new[] { a,b,c, d,f,e, a,d,e,a,e,b, b,e,f,b,f,c, c,f,d,c,d,a };
-            var indices = new int[vertices.Length];
-            for (int i = 0; i < indices.Length; i++) indices[i] = i;
-            var mesh = new Mesh { name = "DEATH02 / ground scrap", vertices = vertices,
-                triangles = indices, uv = new Vector2[vertices.Length] };
-            mesh.RecalculateNormals(); mesh.RecalculateBounds();
-            return mesh;
         }
 
         internal void Reset()
@@ -200,7 +154,7 @@ namespace AirCombat
             }
             detached = null;
             grounded = false;
-            foreach (var scrap in scraps) if (scrap) scrap.gameObject.SetActive(false);
+            ground?.Reset();
             velocity = angular = Vector3.zero;
         }
         internal void Dispose()
@@ -208,8 +162,8 @@ namespace AirCombat
             Reset();
             foreach (var part in parts) if (part.root) Object.Destroy(part.root.gameObject);
             parts.Clear();
-            foreach (var scrap in scraps) if (scrap) Object.Destroy(scrap.gameObject);
-            if (scrapMesh) Object.Destroy(scrapMesh);
+            ground?.Dispose();
+            ground = null;
         }
     }
 }

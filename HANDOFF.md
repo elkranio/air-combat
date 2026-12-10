@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — DEATH02 / accelerating fall and grounded sections
+## RESUME HERE — CRASH01 / compact ground wreckage and tail dive
+
+2026-12-10 | User likes breakup, rejects end-over-end tail tumble and full-size ground pieces. Installed range: tail loss dives along velocity and rolls 28–112 deg/s with yaw wobble; wing/intact dynamics retained. Flat-ground contact uses retained extremity samples; section impacts break into 3–4 compact angular fragments; body becomes custom collapsed ~11.3-unit shell with shortened wings/tail according to lost section, 5 scattered fragments and 2 sustained ground fire sites. Separate shared opaque CRASH01 fireball/smoke/flame pools; F8 only toggles live/airborne damage, R resets all. No production edits or re-bake. Compile and Play; optional `AirCombat.WatcherCrashScaleAuthoring.Install()` adds render-only native tank/house and illustrative 7/9/11-unit trees in the range. Unity compile, installation, scale/readability, terrain and performance verification pending. Next polish after review. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+
+## Previous pass — DEATH02 / accelerating fall and grounded sections
 
 2026-12-10 | User likes DEATH01; wants continuous roll/tumble, acceleration and detached parts remaining on ground. Installed range: integrate gravity/planar acceleration, curved rolling wing-loss fall, continuous tail pitch, smooth intact dive; preserve critical fire ownership. Detached parts settle on flat ground with three small static scraps, stop emitting airborne fire, R clears all. Existing body ground burst/cutoff and production legacy unchanged. Recompile and Play, no installer/rebake. Unity compile/flight/profile pending; next CRASH01 then WRECK01. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 
