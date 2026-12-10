@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — TERRAIN01 / slope-aware crashes
+## RESUME HERE — M01PROD01 / production landscape
+
+2026-12-10 | User moves production work directly into original M01. M01PROD01 installer: compile and run `AirCombat.Mission01LandscapePromotion.Install()` in saved Edit Mode. Transfers saved F ground, baked nature/stone placements and approved scene-local lighting into the existing M01 scene, preserves GUID, gameplay, legacy hidden TerrainData, cliffs and tactical map. Removes only old Phase01 visual ground. F mesh banks are shared read-only; do not rebake from workbench. Unity installation and normal flight review pending. Next M01PROD02 authoritative multi-chunk surface, then production Watcher destruction, interactive trees/props, cliffs and full regression/profile. [M01 production](Docs/M01_PRODUCTION.md).
+
+## Previous pass — TERRAIN01 / slope-aware crashes
 
 2026-12-10 | DESTRUCT01 F9 and actual bomb verified locally; aircraft-on-building still unconfirmed. TERRAIN01 uses one shared explicit GroundSurface height cache for reviewed Watcher body/section contact and compact remains. Signed support clearance, averaged normal/tangent alignment, per-fragment slope seating; bounded downhill slide above 45 degrees (.65s, 11 units/s). Install `AirCombat.WatcherCrashTerrainAuthoring.Install()` after compile in saved Edit Mode; four hills at X=-210/-70/70/210, Z=430 (15/30/50-degree central ramps and faceted rock). F10 consumes a live Watcher for controlled real body fall, Shift+F10 left-wing loss, R restores; HUD shows XZ, height, slope. F9/bomb projection follows terrain, prop roof contact remains bomb-only. Existing production scenes and flight/FX budgets unchanged. Approximate contacts on sharp ridges; actual M01 closed rock/cliff integration, Unity play/render/profile pending. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 
