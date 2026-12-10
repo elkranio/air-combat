@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — WALL01 / existing M01 cliff kit assembly
+## RESUME HERE — WALL02 / local pocket cleanup and plan corners
+
+2026-12-10 | User accepts the raw WALL01 direction but rejects ugly triangular recesses and sharp corners. Keep original CL06 and WALL01 read-only. Compile and invoke `AirCombat.Wall02Authoring.Install()` in clean saved Edit Mode. New `Wall02SculptSandbox.unity` uses 25 unique mesh assets, conservative isolated inward triangle-fan repair, two planar cuts per outer XZ corner, closed caps; no smoothing, top shoulder, plateau/joins or new passage yet. The two marked spots were not attached to the request; exact defect match is a local visual check. Original flight setup and individual obstacle components retained; verify actual radar/contact after changes. [WALL02](Docs/WALL02.md).
+
+## Previous checkpoint — WALL01 / existing M01 cliff kit assembly
 
 2026-12-10 | User resets the canyon work to one horizontal rectangular massif from the actual M01 CL06 prefab kit. Compile and invoke `AirCombat.Wall01Authoring.Install()` in clean saved Edit Mode. New `Wall01ChunkMassifSandbox.unity`: 25 original CL06 prefab instances, front/rear rows and provisional plateau fill, root rotates in Edit Mode, starts eastbound on the south face at Y78, normal Lynx controls/R. No new models or changes to shared CL06/M01. Raw assembly only; stop for user review before chamfering vertical edges, upper shoulder, plateau and joins. Unity execution/flight/profile pending. [WALL01](Docs/WALL01.md).
 
