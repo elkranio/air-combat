@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — ROCK05B / connected massif comparison
+## RESUME HERE — ROCK05C / keep the hero peak
+
+2026-12-10 | User flew B and prefers ORIGINAL hero peak. C locks 116 original central triangles including snow, adjusts exterior support and grass contact only. Run `bash Tools/Blender/ROCK05C/run.sh --render`, wait for import/compile, invoke `AirCombat.Rock05CHybridAuthoring.Install()` in clean saved Edit Mode. New sandbox: 1 x0.3, 2 x0.5 default, 3 x1, B original/C, R retry. Same flight/palette/camera; original and B preserved. Offline topology and locked face checks pass; local Blender/Unity review pending. No collision or M01 changes. [ROCK05C](Docs/ROCK05C.md).
+
+## Previous pass — ROCK05B / connected massif comparison
 
 2026-12-10 | User flew ROCK05 locally and reviewed full, x0.5 and x0.3 scales; smaller compositions are promising. Preserve the double summit and hierarchy, refine flanks/foothills and compare matched scales. Run `bash Tools/Blender/ROCK05B/run.sh --render`, wait for import and compile, invoke `AirCombat.Rock05BMassifAuthoring.Install()` in clean saved Edit Mode. New sandbox only; Play 1 x0.3, 2 x0.5 (default), 3 x1, B original/refined, R restart. Same lighting, palette, flight and camera; no contact. Original scene/assets untouched; Blender/Unity local review pending. [ROCK05B](Docs/ROCK05B.md).
 
