@@ -15391,6 +15391,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 169321434}
+  - component: {fileID: 169321435}
   m_Layer: 0
   m_Name: Geography Study 02 / Decoration anchors
   m_TagString: Untagged
@@ -15448,6 +15449,480 @@ Transform:
   - {fileID: 2029519174}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &169321435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 169321433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3eac71dcc4194e7d8cf08a8c8ce95807, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.MissionForest
+  data: {fileID: 11400000, guid: c37174099a3aaef4696da8569b7de289, type: 2}
+  filters:
+  - {fileID: 1717177637}
+  - {fileID: 903511093}
+  - {fileID: 233390085}
+  - {fileID: 972042594}
+  - {fileID: 1333718718}
+  - {fileID: 1505549764}
+  - {fileID: 1404257082}
+  - {fileID: 1881270818}
+  - {fileID: 1801476281}
+  - {fileID: 1716357380}
+  - {fileID: 553670189}
+  - {fileID: 971748981}
+  - {fileID: 1443390848}
+  - {fileID: 790735623}
+  - {fileID: 987691946}
+  - {fileID: 179484564}
+  - {fileID: 95613010}
+  - {fileID: 107962776}
+  - {fileID: 211261812}
+  - {fileID: 1565153459}
+  - {fileID: 589569867}
+  - {fileID: 1097429872}
+  - {fileID: 1019061825}
+  - {fileID: 734702418}
+  - {fileID: 1219842886}
+  - {fileID: 2041615154}
+  - {fileID: 2100545002}
+  - {fileID: 1512928036}
+  - {fileID: 1910509638}
+  - {fileID: 48166777}
+  - {fileID: 1851337754}
+  - {fileID: 323356205}
+  - {fileID: 1960271592}
+  - {fileID: 917752371}
+  - {fileID: 40383716}
+  - {fileID: 1908297478}
+  - {fileID: 2127006778}
+  - {fileID: 790854032}
+  - {fileID: 2086791320}
+  - {fileID: 732207689}
+  - {fileID: 433659294}
+  - {fileID: 577749783}
+  - {fileID: 1175566596}
+  - {fileID: 15062162}
+  - {fileID: 546126553}
+  - {fileID: 949714994}
+  - {fileID: 126363488}
+  - {fileID: 1532977917}
+  - {fileID: 525401052}
+  - {fileID: 427084555}
+  - {fileID: 1625791900}
+  - {fileID: 2017956251}
+  - {fileID: 1294561665}
+  - {fileID: 665569328}
+  - {fileID: 895859621}
+  - {fileID: 1343007460}
+  - {fileID: 1945847944}
+  - {fileID: 511997066}
+  - {fileID: 1284271429}
+  - {fileID: 1700062785}
+  - {fileID: 658068866}
+  - {fileID: 663661201}
+  - {fileID: 247785139}
+  - {fileID: 367716545}
+  - {fileID: 164707551}
+  - {fileID: 647097931}
+  - {fileID: 1887271197}
+  - {fileID: 766911021}
+  - {fileID: 761283074}
+  - {fileID: 1478611841}
+  - {fileID: 1248783549}
+  - {fileID: 45212854}
+  - {fileID: 1737674945}
+  - {fileID: 669369066}
+  - {fileID: 611159891}
+  - {fileID: 1920132756}
+  - {fileID: 482054551}
+  - {fileID: 1729925867}
+  - {fileID: 872199860}
+  - {fileID: 83708756}
+  - {fileID: 1254499167}
+  - {fileID: 1484883619}
+  - {fileID: 1760295847}
+  - {fileID: 1377017028}
+  - {fileID: 2018329370}
+  - {fileID: 1842065974}
+  - {fileID: 1636463611}
+  - {fileID: 295362866}
+  - {fileID: 1330786276}
+  - {fileID: 1091378984}
+  - {fileID: 1390690439}
+  - {fileID: 366574072}
+  - {fileID: 1713179023}
+  - {fileID: 839135173}
+  - {fileID: 1395824910}
+  - {fileID: 833115108}
+  - {fileID: 1667687798}
+  - {fileID: 966491262}
+  - {fileID: 556688987}
+  - {fileID: 1648708701}
+  - {fileID: 402739263}
+  - {fileID: 1289814766}
+  - {fileID: 1030698135}
+  - {fileID: 1284109009}
+  - {fileID: 1289922201}
+  - {fileID: 1259814934}
+  - {fileID: 1163441765}
+  - {fileID: 717871246}
+  - {fileID: 645439736}
+  - {fileID: 1526372200}
+  - {fileID: 1377287464}
+  - {fileID: 1052131699}
+  - {fileID: 699054752}
+  - {fileID: 1401646554}
+  - {fileID: 750259880}
+  - {fileID: 123866432}
+  - {fileID: 766176832}
+  - {fileID: 13744064}
+  - {fileID: 1516001267}
+  - {fileID: 144914649}
+  - {fileID: 1298725893}
+  - {fileID: 1228041405}
+  - {fileID: 1626757988}
+  - {fileID: 1569919933}
+  - {fileID: 606343004}
+  - {fileID: 1134382614}
+  - {fileID: 553880437}
+  - {fileID: 591093428}
+  - {fileID: 1491597121}
+  - {fileID: 530388675}
+  - {fileID: 1615656041}
+  - {fileID: 1180760091}
+  - {fileID: 669558840}
+  - {fileID: 854173954}
+  - {fileID: 2113629759}
+  - {fileID: 1464256000}
+  - {fileID: 809810440}
+  - {fileID: 435868907}
+  - {fileID: 887348882}
+  - {fileID: 1879239935}
+  - {fileID: 415640123}
+  - {fileID: 1921939652}
+  - {fileID: 1850118590}
+  - {fileID: 2044731176}
+  - {fileID: 29043774}
+  - {fileID: 961847301}
+  - {fileID: 984981653}
+  - {fileID: 1323747500}
+  - {fileID: 896640210}
+  - {fileID: 2081418678}
+  - {fileID: 1657986740}
+  - {fileID: 685405905}
+  - {fileID: 834601247}
+  - {fileID: 749096119}
+  - {fileID: 460994318}
+  - {fileID: 51596779}
+  - {fileID: 982996869}
+  - {fileID: 1308971308}
+  - {fileID: 11929876}
+  - {fileID: 373539654}
+  - {fileID: 665479573}
+  - {fileID: 1167158686}
+  - {fileID: 1199186740}
+  - {fileID: 1726670421}
+  - {fileID: 1936864641}
+  - {fileID: 294813549}
+  - {fileID: 469190857}
+  - {fileID: 2072887317}
+  - {fileID: 855048988}
+  - {fileID: 1584913851}
+  - {fileID: 919619486}
+  - {fileID: 815376606}
+  - {fileID: 1487309145}
+  - {fileID: 1005211308}
+  - {fileID: 1174240668}
+  - {fileID: 1311801288}
+  - {fileID: 431125870}
+  - {fileID: 599501392}
+  - {fileID: 1290335706}
+  - {fileID: 1211362519}
+  - {fileID: 800235580}
+  - {fileID: 925569792}
+  - {fileID: 749018957}
+  - {fileID: 1067126711}
+  - {fileID: 1949140359}
+  - {fileID: 1551433137}
+  - {fileID: 1941705258}
+  - {fileID: 1471384031}
+  - {fileID: 1850263230}
+  - {fileID: 775138567}
+  - {fileID: 19963067}
+  - {fileID: 760163608}
+  - {fileID: 371516536}
+  - {fileID: 1497660949}
+  - {fileID: 1328312310}
+  - {fileID: 1959392050}
+  - {fileID: 169387748}
+  - {fileID: 1498019557}
+  - {fileID: 1274938380}
+  - {fileID: 2096126953}
+  - {fileID: 428429670}
+  - {fileID: 240361181}
+  - {fileID: 1844518308}
+  - {fileID: 64132067}
+  - {fileID: 2023341284}
+  - {fileID: 401712769}
+  - {fileID: 1860783340}
+  - {fileID: 1107437130}
+  - {fileID: 31674587}
+  - {fileID: 1121416927}
+  - {fileID: 1202548062}
+  - {fileID: 1279392874}
+  - {fileID: 1023406362}
+  - {fileID: 1562057889}
+  - {fileID: 1121527758}
+  - {fileID: 741051582}
+  - {fileID: 1012640716}
+  - {fileID: 1756298867}
+  - {fileID: 977967834}
+  - {fileID: 413206588}
+  - {fileID: 774848968}
+  - {fileID: 778895594}
+  - {fileID: 881987947}
+  - {fileID: 1712955577}
+  - {fileID: 876796899}
+  - {fileID: 1966424943}
+  - {fileID: 129674364}
+  - {fileID: 321401917}
+  - {fileID: 1379033245}
+  - {fileID: 585761507}
+  - {fileID: 778525741}
+  - {fileID: 1697943030}
+  - {fileID: 672859756}
+  - {fileID: 894909151}
+  - {fileID: 1135674669}
+  - {fileID: 574060829}
+  - {fileID: 2121250516}
+  - {fileID: 1556987403}
+  - {fileID: 1102234075}
+  - {fileID: 1848005701}
+  - {fileID: 1985645398}
+  - {fileID: 1435045238}
+  - {fileID: 165993456}
+  - {fileID: 1116425714}
+  - {fileID: 995296384}
+  - {fileID: 1183012439}
+  - {fileID: 1345544956}
+  - {fileID: 396220314}
+  - {fileID: 1368753937}
+  - {fileID: 245567654}
+  - {fileID: 425444934}
+  - {fileID: 2001394696}
+  - {fileID: 1859851947}
+  - {fileID: 933142994}
+  - {fileID: 958088930}
+  - {fileID: 825558972}
+  - {fileID: 1378973100}
+  - {fileID: 659893211}
+  - {fileID: 1936681252}
+  - {fileID: 165500748}
+  - {fileID: 189778899}
+  - {fileID: 1953613623}
+  - {fileID: 1497064832}
+  - {fileID: 1354056730}
+  - {fileID: 1541174535}
+  - {fileID: 828915812}
+  - {fileID: 2127663609}
+  - {fileID: 287524899}
+  - {fileID: 1349993768}
+  - {fileID: 1744109672}
+  - {fileID: 682157751}
+  - {fileID: 1875237404}
+  - {fileID: 684981461}
+  - {fileID: 828365240}
+  - {fileID: 1148218193}
+  - {fileID: 1850905481}
+  - {fileID: 1021911021}
+  - {fileID: 791319376}
+  - {fileID: 417161823}
+  - {fileID: 352773295}
+  - {fileID: 1473806622}
+  - {fileID: 944894523}
+  - {fileID: 532828821}
+  - {fileID: 1312922546}
+  - {fileID: 1543613034}
+  - {fileID: 2136478387}
+  - {fileID: 869405065}
+  - {fileID: 2147366896}
+  - {fileID: 768722292}
+  - {fileID: 421182354}
+  - {fileID: 1470715847}
+  - {fileID: 1491829692}
+  - {fileID: 864500351}
+  - {fileID: 2027471724}
+  - {fileID: 1081962182}
+  - {fileID: 880649856}
+  - {fileID: 1507762954}
+  - {fileID: 1908364665}
+  - {fileID: 1935729294}
+  - {fileID: 462346260}
+  - {fileID: 478583274}
+  - {fileID: 1883131000}
+  - {fileID: 678956999}
+  - {fileID: 321033646}
+  - {fileID: 707321757}
+  - {fileID: 324626665}
+  - {fileID: 1747614053}
+  - {fileID: 72858763}
+  - {fileID: 1394168857}
+  - {fileID: 134471501}
+  - {fileID: 1523590655}
+  - {fileID: 521099698}
+  - {fileID: 878568330}
+  - {fileID: 1518407711}
+  - {fileID: 1198546266}
+  - {fileID: 483845625}
+  - {fileID: 1478939284}
+  - {fileID: 1059346719}
+  - {fileID: 168439552}
+  - {fileID: 1513345262}
+  - {fileID: 673835395}
+  - {fileID: 1026626912}
+  - {fileID: 722431199}
+  - {fileID: 449643709}
+  - {fileID: 1509531280}
+  - {fileID: 867083706}
+  - {fileID: 1087551008}
+  - {fileID: 1977997390}
+  - {fileID: 1118406680}
+  - {fileID: 103724071}
+  - {fileID: 68559499}
+  - {fileID: 1018779193}
+  - {fileID: 613796810}
+  - {fileID: 1929109274}
+  - {fileID: 2070424425}
+  - {fileID: 1322966481}
+  - {fileID: 1013795504}
+  - {fileID: 634755568}
+  - {fileID: 134721566}
+  - {fileID: 304876862}
+  - {fileID: 823465615}
+  - {fileID: 453435172}
+  - {fileID: 209897086}
+  - {fileID: 321259397}
+  - {fileID: 245662657}
+  - {fileID: 2072875988}
+  - {fileID: 1505284200}
+  - {fileID: 1182202685}
+  - {fileID: 1837970780}
+  - {fileID: 1979703575}
+  - {fileID: 604618132}
+  - {fileID: 909792098}
+  - {fileID: 1618072485}
+  - {fileID: 815544174}
+  - {fileID: 1223379267}
+  - {fileID: 1526822792}
+  - {fileID: 810096865}
+  - {fileID: 1242307430}
+  - {fileID: 1043395543}
+  - {fileID: 1467456139}
+  - {fileID: 1431698764}
+  - {fileID: 1156978649}
+  - {fileID: 1004842229}
+  - {fileID: 341711372}
+  - {fileID: 626278438}
+  - {fileID: 1352188508}
+  - {fileID: 1985685972}
+  - {fileID: 324292072}
+  - {fileID: 1781789019}
+  - {fileID: 505878598}
+  - {fileID: 25988293}
+  - {fileID: 1575264071}
+  - {fileID: 1106682584}
+  - {fileID: 1548754073}
+  - {fileID: 148020119}
+  - {fileID: 429675698}
+  - {fileID: 2091024985}
+  - {fileID: 2137168435}
+  - {fileID: 1366122042}
+  - {fileID: 1373335177}
+  - {fileID: 241284177}
+  - {fileID: 1956333384}
+  - {fileID: 894876681}
+  - {fileID: 2023026237}
+  - {fileID: 3102184}
+  - {fileID: 1678024971}
+  - {fileID: 144220911}
+  - {fileID: 1862461477}
+  - {fileID: 725369982}
+  - {fileID: 633224462}
+  - {fileID: 1183843913}
+  - {fileID: 1712012737}
+  - {fileID: 115129}
+  - {fileID: 285107828}
+  - {fileID: 1964680248}
+  - {fileID: 82591755}
+  - {fileID: 1790925333}
+  - {fileID: 90971565}
+  - {fileID: 442329942}
+  - {fileID: 989904743}
+  - {fileID: 369798097}
+  - {fileID: 1928682917}
+  - {fileID: 1884362253}
+  - {fileID: 1185771853}
+  - {fileID: 1866562372}
+  - {fileID: 1098410948}
+  - {fileID: 803415347}
+  - {fileID: 405944106}
+  - {fileID: 694434998}
+  - {fileID: 1369555371}
+  - {fileID: 823759410}
+  - {fileID: 1584263492}
+  - {fileID: 254734968}
+  - {fileID: 1249199532}
+  - {fileID: 1619125059}
+  - {fileID: 1431345220}
+  - {fileID: 1017065525}
+  - {fileID: 1514015776}
+  - {fileID: 297832212}
+  - {fileID: 810983523}
+  - {fileID: 836262919}
+  - {fileID: 991047910}
+  - {fileID: 604026600}
+  - {fileID: 816194861}
+  - {fileID: 1679674305}
+  - {fileID: 363939724}
+  - {fileID: 2056112127}
+  - {fileID: 1778900253}
+  - {fileID: 1875100629}
+  - {fileID: 1974679634}
+  - {fileID: 477659927}
+  - {fileID: 1456303030}
+  - {fileID: 2076832584}
+  - {fileID: 1316289249}
+  - {fileID: 1313900006}
+  - {fileID: 1285301924}
+  - {fileID: 1108275408}
+  - {fileID: 796260904}
+  - {fileID: 1554762936}
+  - {fileID: 2001681010}
+  - {fileID: 438231330}
+  - {fileID: 403809647}
+  - {fileID: 649985511}
+  - {fileID: 1431565768}
+  - {fileID: 1671661276}
+  - {fileID: 212223636}
+  - {fileID: 1516584727}
+  - {fileID: 1464607044}
+  - {fileID: 1131779066}
+  - {fileID: 841783089}
+  - {fileID: 799293471}
+  - {fileID: 1830688621}
+  - {fileID: 154060230}
+  - {fileID: 253431101}
+  - {fileID: 1592513175}
+  - {fileID: 581488542}
+  - {fileID: 90208867}
+  - {fileID: 999118233}
+  - {fileID: 512513647}
+  - {fileID: 1526702624}
 --- !u!1 &169387745
 GameObject:
   m_ObjectHideFlags: 0
@@ -115105,7 +115580,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2050479383, guid: ddc7fc4d38ea42ac87ee17100e0c5a4c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 40
+      value: -80
       objectReference: {fileID: 0}
     - target: {fileID: 2050479383, guid: ddc7fc4d38ea42ac87ee17100e0c5a4c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -128225,7 +128700,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2050479383, guid: ddc7fc4d38ea42ac87ee17100e0c5a4c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -30
+      value: -150
       objectReference: {fileID: 0}
     - target: {fileID: 2050479383, guid: ddc7fc4d38ea42ac87ee17100e0c5a4c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -150165,7 +150640,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2050479383, guid: ddc7fc4d38ea42ac87ee17100e0c5a4c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -10
+      value: -130
       objectReference: {fileID: 0}
     - target: {fileID: 2050479383, guid: ddc7fc4d38ea42ac87ee17100e0c5a4c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -178229,6 +178704,7 @@ MonoBehaviour:
   - {fileID: 1287307453}
   groundY: 0
   productionImpacts: {fileID: 2020064471}
+  productionForest: {fileID: 169321435}
 --- !u!114 &2020064471
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01PROD03 / production Watcher destruction
+## RESUME HERE — M01PROD04 / interactive F forest
+
+2026-12-10 | User confirms PROD03 green and pushed. Compile and run `AirCombat.Mission01ForestAuthoring.Install()` in saved Edit Mode. Bake a read-only tree/face/cell index from the already installed F nature chunks; validate exact 76-face pine and 48-face broadleaf sequences, preserve all original assets and placements. GroundImpactRouter now feeds M01 forest events into bounded CRASH02 policy: core stumps, up to 4/2 nearby burning trees (global cap 6), persistent charred stems, no fire spread. Only affected chunks clone/reindex; original materials/meshes restored on R. M01PROD04A corrects the interpretation: restore/retain Y78, shift all three original patrol centres south by Z -120, no aim/hitbox/player altitude changes. Corrected installer repairs an already installed forest without rebaking; custom positions are refused. Burned-out tree silhouettes use two shared new meshes; burning crown is scorched but not shrunk. No per-healthy-tree objects or new colliders. Unity bake/flight/visual/CPU-GPU/teardown checks pending. Building destruction and closed-cliff contact still deferred. Next PROD05 cliffs after forest green. [M01 production](Docs/M01_PRODUCTION.md).
+
+## Previous pass — M01PROD03 / production Watcher destruction
 
 2026-12-10 | User confirms PROD02 green and pushed. Compile and run `AirCombat.Mission01WatcherDestructionAuthoring.Install()` in saved Edit Mode. The shared RE01 combat prefab references the accepted I1 breakup set and AC01 skin impact profile; the existing M01 recon encounter owns one HIT03 service, one Lo-Fi damage/crash pool and the shared F terrain query/router. Reuses sandbox-approved behavior without sandbox controller, comparison HUD or debug drop. Three Watchers retain their HP/patrol/objective timing; R resets target state and all shared FX. F slope seating and exposed-rock response enabled; forest/building damage and actual closed-cliff wreck contact still deferred. Unity compile/install/flight/retry/teardown/profile pending. Next PROD04 interactive vegetation. [M01 production](Docs/M01_PRODUCTION.md).
 

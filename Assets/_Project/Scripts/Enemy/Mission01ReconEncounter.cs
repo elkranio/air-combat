@@ -12,6 +12,8 @@ namespace AirCombat
         [SerializeField] private WatcherTarget[] targets;
         [SerializeField] private float groundY;
         [SerializeField] private ImpactFxService productionImpacts;
+        [SerializeField] private MissionForest productionForest;
+        private bool forestReady;
         private DamageTrailPool damageFx;
         private AircraftRadar radar;
         private AirTargetCombatEffects airTargetEffects;
@@ -24,6 +26,7 @@ namespace AirCombat
         public void ConfigureForAuthoring(Mission01LaunchSequence sequence, FlightController flight, WatcherTarget[] units, float floor)
         { launch = sequence; player = flight; targets = units; groundY = floor; }
         public void ConfigureProductionImpacts(ImpactFxService service) => productionImpacts = service;
+        public void ConfigureProductionForest(MissionForest forest) => productionForest = forest;
 #endif
         private void Start()
         {
@@ -59,7 +62,11 @@ namespace AirCombat
             }
             damageFx.PrepareSurfaceFx();
             var terrain = new CrashTerrainQuery(gameObject.scene);
-            var router = new GroundImpactRouter(null, null, terrain: terrain, terrainFx: damageFx);
+            forestReady = productionForest && productionForest.Initialize(damageFx);
+            if (productionForest && !forestReady)
+                Debug.LogError("M01PROD04: invalid forest binding; retaining intact forest.", productionForest);
+            var router = new GroundImpactRouter(null, null, terrain: terrain, terrainFx: damageFx,
+                productionForest: forestReady ? productionForest : null);
             foreach (var target in targets)
                 if (!target.BindProductionDestruction(damageFx, transform, router, terrain))
                     Debug.LogError("M01PROD03: invalid production destruction binding on " + target.name, target);
@@ -79,7 +86,10 @@ namespace AirCombat
                 airTargetEffects?.Reset();
                 if (productionImpacts) productionImpacts.Clear();
                 damageFx?.Clear();
+                if (forestReady && productionForest) productionForest.ResetForest();
             }
+            else if (forestReady && productionForest)
+                productionForest.Tick(Time.deltaTime);
         }
 
         // Keep the existing scene reference for Overlord and Watcher bindings.

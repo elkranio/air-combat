@@ -38,9 +38,13 @@ namespace AirCombat
         private readonly GroundPropReview props;
         private readonly CrashTerrainQuery terrain;
         private readonly DamageTrailPool terrainFx;
+        private readonly IGroundImpactResponse productionForest;
         internal GroundImpactRouter(CrashForestReview forest, CrashSurfaceReview surfaces, GroundPropReview props = null,
-            CrashTerrainQuery terrain = null, DamageTrailPool terrainFx = null)
-        { this.forest = forest; this.surfaces = surfaces; this.props = props; this.terrain = terrain; this.terrainFx = terrainFx; }
+            CrashTerrainQuery terrain = null, DamageTrailPool terrainFx = null, IGroundImpactResponse productionForest = null)
+        {
+            this.forest = forest; this.surfaces = surfaces; this.props = props; this.terrain = terrain;
+            this.terrainFx = terrainFx; this.productionForest = productionForest;
+        }
         public GroundSurfaceKind KindAt(Vector3 position)
             {
             var kind = surfaces ? surfaces.KindAt(position) : GroundSurfaceKind.Ground;
@@ -55,6 +59,7 @@ namespace AirCombat
                 terrainFx?.EmitRockContact(impact.Position, impact.Velocity, impact.Strength >= .75f);
             if (kind == GroundSurfaceKind.Water) return;
             if (forest) forest.React(impact);
+            productionForest?.React(impact);
             if (props) props.React(impact);
         }
     }
