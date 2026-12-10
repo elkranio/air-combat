@@ -1,5 +1,6 @@
 # WALL02 — first sculpting cut
 
+**Historical reference only (2026-12-10).** Current working scene is saved WALL04RF; do not rerun this installer/cleanup to resume. See [WALL04](WALL04.md) and [cliff workflow](CLIFF_WORKFLOW.md).
 2026-12-10 | User asks to eliminate the ugly triangular recesses and then soften the outside corners of the rectangular WALL01 block, retaining hard low-poly planes. WALL01 is a prefab-instance assembly, not independent source meshes. Never edit CL06 in place.
 
 ## Install

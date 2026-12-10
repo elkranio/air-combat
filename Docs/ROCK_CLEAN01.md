@@ -1,5 +1,6 @@
 # ROCK_CLEAN01 — retire rejected rock reviews
 
+**Historical reference only (2026-12-10).** Current working scene is saved WALL04RF; do not rerun this installer/cleanup to resume. See [WALL04](WALL04.md) and [cliff workflow](CLIFF_WORKFLOW.md).
 2026-12-10 | User rejects the latest Codex canyon study and wants to reduce accumulated failed visual studies before working on existing cliff walls. This is cleanup only, not a geometry or gameplay pass.
 
 ## Targets and preservation

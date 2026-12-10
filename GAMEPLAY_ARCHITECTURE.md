@@ -1,5 +1,6 @@
 # Gameplay architecture — current boundaries
 
+**Current terrain contract (2026-12-10):** M01 uses its baked F ground index and separate closed-cliff obstacles. WALL04RF sandbox has its own serialized Y78 radar snapshot; the 2-unit fallback is presentation-only, not a flight/warning/projectile collider. `RadarTerrainObstacle` caches readable world-space triangles and altitude slices; sources are stationary. Do not use an overlapping concatenated mesh as a union or mutate shared geometry without rebuilding caches. See [cliff workflow](Docs/CLIFF_WORKFLOW.md) and [M01 production](Docs/M01_PRODUCTION.md). Earlier campaign lifecycle notes are historical where superseded by saved scenes and mission-specific docs (notably M04/M05 combat/cinematics).
 ## Scene composition
 
 | Scene | Owner | Responsibility |

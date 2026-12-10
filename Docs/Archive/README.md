@@ -1,5 +1,7 @@
 # Historical archive
 
+- [Pre-refresh full handoff, WALL04RF](https://github.com/elkranio/air-combat/blob/3a8bf6a64f56a46cddb49717e973a83fd63e1ea2/HANDOFF.md) — 73 KB of prior atoms, including rejected and retired trials; not a resume checklist.
+- [Rejected WALL05/A/B snapshot](https://github.com/elkranio/air-combat/commit/4852b35cef21dcc5d7d50e013f8781fc74f80b10) — cap/compression/visual crown experiment. Do not restore its scene or installer. Current art review: [WALL04RF](../WALL04.md).
 Active docs describe the current baseline, not every intermediate installer. Retired notes remain in Git; do not rerun their setup steps on current scenes.
 
 - [Pre-CLEAN-JDAM07 snapshot](https://github.com/elkranio/air-combat/tree/a3932952b109dda76a982c118ef42784eef27b63): Jackal/Viper V1+ visual logs, water study, old ArtLab/mission authoring and JDAM05 baseline. Local JDAM06 warning patch is also superseded; it is not current behavior.

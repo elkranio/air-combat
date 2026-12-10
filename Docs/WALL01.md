@@ -1,5 +1,6 @@
 # WALL01 — existing CL06 chunk massif / assembly baseline
 
+**Historical reference only (2026-12-10).** Current working scene is saved WALL04RF; do not rerun this installer/cleanup to resume. See [WALL04](WALL04.md) and [cliff workflow](CLIFF_WORKFLOW.md).
 2026-12-10 | The user resets the canyon study: first assemble a single horizontal, approximately rectangular volume from the original M01 cliff kit. Stop for review after assembly. Do not start chamfers, joins, continuous plateau work, or a second bank yet.
 
 ## Source and layout

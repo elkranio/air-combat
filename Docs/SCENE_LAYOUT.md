@@ -1,5 +1,6 @@
 # Scene layout — Phase 01 visual production
 
+**Current review (2026-12-10):** open saved `Assets/_Project/Scenes/Sandboxes/Wall04SeamSandbox.unity` for cliff work; WALL05/A/B rejected. After Git removes a scene or mesh bank, reopen a retained scene explicitly before saving anything. The current mission production surface is original M01; F and Locked look are read-only references. [Cliff workflow](CLIFF_WORKFLOW.md).
 | Path | Purpose |
 | --- | --- |
 | `Assets/_Project/Scenes/Missions/` | M01–M05 and future campaign scenes. Do not regenerate saved missions. |

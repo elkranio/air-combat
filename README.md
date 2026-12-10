@@ -2,7 +2,7 @@
 
 Unity 6000.6.10f1 / URP / Input System. Stylized top-down arcade jet combat: responsive flight, readable threats, tactical sorties and authored missions. Gameplay before simulation realism.
 
-**Start here: [HANDOFF.md](HANDOFF.md).** M01–M05 form Phase 01, the prototype Good Enough first act. Active task: [Phase 01 visual polish and playtest preparation](Docs/PHASE01_POLISH.md). New mission production is parked.
+**Start here: [HANDOFF.md](HANDOFF.md).** M01–M05 form Phase 01, the prototype Good Enough first act. Active task: [Phase 01 visual polish and playtest preparation](Docs/PHASE01_POLISH.md). New mission production is parked. Current art task: [WALL04RF cliff crest review](Docs/CLIFF_WORKFLOW.md), before M01PROD05.
 
 ## Open and play
 
@@ -14,9 +14,11 @@ Open the existing project in Unity Hub. Never regenerate authored scenes. Build 
 | `Missions/Mission01_FirstSortie.unity` | Lynx, three Watchers, optional Overlord, six Pickets, RTB/assisted landing. Turn off mission debug shortcuts for normal play. |
 | `Missions/Mission02_ConvoyInterdiction.unity` | Lynx, six mobile Pickets, two Wardens, C1/C2 optional cargo evacuation. Saved Base Assault Trial is OFF. |
 | `Missions/Mission03_SparrowInterception.unity` | Lynx, two Sparrow waves, two Wardens and optional Overlord-triggered interceptor pair; test landing only. |
-| `Missions/Mission04_BridgeOperation.unity` | Seven boats, six Jackals, four Bastions, both airfields and bridge; timed editor review and parked crew review. Station, final primary lifecycle, train and RTB pending. |
+| `Missions/Mission04_BridgeOperation.unity` | Seven Barracuda, Jackal/Bastion pressure, Flamingo/bridge, evacuation and assisted RTB prototype. Final results and set-piece art remain pending. |
 | `Missions/Mission05_Airshow.unity` | Airshow, Atlas, carrier battle and friendly strike prototype. |
-| `Polish/Phase01_Airfield_Working.unity` | Current visual reference (Arcade variant 2), not a mission. |
+| `Polish/Phase01_Airfield_Locked.unity` | Approved static visual reference (Daylight Clear), not a mission. |
+| `Polish/Phase01_Airfield_Working.unity` | Historical editable A/B source. |
+| `Sandboxes/Wall04SeamSandbox.unity` | Current cliff art baseline, saved radar snapshot; no campaign integration. |
 | `Sandboxes/OperationsSandbox.unity` | Paired aircraft departure/recovery and airfield operations trial. |
 
 ArtLab is a separate visual study at `Assets/_Project/ArtLab/ArtLab_HighEndLowPoly.unity`; see its [README](Assets/_Project/ArtLab/README.md). It is not a campaign scene.
@@ -25,7 +27,7 @@ ArtLab is a separate visual study at `Assets/_Project/ArtLab/ArtLab_HighEndLowPo
 | --- | --- |
 | A/D | Steer |
 | W / S | Afterburner / tight turn (shared fuel); W starts scripted takeoff in campaign |
-| LMB / RMB | AC01 / equipped secondary (AAM or NURS; JDAM in sandbox/M04; none in M01) |
+| LMB / RMB | Equipped primary / secondary (AC01, AAM, NURS, BOMB03 or Gauss as configured; JDAM remains a sandbox/review option; no secondary in M01) |
 | Tab / Esc | Tactical map open / close where installed |
 | R / H | Retry / diagnostic legend |
 | 7 / 8 / 9 | Sandbox altitude comparison (78 / 110 / 150) |

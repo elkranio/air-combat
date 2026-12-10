@@ -1,5 +1,6 @@
 # WALL03 — top lip pass
 
+**Historical reference only (2026-12-10).** Current working scene is saved WALL04RF; do not rerun this installer/cleanup to resume. See [WALL04](WALL04.md) and [cliff workflow](CLIFF_WORKFLOW.md).
 2026-12-10 | User accepts the modest improvement in WALL02B vertical ribs. Work on the upper shoulder of the front wall only, then stop for visual review. Do not repair seams, redesign the plateau, add props or build another canyon in this atom.
 
 ## Install
