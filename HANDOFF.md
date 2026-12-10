@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01PROD04 / interactive F forest
+## RESUME HERE — ROCK03A / closed canyon flight sandbox
+
+2026-12-10 | User confirms forest and ENGINE07 green; ROCK01/01B isolated props rejected, ROCK02A/B continuous ridge direction preferred. New user sketch: tilted closed loop, mountain walls on both sides. Compile and run `AirCombat.RockCanyonLoopAuthoring.Install()` in saved Edit Mode; Play with actual Lynx at Y78 and normal controls, optional G guide, R retry. Existing ROCK02B lighting/palette; two new watertight ridges, shared terrain sweeps and radar, no enemies or forced race. First test course readability and width; no Unity execution or performance measurement asserted. See [ROCK03A](Docs/ROCK03A.md). M01 unchanged; PROD05 cliff integration after selecting geometry.
+
+## Previous pass — M01PROD04 / interactive F forest
 
 2026-12-10 | User confirms PROD03 green and pushed. Compile and run `AirCombat.Mission01ForestAuthoring.Install()` in saved Edit Mode. Bake a read-only tree/face/cell index from the already installed F nature chunks; validate exact 76-face pine and 48-face broadleaf sequences, preserve all original assets and placements. GroundImpactRouter now feeds M01 forest events into bounded CRASH02 policy: core stumps, up to 4/2 nearby burning trees (global cap 6), persistent charred stems, no fire spread. Only affected chunks clone/reindex; original materials/meshes restored on R. M01PROD04A corrects the interpretation: restore/retain Y78, shift all three original patrol centres south by Z -120, no aim/hitbox/player altitude changes. Corrected installer repairs an already installed forest without rebaking; custom positions are refused. Burned-out tree silhouettes use two shared new meshes; burning crown is scorched but not shrunk. No per-healthy-tree objects or new colliders. Unity bake/flight/visual/CPU-GPU/teardown checks pending. Building destruction and closed-cliff contact still deferred. Next PROD05 cliffs after forest green. [M01 production](Docs/M01_PRODUCTION.md).
 

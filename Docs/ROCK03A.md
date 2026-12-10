@@ -1,0 +1,21 @@
+# ROCK03A — closed canyon flight sandbox
+
+2026-12-10 | Base `0b2456b`. User requests a playable closed oval gorge with rock walls on both sides, based on their sketch. The accepted direction is ROCK02 ridge geometry, not isolated mountain props. The sandbox is an art/gameplay test and does not change M01 or any earlier review.
+
+## Install and fly
+
+After applying the patch, compile in the connected Unity Editor, exit Play Mode and keep one saved clean scene open. Run `AirCombat.RockCanyonLoopAuthoring.Install()` (menu: Air Combat / Authoring / Rocks / ROCK03A - Closed canyon flight sandbox). It copies the saved ROCK02B review into `Assets/_Project/Scenes/Sandboxes/RockCanyonLoopSandbox.unity`, retains the meadow, daylight, volume and stone palette, and replaces only the copied review models and comparison camera. Two new persistent rock meshes and a guide material live under `Assets/_Project/Art/Environment/RockCanyonLoop03A/`. The source review is read-only. Repeated install opens the existing sandbox without overwriting it; unexpected partial outputs are refused. No Build Settings or URP settings changes.
+
+Press Play: production PlayerLynx_Combat starts flying at Y78, tangent to the southern part of the tilted oval. Normal A/D turning, W boost, S tight turn; G toggles an optional cyan flight-plane centreline (off initially), R resets the original spawn, fuel, speed and visual bank. Uses the shared FlightSession, combat camera and HUD (weapon display and triggered weapons disabled in this instance). No enemies, lap timing, objectives, forced route following, checkpoint or collapse script.
+
+## Geometry and contact
+
+A continuous inner and outer ridge surround the tilted 530 x 330 semiaxis ellipse (26-degree tilt). Closed cyclic cross-section meshes, 112 nonuniform stations and nine contour points, 2,016 flat-shaded triangles per wall; directional variation in crest and wall depth, nonuniform facet diagonals. Both bases are buried at Y-4. Meshes have no MeshCollider or per-frame geometry generation. Heights and ground/air corridor widths vary around the loop. Two continuous meshes intentionally replace straight-module seams for this first closed-loop trial. Inner ridge encloses a meadow depression; this is not yet a full solid central mountain or terrain F integration.
+
+The same `RadarTerrainObstacle` and `TerrainFlightCollision` fixed-altitude swept 3.5-unit footprint used by M01 handle rock contact. On impact the sandbox stops the player at the contact point and waits for R; deliberately no new damage, explosion or mission-failure system. The shared rock radar can display the two closed contours. At 1,440 radial samples (0.25 degrees of ellipse parameter), the authoring validator checks finite sections, that the centreline is between the walls, minimum radial widths and nearest Euclidean centreline clearance; sampled results are not a proof of every path or human playability. The separate double-precision geometry reproduction found ground radial widths 67.25–157.44 and Y78 widths 100.71–198.75; minimum centreline distances 30.84 and 43.60 respectively. Nominal centreline length 2738.42 units (~39.1 seconds at cruise 70 units/s). Both meshes have nondegenerate faces, paired opposite edges, positive signed volume. Unity's actual float section and visual validation run on install. No local Unity execution or profiler results asserted by patch author.
+
+## Acceptance
+
+- Play normally without the guide and complete a circle both directions; note perceived safe space, turns, shadows and scale. Use G only as diagnostic. Confirm fixed camera and boost/tight turn still feel identical to campaign.
+- Intentionally hit both inner and outer walls, including while boosting. Confirm no tunnelling, R restarts with a full tank and stable camera, and the radar depicts the central corridor rather than filling it. Repeat R while flying and after contact. Check Console and frame timing; the initial slice of two continuous walls may be more expensive than smaller obstacles. No profile measurements yet.
+- If the course works, tune corridor width, cliff height and visible collision cues before adding randomized obstructions, lap timing or campaign placement. Retain the accepted F forest and M01 gameplay geography unchanged in this atom.
