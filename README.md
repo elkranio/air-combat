@@ -2,7 +2,7 @@
 
 Unity 6000.6.10f1 / URP / Input System. Stylized top-down arcade jet combat: responsive flight, readable threats, tactical sorties and authored missions. Gameplay before simulation realism.
 
-**Start here: [HANDOFF.md](HANDOFF.md).** M01–M05 form Phase 01, the prototype Good Enough first act. Active task: [Phase 01 visual polish and playtest preparation](Docs/PHASE01_POLISH.md). New mission production is parked. Cliff geometry is [locked at WALL08J](Docs/CLIFF_LOCK01.md); next production atom M01PROD05, without mandatory plateau props.
+**Start here: [HANDOFF.md](HANDOFF.md).** M01–M05 form Phase 01, the prototype Good Enough first act. Active task: [Phase 01 visual polish and playtest preparation](Docs/PHASE01_POLISH.md). Desert wall geometry is [locked at WALL08J](Docs/CLIFF_LOCK01.md); next is [natural green/snow mountain separators](Docs/CLIFF_WORKFLOW.md), then M01PROD05 after separator approval. Phase 02 Black Ops and canyon routes are [parked ideas](Docs/FUTURE_MISSIONS.md) until external playtest and go/no-go.
 
 ## Open and play
 
