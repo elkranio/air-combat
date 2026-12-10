@@ -27,3 +27,7 @@ Sample the actual saved F ground triangle height at each surface vertex before b
 3. If macro shape approved, adjust palette/green transition and compare no cap / restrained light cap / stronger snow cap as separate visual choices. Do not iterate detail, props or M01 placement before macro approval. No work on canyon routes until Phase 02 decision after playtest.
 
 [Offline generator](../Tools/Geometry/Ridge01/README.md) includes synthetic fit tests; neither successful patch application nor offline geometry tests imply Unity compilation, local installation, actual flight or visual approval. No Unity execution claimed by patch author.
+
+## Successor
+
+User reviewed RIDGE01 and requested a smaller (.65 nominal), ribbed and cooler stone variant. See [RIDGE02](RIDGE02.md); retain this scene as comparison.
