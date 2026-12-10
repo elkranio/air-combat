@@ -168,6 +168,114 @@ namespace AirCombat
             }
         }
 
+        private const string SecondScene = "Assets/_Project/Scenes/Sandboxes/RockShapeReview01B.unity";
+        private const string SecondArt = "Assets/_Project/Art/Environment/RockShapeReview01B";
+
+        [MenuItem("Air Combat/Authoring/Rocks/ROCK01B - Install irregular shape studies")]
+        public static void InstallSecondPass()
+        {
+            var initial = SceneManager.GetActiveScene();
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating ||
+                SceneManager.sceneCount != 1 || !initial.IsValid() || !initial.isLoaded || initial.isDirty || string.IsNullOrEmpty(initial.path))
+                throw new InvalidOperationException("ROCK01B: use one clean saved scene in Edit Mode after compilation.");
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(SecondScene))
+            {
+                EditorSceneManager.OpenScene(SecondScene, OpenSceneMode.Single);
+                Debug.Log("ROCK01B: existing saved review opened; no assets overwritten."); return;
+            }
+            Require<SceneAsset>(ScenePath); // ROCK01A must have completed successfully.
+            if (AssetDatabase.IsValidFolder(SecondArt) || System.IO.Directory.Exists(SecondArt) || System.IO.File.Exists(SecondScene))
+                throw new InvalidOperationException("ROCK01B: partial output already exists; inspect before retrying.");
+            string initialPath = initial.path;
+            bool folder = false, copied = false, saved = false;
+            Scene review = default;
+            try
+            {
+                // Copy only the existing isolated review, not M01. Keep its exact sun,
+                // exposure, palette, tree reference, and camera settings for A/B comparison.
+                if (!AssetDatabase.CopyAsset(ScenePath, SecondScene))
+                    throw new InvalidOperationException("ROCK01B: could not copy the original saved review.");
+                copied = true;
+                review = EditorSceneManager.OpenScene(SecondScene, OpenSceneMode.Single);
+                if (!review.IsValid() || !review.isLoaded || SceneManager.GetActiveScene() != review)
+                    throw new InvalidOperationException("ROCK01B: could not open the review copy.");
+                var roots = review.GetRootGameObjects();
+                var controller = roots.Select(r => r.GetComponent<RockShapeReview>()).Single(c => c);
+                var camera = controller.GetComponent<Camera>();
+                var oldIndices = new[] { 0, 2, 3 }; // A1, B1, B2 only
+                // Resolve ALL specimen handles while the copied scene is intact.
+                // DestroyImmediate invalidates Unity object handles even when an
+                // ordinary managed array still retains them. Never enumerate that
+                // original root snapshot by name after the first destruction.
+                var allSpecimens = Names.Select(name => roots.Single(r => r && r.name == name)).ToArray();
+                var sourceRoots = oldIndices.Select(i => allSpecimens[i]).ToArray();
+                var obsoleteRoots = new[] { allSpecimens[1], allSpecimens[4], allSpecimens[5] };
+                // Transform.Find treats '/' as a hierarchy separator. ROCK01 uses
+                // a literal slash in its direct-child names, not nested transforms.
+                var filters = new MeshFilter[oldIndices.Length];
+                var palette = new[] { "00_WeatheredFoot", "01_WarmStone", "02_LightStone", "03_Fracture", "04_Ledge" }
+                    .Select(n => Require<Material>(Art + "/" + n + ".mat")).ToArray();
+                if (!camera) throw new InvalidOperationException("ROCK01B: review camera missing.");
+                for (int j = 0; j < oldIndices.Length; j++)
+                {
+                    string id = Ids[oldIndices[j]];
+                    string label = "Closed rock / " + id;
+                    var matches = sourceRoots[j].transform.Cast<Transform>().Where(t => t.name == label).ToArray();
+                    if (matches.Length != 1)
+                        throw new InvalidOperationException($"ROCK01B: expected exactly one direct child '{label}', found {matches.Length}.");
+                    var child = matches[0];
+                    var mesh = Require<Mesh>(Art + "/" + id + ".asset");
+                    if (!child.TryGetComponent<MeshFilter>(out var filter) || filter.sharedMesh != mesh)
+                        throw new InvalidOperationException($"ROCK01B: source mesh binding changed on {label}.");
+                    if (!child.TryGetComponent<MeshRenderer>(out var renderer) || !renderer.sharedMaterials.SequenceEqual(palette))
+                        throw new InvalidOperationException($"ROCK01B: source palette binding changed on {label}.");
+                    filters[j] = filter;
+                }
+                if (roots.Length != 10 || sourceRoots.Any(r => r.transform.parent != null))
+                    throw new InvalidOperationException("ROCK01B: unexpected original review layout.");
+                string guid = AssetDatabase.CreateFolder("Assets/_Project/Art/Environment", "RockShapeReview01B");
+                if (string.IsNullOrEmpty(guid)) throw new InvalidOperationException("ROCK01B: could not create art folder.");
+                folder = true;
+                var items = new Transform[3];
+                for (int i=0; i<items.Length; i++)
+                {
+                    var mesh = RockShapeReviewDegrid.Build(i);
+                    AssetDatabase.CreateAsset(mesh, SecondArt + "/" + RockShapeReviewDegrid.Ids[i] + ".asset");
+                    var root = sourceRoots[i]; root.name = RockShapeReviewDegrid.Names[i];
+                    root.transform.position = new Vector3((i-1)*330f,0,0);
+                    filters[i].sharedMesh = mesh;
+                    filters[i].name = "Closed rock / " + RockShapeReviewDegrid.Ids[i];
+                    items[i] = root.transform;
+                    Debug.Log($"ROCK01B: {mesh.name}, {mesh.triangles.Length/3} triangles, bounds {mesh.bounds.size}.");
+                }
+                // Rebind the controller before removing the three retired specimens.
+                controller.Configure(camera, items, RockShapeReviewDegrid.Names, "ROCK01B");
+                EditorUtility.SetDirty(controller);
+                foreach (var obsolete in obsoleteRoots) Object.DestroyImmediate(obsolete);
+                var remainingRoots = review.GetRootGameObjects();
+                if (remainingRoots.Length != 7 || !controller || !camera ||
+                    items.Any(t => !t || t.gameObject.scene != review || t.parent != null) ||
+                    obsoleteRoots.Any(r => r))
+                    throw new InvalidOperationException("ROCK01B: unexpected review root ownership after removing retired specimens.");
+                AssetDatabase.SaveAssets();
+                if (!EditorSceneManager.MarkSceneDirty(review) || !EditorSceneManager.SaveScene(review))
+                    throw new InvalidOperationException("ROCK01B: review save failed.");
+                saved = true; Selection.activeGameObject = controller.gameObject;
+                Debug.Log("ROCK01B: three irregular shape studies saved. Play / 0, 1–3, G. ROCK01 and M01 unchanged.");
+            }
+            catch
+            {
+                if (!saved)
+                {
+                    if (review.IsValid() && review.isLoaded && SceneManager.GetActiveScene() == review)
+                        EditorSceneManager.OpenScene(initialPath, OpenSceneMode.Single);
+                    if (copied) AssetDatabase.DeleteAsset(SecondScene);
+                    if (folder) AssetDatabase.DeleteAsset(SecondArt);
+                }
+                throw;
+            }
+        }
+
         private static T Require<T>(string path) where T:Object
         { var a=AssetDatabase.LoadAssetAtPath<T>(path); if(!a) throw new InvalidOperationException("Missing "+path); return a; }
         private static Material Tint(Material source,string label,Color c)

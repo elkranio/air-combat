@@ -10,13 +10,14 @@ namespace AirCombat
         [SerializeField] private Camera view;
         [SerializeField] private Transform[] specimens;
         [SerializeField] private string[] labels;
+        [SerializeField] private string reviewTitle = "ROCK01";
         private int selected = -1;
         private bool flightScale;
         private GUIStyle labelStyle;
 
-        public void Configure(Camera camera, Transform[] items, string[] names)
+        public void Configure(Camera camera, Transform[] items, string[] names, string title = "ROCK01")
         {
-            view = camera; specimens = items; labels = names;
+            view = camera; specimens = items; labels = names; reviewTitle = title;
             Show(0);
         }
 
@@ -39,7 +40,9 @@ namespace AirCombat
             {
                 focus = new Vector3(0f, 35f, 0f);
                 // Fit the whole 3x2 grid even in a narrower Game view.
-                view.orthographicSize = Mathf.Max(375f, 610f / Mathf.Max(.5f, view.aspect));
+                view.orthographicSize = specimens.Length == 3
+                    ? Mathf.Max(180f, 500f / Mathf.Max(.5f, view.aspect))
+                    : Mathf.Max(375f, 610f / Mathf.Max(.5f, view.aspect));
             }
             else
             {
@@ -68,8 +71,8 @@ namespace AirCombat
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || !view || specimens == null || labels == null) return;
-            GUI.Box(new Rect(12, 12, 510, 52), "ROCK01 / " + (selected < 0 ? "overview" : labels[selected]));
-            GUI.Label(new Rect(24, 34, 490, 24), "0 overview  |  1–6 specimen  |  G " + (flightScale ? "game scale (80)" : "full specimen"));
+            GUI.Box(new Rect(12, 12, 510, 52), reviewTitle + " / " + (selected < 0 ? "overview" : labels[selected]));
+            GUI.Label(new Rect(24, 34, 490, 24), "0 overview  |  1–" + specimens.Length + " specimen  |  G " + (flightScale ? "game scale (80)" : "full specimen"));
             if (selected >= 0) return;
             labelStyle ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, fontSize = 14 };
             for (int i = 0; i < specimens.Length; i++)
