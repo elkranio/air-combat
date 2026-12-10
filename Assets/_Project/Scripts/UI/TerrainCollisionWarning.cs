@@ -15,6 +15,7 @@ namespace AirCombat
         private const float Epsilon = .0001f;
         private static readonly ProfilerMarker QueryMarker = new ProfilerMarker("AirCombat.TerrainWarning.Query");
         private FlightController flight;
+        private MissionCheats wallReviewCheats;
         private Camera viewCamera;
         private AudioSource speaker;
         private AudioClip chime;
@@ -22,7 +23,7 @@ namespace AirCombat
         private Vector2 arcCenter, arcDirection;
         private float arcRadius, arcWidth, intensity, nextChime, pulsePhase;
 
-        public static void Create(Transform hud, FlightController controller, Camera camera)
+        public static void Create(Transform hud, FlightController controller, Camera camera, MissionCheats wallReviewCheats = null)
         {
             if (controller == null || camera == null ||
                 hud.GetComponentInChildren<TerrainCollisionWarning>(true) != null) return;
@@ -35,6 +36,7 @@ namespace AirCombat
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             var warning = go.GetComponent<TerrainCollisionWarning>();
             warning.flight = controller;
+            warning.wallReviewCheats = wallReviewCheats;
             warning.viewCamera = camera;
             warning.raycastTarget = false;
             warning.maskable = false;
@@ -47,6 +49,10 @@ namespace AirCombat
 
         private void LateUpdate()
         {
+            if (wallReviewCheats != null && wallReviewCheats.NoClip)
+            {
+                ClearWarning(); return;
+            }
             if (flight == null || !flight.isActiveAndEnabled || viewCamera == null ||
                 MissionPause.IsTacticalMapPausedFor(gameObject.scene) ||
                 !Application.isFocused)

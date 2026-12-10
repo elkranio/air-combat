@@ -1,6 +1,6 @@
 # WALL04 / WALL04RF — historical local seam and radar baseline
 
-2026-12-10 | Saved scene `Assets/_Project/Scenes/Sandboxes/Wall04SeamSandbox.unity` at `3a8bf6a`; open directly. User accepts local seam improvement and corrected radar silhouette. No measured performance result. The subsequent WALL05 lid was rejected. Superseded by WALL06–08 work; current task is [WALL08G](CLIFF_WORKFLOW.md). Keep this scene read-only as historical source.
+2026-12-10 | Saved scene `Assets/_Project/Scenes/Sandboxes/Wall04SeamSandbox.unity` at `3a8bf6a`; open directly. User accepts local seam improvement and corrected radar silhouette. No measured performance result. The subsequent WALL05 lid was rejected. Superseded by [WALL08J / CLIFF_LOCK01](CLIFF_LOCK01.md). This scene is retired into Git history, not an active source.
 
 ## Geometry
 

@@ -1,5 +1,8 @@
 # WALL08J — full massif relief
 
+**User accepted WALL08J; permanently locked.** See [CLIFF_LOCK01](../../../Docs/CLIFF_LOCK01.md). The saved scene/mesh/text are the authority; the installer paragraph below is historical. Reproduce in scratch only, never overwrite the reference.
+
+
 I5 accepted as the geometric direction in Unity (H4 primary edge + signed inland relief). Extend the language to the former negative-X comparison half, not a mirrored duplicate. New western composition: seven local primary sites, 19 inland height controls on the western plateau levels and six more modest controls across the central transition. Rebuild all 25 measured source solids without the shoulder ring, genuine CGAL union, using WALL07 macro heights and ramps. Original I5 faces strictly east of X32.125 (3344 faces, positions, tags and normals) are retained exactly. The new half is joined across X31.75–32.125; central transition and original control side are intentionally replaced. Both ends are still part of one closed exterior. No props, terrain integration, prefab, lighting or mission changes.
 
 Offline generation: `python Tools/Geometry/Wall08J/generate.py /path/to/scratch` with numpy, scipy, trimesh, shapely >=2.1, OpenSCAD CGAL and prior WALL07/G/H/I4 generator files. Source is the exact baked I5 text. The 25-body union is built in scratch, the western side sculpted and retriangulated using existing H and I4 routines. An oriented boundary zipper joins corresponding roof, wall, flight-ring and bottom chains, not overlapping solids. Compare generated text to the checked-in editor text before replacing anything.

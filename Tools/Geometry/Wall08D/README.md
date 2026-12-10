@@ -1,5 +1,8 @@
 # WALL08D — Fracture diversity
 
+**Historical reproduction notes, not an active Unity installer.** [WALL08J / CLIFF_LOCK01](../../../Docs/CLIFF_LOCK01.md) is the approved immutable reference. Old scenes and one-shot installers are recoverable from the pinned checkpoint only; do not restore them into active Assets. Run Python generation in scratch only.
+
+
 Positive-X half trial, rebuilt from the accepted WALL07 mesh (as in 08C). Keep the first deep 08C scar, replace the second with a broad capped shallow shelf, and replace the front scar with two unequal, angled lobes. The branching fracture uses the maximum of the lobe depth envelopes rather than summing depressions; an intervening tongue of rock remains. Locally split active creases only. No added props, materials or lighting changes; negative X remains a control.
 
 Reproduce from repository root with Python, numpy, trimesh and shapely:

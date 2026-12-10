@@ -1,5 +1,8 @@
 # WALL08E — Step collapse
 
+**Historical reproduction notes, not an active Unity installer.** [WALL08J / CLIFF_LOCK01](../../../Docs/CLIFF_LOCK01.md) is the approved immutable reference. Old scenes and one-shot installers are recoverable from the pinned checkpoint only; do not restore them into active Assets. Run Python generation in scratch only.
+
+
 Positive-X half trial from WALL07. The two accepted northern profiles from WALL08D are unchanged. Replace the southern fork by a single broad asymmetric collapse with a blunt inland termination and two changes in floor slope; no central tongue. The deformation tapers to zero at Y78.5. No added props, materials or lighting changes; negative X remains a control.
 
 Reproduce from repository root with Python, numpy, trimesh and shapely:

@@ -1,5 +1,8 @@
 # WALL08H — primary edge relief only (three local trials)
 
+**Historical reproduction notes, not an active Unity installer.** [WALL08J / CLIFF_LOCK01](../../../Docs/CLIFF_LOCK01.md) is the approved immutable reference. Old scenes and one-shot installers are recoverable from the pinned checkpoint only; do not restore them into active Assets. Run Python generation in scratch only.
+
+
 WALL08G review: shoulder removal accepted; primary edge cuts still look authored and secondary basins look repeated. The decisive game view is the north/rear silhouette where vertical walls are nearly hidden. Defer all inland secondary relief until the first level is accepted. No scaling, props, terrain integration or shared visual changes.
 
 Rebuild from the **unscarred, shoulder-free 08G union**, not the sculpted G mesh. Retain the lower massif, Y78.5 ring, macro height changes and central ramp. The three variants use irregular local triangulated control fields with independent planar profiles (split, slab collapse, chip, corner loss, step and remnant). Sites follow the actual north/south/east contour; fields are open to the exterior, not closed inland pockets. Inward retreats, unequal height drops, and small raised remnants form the upper edge; no outward overhang or vertex jitter. Only the positive-X test half is deformed. H1 has six active sites, H2 ten, H3 twelve, with different placement and amplitudes. Keep broad quiet intervals, especially in H1. No previous G secondary pockets survive.

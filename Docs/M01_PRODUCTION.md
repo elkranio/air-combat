@@ -1,6 +1,6 @@
 # M01 production integration
 
-**Current status (2026-12-11):** PROD01–04/A are installed; user reported forest green. Their sections below preserve implementation and regression details, not a resume/reinstall sequence. The current isolated cliff review is [WALL08F-A → WALL08G](CLIFF_WORKFLOW.md); local relief, scaling and props precede PROD05 integration, which remains pending. Do not rebake shared F assets or change patrol/flight tuning for art. Full profile and regression remain open.
+**Current status (2026-12-11):** PROD01–04/A are installed; user reported forest green. Their sections below preserve implementation and regression details, not a resume/reinstall sequence. The user accepted [WALL08J / CLIFF_LOCK01](CLIFF_LOCK01.md) as permanent cliff geometry. No mandatory plateau props or further geometry experiments. PROD05 integration and actual closed-cliff wreck contact are next; do not modify the locked reference, shared F assets, or patrol/flight tuning for art. Full profile and regression remain open.
 2026-12-10 | Base master `1604d23`. User chooses the original M01 mission as the active production work surface; retain existing F and destruction workbenches as read-only regression/reference scenes. Do not copy entire missions for ordinary iteration.
 
 ## M01PROD01 — saved F visual promotion
@@ -65,5 +65,5 @@ User clarified that “lower” means south on the north-up map, not altitude. M
 Optional editor-only end-to-end check in Play Mode after takeoff: fly near woodland, run `AirCombat.Mission01ForestAuthoring.TestForestCrash()` (consumes one live Watcher via the existing normal lethal-hit/fall debug path, approximate landing), then `AirCombat.Mission01ForestAuthoring.ForestStatus()` to inspect tree/fire/changed-chunk counters. R resets the mission. No production hotkey or build behavior.
 
 ## Following atoms
-- M01PROD05: after [WALL08 local relief, full massif approval and prop pass](CLIFF_WORKFLOW.md) and user approval, integrate selected cliff art and actual closed-cliff wreck/contact geometry; retain encounter layout until separately agreed. Rebuild relevant map/obstacle snapshots explicitly. No separate visual lid or stale collision proxy.
+- M01PROD05: cliff art approved at [WALL08J / CLIFF_LOCK01](CLIFF_LOCK01.md). Integrate derived approved cliff geometry and actual closed-cliff wreck/contact geometry; retain encounter layout until separately agreed. Preserve locked reference and GUIDs. Rebuild relevant map/obstacle snapshots explicitly. No separate visual lid, stale collision proxy or required plateau props.
 - M01PROD06: full normal sortie, retry/teardown, map/landing and standalone CPU/GPU/memory profiling on representative hardware. No sound, new airfield composition or changes to M02–M05 in this sequence unless explicitly commissioned.

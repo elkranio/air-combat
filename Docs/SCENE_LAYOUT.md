@@ -1,6 +1,6 @@
 # Scene layout — Phase 01 visual production
 
-**Current review (2026-12-11):** open saved `Assets/_Project/Scenes/Sandboxes/Wall08FShoulderStudySandbox.unity` for cliff work (F6 = selected A; next WALL08G). WALL04/06/07/08A–E are retained historical sources/comparisons; WALL05/A/B rejected. Do not integrate the 08F visual-only review scene into gameplay. After Git removes a scene or mesh bank, reopen a retained scene explicitly before saving anything. The current mission production surface is original M01; F and Locked look are read-only references. [Cliff workflow](CLIFF_WORKFLOW.md).
+**Cliff reference LOCKED (2026-12-11):** `Assets/_Project/Scenes/Sandboxes/Wall08JFullMassifSandbox.unity` is the permanent, only active WALL reference. Never delete, move, edit, regenerate or resave it. Retired WALL scenes and their one-shot authoring tools belong in the pinned Git checkpoint, not active Assets; preserve actual live art dependencies and original `.meta` GUIDs. No change to other sandboxes or campaign scenes. No plateau props required. [CLIFF_LOCK01](CLIFF_LOCK01.md). The current mission production surface is original M01; F and Locked airfield are read-only references. After Git removes a scene or mesh bank, reopen a retained saved scene explicitly before saving anything.
 | Path | Purpose |
 | --- | --- |
 | `Assets/_Project/Scenes/Missions/` | M01–M05 and future campaign scenes. Do not regenerate saved missions. |

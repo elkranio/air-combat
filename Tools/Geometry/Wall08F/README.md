@@ -1,5 +1,8 @@
 # WALL08F — shoulder study (A selected)
 
+**Historical reproduction notes, not an active Unity installer.** [WALL08J / CLIFF_LOCK01](../../../Docs/CLIFF_LOCK01.md) is the approved immutable reference. Old scenes and one-shot installers are recoverable from the pinned checkpoint only; do not restore them into active Assets. Run Python generation in scratch only.
+
+
 2026-12-11: user compared the alternatives in Unity and chose A; remove the remaining continuous shoulder in WALL08G and focus on two levels of relief. See [current task and sketch](../../../Docs/CLIFF_WORKFLOW.md). Do not ship the review scene. B/C are rejected as the next visual baseline.
 
 Three offline variations of WALL08E, reconstructed from the same 25 WALL07 profiles and the unchanged WALL08E fracture envelopes. Preserve crown outline, flight ring, height transitions, material tags and negative-X control. Change intermediate shoulder ring only, with a 24-unit fade near X=0. A moves 96% toward a straight wall-to-roof loft (100% created a tiny triangle); B moves 60%; C varies the attenuation with spatially coherent functions and strongest removal near scar mouths. These are geometric shoulder reductions, not a literal width scale or a material-only change. The crown and shoulder are still one closed mesh. No secondary relief or new scars.

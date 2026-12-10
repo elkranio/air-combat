@@ -10,6 +10,7 @@ namespace AirCombat
         private JetAssembly jet;
         private FlightController flight;
         private Afterburner boost;
+        private MissionCheats reviewCheats;
         private Quaternion rest;
         private Vector3 previous;
         private bool crashed;
@@ -23,6 +24,7 @@ namespace AirCombat
             jet=aircraft;
             flight=jet.GetComponent<FlightController>();
             boost=jet.GetComponent<Afterburner>();
+            reviewCheats=jet.GetComponent<MissionCheats>();
             rest=flight.Visual?flight.Visual.localRotation:Quaternion.identity;
             previous=jet.transform.position;
             CombatHud hud=null;
@@ -33,7 +35,7 @@ namespace AirCombat
                 if(hud){Debug.LogError("WALL01: multiple CombatHUD roots.",this);return;}
                 hud=candidate;
             }
-            if(hud&&flight&&camera)TerrainCollisionWarning.Create(hud.transform,flight,camera);
+            if(hud&&flight&&camera)TerrainCollisionWarning.Create(hud.transform,flight,camera,reviewCheats);
             else Debug.LogError("WALL01: missing terrain warning binding.",this);
         }
         public void Restart()
@@ -50,6 +52,8 @@ namespace AirCombat
         private void LateUpdate()
         {
             if(!jet||!flight||crashed||MissionPause.IsTacticalMapPausedFor(gameObject.scene))return;
+            // Keep the sweep origin current while flying through the review wall.
+            if(reviewCheats&&reviewCheats.NoClip){previous=jet.transform.position;return;}
             if(TerrainFlightCollision.TryHit(gameObject.scene,previous,jet.transform.position,3.5f,out Vector3 impact))
             {
                 jet.transform.position=impact;

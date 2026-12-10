@@ -1,6 +1,6 @@
 # WALL02B — actual vertical cliff-rib bevels
 
-**Historical reference only (2026-12-10).** Current working scene is saved WALL04RF; do not rerun this installer/cleanup to resume. See [WALL04](WALL04.md) and [cliff workflow](CLIFF_WORKFLOW.md).
+**Historical reference only.** The active cliff reference is [WALL08J / CLIFF_LOCK01](CLIFF_LOCK01.md). The saved scenes and installers described below are retired into Git history, not current setup.
 2026-12-10 | User confirms the triangular recess repairs in WALL02A but sees no useful softening along the wall. The former cuts targeted the four outside corners of the entire massif, not the protruding vertical edges of the constituent CL06 blocks. This pass targets the latter. No new canyon geometry, no new props, no plateau or seam pass.
 
 ## Install

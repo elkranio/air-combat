@@ -1,5 +1,8 @@
 # WALL07 / full massif study
 
+**Historical reproduction notes, not an active Unity installer.** [WALL08J / CLIFF_LOCK01](../../../Docs/CLIFF_LOCK01.md) is the approved immutable reference. Old scenes and one-shot installers are recoverable from the pinned checkpoint only; do not restore them into active Assets. Run Python generation in scratch only.
+
+
 Offline construction source; no generator or Boolean operation runs in Unity. The saved WALL06H scene and existing art banks are read-only. Source geometry: original 25 WALL04 chunks at their saved transforms, measured from the readable native mesh triangles on Y0.1, 38, 78 and 94. Each line in `profiles.txt` is source ID, center X/Z, reserved height field (unused), then angle in degrees and the four radial distances. IDs 4–6 preserve the previous accepted 06E reconstruction input and angles; the other profiles use a 0.35-unit contour chord simplification and rounded samples. These are not exact source meshes.
 
 The 25 clean closed bodies have common coplanar top geometry in a flattened frame. CGAL/OpenSCAD performs a genuine solid union. The exterior is then split on shared edges and deformed above Y78.5 into four broad roof regions and three transition strips (26/22/24 units in X); central ramp is retained. The approved 06H shoulder normal correction is reapplied to matching exterior faces. No separate cap, hidden collision mesh or bridge renderer. Wall materials come from the corresponding saved sources; the existing 06H roof material is reused. Source side tags are resolved in Unity and identical material slots deduplicated.

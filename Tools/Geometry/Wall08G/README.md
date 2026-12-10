@@ -1,5 +1,8 @@
 # WALL08G — secondary relief (local trial)
 
+**Historical reproduction notes, not an active Unity installer.** [WALL08J / CLIFF_LOCK01](../../../Docs/CLIFF_LOCK01.md) is the approved immutable reference. Old scenes and one-shot installers are recoverable from the pinned checkpoint only; do not restore them into active Assets. Run Python generation in scratch only.
+
+
 Reconstruct from the same 25 measured WALL07 profiles as 08F-A. Beyond X26, omit the shoulder ring entirely and triangulate the transition from flight ring to crown. X2–26 retains a short blend, negative X is the unscarred comparison. CGAL real union; reuse WALL07 macro-height/22-unit ramp finish. No separate lid or hidden solids.
 
 Four primary edge envelopes: the two north cuts and southeast collapse are reduced in plan (about 22% near the mouth), with a new southwest oblique cut. Three asymmetric secondary pockets (two north continuations, one independent inland fold) are broad piecewise-planar relief, no noise. Depth is roughly half the primary profile amplitude. No scaling, props, M01 integration or change to shared lighting/player prefab.

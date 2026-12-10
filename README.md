@@ -2,7 +2,7 @@
 
 Unity 6000.6.10f1 / URP / Input System. Stylized top-down arcade jet combat: responsive flight, readable threats, tactical sorties and authored missions. Gameplay before simulation realism.
 
-**Start here: [HANDOFF.md](HANDOFF.md).** M01–M05 form Phase 01, the prototype Good Enough first act. Active task: [Phase 01 visual polish and playtest preparation](Docs/PHASE01_POLISH.md). New mission production is parked. Current art task: [WALL08G secondary relief (08F-A selected)](Docs/CLIFF_WORKFLOW.md), before M01PROD05.
+**Start here: [HANDOFF.md](HANDOFF.md).** M01–M05 form Phase 01, the prototype Good Enough first act. Active task: [Phase 01 visual polish and playtest preparation](Docs/PHASE01_POLISH.md). New mission production is parked. Cliff geometry is [locked at WALL08J](Docs/CLIFF_LOCK01.md); next production atom M01PROD05, without mandatory plateau props.
 
 ## Open and play
 
@@ -18,8 +18,7 @@ Open the existing project in Unity Hub. Never regenerate authored scenes. Build 
 | `Missions/Mission05_Airshow.unity` | Airshow, Atlas, carrier battle and friendly strike prototype. |
 | `Polish/Phase01_Airfield_Locked.unity` | Approved static visual reference (Daylight Clear), not a mission. |
 | `Polish/Phase01_Airfield_Working.unity` | Historical editable A/B source. |
-| `Sandboxes/Wall08FShoulderStudySandbox.unity` | Current cliff comparison; F6 = selected A (almost no shoulder), F5 freeze, F9 original. Original 08E collision retained for review only. Next WALL08G. |
-| `Sandboxes/Wall04SeamSandbox.unity` | Historical cliff source and radar comparison; not active resume. |
+| `Sandboxes/Wall08JFullMassifSandbox.unity` | Permanent approved cliff flight reference. Open only; never edit, delete, move or regenerate. |
 | `Sandboxes/OperationsSandbox.unity` | Paired aircraft departure/recovery and airfield operations trial. |
 
 ArtLab is a separate visual study at `Assets/_Project/ArtLab/ArtLab_HighEndLowPoly.unity`; see its [README](Assets/_Project/ArtLab/README.md). It is not a campaign scene.
