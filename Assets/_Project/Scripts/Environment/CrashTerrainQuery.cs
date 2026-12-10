@@ -16,9 +16,16 @@ namespace AirCombat
             this.collider = collider;
             this.rockArea = rockArea;
         }
+        // Production uses the mission-owned baked index, never a new mesh cache per Watcher.
+        internal CrashTerrainQuery(Scene scene) : this(scene, null, null, default) { }
         internal float Height(Vector3 p, float fallback) => ground.HeightOr(p, fallback);
-        internal bool IsRock(Vector3 p) => p.x >= rockArea.x && p.x <= rockArea.y &&
-            p.z >= rockArea.z && p.z <= rockArea.w && ground.TrySample(p,out float y) && y > .08f;
+        internal bool IsRock(Vector3 p)
+        {
+            if (ground.TryGetBaked(out var surface))
+                return surface.TrySample(p, out _, out _, out bool rock) && rock;
+            return p.x >= rockArea.x && p.x <= rockArea.y &&
+                p.z >= rockArea.z && p.z <= rockArea.w && ground.TrySample(p,out float y) && y > .08f;
+        }
 
         internal Vector3 Normal(Vector3 p, float radius, float fallback)
         {
@@ -54,6 +61,8 @@ namespace AirCombat
         public bool TryContact(Vector3 from,Vector3 to,out Vector3 point,out float fraction)
         {
             point=default; fraction=float.PositiveInfinity;
+            if (ground.TryGetBaked(out var surface))
+                return surface.TryContact(from, to, out point, out fraction);
             if (!collider) return false;
             Vector3 delta=to-from; float length=delta.magnitude;
             if (length <= .00001f) return false;

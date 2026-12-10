@@ -8,11 +8,16 @@ namespace AirCombat
     // and aircraft must never become the floor. Cache the static mesh once.
     internal sealed class GroundSurface
     {
+        private readonly Scene scene;
         private readonly Terrain[] terrains;
         private readonly MeshHeight mesh;
 
         internal GroundSurface(Scene scene, MeshFilter groundMesh = null)
         {
+            this.scene = scene;
+            // An opted-in production mission uses only its baked visible floor.
+            if (MissionGroundSurface.TryGet(scene, out _))
+            { terrains = System.Array.Empty<Terrain>(); return; }
             var localTerrains = new List<Terrain>();
             foreach (var terrain in Terrain.activeTerrains)
                 if (terrain != null && terrain.gameObject.scene == scene) localTerrains.Add(terrain);
@@ -29,6 +34,8 @@ namespace AirCombat
 
         internal bool TrySample(Vector3 point, out float height)
         {
+            if (MissionGroundSurface.TryGet(scene, out var surface))
+                return surface.TrySample(point, out height, out _, out _);
             height = float.NegativeInfinity;
             bool found = false;
             if (mesh != null && mesh.TrySample(point, out float meshHeight))
@@ -46,11 +53,15 @@ namespace AirCombat
         internal float HeightOr(Vector3 point, float fallback = 0f) =>
             TrySample(point, out float y) ? y : fallback;
 
-        // Explicit Terrain consumers retain their authored surface and bounds policy.
+        internal bool TryGetBaked(out BakedGroundSurface surface) => MissionGroundSurface.TryGet(scene, out surface);
+
+        // Explicit Terrain consumers retain their old policy outside opted-in missions.
         internal static bool TryTerrain(Terrain terrain, Vector3 point, out float height, out Vector3 normal)
         {
             height = point.y; normal = Vector3.up;
             if (terrain == null || terrain.terrainData == null) return false;
+            if (MissionGroundSurface.TryGet(terrain.gameObject.scene, out var surface))
+                return surface.TrySample(point, out height, out normal, out _);
             Vector3 origin = terrain.transform.position, size = terrain.terrainData.size;
             if (size.x <= 0f || size.z <= 0f) return false;
             float u = (point.x - origin.x) / size.x, v = (point.z - origin.z) / size.z;
@@ -63,6 +74,13 @@ namespace AirCombat
         internal static float TerrainHeightClamped(Terrain terrain, Vector3 point, float fallback = 0f)
         {
             if (terrain == null || terrain.terrainData == null) return fallback;
+            if (MissionGroundSurface.TryGet(terrain.gameObject.scene, out var surface))
+            {
+                Bounds b = surface.Bounds;
+                point.x = Mathf.Clamp(point.x, b.min.x, b.max.x);
+                point.z = Mathf.Clamp(point.z, b.min.z, b.max.z);
+                return surface.TrySample(point, out float y, out _, out _) ? y : fallback;
+            }
             Vector3 origin = terrain.transform.position, size = terrain.terrainData.size;
             if (size.x <= 0f || size.z <= 0f) return fallback;
             return origin.y + terrain.terrainData.GetInterpolatedHeight(

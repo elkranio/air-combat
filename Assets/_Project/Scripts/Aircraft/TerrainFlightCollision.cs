@@ -21,6 +21,11 @@ namespace AirCombat
                 var b = new Vector2(to.x, to.z);
                 var delta = b - a;
                 float best = 2f;
+                // In opted-in M01, the lower aircraft support point also sweeps the meadow.
+                // At the normal cruise plane this rejects immediately above the highest ground.
+                Vector3 support = Vector3.up * radius;
+                if (MissionGroundSurface.TryContact(scene, from - support, to - support, out _, out float groundAt))
+                    best = groundAt;
                 // Conservative broad phase: a circle containing the entire sweep.
                 var midpoint = (a + b) * .5f;
                 float range = delta.magnitude * .5f + radius;

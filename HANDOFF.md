@@ -2,9 +2,13 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01PROD01 / production landscape
+## RESUME HERE — M01PROD02 / authoritative F surface
 
-2026-12-10 | User moves production work directly into original M01. M01PROD01 installer: compile and run `AirCombat.Mission01LandscapePromotion.Install()` in saved Edit Mode. Transfers saved F ground, baked nature/stone placements and approved scene-local lighting into the existing M01 scene, preserves GUID, gameplay, legacy hidden TerrainData, cliffs and tactical map. Removes only old Phase01 visual ground. F mesh banks are shared read-only; do not rebake from workbench. Unity installation and normal flight review pending. Next M01PROD02 authoritative multi-chunk surface, then production Watcher destruction, interactive trees/props, cliffs and full regression/profile. [M01 production](Docs/M01_PRODUCTION.md).
+2026-12-10 | User confirms M01PROD01 looks good. Compile and run `AirCombat.Mission01GroundSurfaceAuthoring.Install()` in saved Edit Mode. Bake one binary, scene-owned F triangle/cell index (32-unit cells) and bind the existing M01 ground root. Height/face normal/rock flag, exact point sweeps, no runtime mesh reads/index build or new colliders. M01 `GroundSurface`/legacy terrain helpers prefer this index; other scenes unchanged. Preserve existing closed-cliff/radar/map contract and normal Y78 flight. Installer validates sampled source planes, full-map grid coverage and vertical sweeps before saving; optional `Probe(x,z)`. Old Watcher still has legacy fall until M01PROD03; closed cliff wreck contact/interactive forests deferred. Unity compile/install/flight/profile pending. Next: production Watcher destruction and mission-owned services. [M01 production](Docs/M01_PRODUCTION.md).
+
+## Previous pass — M01PROD01 / production landscape
+
+2026-12-10 | User moves production work directly into original M01. M01PROD01 installer: compile and run `AirCombat.Mission01LandscapePromotion.Install()` in saved Edit Mode. Transfers saved F ground, baked nature/stone placements and approved scene-local lighting into the existing M01 scene, preserves GUID, gameplay, legacy hidden TerrainData, cliffs and tactical map. Removes only old Phase01 visual ground. F mesh banks are shared read-only; do not rebake from workbench. User confirms local visual/flight review looks good. Next M01PROD02 authoritative multi-chunk surface, then production Watcher destruction, interactive trees/props, cliffs and full regression/profile. [M01 production](Docs/M01_PRODUCTION.md).
 
 ## Previous pass — TERRAIN01 / slope-aware crashes
 

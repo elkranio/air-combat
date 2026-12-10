@@ -41,7 +41,7 @@ namespace AirCombat
 
         // Weapon sweeps use real three-dimensional rock faces, not the flight
         // slice. Reuse the world-space mesh cache; no new physics colliders or
-        // per-shot mesh allocations. Only explicitly registered terrain blocks.
+        // per-shot mesh allocations. Only explicit rock and opted-in ground block.
         private static readonly ProfilerMarker ProjectileMarker = new ProfilerMarker("AirCombat.TerrainProjectile.Query");
         private static readonly List<float> InsideCrossings = new List<float>(32);
         private static readonly Vector3 InsideDirection = new Vector3(.81237f, .33179f, .47913f).normalized;
@@ -57,7 +57,8 @@ namespace AirCombat
                 if (length <= .00001f) return false;
                 var ray = new Ray(from, delta / length);
                 float best = length;
-                bool found = false;
+                bool found = MissionGroundSurface.TryContact(scene, from, to, out _, out float groundAt);
+                if (found) best = groundAt * length;
                 foreach (var rock in Active)
                 {
                     if (rock == null || rock.gameObject.scene != scene) continue;
