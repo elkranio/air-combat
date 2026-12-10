@@ -13,6 +13,10 @@ namespace AirCombat
         [SerializeField, Min(10f)] private float patrolRadius = 45f;
         [SerializeField] private float initialAngle;
         [SerializeField] private bool clockwise;
+        // Production data is authored once on the combat prefab. The encounter
+        // supplies scene-owned services; standalone comparisons keep their explicit bindings.
+        [SerializeField] private ImpactSurfaceProfile productionImpactProfile;
+        [SerializeField] private AircraftBreakupSet productionBreakupSet;
         private BoxCollider[] hitboxes;
         private Transform rotor;
         private System.Func<bool> canRun;
@@ -85,6 +89,27 @@ namespace AirCombat
             breakup?.Dispose();
             breakup = set ? new AircraftBreakupRig(visual, owner, set, crashFx, groundResponse, terrain) : null;
             if (set && !breakup.IsReady) Debug.LogError("DEATH01: breakup bindings do not match " + name, this);
+        }
+
+        internal bool BindProductionDestruction(DamageTrailPool pool, Transform owner,
+            IGroundImpactResponse response, CrashTerrainQuery terrain)
+        {
+            if (!initialized || pool == null || !pool.IsActive || !productionImpactProfile ||
+                !productionBreakupSet || terrain == null) return false;
+            // A single profile component is shared by the existing Watcher hitboxes.
+            // Bind at startup, not per hit, and leave the sandbox's own overrides untouched.
+            var surface = GetComponent<ImpactSurface>();
+            if (surface && surface.Resolve(ImpactWeaponKind.Autocannon) != productionImpactProfile)
+                return false;
+            ConfigureDamageTrail(pool);
+            ConfigureBreakup(productionBreakupSet, owner, response, terrain);
+            if (breakup == null || !breakup.IsReady) return false;
+            if (!surface)
+            {
+                surface = gameObject.AddComponent<ImpactSurface>();
+                surface.Configure(productionImpactProfile);
+            }
+            return true;
         }
 
         private static AircraftSection SelectBreakup(Vector3 p)

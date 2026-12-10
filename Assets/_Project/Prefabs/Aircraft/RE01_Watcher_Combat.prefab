@@ -165,6 +165,8 @@ MonoBehaviour:
   patrolRadius: 42
   initialAngle: 32
   clockwise: 0
+  productionImpactProfile: {fileID: 11400000, guid: 0bf36870a35f36c43acaeb2b79bcb96b, type: 2}
+  productionBreakupSet: {fileID: 11400000, guid: 4f3cec81da14a7345b2352fa5eb91b6a, type: 2}
 --- !u!114 &2050479384
 MonoBehaviour:
   m_ObjectHideFlags: 0

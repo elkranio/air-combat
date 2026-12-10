@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — M01PROD02 / authoritative F surface
+## RESUME HERE — M01PROD03 / production Watcher destruction
+
+2026-12-10 | User confirms PROD02 green and pushed. Compile and run `AirCombat.Mission01WatcherDestructionAuthoring.Install()` in saved Edit Mode. The shared RE01 combat prefab references the accepted I1 breakup set and AC01 skin impact profile; the existing M01 recon encounter owns one HIT03 service, one Lo-Fi damage/crash pool and the shared F terrain query/router. Reuses sandbox-approved behavior without sandbox controller, comparison HUD or debug drop. Three Watchers retain their HP/patrol/objective timing; R resets target state and all shared FX. F slope seating and exposed-rock response enabled; forest/building damage and actual closed-cliff wreck contact still deferred. Unity compile/install/flight/retry/teardown/profile pending. Next PROD04 interactive vegetation. [M01 production](Docs/M01_PRODUCTION.md).
+
+## Previous pass — M01PROD02 / authoritative F surface
 
 2026-12-10 | User confirms M01PROD01 looks good. Compile and run `AirCombat.Mission01GroundSurfaceAuthoring.Install()` in saved Edit Mode. Bake one binary, scene-owned F triangle/cell index (32-unit cells) and bind the existing M01 ground root. Height/face normal/rock flag, exact point sweeps, no runtime mesh reads/index build or new colliders. M01 `GroundSurface`/legacy terrain helpers prefer this index; other scenes unchanged. Preserve existing closed-cliff/radar/map contract and normal Y78 flight. Installer validates sampled source planes, full-map grid coverage and vertical sweeps before saving; optional `Probe(x,z)`. Old Watcher still has legacy fall until M01PROD03; closed cliff wreck contact/interactive forests deferred. Unity compile/install/flight/profile pending. Next: production Watcher destruction and mission-owned services. [M01 production](Docs/M01_PRODUCTION.md).
 

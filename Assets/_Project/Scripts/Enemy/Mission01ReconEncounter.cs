@@ -11,6 +11,8 @@ namespace AirCombat
         [SerializeField] private FlightController player;
         [SerializeField] private WatcherTarget[] targets;
         [SerializeField] private float groundY;
+        [SerializeField] private ImpactFxService productionImpacts;
+        private DamageTrailPool damageFx;
         private AircraftRadar radar;
         private AirTargetCombatEffects airTargetEffects;
         private bool ready;
@@ -21,6 +23,7 @@ namespace AirCombat
 #if UNITY_EDITOR
         public void ConfigureForAuthoring(Mission01LaunchSequence sequence, FlightController flight, WatcherTarget[] units, float floor)
         { launch = sequence; player = flight; targets = units; groundY = floor; }
+        public void ConfigureProductionImpacts(ImpactFxService service) => productionImpacts = service;
 #endif
         private void Start()
         {
@@ -36,8 +39,30 @@ namespace AirCombat
             var rig = FindAnyObjectByType<ArcadeCameraFollow>();
             airTargetEffects = new AirTargetCombatEffects(transform, player.transform,
                 rig != null ? rig.GetComponent<Camera>() : null);
+            BindProductionDestruction();
             primaryObjective = new DestroyTargetsObjective(targets);
             ready = true;
+        }
+
+        private void BindProductionDestruction()
+        {
+            // Explicit M01 opt-in; existing legacy compositions still work without it.
+            if (!productionImpacts) return;
+            if (!productionImpacts.isActiveAndEnabled || !MissionGroundSurface.TryGet(gameObject.scene, out _))
+            { Debug.LogError("M01PROD03: invalid impact service or missing baked ground; keeping legacy Watcher effects.", this); return; }
+            productionImpacts.SetFragmentVariant(3);
+            damageFx = new DamageTrailPool(transform, productionImpacts.ParticleShader);
+            if (!damageFx.IsActive || !damageFx.HasCrashFx)
+            {
+                Debug.LogError("M01PROD03: damage particle pools unavailable; keeping legacy Watcher effects.", this);
+                damageFx.Dispose(); damageFx = null; return;
+            }
+            damageFx.PrepareSurfaceFx();
+            var terrain = new CrashTerrainQuery(gameObject.scene);
+            var router = new GroundImpactRouter(null, null, terrain: terrain, terrainFx: damageFx);
+            foreach (var target in targets)
+                if (!target.BindProductionDestruction(damageFx, transform, router, terrain))
+                    Debug.LogError("M01PROD03: invalid production destruction binding on " + target.name, target);
         }
 
         private bool CanRunTargets() => this != null && isActiveAndEnabled && InFlight;
@@ -52,6 +77,8 @@ namespace AirCombat
                     if (round.gameObject.scene == gameObject.scene && round.IsOwnedBy(player.transform))
                     { round.enabled = false; Destroy(round.gameObject); }
                 airTargetEffects?.Reset();
+                if (productionImpacts) productionImpacts.Clear();
+                damageFx?.Clear();
             }
         }
 
@@ -66,6 +93,8 @@ namespace AirCombat
             if (radar != null && targets != null) foreach (var t in targets) if (t != null) radar.Unregister(t);
             airTargetEffects?.Dispose();
             airTargetEffects = null;
+            damageFx?.Dispose();
+            damageFx = null;
         }
     }
 }
