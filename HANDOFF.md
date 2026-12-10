@@ -2,7 +2,15 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — ROCK03A / closed canyon flight sandbox
+## RESUME HERE — ROCK05B / connected massif comparison
+
+2026-12-10 | User flew ROCK05 locally and reviewed full, x0.5 and x0.3 scales; smaller compositions are promising. Preserve the double summit and hierarchy, refine flanks/foothills and compare matched scales. Run `bash Tools/Blender/ROCK05B/run.sh --render`, wait for import and compile, invoke `AirCombat.Rock05BMassifAuthoring.Install()` in clean saved Edit Mode. New sandbox only; Play 1 x0.3, 2 x0.5 (default), 3 x1, B original/refined, R restart. Same lighting, palette, flight and camera; no contact. Original scene/assets untouched; Blender/Unity local review pending. [ROCK05B](Docs/ROCK05B.md).
+
+## Previous pass — ROCK05 / Blender reference clone
+
+2026-12-10 | After ROCK03/ROCK04 (Codex) the user requests one close recreation of the supplied alpine low-poly reference, not another modular ridge kit. Run `bash Tools/Blender/ROCK05/run.sh --render` to create the editable Blender file and FBX locally; wait for Unity import/compile, invoke `AirCombat.Rock05ReferenceAuthoring.Install()` in a clean saved Edit Mode scene. Separate flight sandbox reuses Lynx/camera/HUD at Y78; visual-only, no collision, no campaign changes. Snow retained from the reference; back side and scale are provisional. Blender and Unity execution not yet verified by patch author; evaluate actual local render/flight before another pass. [ROCK05](Docs/ROCK05.md). ROCK04 remains an independent [Codex study](Docs/ROCK04.md).
+
+## Previous pass — ROCK03A / closed canyon flight sandbox
 
 2026-12-10 | User confirms forest and ENGINE07 green; ROCK01/01B isolated props rejected, ROCK02A/B continuous ridge direction preferred. New user sketch: tilted closed loop, mountain walls on both sides. Compile and run `AirCombat.RockCanyonLoopAuthoring.Install()` in saved Edit Mode; Play with actual Lynx at Y78 and normal controls, optional G guide, R retry. Existing ROCK02B lighting/palette; two new watertight ridges, shared terrain sweeps and radar, no enemies or forced race. First test course readability and width; no Unity execution or performance measurement asserted. See [ROCK03A](Docs/ROCK03A.md). M01 unchanged; PROD05 cliff integration after selecting geometry.
 
