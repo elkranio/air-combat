@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — WALL04 / local front joins
+## RESUME HERE — WALL04R / baked radar union
+
+2026-12-10 | User accepts WALL04 seam infill but notices slowdown. Compile and invoke `AirCombat.Wall04RadarAuthoring.Bake()` in clean saved Edit Mode; updates only the saved WALL04 sandbox, preserves scene GUID and all geometry. Reuses the existing exact Y78 TerrainSectionUnion editor bake and registers the serialized scene-local section once at Start. Changed source identities/transforms or altitude fall back to per-rock radar; re-bake after edits. Flight/projectile collision unchanged. Compare profiler marker `AirCombat.TerrainRadar.Draw`, `Canvas.BuildBatch` and frame timings before/after; actual bottleneck and speedup not yet measured. [WALL04](Docs/WALL04.md).
+
+## Previous checkpoint — WALL04 / local front joins
 
 2026-12-10 | User accepts WALL03A fine top lip. Compile and invoke `AirCombat.Wall04Authoring.Install()` in clean saved Edit Mode. New `Wall04SeamSandbox.unity`: sample actual adjacent front-row mesh profiles and bake local closed faceted seam infill, leaving a shallow groove, tapered upper termination, and retaining all 25 source meshes/positions. New bridges have matching obstacle components; skips and actual coverage logged. No plateau/mission changes. Review geometry, radar and contact locally before the next pass. [WALL04](Docs/WALL04.md).
 

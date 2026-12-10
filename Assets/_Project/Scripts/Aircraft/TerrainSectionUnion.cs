@@ -44,6 +44,30 @@ namespace AirCombat
             height = map.SectionAltitude; ready = true;
         }
 
+        // Scene-local sandbox snapshot. Keep the existing campaign map path intact.
+        // Only copies precomputed data; no union construction in Play Mode.
+        internal static bool RegisterSandboxBaked(Scene scene, float altitude,
+            Vector2[] edges, Vector2[] fill, int obstacleCount)
+        {
+            if (!scene.IsValid() || !scene.isLoaded || float.IsNaN(altitude) || float.IsInfinity(altitude) ||
+                edges == null || edges.Length == 0 || edges.Length % 2 != 0 ||
+                fill == null || fill.Length == 0 || fill.Length % 3 != 0) return false;
+            int count = 0;
+            foreach (var rock in RadarTerrainObstacle.Active)
+                if (rock != null && rock.gameObject.scene == scene) count++;
+            if (count != obstacleCount) return false;
+            ResetCache();
+            Edges.AddRange(edges); Fill.AddRange(fill);
+            cachedScene = scene; version = RadarTerrainObstacle.Revision;
+            height = altitude; ready = true;
+            return true;
+        }
+
+        internal static void ClearSandboxBaked(Scene scene)
+        {
+            if (ready && cachedScene == scene) ResetCache();
+        }
+
         // Called by warning: never triggers a rebuild or uses stale geometry.
         internal static bool IsCached(Scene scene, float altitude) => ready &&
             cachedScene == scene && version == RadarTerrainObstacle.Revision &&
