@@ -20,9 +20,12 @@ namespace AirCombat
         private DamageTrailPool damageFx;
         [SerializeField] private AircraftBreakupSet breakupSet;
         [SerializeField] private CrashForestReview forest;
+        [SerializeField] private CrashSurfaceReview surfaces;
+        private GroundImpactRouter groundResponse;
 #if UNITY_EDITOR
         public void ConfigureBreakup(AircraftBreakupSet set) => breakupSet = set;
         public void ConfigureForest(CrashForestReview value) => forest = value;
+        public void ConfigureSurfaces(CrashSurfaceReview value) => surfaces = value;
 #endif
         private Quaternion visualRest;
         private bool bound;
@@ -47,12 +50,14 @@ namespace AirCombat
             airFx = new AirTargetCombatEffects(transform, player.transform, camera);
             damageFx = new DamageTrailPool(transform, impacts.ParticleShader);
             if (forest) forest.Initialize(damageFx);
+            if (surfaces) surfaces.Initialize(damageFx);
+            if (forest || surfaces) groundResponse = new GroundImpactRouter(forest,surfaces);
             foreach (var target in targets)
             {
                 if (!target || !target.Initialize(CanRun, airFx, flight.CruiseSpeed * .23f, 0f))
                 { Debug.LogError("HIT01: invalid Watcher target.", this); return; }
                 target.ConfigureDamageTrail(damageFx);
-                target.ConfigureBreakup(breakupSet, transform, forest ? forest : null);
+                target.ConfigureBreakup(breakupSet, transform, groundResponse);
                 radar.Register(target);
             }
             initialShots = gun.FiredCount; initialHits = gun.HitCount;
@@ -76,17 +81,16 @@ namespace AirCombat
                 damageFx.Enabled = !damageFx.Enabled;
                 damageFx.ClearLive();
             }
-            if (forest)
+            if (groundResponse != null && Application.isFocused && Keyboard.current != null &&
+                Keyboard.current.f9Key.wasPressedThisFrame && player && health.IsAlive)
             {
-                if (Application.isFocused && Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame && player && health.IsAlive)
-                {
-                    Vector3 p = player.transform.position; p.y = 0f;
-                    // Preview only: identical event without a kill, wreck or objective damage.
-                    damageFx.EmitGroundCrash(p, Vector3.zero, true);
-                    forest.React(GroundImpactEvent.Crash(p, Vector3.zero, true));
-                }
-                if (CanRun()) forest.Tick(Time.deltaTime);
+                Vector3 p = player.transform.position; p.y = 0f;
+                // Same surface choice as actual contact; preview never creates a wreck.
+                if (groundResponse.KindAt(p) != GroundSurfaceKind.Water)
+                    damageFx.EmitGroundCrash(p,Vector3.zero,true);
+                groundResponse.React(GroundImpactEvent.Crash(p,Vector3.zero,true));
             }
+            if (forest && CanRun()) forest.Tick(Time.deltaTime);
             // Exactly once here, not once per round/target. Keep the actual
             // moving collider poses visible to the swept projectile raycasts.
             Physics.SyncTransforms();
@@ -120,12 +124,15 @@ namespace AirCombat
         private void OnGUI()
         {
             if (!bound || Event.current.type != EventType.Repaint || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
-            GUI.Box(new Rect(12, 118, 450, forest ? 124 : 104), forest ? "WATCHER DESTRUCTION / CRASH02" : breakupSet ? "WATCHER DESTRUCTION / CRASH01" : "WATCHER DESTRUCTION / DAMAGE02");
+            GUI.Box(new Rect(12, 118, 450, 104 + (forest ? 20 : 0) + (surfaces ? 20 : 0)),
+                surfaces ? "WATCHER DESTRUCTION / CRASH03" : forest ? "WATCHER DESTRUCTION / CRASH02" : breakupSet ? "WATCHER DESTRUCTION / CRASH01" : "WATCHER DESTRUCTION / DAMAGE02");
             GUI.Label(new Rect(22, 140, 430, 20), $"LMB AC-01 | R reset | F6 {(impacts.UseProfiles ? "PROFILE" : "LEGACY")} | F7 HIT0{impacts.FragmentVariant}");
             GUI.Label(new Rect(22, 160, 420, 20), DebugStatus);
             GUI.Label(new Rect(22, 180, 420, 20), $"CHIP BURSTS {impacts.FragmentBurstCount} | SUPPRESSED {impacts.SuppressedFragmentHits}");
             GUI.Label(new Rect(22, 200, 420, 20), $"F8 DAMAGE {(damageFx != null && damageFx.IsActive ? "LOCAL / LO-FI" : "LEGACY")}");
             if (forest) GUI.Label(new Rect(22, 220, 420, 20), $"F9 ground test | TREES {forest.DestroyedCount} destroyed / {forest.BurningCount} burning / {forest.Count} total");
+            if (surfaces && player) GUI.Label(new Rect(22, forest ? 240 : 220, 420, 20),
+                $"F9 surface test | BELOW: {surfaces.KindAt(player.transform.position)}");
         }
         private void OnDestroy()
         {

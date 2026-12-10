@@ -19,6 +19,31 @@ namespace AirCombat
             => new GroundImpactEvent(p, velocity, body ? 7f : 3f, body ? 15f : 8f, body ? 1f : .43f);
     }
 
+    internal enum GroundSurfaceKind { Ground, Rock, Water }
+
+    // Query only the chosen contact point. Actual terrain height is still supplied
+    // by the flight/contact code, not by this presentation router.
+    internal interface IGroundSurfaceQuery
+    {
+        GroundSurfaceKind KindAt(Vector3 position);
+    }
+
+    internal sealed class GroundImpactRouter : IGroundImpactResponse, IGroundSurfaceQuery
+    {
+        private readonly CrashForestReview forest;
+        private readonly CrashSurfaceReview surfaces;
+        internal GroundImpactRouter(CrashForestReview forest, CrashSurfaceReview surfaces)
+        { this.forest = forest; this.surfaces = surfaces; }
+        public GroundSurfaceKind KindAt(Vector3 position)
+            => surfaces ? surfaces.KindAt(position) : GroundSurfaceKind.Ground;
+        public void React(GroundImpactEvent impact)
+        {
+            var kind = KindAt(impact.Position);
+            if (surfaces) surfaces.React(impact, kind);
+            if (kind != GroundSurfaceKind.Water && forest) forest.React(impact);
+        }
+    }
+
     internal interface IGroundImpactResponse
     {
         void React(GroundImpactEvent impact);

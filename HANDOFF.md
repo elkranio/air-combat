@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — CRASH02B / charred trees
+## RESUME HERE — CRASH03 / rock and water contact
+
+2026-12-10 | User accepts CRASH02B. CRASH03 adds optional flat test patches to the existing range via `AirCombat.WatcherCrashSurfaceAuthoring.Install()` (saved Edit Mode). Rock uses CRASH01 wreck/fire plus bounded ballistic stone chips; water uses pale low-poly spray and two expanding segmented foam bands (shore-limited), suppresses ground wreck, fragments, fire and legacy ground burst. Same projected contact XZ for body/section and F9 preview; shared router keeps forest events on dry ground, F8 still airborne only, R clears all particles. New pools only when surface review installed; no production/terrain physics or water shader changes. Rock center (145,-110), water (155,220). Unity compile/install/flight/profile pending; DESTRUCT01 building/prop review next. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+
+## Previous pass — CRASH02B / charred trees
 
 2026-12-10 | User likes forest response but rejects burned-out trees disappearing into stumps. Preserve original trunk height and replace leafy crown with a connected charcoal upper stem and three branches; core-impact stumps unchanged. Recompile and rerun `AirCombat.WatcherCrashForestAuthoring.Install()` in saved Edit Mode to upgrade the existing yard in place. R restores intact trees; F9, caps, timing, radii, FX and missions unchanged. Unity compile/install/visual/profile pending. Next CRASH03 rock/water and DESTRUCT01 building/prop review. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 

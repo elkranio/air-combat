@@ -161,6 +161,8 @@ namespace AirCombat
         private GameObject root;
         private ParticleSystem smoke, fire, thresholdSmoke;
         private ParticleSystem groundSmoke, groundFire, fireball;
+        private ParticleSystem surfacePieces, surfaceRings;
+        private Mesh ringMesh;
         private Material material;
         private Mesh puffMesh, flameMesh;
         internal bool Enabled { get; set; } = true;
@@ -206,6 +208,81 @@ namespace AirCombat
             fireballSize.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
                 new Keyframe(0f,.8f), new Keyframe(.20f,1.5f), new Keyframe(.48f,1.1f),
                 new Keyframe(1f,0f)));
+        }
+
+        internal void PrepareSurfaceFx()
+        {
+            if (!root || !material || surfacePieces) return;
+            surfacePieces = MakePool("CRASH03 / spray and stone", 144, puffMesh, false);
+            var main = surfacePieces.main; main.gravityModifier = 2.2f;
+            var size = surfacePieces.sizeOverLifetime;
+            size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f,.85f),new Keyframe(.18f,1f),new Keyframe(.75f,.8f),new Keyframe(1f,0f)));
+            ringMesh = BuildSurfaceRing();
+            surfaceRings = MakePool("CRASH03 / foam rings", 24, ringMesh, false);
+            var spin = surfaceRings.rotationOverLifetime; spin.enabled = false;
+            var ringSize = surfaceRings.sizeOverLifetime;
+            ringSize.size = new ParticleSystem.MinMaxCurve(1f,new AnimationCurve(
+                new Keyframe(0f,.22f),new Keyframe(.4f,.70f),new Keyframe(1f,1f)));
+        }
+
+        // A horizontal, broken 18-sided band; no alpha sorting or animated shader.
+        private static Mesh BuildSurfaceRing()
+        {
+            var v = new List<Vector3>(108);
+            const int count = 18;
+            for (int i=0;i<count;i++)
+            {
+                float a = i*Mathf.PI*2f/count, b = (i+.80f)*Mathf.PI*2f/count;
+                var u = new Vector3(Mathf.Cos(a),0f,Mathf.Sin(a));
+                var w = new Vector3(Mathf.Cos(b),0f,Mathf.Sin(b));
+                v.Add(u*.90f); v.Add(w); v.Add(u);
+                v.Add(u*.90f); v.Add(w*.90f); v.Add(w);
+            }
+            return Bake("CRASH03 / segmented foam ring",v);
+        }
+
+        internal void EmitRockContact(Vector3 p, Vector3 velocity, bool body)
+        {
+            if (!surfacePieces) return;
+            float scale = body ? 1f : .52f;
+            Vector3 carry = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(velocity,Vector3.up)*.045f,3.5f);
+            for (int i=0;i<(body?12:5);i++)
+            {
+                float angle = R(0f,Mathf.PI*2f);
+                Vector3 dir = new Vector3(Mathf.Cos(angle),0f,Mathf.Sin(angle));
+                var color = Color.Lerp(new Color(.29f,.30f,.29f),new Color(.60f,.58f,.52f),R(0f,1f));
+                float up = R(5f,9f)*Mathf.Lerp(.7f,1f,scale);
+                Put(surfacePieces,p+Vector3.up*.25f+dir*R(.25f,1.3f)*scale,
+                    carry+dir*R(4f,11f)*scale+Vector3.up*up,R(.32f,.78f)*scale,
+                    Mathf.Min(.9f,up/10.8f),color,RandomRotation());
+            }
+        }
+
+        internal void EmitWaterContact(Vector3 p, Vector3 velocity, bool body, float shoreMargin)
+        {
+            if (!surfacePieces || !surfaceRings) return;
+            float scale = body ? 1f : .54f;
+            Vector3 carry = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(velocity,Vector3.up)*.04f,3f);
+            // Low-poly pale blue/white spray, with short ballistic arcs.
+            for (int i=0;i<(body?24:10);i++)
+            {
+                float angle = R(0f,Mathf.PI*2f);
+                Vector3 dir = new Vector3(Mathf.Cos(angle),0f,Mathf.Sin(angle));
+                float up = R(9f,16f)*Mathf.Lerp(.65f,1f,scale);
+                float spread = R(4f,10f)*scale;
+                Color color = Color.Lerp(new Color(.48f,.77f,.83f),new Color(.91f,.97f,.96f),R(0f,1f));
+                Put(surfacePieces,p+Vector3.up*.1f+dir*R(.2f,1.5f)*scale,
+                    carry+dir*spread+Vector3.up*up,R(.46f,1.25f)*scale,
+                    Mathf.Min(1.35f,up/10.8f),color,RandomRotation());
+            }
+            // Two expanding foam bands, sized to remain inside the flat water patch.
+            float radius = Mathf.Min(shoreMargin-.1f,body?9f:4.7f);
+            if (radius < .8f) return;
+            Put(surfaceRings,p,Vector3.zero,radius,body?1.2f:.85f,
+                new Color(.73f,.90f,.91f),Quaternion.identity);
+            Put(surfaceRings,p+Vector3.up*.012f,Vector3.zero,radius*.62f,body?.85f:.58f,
+                new Color(.87f,.95f,.95f),Quaternion.Euler(0f,10f,0f));
         }
 
         private ParticleSystem MakePool(string label, int limit, Mesh mesh, bool hot)
@@ -360,6 +437,8 @@ namespace AirCombat
             if (groundSmoke) groundSmoke.Clear();
             if (groundFire) groundFire.Clear();
             if (fireball) fireball.Clear();
+            if (surfacePieces) surfacePieces.Clear();
+            if (surfaceRings) surfaceRings.Clear();
         }
         internal void Dispose()
         {
@@ -368,7 +447,8 @@ namespace AirCombat
             if (material) Object.Destroy(material);
             if (puffMesh) Object.Destroy(puffMesh);
             if (flameMesh) Object.Destroy(flameMesh);
-            smoke = fire = thresholdSmoke = groundSmoke = groundFire = fireball = null;
+            if (ringMesh) Object.Destroy(ringMesh);
+            smoke = fire = thresholdSmoke = groundSmoke = groundFire = fireball = surfacePieces = surfaceRings = null;
         }
 
         // Same coarse ring/lobe vocabulary and palette as Phase01WreckAuthoring.

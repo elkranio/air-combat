@@ -182,11 +182,21 @@ namespace AirCombat
             v.Add(a); v.Add(b); v.Add(c);
         }
 
+        private bool IsWater(Vector3 p)
+            => groundResponse is IGroundSurfaceQuery surface && surface.KindAt(p) == GroundSurfaceKind.Water;
+
         internal void LandSection(Vector3 position, Vector3 heading, Vector3 velocity, float groundY, AircraftSection kind)
         {
             floor = groundY;
             float lift = Mathf.Clamp(position.y-floor,.45f,3.8f);
             position.y = floor;
+            if (IsWater(position))
+            {
+                // The airborne section is already hidden by its rig. No floating
+                // metal fragments, ground fire or dry-land blast on the water.
+                groundResponse.React(GroundImpactEvent.Crash(position, velocity, false));
+                return;
+            }
             bool wing = kind != AircraftSection.Tail;
             Scatter(sectionFragments, position, heading, velocity, wing ? 1f : .78f, wing ? 4 : 3, lift);
             if (fx != null) fx.EmitGroundCrash(position, velocity, false, lift);
@@ -196,6 +206,13 @@ namespace AirCombat
         {
             floor = groundY;
             position.y = floor;
+            if (IsWater(position))
+            {
+                // Explicitly handled even if optional FX are unavailable: prevent
+                // the legacy ground explosion fallback and persistent wreck fire.
+                groundResponse.React(GroundImpactEvent.Crash(position, velocity, true));
+                return true;
+            }
             body.SetPositionAndRotation(position, Heading(heading));
             left.gameObject.SetActive(lost != AircraftSection.LeftWing);
             right.gameObject.SetActive(lost != AircraftSection.RightWing);
