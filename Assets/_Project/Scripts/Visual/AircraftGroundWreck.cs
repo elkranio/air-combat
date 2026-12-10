@@ -15,6 +15,7 @@ namespace AirCombat
         }
         private readonly Transform body, left, right, tail;
         private readonly DamageTrailPool fx;
+        private readonly IGroundImpactResponse groundResponse;
         private readonly List<Mesh> meshes = new List<Mesh>();
         private readonly Fragment[] sectionFragments = new Fragment[4];
         private readonly Fragment[] bodyFragments = new Fragment[5];
@@ -32,9 +33,10 @@ namespace AirCombat
         private readonly Vector3[] fireSites = new Vector3[3];
         private int fireSiteCount;
 
-        internal AircraftGroundWreck(Transform model, Transform owner, DamageTrailPool fx, MeshRenderer fallback)
+        internal AircraftGroundWreck(Transform model, Transform owner, DamageTrailPool fx, MeshRenderer fallback, IGroundImpactResponse groundResponse = null)
         {
             this.fx = fx;
+            this.groundResponse = groundResponse;
             var hull = Source(model, "Hull", fallback);
             var upper = Source(model, "Upper", fallback);
             var dark = Source(model, "Dark", fallback);
@@ -188,6 +190,7 @@ namespace AirCombat
             bool wing = kind != AircraftSection.Tail;
             Scatter(sectionFragments, position, heading, velocity, wing ? 1f : .78f, wing ? 4 : 3, lift);
             if (fx != null) fx.EmitGroundCrash(position, velocity, false, lift);
+            groundResponse?.React(GroundImpactEvent.Crash(position, velocity, false));
         }
         internal bool LandBody(Vector3 position, Vector3 heading, Vector3 velocity, float groundY, AircraftSection lost)
         {
@@ -205,6 +208,7 @@ namespace AirCombat
             body.gameObject.SetActive(!hasFx);
             Scatter(bodyFragments, position, heading, velocity, 1.25f, bodyFragments.Length);
             if (hasFx) fx.EmitGroundCrash(position, velocity, true);
+            groundResponse?.React(GroundImpactEvent.Crash(position, velocity, true));
             return hasFx;
         }
         private static bool Retained(FireZone zone, AircraftSection lost)

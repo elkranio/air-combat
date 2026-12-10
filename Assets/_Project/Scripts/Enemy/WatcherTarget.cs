@@ -78,10 +78,10 @@ namespace AirCombat
             damageTrail = new LocalizedDamageTrail(visual, DamageRegions, pool);
             crashFx = pool;
         }
-        internal void ConfigureBreakup(AircraftBreakupSet set, Transform owner)
+        internal void ConfigureBreakup(AircraftBreakupSet set, Transform owner, IGroundImpactResponse groundResponse = null)
         {
             breakup?.Dispose();
-            breakup = set ? new AircraftBreakupRig(visual, owner, set, crashFx) : null;
+            breakup = set ? new AircraftBreakupRig(visual, owner, set, crashFx, groundResponse) : null;
             if (set && !breakup.IsReady) Debug.LogError("DEATH01: breakup bindings do not match " + name, this);
         }
 

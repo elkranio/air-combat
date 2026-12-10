@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — CRASH01 / ground fire variation and teardown fix
+## RESUME HERE — CRASH02 / forest surface response
+
+2026-12-10 | Agreed direction: reusable ground impact/environment response, bounded destruction (no fire spread, no physical wreck colliders, no mission logic changes). Current master already contains CRASH01 compact wrecks, corrected tail dive and ground-fire/teardown fixes. CRASH02 adds sandbox-only `GroundImpactEvent` / `IGroundImpactResponse` for body/section contact and a forest consumer. Run `AirCombat.WatcherCrashForestAuthoring.Install()` after compile, saved Edit Mode, existing breakup-enabled range. West woodland reuses TreeCrown/Bark/Foliage; body impact core/outer 7/15 units, detached 3/8; core becomes short charred stumps, up to 4/2 nearby trees burn 8–11.2s then become taller stumps, global cap 6, no spread. Shared ground FX pools, indexed XZ queries only on impact, active fire list only per frame. F9 preview at player ground position; R restores forest and clears particles. Existing flight/wreck geometry/production unchanged. Unity install/play/render/profile pending. Next CRASH03 rock/water and DESTRUCT01 building/prop review. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+
+## Previous pass — CRASH01 / ground fire variation and teardown fix
 
 2026-12-10 | User accepts CRASH01 ground scale and appearance; requests varied fire count/placement and reports MissingReferenceException on Play Mode exit. Per body impact choose 1–3 separated points on retained wreck roof triangles, not fixed sockets; no fire on lost sections. Guard all ground-wreck and breakup reset/disposal accesses against destroyed Unity objects. Keep geometry, air effects, pools and crash timing unchanged. Recompile and Play, no installer. Verify repeated kills/R and exiting Play Mode (healthy, falling, landed). Unity/profile pending; terrain/production integration remains next after acceptance. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 

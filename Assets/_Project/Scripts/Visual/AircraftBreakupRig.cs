@@ -26,7 +26,7 @@ namespace AirCombat
         internal Transform DetachedTransform => detached != null ? detached.root : null;
         internal Vector3 DetachedVelocity => velocity;
 
-        internal AircraftBreakupRig(Transform model, Transform owner, AircraftBreakupSet set, DamageTrailPool fx)
+        internal AircraftBreakupRig(Transform model, Transform owner, AircraftBreakupSet set, DamageTrailPool fx, IGroundImpactResponse groundResponse = null)
         {
             this.model = model;
             if (!model || !owner || !set || set.sections == null) return;
@@ -73,7 +73,7 @@ namespace AirCombat
                     child.layer = src.gameObject.layer;
                 }
             }
-            ground = new AircraftGroundWreck(model, owner, fx, parts[0].originals[0].GetComponent<MeshRenderer>());
+            ground = new AircraftGroundWreck(model, owner, fx, parts[0].originals[0].GetComponent<MeshRenderer>(), groundResponse);
         }
 
         internal void TickGround(float dt) => ground?.Tick(dt);
