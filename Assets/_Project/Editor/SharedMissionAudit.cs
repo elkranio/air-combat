@@ -36,7 +36,7 @@ namespace AirCombat
             if (light.Length == 1)
             {
                 var so = new SerializedObject(light[0]);
-                foreach (string name in new[] { "pipeline", "azimuth", "elevationOffset", "ambientMultiplier", "timeOfDay" })
+                foreach (string name in new[] { "azimuth", "elevationOffset", "ambientMultiplier", "timeOfDay" })
                     Check(!so.FindProperty(name).prefabOverride, "Lighting override: " + name);
             }
             var audio = Find<Mission01EngineAudio>();

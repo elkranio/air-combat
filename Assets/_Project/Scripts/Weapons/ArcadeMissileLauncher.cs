@@ -196,6 +196,8 @@ namespace AirCombat
         private void OnDestroy()
         {
             CancelMissiles();
+            if (beepSource != null) Destroy(beepSource);
+            if (launchSource != null) Destroy(launchSource);
             if (beepClip != null) Destroy(beepClip);
             if (launchClip != null) Destroy(launchClip);
         }

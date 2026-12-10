@@ -73,9 +73,7 @@ namespace AirCombat
             {
                 float ready = Mathf.Clamp01(current.Readiness01(Time.time));
                 SetFill(ready);
-                cooldownFill.color = ready >= .999f
-                    ? new Color(.58f, .92f, .75f, 1f)
-                    : new Color(1f, .73f, .30f, 1f);
+                cooldownFill.color = ready >= .999f ? ReadyColor : ReloadColor;
             }
         }
 
@@ -147,10 +145,10 @@ namespace AirCombat
             if (width <= 0f) width = 760f;
             statusBar.sizeDelta = new Vector2(width, 50f);
             float now = Time.time;
-            weaponLabel.text = "LMB  " + (primary != null ? primary.HudName : "EMPTY");
+            PaintSlotName(weaponLabel, "LMB  ", primary != null ? primary.HudName : "EMPTY");
             float primaryReady = primary != null ? Mathf.Clamp01(primary.Readiness01(now)) : 0f;
             PaintFill(cooldownFill, primaryReady, primaryReady >= .999f ? ReadyColor : ReloadColor);
-            secondaryLabel.text = "RMB  " + (secondary != null ? secondary.HudName : "EMPTY");
+            PaintSlotName(secondaryLabel, "RMB  ", secondary != null ? secondary.HudName : "EMPTY");
             if (secondary is IMagazineHudStatus magazine)
             {
                 int count = magazine.AmmoRemaining;
@@ -168,6 +166,16 @@ namespace AirCombat
                 float ready = secondary != null ? secondary.Readiness01(now) : 0f;
                 PaintFill(secondaryFill, ready, ready >= .999f ? ReadyColor : ReloadColor);
             }
+        }
+
+        private static void PaintSlotName(Text label, string prefix, string name)
+        {
+            name = name ?? string.Empty;
+            string displayed = label.text;
+            if (displayed == null || displayed.Length != prefix.Length + name.Length ||
+                !displayed.StartsWith(prefix, System.StringComparison.Ordinal) ||
+                string.CompareOrdinal(displayed, prefix.Length, name, 0, name.Length) != 0)
+                label.text = prefix + name;
         }
 
         private static void PaintFill(Image fill, float fraction, Color color)

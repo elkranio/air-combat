@@ -57,6 +57,8 @@ namespace AirCombat
         internal static readonly Color NavigationInk = new Color(.45f, .9f, 1f, .92f);
         private readonly List<RadarDetection> detections = new List<RadarDetection>();
         private readonly List<Vector2> arrowPositions = new List<Vector2>();
+        private const int SightSegments = 24;
+        private static readonly Vector2[] SightDirections = BuildSightDirections();
 
         protected override void Awake()
         {
@@ -294,15 +296,12 @@ namespace AirCombat
 
         private void DrawSightRing(VertexHelper mesh, Vector2 centre, float radius, float width, Color tint)
         {
-            const int segments = 24;
             float inner = Mathf.Max(.1f, radius - width * .5f);
             float outer = radius + width * .5f;
-            for (int i = 0; i < segments; i++)
+            for (int i = 0; i < SightSegments; i++)
             {
-                float a = i * (2f * Mathf.PI / segments);
-                float b = (i + 1) * (2f * Mathf.PI / segments);
-                Vector2 u = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-                Vector2 v = new Vector2(Mathf.Cos(b), Mathf.Sin(b));
+                Vector2 u = SightDirections[i];
+                Vector2 v = SightDirections[i + 1];
                 int start = mesh.currentVertCount;
                 AddVertex(mesh, ScreenToLocal(centre + u * inner), tint);
                 AddVertex(mesh, ScreenToLocal(centre + u * outer), tint);
@@ -311,6 +310,17 @@ namespace AirCombat
                 mesh.AddTriangle(start, start + 1, start + 2);
                 mesh.AddTriangle(start, start + 2, start + 3);
             }
+        }
+
+        private static Vector2[] BuildSightDirections()
+        {
+            var directions = new Vector2[SightSegments + 1];
+            for (int i = 0; i < directions.Length; i++)
+            {
+                float angle = i * (2f * Mathf.PI / SightSegments);
+                directions[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            }
+            return directions;
         }
 
         private void DrawTrackedArrow(VertexHelper mesh, Vector2 screen, float depth, Color highlight)
