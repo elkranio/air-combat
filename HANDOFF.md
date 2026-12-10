@@ -2,7 +2,11 @@
 
 2026-12-08 | Unity 6000.6.10f1 / URP, master. Patch/script + docs, local compile/Play Mode, commit green. Preserve saved scenes and GUIDs. User considers M01–M05 a prototype Good Enough first act. The next production target is a polished external playtest build; M06–M10 and new gameplay concepts are parked.
 
-## RESUME HERE — DESTRUCT01 / shared building response
+## RESUME HERE — TERRAIN01 / slope-aware crashes
+
+2026-12-10 | DESTRUCT01 F9 and actual bomb verified locally; aircraft-on-building still unconfirmed. TERRAIN01 uses one shared explicit GroundSurface height cache for reviewed Watcher body/section contact and compact remains. Signed support clearance, averaged normal/tangent alignment, per-fragment slope seating; bounded downhill slide above 45 degrees (.65s, 11 units/s). Install `AirCombat.WatcherCrashTerrainAuthoring.Install()` after compile in saved Edit Mode; four hills at X=-210/-70/70/210, Z=430 (15/30/50-degree central ramps and faceted rock). F10 consumes a live Watcher for controlled real body fall, Shift+F10 left-wing loss, R restores; HUD shows XZ, height, slope. F9/bomb projection follows terrain, prop roof contact remains bomb-only. Existing production scenes and flight/FX budgets unchanged. Approximate contacts on sharp ridges; actual M01 closed rock/cliff integration, Unity play/render/profile pending. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
+
+## Previous pass — DESTRUCT01 / shared building response
 
 2026-12-10 | User accepts CRASH03. DESTRUCT01 adds three render-only PG02 buildings and PG07-style static ruin variants via `AirCombat.WatcherGroundPropAuthoring.Install()` after compile, saved Edit Mode. XZ (0,-190), (42,-100), (12,35). Full body crash/F9 and real RMB BOMB01 (9.6 radius, 5s reload) publish the same GroundImpactEvent to the dry-land prop response; light section does not demolish a house. Optional bomb review contact/marker uses intact PG07 box, not mesh/physics colliders; bomb FX at actual hit, prop response projected XZ; no production change without opt-in. Ruin swaps once, small local burst and two shared ground fire sites for 20s, then persistent rubble; R restores buildings and resets bomb/pools. No propagation, per-hit building allocation, mission objectives or aircraft roof contact. Unity compile/install/flight/profile pending; next terrain/ground contact and production integration after acceptance. [Destruction review](Docs/WATCHER_DESTRUCTION.md).
 

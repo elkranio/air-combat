@@ -20,6 +20,7 @@ namespace AirCombat
         private LocalizedDamageTrail damageTrail;
         private DamageTrailPool crashFx;
         private AircraftBreakupRig breakup;
+        private CrashTerrainQuery crashTerrain;
         private bool reviewedDeath;
         // RE01 permitted damage regions: original OBJ dorsal strips, wing root,
         // main wing, neutralized band and V-tail. Exclude ivory endcaps and rotor.
@@ -78,10 +79,11 @@ namespace AirCombat
             damageTrail = new LocalizedDamageTrail(visual, DamageRegions, pool);
             crashFx = pool;
         }
-        internal void ConfigureBreakup(AircraftBreakupSet set, Transform owner, IGroundImpactResponse groundResponse = null)
+        internal void ConfigureBreakup(AircraftBreakupSet set, Transform owner, IGroundImpactResponse groundResponse = null, CrashTerrainQuery terrain = null)
         {
+            crashTerrain = terrain;
             breakup?.Dispose();
-            breakup = set ? new AircraftBreakupRig(visual, owner, set, crashFx, groundResponse) : null;
+            breakup = set ? new AircraftBreakupRig(visual, owner, set, crashFx, groundResponse, terrain) : null;
             if (set && !breakup.IsReady) Debug.LogError("DEATH01: breakup bindings do not match " + name, this);
         }
 
@@ -204,6 +206,21 @@ namespace AirCombat
             return true;
         }
 
+        // F10 review only: real lethal hit and fall, at a controllable location.
+        internal bool DropForTerrainReview(Vector3 point, Vector3 heading, bool wing)
+        {
+            if (!IsAlive || !canRun() || crashTerrain == null || breakup == null || !breakup.IsReady) return false;
+            heading.y=0f; heading=heading.normalized;
+            if (heading.sqrMagnitude < .01f) heading=Vector3.forward;
+            point -= heading*10f;
+            point.y = crashTerrain.Height(point,groundY)+24f;
+            transform.SetPositionAndRotation(point,Quaternion.LookRotation(heading,Vector3.up));
+            visual.localRotation=visualRest;
+            if (!ApplyDamage(visual.TransformPoint(wing ? new Vector3(-6f,.3f,0f) : Vector3.zero),hp)) return false;
+            deathPlanarVelocity=heading*5f;
+            return true;
+        }
+
         private void Tick(float dt)
         {
             if (!initialized || dt <= 0f) return;
@@ -223,7 +240,13 @@ namespace AirCombat
             // The detached part has an independent flight lifetime, even after the body lands.
             if (reviewedDeath && breakup.IsFlying)
             {
-                breakup.Tick(dt, groundY);
+                if (crashTerrain == null) breakup.Tick(dt, groundY);
+                else
+                {
+                    float left=dt;
+                    while (left>0f && breakup.IsFlying)
+                    { float step=Mathf.Min(left,1f/30f); breakup.Tick(step,groundY); left-=step; }
+                }
                 if (breakup.IsFlying && damageTrail != null && damageTrail.OnDetachedPart)
                     damageTrail.Tick(dt, breakup.DetachedVelocity, breakup.DetachedTransform.forward);
             }
@@ -232,7 +255,14 @@ namespace AirCombat
             if (rotor != null) rotor.Rotate(0f, 0f, Mathf.Lerp(780f, 0f, Mathf.Clamp01(fallTime / 2f)) * dt, Space.Self);
             if (reviewedDeath)
             {
-                TickReviewedFall(dt);
+                if (crashTerrain == null) TickReviewedFall(dt);
+                else
+                {
+                    fallTime-=dt;
+                    float left=dt;
+                    while (left>0f && falling)
+                    { float step=Mathf.Min(left,1f/30f); fallTime+=step; TickReviewedFall(step); left-=step; }
+                }
                 return;
             }
             // Legacy mission fall is intentionally unchanged.
@@ -317,17 +347,18 @@ namespace AirCombat
             }
             // Sample the retained model's extremities, not a fixed +8 altitude.
             // A missing wing/fin is excluded, so invisible geometry cannot trigger contact.
-            Vector3 touch = LowestContact(lost);
-            bool contact = touch.y <= groundY;
+            Vector3 touch = LowestContact(lost, out float gap);
+            bool contact = gap <= 0f;
             if (!contact && damageTrail != null && !damageTrail.OnDetachedPart)
                 damageTrail.Tick(dt, fallVelocity, visual.forward);
             if (contact)
             {
-                transform.position += Vector3.up * (groundY - touch.y);
+                transform.position -= Vector3.up * gap;
+                touch.y -= gap;
                 // Wreck appears near the body's projected center, biased toward
                 // the first contact point; the burst masks the change in scale.
                 Vector3 crash = Vector3.Lerp(transform.position, touch, .30f);
-                crash.y = groundY;
+                crash.y = crashTerrain != null ? crashTerrain.Height(crash,groundY) : groundY;
                 falling = false;
                 visual.gameObject.SetActive(false);
                 if (!breakup.LandBody(crash, heading, fallVelocity, groundY))
@@ -335,35 +366,38 @@ namespace AirCombat
             }
         }
 
-        private Vector3 LowestContact(AircraftSection lost)
+        private Vector3 LowestContact(AircraftSection lost, out float gap)
         {
             Vector3 lowest = visual.TransformPoint(new Vector3(0f,-1.3f,0f));
-            ConsiderContact(ref lowest, new Vector3(0f,-2.33f,5.8f)); // camera pod
-            ConsiderContact(ref lowest, new Vector3(0f,.16f,9f));
-            ConsiderContact(ref lowest, new Vector3(0f,.15f,-8.7f));
+            gap = ContactGap(lowest);
+            ConsiderContact(ref lowest, ref gap, new Vector3(0f,-2.33f,5.8f)); // camera pod
+            ConsiderContact(ref lowest, ref gap, new Vector3(0f,.16f,9f));
+            ConsiderContact(ref lowest, ref gap, new Vector3(0f,.15f,-8.7f));
             if (lost != AircraftSection.LeftWing)
             {
-                ConsiderContact(ref lowest, new Vector3(-12.5f,-.22f,-1.38f));
-                ConsiderContact(ref lowest, new Vector3(-12.5f,-.22f,.73f));
+                ConsiderContact(ref lowest, ref gap, new Vector3(-12.5f,-.22f,-1.38f));
+                ConsiderContact(ref lowest, ref gap, new Vector3(-12.5f,-.22f,.73f));
             }
-            else ConsiderContact(ref lowest, new Vector3(-2.5f,-.22f,-1.9f));
+            else ConsiderContact(ref lowest, ref gap, new Vector3(-2.5f,-.22f,-1.9f));
             if (lost != AircraftSection.RightWing)
             {
-                ConsiderContact(ref lowest, new Vector3(12.5f,-.22f,-1.38f));
-                ConsiderContact(ref lowest, new Vector3(12.5f,-.22f,.73f));
+                ConsiderContact(ref lowest, ref gap, new Vector3(12.5f,-.22f,-1.38f));
+                ConsiderContact(ref lowest, ref gap, new Vector3(12.5f,-.22f,.73f));
             }
-            else ConsiderContact(ref lowest, new Vector3(2.5f,-.22f,-1.9f));
+            else ConsiderContact(ref lowest, ref gap, new Vector3(2.5f,-.22f,-1.9f));
             if (lost != AircraftSection.Tail)
             {
-                ConsiderContact(ref lowest, new Vector3(-3.7f,-1.86f,-8.15f));
-                ConsiderContact(ref lowest, new Vector3(3.7f,-1.86f,-8.15f));
+                ConsiderContact(ref lowest, ref gap, new Vector3(-3.7f,-1.86f,-8.15f));
+                ConsiderContact(ref lowest, ref gap, new Vector3(3.7f,-1.86f,-8.15f));
             }
             return lowest;
         }
-        private void ConsiderContact(ref Vector3 lowest, Vector3 local)
+        private float ContactGap(Vector3 p) => p.y-(crashTerrain != null ? crashTerrain.Height(p,groundY) : groundY);
+        private void ConsiderContact(ref Vector3 lowest, ref float gap, Vector3 local)
         {
             Vector3 p = visual.TransformPoint(local);
-            if (p.y < lowest.y) lowest = p;
+            float d = ContactGap(p);
+            if (d < gap) { gap=d; lowest=p; }
         }
 
         private void OnDestroy() { breakup?.Dispose(); }

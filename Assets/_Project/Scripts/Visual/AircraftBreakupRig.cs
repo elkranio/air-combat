@@ -15,6 +15,7 @@ namespace AirCombat
             internal Bounds modelBounds;
         }
         private readonly Transform model;
+        private readonly CrashTerrainQuery terrain;
         private readonly List<Part> parts = new List<Part>(3);
         private Part detached;
         private Vector3 velocity, angular;
@@ -26,9 +27,10 @@ namespace AirCombat
         internal Transform DetachedTransform => detached != null ? detached.root : null;
         internal Vector3 DetachedVelocity => velocity;
 
-        internal AircraftBreakupRig(Transform model, Transform owner, AircraftBreakupSet set, DamageTrailPool fx, IGroundImpactResponse groundResponse = null)
+        internal AircraftBreakupRig(Transform model, Transform owner, AircraftBreakupSet set, DamageTrailPool fx, IGroundImpactResponse groundResponse = null, CrashTerrainQuery terrain = null)
         {
             this.model = model;
+            this.terrain = terrain;
             if (!model || !owner || !set || set.sections == null) return;
             // Validate every source binding before allocating any objects.
             foreach (var section in set.sections)
@@ -73,7 +75,7 @@ namespace AirCombat
                     child.layer = src.gameObject.layer;
                 }
             }
-            ground = new AircraftGroundWreck(model, owner, fx, parts[0].originals[0].GetComponent<MeshRenderer>(), groundResponse);
+            ground = new AircraftGroundWreck(model, owner, fx, parts[0].originals[0].GetComponent<MeshRenderer>(), groundResponse, terrain);
         }
 
         internal void TickGround(float dt) => ground?.Tick(dt);
@@ -110,7 +112,21 @@ namespace AirCombat
             Vector3 next = t.position + velocity * dt + Vector3.down * (12f * dt * dt);
             velocity += Vector3.down * (24f * dt);
             t.rotation *= Quaternion.Euler(angular * dt);
-            // Flat ground only. Use a conservative rotated bound while falling
+            if (terrain != null)
+            {
+                Bounds local = detached.modelBounds;
+                local.center -= detached.data.pivot;
+                float gap = terrain.BoxClearance(t,next,local,groundY,out Vector3 touch);
+                if (gap <= 0f)
+                {
+                    Vector3 correction = Vector3.up*(-gap);
+                    Land(next+correction,touch+correction,groundY);
+                    return;
+                }
+                t.position=next;
+                return;
+            }
+            // Flat ground fallback. Use a conservative rotated bound while falling
             // so the outboard tip does not travel through the floor.
             Bounds bounds = detached.modelBounds;
             Vector3 localCenter = bounds.center - detached.data.pivot;

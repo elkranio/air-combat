@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace AirCombat
 {
-    // Flat-ground review representation, separate from the air combat scale.
+    // Ground review representation, separate from the air combat scale.
     // Prepare all geometry and renderers at bind; impact only reveals/repositions them.
     internal sealed class AircraftGroundWreck
     {
@@ -11,21 +11,26 @@ namespace AirCombat
         {
             internal Transform root;
             internal Vector3 velocity, spin;
+            internal Bounds bounds;
+            internal float floor;
             internal bool flying;
         }
         private readonly Transform body, left, right, tail;
         private readonly DamageTrailPool fx;
         private readonly IGroundImpactResponse groundResponse;
+        private readonly CrashTerrainQuery terrain;
         private readonly List<Mesh> meshes = new List<Mesh>();
         private readonly Fragment[] sectionFragments = new Fragment[4];
         private readonly Fragment[] bodyFragments = new Fragment[5];
         private bool bodyLanded;
         private float revealDelay, smokeDebt, fireDebt;
-        private float floor;
+        private float floor, slideRemaining;
+        private AircraftSection bodyLost;
+        private Vector3 bodyHeading;
         private sealed class FireZone
         {
             internal AircraftSection section;
-            internal Vector3[] triangles;
+            internal Vector3[] triangles, supports;
         }
         // Presentation-only random stream, independent of Unity gameplay random.
         private static readonly System.Random FireRandom = new System.Random();
@@ -33,10 +38,11 @@ namespace AirCombat
         private readonly Vector3[] fireSites = new Vector3[3];
         private int fireSiteCount;
 
-        internal AircraftGroundWreck(Transform model, Transform owner, DamageTrailPool fx, MeshRenderer fallback, IGroundImpactResponse groundResponse = null)
+        internal AircraftGroundWreck(Transform model, Transform owner, DamageTrailPool fx, MeshRenderer fallback, IGroundImpactResponse groundResponse = null, CrashTerrainQuery terrain = null)
         {
             this.fx = fx;
             this.groundResponse = groundResponse;
+            this.terrain = terrain;
             var hull = Source(model, "Hull", fallback);
             var upper = Source(model, "Upper", fallback);
             var dark = Source(model, "Dark", fallback);
@@ -131,7 +137,7 @@ namespace AirCombat
                 var t = Piece(owner, label + " " + i, i%3==0 ? panel : i%3==1 ? strip : core,
                     i%3==2 ? dark : upper, i%3==2 ? .72f : .65f);
                 t.gameObject.SetActive(false);
-                array[i] = new Fragment { root = t };
+                array[i] = new Fragment { root = t, bounds = t.GetComponent<MeshFilter>().sharedMesh.bounds };
             }
         }
 
@@ -158,7 +164,7 @@ namespace AirCombat
                 Face(vertices, low,b,a,center);
                 Face(vertices, high,c,d,center);
                 if (fireTriangles != null)
-                {
+            {
                     fireTriangles[i*3] = high;
                     fireTriangles[i*3+1] = c;
                     fireTriangles[i*3+2] = d;
@@ -173,7 +179,12 @@ namespace AirCombat
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
             meshes.Add(mesh);
             if (fireTriangles != null)
-                fireZones.Add(new FireZone { section = fireSection.Value, triangles = fireTriangles });
+            {
+                var support = new Vector3[outline.Length+1];
+                support[0] = low;
+                for (int i=0;i<outline.Length;i++) support[i+1]=new Vector3(outline[i].x,bottom,outline[i].y);
+                fireZones.Add(new FireZone { section = fireSection.Value, triangles = fireTriangles, supports = support });
+            }
             return mesh;
         }
         private static void Face(List<Vector3> v, Vector3 a, Vector3 b, Vector3 c, Vector3 center)
@@ -188,8 +199,9 @@ namespace AirCombat
         internal void LandSection(Vector3 position, Vector3 heading, Vector3 velocity, float groundY, AircraftSection kind)
         {
             floor = groundY;
-            float lift = Mathf.Clamp(position.y-floor,.45f,3.8f);
-            position.y = floor;
+            float y = terrain != null ? terrain.Height(position,floor) : floor;
+            float lift = Mathf.Clamp(position.y-y,.45f,3.8f);
+            position.y = y;
             if (IsWater(position))
             {
                 // The airborne section is already hidden by its rig. No floating
@@ -205,7 +217,7 @@ namespace AirCombat
         internal bool LandBody(Vector3 position, Vector3 heading, Vector3 velocity, float groundY, AircraftSection lost)
         {
             floor = groundY;
-            position.y = floor;
+            position.y = terrain != null ? terrain.Height(position,floor) : floor;
             if (IsWater(position))
             {
                 // Explicitly handled even if optional FX are unavailable: prevent
@@ -213,7 +225,14 @@ namespace AirCombat
                 groundResponse.React(GroundImpactEvent.Crash(position, velocity, true));
                 return true;
             }
+            bodyLost=lost; bodyHeading=heading;
             body.SetPositionAndRotation(position, Heading(heading));
+            slideRemaining = 0f;
+            if (terrain != null)
+            {
+                FitBody(position);
+                if (terrain.Normal(position,3f,floor).y < .7071068f) slideRemaining=.65f;
+            }
             left.gameObject.SetActive(lost != AircraftSection.LeftWing);
             right.gameObject.SetActive(lost != AircraftSection.RightWing);
             tail.gameObject.SetActive(lost != AircraftSection.Tail);
@@ -228,6 +247,23 @@ namespace AirCombat
             groundResponse?.React(GroundImpactEvent.Crash(position, velocity, true));
             return hasFx;
         }
+        private void FitBody(Vector3 p)
+        {
+            p.y=terrain.Height(p,floor);
+            body.SetPositionAndRotation(p,terrain.Align(p,bodyHeading,3f,floor));
+            float raise=float.NegativeInfinity;
+            foreach (var zone in fireZones)
+            {
+                if (!Retained(zone,bodyLost)) continue;
+                foreach (Vector3 local in zone.supports)
+                {
+                    Vector3 world=body.TransformPoint(local);
+                    raise=Mathf.Max(raise,terrain.Height(world,floor)-world.y);
+                }
+            }
+            if (!float.IsNegativeInfinity(raise)) body.position += Vector3.up*(raise+.035f);
+        }
+
         private static bool Retained(FireZone zone, AircraftSection lost)
             => zone.section == AircraftSection.Body || zone.section != lost;
 
@@ -303,6 +339,12 @@ namespace AirCombat
                 f.root.localScale = Vector3.one * scale * (i==0 ? 1.45f : i==1 ? 1.14f : .72f+i*.06f);
                 f.velocity = dir*(5.2f+i*.75f)*scale + carry + Vector3.up*(4.4f+i*.65f);
                 f.spin = new Vector3(110f+i*41f,60f+i*35f,(i%2==0?1f:-1f)*150f);
+                f.floor = floor;
+                if (terrain != null)
+                {
+                    float gap=terrain.BoxClearance(f.root,f.root.position,f.bounds,f.floor,out _);
+                    if (gap<.05f) f.root.position+=Vector3.up*(.05f-gap);
+                }
                 f.flying = true;
                 f.root.gameObject.SetActive(true);
             }
@@ -316,9 +358,26 @@ namespace AirCombat
                 Vector3 next = t.position + f.velocity*dt + Vector3.down*(14f*dt*dt);
                 f.velocity += Vector3.down*(28f*dt);
                 t.rotation *= Quaternion.Euler(f.spin*dt);
-                if (next.y <= floor+.035f && f.velocity.y < 0f)
+                if (terrain != null)
                 {
-                    next.y = floor+.035f;
+                    float gap=terrain.BoxClearance(t,next,f.bounds,f.floor,out _);
+                    if (gap<=0f)
+                    {
+                        if (IsWater(next)) { t.gameObject.SetActive(false); f.flying=false; f.velocity=Vector3.zero; continue; }
+                        Vector3 heading=Vector3.ProjectOnPlane(t.forward,Vector3.up);
+                        if (heading.sqrMagnitude<.01f) heading=f.velocity;
+                        t.rotation=terrain.Align(next,heading,.55f,f.floor);
+                        next.y=terrain.Height(next,f.floor);
+                        float rest=terrain.BoxClearance(t,next,f.bounds,f.floor,out _);
+                        next.y+=.035f-rest;
+                        f.flying=false; f.velocity=Vector3.zero;
+                    }
+                    t.position=next;
+                    continue;
+                }
+                if (next.y <= f.floor+.035f && f.velocity.y < 0f)
+                {
+                    next.y = f.floor+.035f;
                     Vector3 flat = Vector3.ProjectOnPlane(t.forward,Vector3.up);
                     t.rotation = Heading(flat.sqrMagnitude > .01f ? flat : f.velocity);
                     f.flying = false;
@@ -337,6 +396,20 @@ namespace AirCombat
                 revealDelay -= dt;
                 if (revealDelay > 0f) return;
                 body.gameObject.SetActive(true);
+            }
+            if (terrain != null && slideRemaining>0f)
+            {
+                Vector3 p=body.position;
+                Vector3 n=terrain.Normal(p,3f,floor);
+                float step=Mathf.Min(dt,slideRemaining);
+                slideRemaining-=step;
+                if (n.y>=.7071068f) slideRemaining=0f;
+                else
+                {
+                    Vector3 down=Vector3.ProjectOnPlane(Vector3.down,n).normalized;
+                    p+=down*(11f*step);
+                    if (!IsWater(p)) FitBody(p); else slideRemaining=0f;
+                }
             }
             if (fx == null || !fx.HasCrashFx) return;
             smokeDebt = Mathf.Min(3f,smokeDebt+dt*4.5f);
@@ -359,7 +432,7 @@ namespace AirCombat
             if (body) body.gameObject.SetActive(false);
             bodyLanded = false;
             fireSiteCount = 0;
-            revealDelay = smokeDebt = fireDebt = 0f;
+            revealDelay = smokeDebt = fireDebt = slideRemaining = 0f;
             Hide(sectionFragments); Hide(bodyFragments);
         }
         private static void Hide(Fragment[] array)

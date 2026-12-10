@@ -191,13 +191,13 @@ namespace AirCombat
             point = default; onCarrier = false; return false;
         }
 
-        private bool TryMarkerSurface(Vector3 sample, bool onCarrier, out Vector3 point)
+        private bool TryMarkerSurface(Vector3 sample, bool onCarrier, out Vector3 point, bool keepRoofHeight = true)
         {
             if (!onCarrier || carrierSurface == null)
             {
                 bool valid = TrySurface(sample.x, sample.z, out point);
                 // On an intact roof, keep the cross readable across its edges.
-                if (valid && reviewSurface != null) point.y = Mathf.Max(point.y,sample.y);
+                if (valid && reviewSurface != null && keepRoofHeight) point.y = Mathf.Max(point.y,sample.y);
                 return valid;
             }
             // Stay at least at impact height so an arm crossing the deck edge
@@ -265,6 +265,7 @@ namespace AirCombat
             if (!bound || !trigger.isActiveAndEnabled || !flight.isActiveAndEnabled ||
                 !ReferenceEquals(trigger.SecondaryHudStatus,this) || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
             if (!Predict(MakeClip(false),out Vector3 centre,out bool onCarrier)) return;
+            bool keepRoofHeight = !(reviewSurface is CombinedBombReviewSurface combined) || combined.HasRoofAt(centre);
             Vector3 forward = Vector3.ProjectOnPlane(flight.transform.forward,Vector3.up).normalized;
             Vector3 right = Vector3.Cross(Vector3.up,forward);
             Color color = new Color(1f,.77f,.27f,AmmoRemaining > 0 ? .9f : .32f);
@@ -275,7 +276,7 @@ namespace AirCombat
                 for (int j = 0; j < line.positionCount; j++)
                 {
                     Vector3 p = centre + axis*(centreGap+armLength*j/(line.positionCount-1f));
-                    if (!TryMarkerSurface(p,onCarrier,out var surface)) { valid = false; break; }
+                    if (!TryMarkerSurface(p,onCarrier,out var surface,keepRoofHeight)) { valid = false; break; }
                     line.SetPosition(j,surface+Vector3.up*.22f);
                 }
                 line.startWidth = line.endWidth = strokeWidth;

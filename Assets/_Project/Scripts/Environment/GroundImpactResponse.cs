@@ -36,10 +36,15 @@ namespace AirCombat
         private readonly CrashForestReview forest;
         private readonly CrashSurfaceReview surfaces;
         private readonly GroundPropReview props;
-        internal GroundImpactRouter(CrashForestReview forest, CrashSurfaceReview surfaces, GroundPropReview props = null)
-        { this.forest = forest; this.surfaces = surfaces; this.props = props; }
+        private readonly CrashTerrainQuery terrain;
+        internal GroundImpactRouter(CrashForestReview forest, CrashSurfaceReview surfaces, GroundPropReview props = null, CrashTerrainQuery terrain = null)
+        { this.forest = forest; this.surfaces = surfaces; this.props = props; this.terrain = terrain; }
         public GroundSurfaceKind KindAt(Vector3 position)
-            => surfaces ? surfaces.KindAt(position) : GroundSurfaceKind.Ground;
+            {
+            var kind = surfaces ? surfaces.KindAt(position) : GroundSurfaceKind.Ground;
+            return kind == GroundSurfaceKind.Ground && terrain != null && terrain.IsRock(position)
+                ? GroundSurfaceKind.Rock : kind;
+        }
         public void React(GroundImpactEvent impact)
         {
             var kind = KindAt(impact.Position);
