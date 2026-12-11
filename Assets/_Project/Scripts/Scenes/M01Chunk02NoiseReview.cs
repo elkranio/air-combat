@@ -11,14 +11,23 @@ namespace AirCombat
         [SerializeField] private Material[] control, subtle, moderate;
         [SerializeField] private Material[] paintControl, paintSubtle, paintModerate;
         [SerializeField] private Material[] sharpControl, sharpSubtle, sharpModerate;
+        [SerializeField] private Material[] aaControl, aaSubtle, aaModerate;
 #if UNITY_EDITOR
         private int variant = 1;
-        // 0 = original, 1 = continuous soft, 2 = continuous sharp.
+        // 0 original, 1 soft, 2 binary sharp, 3 subpixel AA.
         private int paintMode;
         private bool modeInitialized;
         public bool HasPaint => paintControl != null && paintControl.Length == 3 &&
             paintSubtle != null && paintSubtle.Length == 3 && paintModerate != null && paintModerate.Length == 3;
         public bool HasSharp => Valid(sharpControl) && Valid(sharpSubtle) && Valid(sharpModerate);
+        public bool HasAA => Valid(aaControl) && Valid(aaSubtle) && Valid(aaModerate);
+        public void ConfigureAA(Material a, Material b, Material c)
+        {
+            if (!target || !HasSharp || HasAA || !a || !b || !c)
+                throw new System.InvalidOperationException("CHUNK02D: invalid or already configured AA review.");
+            aaControl=new[] {a,a,a}; aaSubtle=new[] {b,b,b}; aaModerate=new[] {c,c,c};
+            paintMode=3; modeInitialized=true; variant=1; Apply();
+        }
         private static bool Valid(Material[] a) => a != null && a.Length == 3 && a[0] && a[1] && a[2];
         public Material SoftPaint(int i) => HasPaint ? (i==0?paintControl:i==1?paintSubtle:paintModerate)[0] : null;
         public void ConfigureSharp(Material a, Material b, Material c)
@@ -31,7 +40,7 @@ namespace AirCombat
         private void EnsureMode()
         {
             if (modeInitialized) return;
-            paintMode=HasSharp?2:HasPaint?1:0; modeInitialized=true;
+            paintMode=HasAA?3:HasSharp?2:HasPaint?1:0; modeInitialized=true;
         }
         public Material OriginalGrass => subtle != null && subtle.Length == 3 ? subtle[0] : null;
         public void ConfigurePaint(Material a, Material b, Material c)
@@ -43,7 +52,9 @@ namespace AirCombat
         }
         private void Apply()
         {
-            target.sharedMaterials = HasSharp && paintMode==2
+            target.sharedMaterials = HasAA && paintMode==3
+                ? (variant==0?aaControl:variant==1?aaSubtle:aaModerate)
+                : HasSharp && paintMode==2
                 ? (variant==0?sharpControl:variant==1?sharpSubtle:sharpModerate)
                 : HasPaint && paintMode!=0
                     ? (variant==0?paintControl:variant==1?paintSubtle:paintModerate)
@@ -55,7 +66,7 @@ namespace AirCombat
         {
             var k=Keyboard.current;if(k==null||!target)return;
             EnsureMode();
-            if(HasPaint && k.f4Key.wasPressedThisFrame){paintMode=(paintMode+ (HasSharp?2:1))%(HasSharp?3:2);Apply();}
+            if(HasPaint && k.f4Key.wasPressedThisFrame){int modes=HasAA?4:HasSharp?3:2;paintMode=(paintMode+modes-1)%modes;Apply();}
             if(k.f5Key.wasPressedThisFrame){variant=0;Apply();}
             if(k.f6Key.wasPressedThisFrame){variant=1;Apply();}
             if(k.f7Key.wasPressedThisFrame){variant=2;Apply();}
@@ -63,7 +74,7 @@ namespace AirCombat
         private void OnGUI()
         {
             EnsureMode();
-            string label=HasPaint?(paintMode==0?"CHUNK02 / original paint":paintMode==1?"CHUNK02A / soft paint":"CHUNK02C / sharp paint")+"  [F4 compare]":"CHUNK02 / stepped alpine relief";
+            string label=HasPaint?(paintMode==0?"CHUNK02 / original paint":paintMode==1?"CHUNK02A / soft paint":paintMode==2?"CHUNK02C / sharp paint":"CHUNK02D / AA paint")+"  [F4 compare]":"CHUNK02 / stepped alpine relief";
             GUI.Box(new Rect(8,Screen.height-106,350,47),label+"\nF5 A 0% | F6 B ±6% | F7 C ±12%    ["+"ABC"[variant]+"]");
         }
 #endif
