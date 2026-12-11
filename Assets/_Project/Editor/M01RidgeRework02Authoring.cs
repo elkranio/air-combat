@@ -65,6 +65,7 @@ namespace AirCombat
             if(path==Source)return SrcJson;
             if(path==Target)return OutJson;
             if(path==TargetB)return OutJsonB;
+            if(path==TargetC)return OutJsonC;
             if(path==Base+"Art/Environment/M01RidgeSculpt01/Layout_08_A_Ribs.asset")return "Resources/Blender/M01_RIDGE_SCULPT01/Layout_08_A_Ribs_mesh.json";
             if(path==Base+"Art/Environment/M01RidgeSculpt01/Layout_08_B_Peaks.asset")return "Resources/Blender/M01_RIDGE_SCULPT01/Layout_08_B_Peaks_mesh.json";
             if(path==Base+"Art/Environment/M01RidgeSculpt01/Layout_08_C_UpperShoulders.asset")return "Resources/Blender/M01_RIDGE_SCULPT01/Layout_08_C_UpperShoulders_mesh.json";
@@ -195,6 +196,7 @@ namespace AirCombat
             string[] pinned={Apex,Apex+".meta",ApexJson,Upper,Upper+".meta",UpperJson,LowerAsset,LowerAsset+".meta",LowerJson,Source,Source+".meta",SrcJson};var prior=AssetDatabase.GetAssetPath(c.Filter.sharedMesh);
             if(prior!=Source&&prior!=Target)pinned=pinned.Concat(new[]{prior,prior+".meta",BoundJson(prior)}).Distinct().ToArray();
             if(prior==TargetB||AssetDatabase.GetAssetPath(mesh)==TargetB) pinned=pinned.Concat(new[]{Target,Target+".meta",OutJson}).Distinct().ToArray();
+            if(prior==TargetC||AssetDatabase.GetAssetPath(mesh)==TargetC) pinned=pinned.Concat(new[]{TargetB,TargetB+".meta",OutJsonB}).Distinct().ToArray();
             var hashes=pinned.Select(Hash).ToArray();
             string backup="Library/TridentElite/RidgeRework02/"+DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff");Directory.CreateDirectory(backup);File.WriteAllBytes(Path.Combine(backup,"Original.unity"),scene);File.WriteAllBytes(Path.Combine(backup,"OriginalMap.asset"),map);
             File.WriteAllLines(Path.Combine(backup,"PinnedSources.txt"),pinned.Select((p,i)=>hashes[i]+" "+p));
@@ -205,9 +207,10 @@ namespace AirCombat
                 Need(depth>c.Camera.nearClipPlane+5,"crest risks clipping; existing camera unchanged");
                 var after=Section(c);ValidateRoutes(c,before.fill,after.fill);
                 var nextPath=AssetDatabase.GetAssetPath(mesh);
-                if((prior==Target&&nextPath==TargetB)||(prior==TargetB&&nextPath==Target)) VerifySameBoundary(c,before,after);
+                if((prior==Target&&nextPath==TargetB)||(prior==TargetB&&nextPath==Target)||
+                    (prior==TargetB&&nextPath==TargetC)||(prior==TargetC&&nextPath==TargetB)) VerifySameBoundary(c,before,after);
                 c.Review.Configure(c.Ridge.GetComponentsInChildren<MeshRenderer>().Append(c.Study.GetComponent<MeshRenderer>()).ToArray(),c.Atlas);
-                c.Review.SetLayoutLabel(nextPath==TargetB?"M01 / RIDGE_REWORK02B Flight Readability (14 solids)":refined?"M01 / RIDGE_REWORK02 Layout_08 Broken Crest (14 solids)":"M01 / RIDGE_REWORK01B Layout_09 accepted; Layout_08 original (14 solids)");EditorUtility.SetDirty(c.Review);
+                c.Review.SetLayoutLabel(nextPath==TargetC?"M01 / RIDGE_REWORK02C Flight Polish (14 solids)":nextPath==TargetB?"M01 / RIDGE_REWORK02B Flight Readability (14 solids)":refined?"M01 / RIDGE_REWORK02 Layout_08 Broken Crest (14 solids)":"M01 / RIDGE_REWORK01B Layout_09 accepted; Layout_08 original (14 solids)");EditorUtility.SetDirty(c.Review);
                 EditorSceneManager.MarkSceneDirty(c.Scene);Need(EditorSceneManager.SaveScene(c.Scene),"scene save failed");MissionAutoMap.Refresh(c.View,true);
                 var geo=c.View.GeographyData;var so=new SerializedObject(geo);
                 Need(!c.Scene.isDirty&&AssetDatabase.GetAssetPath(geo)==c.MapPath&&geo.SourceSceneGuid==c.Guid&&geo.ObstacleCount==14&&geo.SectionAltitude==Y&&geo.HasBakedTerrainSection&&Same(so.FindProperty("terrainEdges"),after.edges)&&Same(so.FindProperty("terrainFill"),after.fill),"saved map differs from active section");
