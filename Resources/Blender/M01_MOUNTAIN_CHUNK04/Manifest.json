@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "sourceSha256": "eecc36be988fac8ee24843b4373fa8e9f23009de9a4b57be11ad99bc36877805",
+  "contextSha256": "d73a2538f1051a8d23520aa41959ec964c2c8cfd5f76608a8874ba89b9b0cf74",
+  "derivedSha256": "9996511bf5b8ca8beae51d1196404311ecee27bd91b42b15844688ff1933d385",
+  "atlasSha256": [
+    "f2e52c3740d01644f814672322f8ec8e0fa79f5ea87e926650876b8911064cea",
+    "b1be5de855320fdcd08403bec3e4beaa47d4cc6a35f87a09fd9fe1afc762de6b",
+    "a700e2d310f900964696d05d2c2388b06e53b29131fc864c852baefab3f9f789"
+  ],
+  "topFaces": 1364,
+  "totalFaces": 2940,
+  "joinX": -155.890380859375,
+  "joinZ": -819.4391021728516,
+  "joinY": 125.97445811663188,
+  "overlapSamples": 9,
+  "southZ": -1127.4390869140625,
+  "labels": {
+    "0": 739,
+    "1": 520,
+    "2": 105
+  }
+}
