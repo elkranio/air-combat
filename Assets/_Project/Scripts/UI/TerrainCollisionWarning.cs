@@ -22,6 +22,10 @@ namespace AirCombat
         private bool danger;
         private Vector2 arcCenter, arcDirection;
         private float arcRadius, arcWidth, intensity, nextChime, pulsePhase;
+#if UNITY_EDITOR
+        private TerrainWarningProjectionReview projectionReview;
+        private bool projectedThisFrame;
+#endif
 
         public static void Create(Transform hud, FlightController controller, Camera camera, MissionCheats wallReviewCheats = null)
         {
@@ -49,6 +53,10 @@ namespace AirCombat
 
         private void LateUpdate()
         {
+#if UNITY_EDITOR
+            if (flight != null && TerrainWarningProjectionReview.IsReviewScene(flight.gameObject.scene))
+                TerrainWarningProjectionReview.PollMode();
+#endif
             if (wallReviewCheats != null && wallReviewCheats.NoClip)
             {
                 ClearWarning(); return;
@@ -100,6 +108,16 @@ namespace AirCombat
                 Mathf.Lerp(1.4f, 2.5f, urgency), Mathf.PI * 2f);
             float pulse = .5f + .5f * Mathf.Sin(pulsePhase);
             intensity = Mathf.Lerp(.52f, 1f, pulse);
+#if UNITY_EDITOR
+            projectedThisFrame = false;
+            if (TerrainWarningProjectionReview.IsReviewScene(flight.gameObject.scene) &&
+                TerrainWarningProjectionReview.Mode != 0)
+            {
+                if (projectionReview == null) projectionReview = new TerrainWarningProjectionReview();
+                projectedThisFrame = projectionReview.Draw(flight.gameObject.scene, viewCamera,
+                    p, SideClearance, intensity, urgency);
+            }
+#endif
             SetVerticesDirty();
         }
 
@@ -160,6 +178,9 @@ namespace AirCombat
         {
             mesh.Clear();
             if (!danger) return;
+#if UNITY_EDITOR
+            if (projectedThisFrame) return;
+#endif
             // Dark underlay keeps the signal legible over sand and stone. The
             // foreground is a single continuous, softly tapered HUD accent.
             DrawArc(mesh, arcWidth * 1.75f, new Color(.13f, .055f, .045f, .70f * intensity));
@@ -198,6 +219,9 @@ namespace AirCombat
 
         private void ClearWarning()
         {
+#if UNITY_EDITOR
+            projectedThisFrame = false;
+#endif
             if (!danger) return;
             danger = false;
             nextChime = 0f;
@@ -214,6 +238,9 @@ namespace AirCombat
 
         protected override void OnDestroy()
         {
+#if UNITY_EDITOR
+            if (projectionReview != null) projectionReview.Dispose();
+#endif
             if (chime != null) Destroy(chime);
             base.OnDestroy();
         }
