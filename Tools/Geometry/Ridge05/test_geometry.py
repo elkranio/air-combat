@@ -1,0 +1,51 @@
+from generate import geometry
+import numpy as np,trimesh
+from collections import defaultdict
+import sys
+p,f,t,ntop,loop=geometry(sys.argv[1]);toe=set(loop);bottom=p[:,1]==-70
+seg={tuple(sorted((int(a),int(b)))) for face in f[:ntop] for a,b in zip(face,np.roll(face,-1)) if a in toe and b in toe}
+assert len(seg)==len(toe), (len(seg),len(toe))
+
+def section(q,y):
+    graph=defaultdict(list)
+    for tri in f:
+        h=[]
+        for a,b in zip(q[tri],q[np.roll(tri,-1)]):
+            if (a[1]>y)==(b[1]>y):continue
+            if a[1]>b[1]:a,b=b,a
+            v=a+(b-a)*((y-a[1])/(b[1]-a[1]));h.append(tuple(np.rint(v[[0,2]]*1000).astype(int)))
+        assert len(h) in (0,2)
+        if len(h)==2 and h[0]!=h[1]:graph[h[0]].append(h[1]);graph[h[1]].append(h[0])
+    assert len(graph)>2 and all(len(v)==2 for v in graph.values())
+    seen={next(iter(graph))};todo=list(seen)
+    while todo:
+        for v in graph[todo.pop()]:
+            if v not in seen:seen.add(v);todo.append(v)
+    assert len(seen)==len(graph)
+    return len(graph)
+
+rng=np.random.default_rng(42);minimum=1e9;maximum=0;minarea=1e9;minseg=999
+# Representative smooth relief and flat extrema; not a claim about the actual M01 tile.
+for i in range(64):
+    if i<2:
+        ground=lambda x,z:np.full_like(x,[-12.,36.][i],dtype=float)
+    else:
+        phase1,phase2,phase3=rng.uniform(-np.pi,np.pi,3)
+        ground=lambda x,z:np.clip(12+12*np.sin(x/110+phase1)+8*np.cos(z/75+phase2)+4*np.sin((x+z)/36+phase3),-12,36)
+    q=p.copy();w=np.clip((65-q[~bottom,1])/35,0,1);q[~bottom,1]+=12+w*(ground(q[~bottom,0],q[~bottom,2])-12);
+    for u,v in seg:
+        a,b=q[[u,v]];tt=np.linspace(0,1,int(np.ceil(np.linalg.norm((a-b)[[0,2]])/5))+1);h=ground(a[0]+(b[0]-a[0])*tt,a[2]+(b[2]-a[2])*tt).min()-3
+        q[[u,v],1]=np.minimum(q[[u,v],1],h)
+    assert q[list(toe),1].min()>-69
+    mesh=trimesh.Trimesh(vertices=q,faces=f,process=False)
+    assert mesh.is_watertight and mesh.is_winding_consistent and mesh.volume>0 and mesh.euler_number==2 and len(mesh.split())==1
+    assert (mesh.face_normals[:ntop,1]>0).all()
+    minarea=min(minarea,mesh.area_faces.min());minseg=min(minseg,section(q,np.float32(78.001)))
+    # Match the author's per-X section sample.
+    e=q[f[:ntop]];a=e.reshape(-1,3);b=np.roll(e,-1,axis=1).reshape(-1,3)
+    crests=[]
+    for x in np.arange(-180.37,180,2):
+        m=(a[:,0]>x)!=(b[:,0]>x);aa,bb=a[m],b[m];crests.append(np.max(aa[:,1]+(bb[:,1]-aa[:,1])*(x-aa[:,0])/(bb[:,0]-aa[:,0])))
+    minimum=min(minimum,min(crests));maximum=max(maximum,max(crests))
+    assert min(crests)>83
+print('64 simulated ground fits passed: min crest',minimum,'max crest',maximum,'min face area',minarea,'minimum section edges',minseg)
