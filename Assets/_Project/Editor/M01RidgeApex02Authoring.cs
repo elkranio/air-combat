@@ -172,7 +172,11 @@ namespace AirCombat
         }
         static bool InFill(Vector2 p,Vector2[] fill)
         {for(int i=0;i<fill.Length;i+=3)if(Mathf.Abs(Cross(fill[i],fill[i+1],fill[i+2]))>1e-5f&&Inside(p,fill[i],fill[i+1],fill[i+2]))return true;return false;}
-        static void Check(Context c,Vector2[] before,Vector2[] after,bool on)
+        internal static void ValidateApex03Routes(Scene scene,TacticalMapView view,Transform player,Rect bounds,Vector2[] before,Vector2[] after)
+        {
+            Check(new Context{scene=scene,view=view,player=player,bounds=bounds},before,after,false,"RIDGE_APEX03");
+        }
+        static void Check(Context c,Vector2[] before,Vector2[] after,bool on,string label="RIDGE_APEX02A")
         {
             var a=new Grid(c.bounds,before);var b=new Grid(c.bounds,after);int changed=0;
             for(int i=0;i<a.raw.Length;i++)if(a.raw[i]!=b.raw[i]){changed++;var p=a.Point(i);Need(p.x>=350&&p.x<=950&&p.y>=710&&p.y<=1350,"section changed outside crown: "+p);}
@@ -192,7 +196,7 @@ namespace AirCombat
                 // Local Y78 overlap between new massif and the two retained legs.
                 foreach(var p in new[]{new Vector2(475,830),new Vector2(480,860),new Vector2(790,890),new Vector2(800,920),new Vector2(640,1240)})Need(InFill(p,after),"open crown attachment near "+p);
             }
-            Debug.Log($"RIDGE_APEX02A: {changed} changed crown grid samples; both southern crossings, clear north and valley; Watchers reachable outside six SAMs, optional reachable. Sampled checks only.");
+            Debug.Log($"{label}: {changed} changed crown grid samples; both southern crossings, clear north and valley; Watchers reachable outside six SAMs, optional reachable. Sampled checks only.");
         }
         static void ApplyCamera(Context c)
         {
