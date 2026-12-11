@@ -113845,7 +113845,7 @@ MonoBehaviour:
   - {fileID: 2100000, guid: d47cbd5348f864b4eacff626e0228734, type: 2}
   - {fileID: 2100000, guid: 376f84e753b07764891afdbb515bb73a, type: 2}
   apex: 1
-  layoutLabel: M01 / RIDGE_REWORK05C Layout_04 Angular Ridge (14 solids)
+  layoutLabel: M01 / RIDGE_REWORK05D Layout_04 Crest Polish (14 solids)
 --- !u!4 &1288817733
 Transform:
   m_ObjectHideFlags: 0
@@ -162920,7 +162920,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1805119055}
-  m_Mesh: {fileID: 4300000, guid: 2af58a17e208be64cb4330f746cc8374, type: 2}
+  m_Mesh: {fileID: 4300000, guid: fdc386ee34e71874389de9b7332c3b00, type: 2}
 --- !u!4 &1805119059
 Transform:
   m_ObjectHideFlags: 0
