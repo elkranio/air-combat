@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "sourceSha256": "83ada02eb6b2816e5c9d4a136bba9ed6065b4b27fd1412814b36181f497e77ce",
+  "derivedSha256": "2bb576761f60d1459dcfb5855ff2d91ffa21883a23471119e4d79b2a9cb98710",
+  "atlasSha256": [
+    "f2e52c3740d01644f814672322f8ec8e0fa79f5ea87e926650876b8911064cea",
+    "b1be5de855320fdcd08403bec3e4beaa47d4cc6a35f87a09fd9fe1afc762de6b",
+    "a700e2d310f900964696d05d2c2388b06e53b29131fc864c852baefab3f9f789"
+  ],
+  "totalFaces": 4386,
+  "changedFaces": 103,
+  "grassToRock": 103,
+  "rockToGrass": 0,
+  "boundaryFaces": 340
+}
