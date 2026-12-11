@@ -18,12 +18,13 @@ namespace AirCombat
     {
         const string Sandbox = "Assets/_Project/Scenes/Sandboxes/M01MountainAuthoringSandbox.unity";
         const string ShaderName = "Hidden/AirCombat/TerrainWarning02";
-        static readonly string[] Names = { "Original arc", "A / Contour", "B / Tactical Mesh", "C / Hazard Scan" };
+        static readonly string[] Names = { "Original arc", "A / Contour", "B / Tactical Mesh", "C / Hazard Scan",
+            "D / Dashed", "E / Dotted", "F / Dash-dot" };
         static readonly int CenterId = Shader.PropertyToID("_WarningCenter");
         static readonly int StyleId = Shader.PropertyToID("_WarningStyle");
         static readonly int StrengthId = Shader.PropertyToID("_WarningStrength");
         static readonly ProfilerMarker Marker = new ProfilerMarker("AirCombat.TerrainWarning02.ProjectSurface");
-        public static int Mode { get; private set; } = 1;
+        public static int Mode { get; private set; } = 4;
         static int polledFrame = -1;
 
         struct Receiver
@@ -40,7 +41,7 @@ namespace AirCombat
         bool failed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetReview() { Mode = 1; polledFrame = -1; }
+        static void ResetReview() { Mode = 4; polledFrame = -1; }
 
         internal static bool IsReviewScene(Scene scene) => Application.isPlaying && scene.path == Sandbox;
 
@@ -51,7 +52,7 @@ namespace AirCombat
                 throw new InvalidOperationException("TERRAIN_WARNING02 requires the M01 mountain sandbox in Play Mode.");
             if (mode < 0 || mode >= Names.Length) throw new ArgumentOutOfRangeException(nameof(mode));
             Mode = mode;
-            Debug.Log("TERRAIN_WARNING02: " + Names[Mode] + " (Ctrl+F8 cycles)");
+            Debug.Log("TERRAIN_WARNING02: " + Names[Mode] + " (1/2/3 line styles, Ctrl+F8 cycles all)");
         }
 
         internal static void PollMode()
@@ -59,7 +60,11 @@ namespace AirCombat
             if (polledFrame == Time.frameCount) return;
             polledFrame = Time.frameCount;
             var keyboard = Keyboard.current;
-            if (Application.isFocused && keyboard != null && keyboard.f8Key.wasPressedThisFrame &&
+            if (!Application.isFocused || keyboard == null) return;
+            if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) SetMode(4);
+            else if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) SetMode(5);
+            else if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) SetMode(6);
+            else if (keyboard.f8Key.wasPressedThisFrame &&
                 (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed))
                 SetMode((Mode + 1) % Names.Length);
         }

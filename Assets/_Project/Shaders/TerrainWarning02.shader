@@ -61,6 +61,35 @@ Shader "Hidden/AirCombat/TerrainWarning02"
                 return RepeatLine((uv.x+uv.y*.8)/3.2,.09);
             }
 
+            // The pattern is anchored to world coordinates, not to the moving
+            // aircraft. Use the dominant axis of the horizontal face contour.
+            // Crossfade the two axes near diagonal facets to avoid hard switches.
+            float Capsule(float along, float h, float halfLength, float radius, float aa)
+            {
+                float d = length(float2(max(abs(along)-halfLength,0.0),h));
+                return 1.0-smoothstep(max(0.0,radius-aa),radius+aa,d);
+            }
+            float LinePattern(float coord, float axis, float h, float hAA)
+            {
+                float metric = max(axis,.6);
+                float period = _WarningStyle < 4.5 ? 6.4 : (_WarningStyle < 5.5 ? 3.8 : 9.0);
+                float d = (frac(coord/period+0.5)-0.5)*period/metric;
+                float aa = clamp(max(hAA,fwidth(coord)*.65/metric),.045,.58);
+                if (_WarningStyle < 4.5)
+                    return Capsule(d,h,1.65/metric,.57,aa);
+                if (_WarningStyle < 5.5)
+                    return Capsule(d,h,0.0,.76,aa);
+                float dotD = (frac(coord/period)-0.5)*period/metric;
+                return max(Capsule(d,h,1.65/metric,.57,aa),Capsule(dotD,h,0.0,.70,aa));
+            }
+            float ClassicLine(float3 p, float3 n, float h, float aa)
+            {
+                float2 tangent = abs(float2(n.z,n.x));
+                tangent /= max(length(tangent),1e-5);
+                float blend = smoothstep(-.10,.10,tangent.x-tangent.y);
+                return lerp(LinePattern(p.z,tangent.y,h,aa),LinePattern(p.x,tangent.x,h,aa),blend);
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 p = i.world;
@@ -92,13 +121,20 @@ Shader "Hidden/AirCombat/TerrainWarning02"
                     alpha = max(alpha,.46*upperRail);
                     color = lerp(float3(1,.08,.07),float3(1,.36,.25),grid*.45);
                 }
-                else if (_WarningStyle >= 2.5)
+                else if (_WarningStyle >= 2.5 && _WarningStyle < 3.5)
                 {
                     // C: a thin contour and short inward/high-side hazard strokes.
                     float inset = smoothstep(.18,.65,h)*(1.0-smoothstep(2.7,3.8,h));
                     alpha = max(.77*Stroke(h,.40,aa),.68*hatch*inset);
                     alpha = max(alpha,.10*inset);
                     color = float3(1,.19,.09);
+                }
+                else if (_WarningStyle >= 3.5)
+                {
+                    // D/E/F: no continuous rail or solid halo between marks.
+                    // The disk, actual surface, altitude and pulse are shared.
+                    alpha = .92*ClassicLine(p,n,h,aa);
+                    color = float3(1,.13,.085);
                 }
                 alpha *= ends * _WarningStrength;
                 clip(alpha-0.004);
