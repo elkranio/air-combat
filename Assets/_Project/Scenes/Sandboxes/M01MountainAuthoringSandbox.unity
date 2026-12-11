@@ -133662,6 +133662,18 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 53513a6832f11f24b9bfaae563109de1, type: 2}
   - {fileID: 2100000, guid: 53513a6832f11f24b9bfaae563109de1, type: 2}
   - {fileID: 2100000, guid: 53513a6832f11f24b9bfaae563109de1, type: 2}
+  sharpControl:
+  - {fileID: 2100000, guid: aee93f3859089294db9c0e8ad0b385f7, type: 2}
+  - {fileID: 2100000, guid: aee93f3859089294db9c0e8ad0b385f7, type: 2}
+  - {fileID: 2100000, guid: aee93f3859089294db9c0e8ad0b385f7, type: 2}
+  sharpSubtle:
+  - {fileID: 2100000, guid: 90e1a631a5850774daff9c62879bd28e, type: 2}
+  - {fileID: 2100000, guid: 90e1a631a5850774daff9c62879bd28e, type: 2}
+  - {fileID: 2100000, guid: 90e1a631a5850774daff9c62879bd28e, type: 2}
+  sharpModerate:
+  - {fileID: 2100000, guid: 43e500f082e9d564d8a04b9ad32623a4, type: 2}
+  - {fileID: 2100000, guid: 43e500f082e9d564d8a04b9ad32623a4, type: 2}
+  - {fileID: 2100000, guid: 43e500f082e9d564d8a04b9ad32623a4, type: 2}
 --- !u!23 &1499383341
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -133687,9 +133699,9 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 77e698ae46bd45c4b9e8e015c46bff97, type: 2}
-  - {fileID: 2100000, guid: 77e698ae46bd45c4b9e8e015c46bff97, type: 2}
-  - {fileID: 2100000, guid: 77e698ae46bd45c4b9e8e015c46bff97, type: 2}
+  - {fileID: 2100000, guid: 90e1a631a5850774daff9c62879bd28e, type: 2}
+  - {fileID: 2100000, guid: 90e1a631a5850774daff9c62879bd28e, type: 2}
+  - {fileID: 2100000, guid: 90e1a631a5850774daff9c62879bd28e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

@@ -10,38 +10,60 @@ namespace AirCombat
         [SerializeField] private MeshRenderer target;
         [SerializeField] private Material[] control, subtle, moderate;
         [SerializeField] private Material[] paintControl, paintSubtle, paintModerate;
+        [SerializeField] private Material[] sharpControl, sharpSubtle, sharpModerate;
 #if UNITY_EDITOR
         private int variant = 1;
-        private bool originalPaint;
+        // 0 = original, 1 = continuous soft, 2 = continuous sharp.
+        private int paintMode;
+        private bool modeInitialized;
         public bool HasPaint => paintControl != null && paintControl.Length == 3 &&
             paintSubtle != null && paintSubtle.Length == 3 && paintModerate != null && paintModerate.Length == 3;
+        public bool HasSharp => Valid(sharpControl) && Valid(sharpSubtle) && Valid(sharpModerate);
+        private static bool Valid(Material[] a) => a != null && a.Length == 3 && a[0] && a[1] && a[2];
+        public Material SoftPaint(int i) => HasPaint ? (i==0?paintControl:i==1?paintSubtle:paintModerate)[0] : null;
+        public void ConfigureSharp(Material a, Material b, Material c)
+        {
+            if (!target || !HasPaint || HasSharp || !a || !b || !c)
+                throw new System.InvalidOperationException("CHUNK02C: invalid or already configured sharp review.");
+            sharpControl=new[] {a,a,a}; sharpSubtle=new[] {b,b,b}; sharpModerate=new[] {c,c,c};
+            paintMode=2; modeInitialized=true; variant=1; Apply();
+        }
+        private void EnsureMode()
+        {
+            if (modeInitialized) return;
+            paintMode=HasSharp?2:HasPaint?1:0; modeInitialized=true;
+        }
         public Material OriginalGrass => subtle != null && subtle.Length == 3 ? subtle[0] : null;
         public void ConfigurePaint(Material a, Material b, Material c)
         {
             if (!target || !a || !b || !c || !OriginalGrass || HasPaint)
                 throw new System.InvalidOperationException("CHUNK02A: invalid or already configured paint review.");
             paintControl=new[] {a,a,a}; paintSubtle=new[] {b,b,b}; paintModerate=new[] {c,c,c};
-            originalPaint=false; variant=1; Apply();
+            paintMode=1; modeInitialized=true; variant=1; Apply();
         }
         private void Apply()
         {
-            target.sharedMaterials = HasPaint && !originalPaint
-                ? (variant==0?paintControl:variant==1?paintSubtle:paintModerate)
-                : (variant==0?control:variant==1?subtle:moderate);
+            target.sharedMaterials = HasSharp && paintMode==2
+                ? (variant==0?sharpControl:variant==1?sharpSubtle:sharpModerate)
+                : HasPaint && paintMode!=0
+                    ? (variant==0?paintControl:variant==1?paintSubtle:paintModerate)
+                    : (variant==0?control:variant==1?subtle:moderate);
         }
         public void Configure(MeshRenderer renderer, Material[] a, Material[] b, Material[] c)
         { target=renderer; control=a; subtle=b; moderate=c; target.sharedMaterials=b; }
         private void Update()
         {
             var k=Keyboard.current;if(k==null||!target)return;
-            if(HasPaint && k.f4Key.wasPressedThisFrame){originalPaint=!originalPaint;Apply();}
+            EnsureMode();
+            if(HasPaint && k.f4Key.wasPressedThisFrame){paintMode=(paintMode+ (HasSharp?2:1))%(HasSharp?3:2);Apply();}
             if(k.f5Key.wasPressedThisFrame){variant=0;Apply();}
             if(k.f6Key.wasPressedThisFrame){variant=1;Apply();}
             if(k.f7Key.wasPressedThisFrame){variant=2;Apply();}
         }
         private void OnGUI()
         {
-            string label=HasPaint?(originalPaint?"CHUNK02 / original paint":"CHUNK02A / continuous paint")+"  [F4 compare]":"CHUNK02 / stepped alpine relief";
+            EnsureMode();
+            string label=HasPaint?(paintMode==0?"CHUNK02 / original paint":paintMode==1?"CHUNK02A / soft paint":"CHUNK02C / sharp paint")+"  [F4 compare]":"CHUNK02 / stepped alpine relief";
             GUI.Box(new Rect(8,Screen.height-106,350,47),label+"\nF5 A 0% | F6 B ±6% | F7 C ±12%    ["+"ABC"[variant]+"]");
         }
 #endif
