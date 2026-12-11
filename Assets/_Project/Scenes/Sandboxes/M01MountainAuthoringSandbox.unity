@@ -95413,7 +95413,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1925497767}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1097184631
@@ -169603,6 +169604,137 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3167894843441655783, guid: 6ef499870961ee1419f8920b203d040e, type: 3}
   m_PrefabInstance: {fileID: 1924441786}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1925497766
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1925497767}
+  - component: {fileID: 1925497771}
+  - component: {fileID: 1925497770}
+  - component: {fileID: 1925497769}
+  - component: {fileID: 1925497768}
+  m_Layer: 0
+  m_Name: CHUNK01 / Blender alpine study
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1925497767
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1925497766}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1096927919}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1925497768
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1925497766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb6a617f14dd408b9d2aa3f3b9eb6596, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.RadarTerrainObstacle
+--- !u!114 &1925497769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1925497766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56527cac4c6dfb24480b1782ba7c8b2b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.M01Chunk01NoiseReview
+  target: {fileID: 1925497770}
+  control:
+  - {fileID: 2100000, guid: e293aaca90573bb4aa1fdd2f05a0e9a2, type: 2}
+  - {fileID: 2100000, guid: d07f5a4cbecaa93498efc2046c5c143f, type: 2}
+  - {fileID: 2100000, guid: b6792d0ad6aa90d47baffb816549450d, type: 2}
+  subtle:
+  - {fileID: 2100000, guid: 745dfda3b822714459ad60478c1bc561, type: 2}
+  - {fileID: 2100000, guid: 9ed487df81a8b4446b5db78bdb12f57e, type: 2}
+  - {fileID: 2100000, guid: 1499d2df9626e3e45add94befc3012a2, type: 2}
+  moderate:
+  - {fileID: 2100000, guid: a51b647a807bc054dbe61202ad1b69b5, type: 2}
+  - {fileID: 2100000, guid: c86bc81d966c3ea4aa7fc43fb7f36405, type: 2}
+  - {fileID: 2100000, guid: 4ddc488ba72cd104a98fbb72e03ad8a3, type: 2}
+--- !u!23 &1925497770
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1925497766}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 745dfda3b822714459ad60478c1bc561, type: 2}
+  - {fileID: 2100000, guid: 9ed487df81a8b4446b5db78bdb12f57e, type: 2}
+  - {fileID: 2100000, guid: 1499d2df9626e3e45add94befc3012a2, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1925497771
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1925497766}
+  m_Mesh: {fileID: 4300000, guid: c00233d3471e2e34dbdd775b14b445fc, type: 2}
 --- !u!1001 &1925691170
 PrefabInstance:
   m_ObjectHideFlags: 0
