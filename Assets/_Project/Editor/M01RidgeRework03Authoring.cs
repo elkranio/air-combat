@@ -173,6 +173,18 @@ namespace AirCombat
                 }
             Debug.Log("RIDGE_REWORK04: unchanged 20u route grid; both overlap grids verified.");
         }
+        internal static void ValidateLayout04Preserved(Rect bounds,Vector2[] before,Vector2[] after,MeshFilter target,MeshFilter north,MeshFilter south)
+        {
+            var a=new Grid(bounds,before);var b=new Grid(bounds,after);
+            for(int i=0;i<a.raw.Length;i++)if(a.raw[i]!=b.raw[i])throw new InvalidOperationException("RIDGE_REWORK05: Y78 route grid changed at "+a.Point(i));
+            foreach(var join in new[]{(other:north,x:20f,z:-360f),(other:south,x:-110f,z:-640f)})
+                for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)
+                {
+                    float x=join.x+dx*6,z=join.z+dz*6;
+                    if(!Covers(target,x,z)||!Covers(join.other,x,z))throw new InvalidOperationException("RIDGE_REWORK05: open attachment near "+x+","+z);
+                }
+            Debug.Log("RIDGE_REWORK05: unchanged 20u route grid; both overlap grids verified.");
+        }
         static bool Covers(MeshFilter filter,float x,float z)
         {
             var v=filter.sharedMesh.vertices.Select(filter.transform.TransformPoint).ToArray();var tri=filter.sharedMesh.triangles;var p=new Vector2(x,z);
