@@ -1,0 +1,498 @@
+{
+  "status": "proposal_not_installed",
+  "source_commit": "025acb9a3a3c7cc80a3088d6084806c2d1177c36",
+  "operation_bounds": {
+    "x_min": -1100,
+    "x_max": 2200,
+    "z_min": -1400,
+    "z_max": 2550
+  },
+  "flight_y": 78,
+  "stations": [
+    {
+      "x": -275,
+      "z": -1620,
+      "historical_foot_half_width": 120,
+      "historical_crest_y": 158
+    },
+    {
+      "x": -263,
+      "z": -1360,
+      "historical_foot_half_width": 130,
+      "historical_crest_y": 148
+    },
+    {
+      "x": -260,
+      "z": -1110,
+      "historical_foot_half_width": 134,
+      "historical_crest_y": 168
+    },
+    {
+      "x": -223,
+      "z": -890,
+      "historical_foot_half_width": 114,
+      "historical_crest_y": 152
+    },
+    {
+      "x": -150,
+      "z": -720,
+      "historical_foot_half_width": 124,
+      "historical_crest_y": 170
+    },
+    {
+      "x": -57,
+      "z": -540,
+      "historical_foot_half_width": 115,
+      "historical_crest_y": 148
+    },
+    {
+      "x": 26,
+      "z": -350,
+      "historical_foot_half_width": 120,
+      "historical_crest_y": 164
+    },
+    {
+      "x": 157,
+      "z": -130,
+      "historical_foot_half_width": 125,
+      "historical_crest_y": 155
+    },
+    {
+      "x": 280,
+      "z": 70,
+      "historical_foot_half_width": 111,
+      "historical_crest_y": 170
+    },
+    {
+      "x": 344,
+      "z": 315,
+      "historical_foot_half_width": 127,
+      "historical_crest_y": 150
+    },
+    {
+      "x": 475,
+      "z": 640,
+      "historical_foot_half_width": 133,
+      "historical_crest_y": 173
+    },
+    {
+      "x": 480,
+      "z": 845,
+      "historical_foot_half_width": 115,
+      "historical_crest_y": 151
+    },
+    {
+      "x": 560,
+      "z": 1050,
+      "historical_foot_half_width": 103,
+      "historical_crest_y": 166
+    },
+    {
+      "x": 640,
+      "z": 1240,
+      "historical_foot_half_width": 82,
+      "historical_crest_y": 150
+    },
+    {
+      "x": 735,
+      "z": 1050,
+      "historical_foot_half_width": 102,
+      "historical_crest_y": 168
+    },
+    {
+      "x": 810,
+      "z": 840,
+      "historical_foot_half_width": 115,
+      "historical_crest_y": 149
+    },
+    {
+      "x": 915,
+      "z": 610,
+      "historical_foot_half_width": 127,
+      "historical_crest_y": 172
+    },
+    {
+      "x": 1000,
+      "z": 335,
+      "historical_foot_half_width": 116,
+      "historical_crest_y": 150
+    },
+    {
+      "x": 1080,
+      "z": 115,
+      "historical_foot_half_width": 131,
+      "historical_crest_y": 166
+    },
+    {
+      "x": 1165,
+      "z": -180,
+      "historical_foot_half_width": 128,
+      "historical_crest_y": 154
+    },
+    {
+      "x": 1240,
+      "z": -430,
+      "historical_foot_half_width": 115,
+      "historical_crest_y": 171
+    },
+    {
+      "x": 1240,
+      "z": -610,
+      "historical_foot_half_width": 130,
+      "historical_crest_y": 149
+    },
+    {
+      "x": 1360,
+      "z": -790,
+      "historical_foot_half_width": 124,
+      "historical_crest_y": 165
+    },
+    {
+      "x": 1420,
+      "z": -1040,
+      "historical_foot_half_width": 135,
+      "historical_crest_y": 152
+    },
+    {
+      "x": 1430,
+      "z": -1345,
+      "historical_foot_half_width": 122,
+      "historical_crest_y": 169
+    },
+    {
+      "x": 1425,
+      "z": -1620,
+      "historical_foot_half_width": 130,
+      "historical_crest_y": 152
+    }
+  ],
+  "chunks": [
+    {
+      "id": "W01",
+      "core_start_xz": [
+        -275.0,
+        -1620.0
+      ],
+      "core_end_xz": [
+        -261.241,
+        -1213.44
+      ],
+      "arc_start": 0.0,
+      "arc_end": 406.847,
+      "core_length": 406.847,
+      "collar_start": 0.0,
+      "collar_end": 439.347,
+      "art_donors": "06 / 05"
+    },
+    {
+      "id": "W02",
+      "core_start_xz": [
+        -261.241,
+        -1213.44
+      ],
+      "core_end_xz": [
+        -191.312,
+        -816.206
+      ],
+      "arc_start": 406.847,
+      "arc_end": 813.694,
+      "core_length": 406.847,
+      "collar_start": 374.347,
+      "collar_end": 846.194,
+      "art_donors": "05 / 04"
+    },
+    {
+      "id": "W03",
+      "core_start_xz": [
+        -191.312,
+        -816.206
+      ],
+      "core_end_xz": [
+        -17.153,
+        -448.783
+      ],
+      "arc_start": 813.694,
+      "arc_end": 1220.542,
+      "core_length": 406.847,
+      "collar_start": 781.194,
+      "collar_end": 1253.042,
+      "art_donors": "G3 / 04"
+    },
+    {
+      "id": "W04",
+      "core_start_xz": [
+        -17.153,
+        -448.783
+      ],
+      "core_end_xz": [
+        179.527,
+        -93.371
+      ],
+      "arc_start": 1220.542,
+      "arc_end": 1627.389,
+      "core_length": 406.847,
+      "collar_start": 1188.042,
+      "collar_end": 1659.889,
+      "art_donors": "07 / 08"
+    },
+    {
+      "id": "W05",
+      "core_start_xz": [
+        179.527,
+        -93.371
+      ],
+      "core_end_xz": [
+        334.353,
+        278.071
+      ],
+      "arc_start": 1627.389,
+      "arc_end": 2034.236,
+      "core_length": 406.847,
+      "collar_start": 1594.889,
+      "collar_end": 2066.736,
+      "art_donors": "09 / 10"
+    },
+    {
+      "id": "W06",
+      "core_start_xz": [
+        334.353,
+        278.071
+      ],
+      "core_end_xz": [
+        475.445,
+        658.265
+      ],
+      "arc_start": 2034.236,
+      "arc_end": 2441.083,
+      "core_length": 406.847,
+      "collar_start": 2001.736,
+      "collar_end": 2473.583,
+      "art_donors": "11 / 12"
+    },
+    {
+      "id": "W07",
+      "core_start_xz": [
+        475.445,
+        658.265
+      ],
+      "core_end_xz": [
+        560.0,
+        1050.0
+      ],
+      "arc_start": 2441.083,
+      "arc_end": 2847.931,
+      "core_length": 406.847,
+      "collar_start": 2408.583,
+      "collar_end": 2880.431,
+      "art_donors": "13 / 14"
+    },
+    {
+      "id": "N01",
+      "core_start_xz": [
+        560.0,
+        1050.0
+      ],
+      "core_end_xz": [
+        735.0,
+        1050.0
+      ],
+      "arc_start": 2847.931,
+      "arc_end": 3266.512,
+      "core_length": 418.582,
+      "collar_start": 2815.431,
+      "collar_end": 3299.012,
+      "art_donors": "new curved turn"
+    },
+    {
+      "id": "E01",
+      "core_start_xz": [
+        735.0,
+        1050.0
+      ],
+      "core_end_xz": [
+        883.475,
+        679.054
+      ],
+      "arc_start": 3266.512,
+      "arc_end": 3666.427,
+      "core_length": 399.915,
+      "collar_start": 3234.012,
+      "collar_end": 3698.927,
+      "art_donors": "15 / 16"
+    },
+    {
+      "id": "E02",
+      "core_start_xz": [
+        883.475,
+        679.054
+      ],
+      "core_end_xz": [
+        1012.36,
+        301.009
+      ],
+      "arc_start": 3666.427,
+      "arc_end": 4066.343,
+      "core_length": 399.915,
+      "collar_start": 3633.927,
+      "collar_end": 4098.843,
+      "art_donors": "17 / 09"
+    },
+    {
+      "id": "E03",
+      "core_start_xz": [
+        1012.36,
+        301.009
+      ],
+      "core_end_xz": [
+        1135.925,
+        -79.094
+      ],
+      "arc_start": 4066.343,
+      "arc_end": 4466.258,
+      "core_length": 399.915,
+      "collar_start": 4033.843,
+      "collar_end": 4498.758,
+      "art_donors": "10 / 11"
+    },
+    {
+      "id": "E04",
+      "core_start_xz": [
+        1135.925,
+        -79.094
+      ],
+      "core_end_xz": [
+        1240.0,
+        -463.896
+      ],
+      "arc_start": 4466.258,
+      "arc_end": 4866.173,
+      "core_length": 399.915,
+      "collar_start": 4433.758,
+      "collar_end": 4898.673,
+      "art_donors": "12 / 13"
+    },
+    {
+      "id": "E05",
+      "core_start_xz": [
+        1240.0,
+        -463.896
+      ],
+      "core_end_xz": [
+        1368.746,
+        -826.443
+      ],
+      "arc_start": 4866.173,
+      "arc_end": 5266.088,
+      "core_length": 399.915,
+      "collar_start": 4833.673,
+      "collar_end": 5298.588,
+      "art_donors": "14 / 15"
+    },
+    {
+      "id": "E06",
+      "core_start_xz": [
+        1368.746,
+        -826.443
+      ],
+      "core_end_xz": [
+        1425.908,
+        -1220.197
+      ],
+      "arc_start": 5266.088,
+      "arc_end": 5666.004,
+      "core_length": 399.915,
+      "collar_start": 5233.588,
+      "collar_end": 5698.504,
+      "art_donors": "04 / 05"
+    },
+    {
+      "id": "E07",
+      "core_start_xz": [
+        1425.908,
+        -1220.197
+      ],
+      "core_end_xz": [
+        1425.0,
+        -1620.0
+      ],
+      "arc_start": 5666.004,
+      "arc_end": 6065.919,
+      "core_length": 399.915,
+      "collar_start": 5633.504,
+      "collar_end": 6065.919,
+      "art_donors": "06 / 08"
+    }
+  ],
+  "join_overlap_u": 65,
+  "terminal_policy": "Both south ends outside operation; verify real Y78 crosses boundary; no north continuation",
+  "sam_sites": [
+    {
+      "id": "A",
+      "x": -770,
+      "z": 0,
+      "map_radius": 430
+    },
+    {
+      "id": "B",
+      "x": 90,
+      "z": 760,
+      "map_radius": 470
+    },
+    {
+      "id": "C",
+      "x": -770,
+      "z": 1480,
+      "map_radius": 430
+    },
+    {
+      "id": "D",
+      "x": 1170,
+      "z": 1020,
+      "map_radius": 440
+    },
+    {
+      "id": "E",
+      "x": 1880,
+      "z": 1020,
+      "map_radius": 460
+    },
+    {
+      "id": "F",
+      "x": 1700,
+      "z": 300,
+      "map_radius": 430
+    }
+  ],
+  "watcher_patrol_centers_xz": [
+    [
+      350,
+      1820
+    ],
+    [
+      570,
+      1870
+    ],
+    [
+      800,
+      1800
+    ]
+  ],
+  "airfield_xz": [
+    -591.7468,
+    -762.5
+  ],
+  "old_map": {
+    "obstacle_count": 273,
+    "triangle_count": 3996
+  },
+  "rejected_map": {
+    "obstacle_count": 15,
+    "triangle_count": 3666
+  },
+  "notes": [
+    "Coordinates are core path stations, not mesh vertices. Final meshes need F rim burial, closed topology, and exact section checks.",
+    "R1\u2013R6 inactive via CL06 parent in mountain sandbox; retain source and assess selective restoration, not the filled central massif.",
+    "Donors are suggestions for derived geometry, never instructions to overwrite originals.",
+    "65u nominal overlap along arc; adjust for exact Y78 join, curvature and ground."
+  ]
+}
