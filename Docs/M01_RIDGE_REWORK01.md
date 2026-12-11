@@ -1,0 +1,13 @@
+# M01 — accepted crown / sequential ridge rework
+
+2026-12-11. User flight review accepts APEX04D / A5 Left Rocky Shoulder as the working crown art reference (not final production acceptance). Preserve its native mesh, JSON, GUID and material bindings. The original WALL08J lock and G3/04 source restrictions remain unchanged. Production M01, camera, actors, lighting, map bounds, palette and existing 12% noise are not changed.
+
+## RIDGE_REWORK01 — Layout_09 only (review pending)
+
+Start immediately south-west of the accepted crown. Use the actual APEX01 Layout_09 closed exterior. Two asymmetric expansions towards the valley and a narrower intervening section replace the repeated uniform wall profile. Form one angular crest with directed secondary rocky spurs, higher than the original but below A5. Keep original UVs, face labels and triangle connectivity for the first study. Both end groups and the western crossing faces are locked; only the inner cross-section is intended to change. The first pass is not the final snow, foot or seam polish.
+
+Run `python Tools/Blender/M01_RIDGE_REWORK01/refine.py` from the repository root, then compile and invoke `AirCombat.M01RidgeRework01Authoring.Install()` in the single clean saved mountain sandbox, APEX04D active. This writes an independent native asset and switches only Layout_09. `Original()` / `Refined()` switch and rebake; `CaptureComparison()` copies eight frames each into `E:/Unity/air-combat-reviews/RIDGE_REWORK01/<timestamp>/`. Check Tab/radar and ordinary flight at gameplay scale. No other chunk should be changed until this one is reviewed.
+
+The installer validates the source and accepted crown against JSON, closed exterior, rim burial against F, crest camera clearance, both 12x12 overlap grids, operation bounds, local section deltas, north passage, clear isolated valley, southern crossings, and actual buffered Watcher/SAM/optional routes. Saves only sandbox and isolated baked map, verifies its section data, backs up scene/map and records reference file hashes; failures restore saved files. These are authoring samples, not proof of continuous swept flight or performance. The source and derived native files remain separate. The Blender option (`-- --blend`) is provided but not executed by patch author.
+
+Next: one chunk at a time, vary inward widths/heights/rocky outline; preserve route continuity and approved exterior corridors. Judge at gameplay scale and on Tab/radar. Final seam/snow/foot polish after both legs, then M01PROD05 promotion and closed-obstacle wreck contact (including player and missile contact effects), M01PROD06 regression/profile. Review storage outside Library and Git.

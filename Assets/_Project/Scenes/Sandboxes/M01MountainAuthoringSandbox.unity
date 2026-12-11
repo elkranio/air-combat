@@ -10186,7 +10186,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 113752969}
-  m_Mesh: {fileID: 4300000, guid: 49451d157b4930548af24543c0b658ba, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 9dc88ee937e316547a60273f51431e23, type: 2}
 --- !u!4 &113752973
 Transform:
   m_ObjectHideFlags: 0
@@ -113845,7 +113845,7 @@ MonoBehaviour:
   - {fileID: 2100000, guid: d47cbd5348f864b4eacff626e0228734, type: 2}
   - {fileID: 2100000, guid: 376f84e753b07764891afdbb515bb73a, type: 2}
   apex: 1
-  layoutLabel: M01 / RIDGE_APEX04D Left Rocky Shoulder (14 solids)
+  layoutLabel: M01 / RIDGE_REWORK01 Layout_09 Rocky Spur (14 solids)
 --- !u!4 &1288817733
 Transform:
   m_ObjectHideFlags: 0
