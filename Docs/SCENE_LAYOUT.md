@@ -1,6 +1,9 @@
 # Scene layout — Phase 01 visual production
 
 **Cliff reference LOCKED (2026-12-11):** `Assets/_Project/Scenes/Sandboxes/Wall08JFullMassifSandbox.unity` is the permanent, only active WALL reference. Never delete, move, edit, regenerate or resave it. Retired WALL scenes and their one-shot authoring tools belong in the pinned Git checkpoint, not active Assets; preserve actual live art dependencies and original `.meta` GUIDs. No change to other sandboxes or campaign scenes. No plateau props required. [CLIFF_LOCK01](CLIFF_LOCK01.md). The current mission production surface is original M01; F and Locked airfield are read-only references. After Git removes a scene or mesh bank, reopen a retained saved scene explicitly before saving anything.
+
+**Accepted RIDGE baseline:** `Assets/_Project/Scenes/Sandboxes/RidgeAcceptedGreenDividerSandbox.unity` (created once by RIDGE_ACCEPT01). Open only for comparison/flight; optional polish uses separate scene and assets. Historical RIDGE01–11 scenes retained until the final dependency-audited cleanup. See [RIDGE_ACCEPT01](RIDGE_ACCEPT01.md).
+
 | Path | Purpose |
 | --- | --- |
 | `Assets/_Project/Scenes/Missions/` | M01–M05 and future campaign scenes. Do not regenerate saved missions. |

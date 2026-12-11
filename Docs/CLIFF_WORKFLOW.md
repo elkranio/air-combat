@@ -5,12 +5,12 @@
 | Class | Purpose and biome | State |
 | --- | --- | --- |
 | WALL / monolithic cliff masses | Hard rock walls, principally desert; source language for later trench banks | WALL08J approved and permanently locked |
-| RIDGE / natural mountain separators (working name) | Hard geographic map dividers, green and snow biomes; more triangular ridge-like masses | Next active art task, not yet designed/approved |
+| RIDGE / natural mountain separators (working name) | Hard geographic map dividers, green and snow biomes; more triangular ridge-like masses | RIDGE09A accepted; RIDGE_ACCEPT01 baseline, optional derived polish before technical closure |
 | CANYON / authored flight routes | Winding/narrow passes between independently shaped rock walls; likely desert Phase 02 | Parked until Phase 01 external playtest and decision to proceed |
 
-## Next: natural mountain separators (RIDGE01, working name)
+## Accepted natural mountain separator: RIDGE_ACCEPT01
 
-Mountains are impassable map dividers, not just decoration or substitutes for AA. The user expects a more triangular mountain silhouette suited to green/snow biomes; do not force desert WALL forms into Phase 01 or create trench missions in green just to reuse them. Green separator approval comes before M01PROD05; a snow treatment can share the language but is not a requirement for the first study. Exact dimensions, crest layout, slope/profile, palette, count of variants and scene names remain to be decided in the art pass.
+Mountains are hard geographic map dividers, not just decoration or substitutes for AA. [RIDGE_ACCEPT01](RIDGE_ACCEPT01.md) records the accepted alpine green/white language, exact 09A mesh, B3 palette, original snow and shadow settings. Open the saved accepted scene directly after installation; no more baseline comparisons or changes. Optional polish passes are derived studies only, not prerequisites to approval. End passages are allowed where actual collision permits; central crossings are prohibited. M01PROD05 follows technical acceptance and optional studies; snow-biome adaptation is future work.
 
 Reuse technical lessons from WALL, not the desert silhouette: offline/editor-baked closed geometry, large coherent facets, purposeful irregularity, no noisy tessellation, readable shape at the actual fixed north-up camera, no fictitious collision proxy. Preserve Y78 flight barrier, verify the flight-plane footprint and clear routes rather than relying on the apparent visual slope. Real projectile/flight/map/warning inputs must agree. Keep the original F ground and CL06 banks read-only; separate ground, mountain and forest contracts. Use independent asset paths and a separate review sandbox; no changes to campaign, camera, global lighting, URP or locked references during art comparison. Props not a prerequisite. Test from all relevant bearings at flight scale and verify topology/contact/cache locally; no performance claim without measurements. Once approved, integrate derived separator geometry and actual closed-obstacle wreck contact in original M01 under PROD05; PROD06 regression/profile follows.
 

@@ -1,6 +1,6 @@
 # M01 production integration
 
-**Current status (2026-12-11):** PROD01–04/A are installed; user reported forest green. Their sections below preserve implementation and regression details, not a resume/reinstall sequence. [WALL08J / CLIFF_LOCK01](CLIFF_LOCK01.md) is permanent desert-wall geometry, not the green-biome separator. [Natural mountain separator art](CLIFF_WORKFLOW.md) is next; PROD05 integration and actual closed-obstacle wreck contact follow its approval. No mandatory plateau props. Do not modify the locked reference, shared F assets, or patrol/flight tuning for art. Full profile and regression remain open.
+**Current status (2026-12-11):** PROD01–04/A are installed; user reported forest green. Their sections below preserve implementation and regression details, not a resume/reinstall sequence. [WALL08J / CLIFF_LOCK01](CLIFF_LOCK01.md) is permanent desert-wall geometry, not the green-biome separator. [RIDGE_ACCEPT01](RIDGE_ACCEPT01.md) is the accepted green separator baseline; optional derived polish and technical acceptance precede PROD05 integration and actual closed-obstacle wreck contact. No mandatory plateau props. Do not modify the locked reference, shared F assets, or patrol/flight tuning for art. Full profile and regression remain open.
 2026-12-10 | Base master `1604d23`. User chooses the original M01 mission as the active production work surface; retain existing F and destruction workbenches as read-only regression/reference scenes. Do not copy entire missions for ordinary iteration.
 
 ## M01PROD01 — saved F visual promotion
