@@ -159,6 +159,20 @@ namespace AirCombat
             }
             public bool Reaches(bool[] seen,Vector2 p){int i=Index(p);return i>=0&&seen[i];}
         }
+        // G3 uses the same sampled route grid but intentionally keeps the entire Y78 footprint.
+        internal static void ValidateG3Preserved(Rect bounds,Vector2[] before,Vector2[] after,MeshFilter target,MeshFilter north,MeshFilter south)
+        {
+            var a=new Grid(bounds,before);var b=new Grid(bounds,after);
+            for(int i=0;i<a.raw.Length;i++)if(a.raw[i]!=b.raw[i])
+                throw new InvalidOperationException("RIDGE_REWORK04: Y78 route grid changed at "+a.Point(i));
+            foreach(var join in new[]{(other:north,x:80f,z:-245f),(other:south,x:20f,z:-360f)})
+                for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)
+                {
+                    float x=join.x+dx*6,z=join.z+dz*6;
+                    if(!Covers(target,x,z)||!Covers(join.other,x,z))throw new InvalidOperationException("RIDGE_REWORK04: open attachment near "+x+","+z);
+                }
+            Debug.Log("RIDGE_REWORK04: unchanged 20u route grid; both overlap grids verified.");
+        }
         static bool Covers(MeshFilter filter,float x,float z)
         {
             var v=filter.sharedMesh.vertices.Select(filter.transform.TransformPoint).ToArray();var tri=filter.sharedMesh.triangles;var p=new Vector2(x,z);

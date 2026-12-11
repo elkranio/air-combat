@@ -59452,7 +59452,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 673127801}
-  m_Mesh: {fileID: 4300000, guid: a67f507268a1fa74b977abd0769daaaa, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 7ef7ce13a7d004a4b904d885ac3f4dc7, type: 2}
 --- !u!4 &673127805
 Transform:
   m_ObjectHideFlags: 0
@@ -113845,7 +113845,7 @@ MonoBehaviour:
   - {fileID: 2100000, guid: d47cbd5348f864b4eacff626e0228734, type: 2}
   - {fileID: 2100000, guid: 376f84e753b07764891afdbb515bb73a, type: 2}
   apex: 1
-  layoutLabel: M01 / RIDGE_REWORK03 Layout_07 Diagonal Crest (14 solids)
+  layoutLabel: M01 / RIDGE_REWORK04 Layout_02G3 Bend Polish (14 solids)
 --- !u!4 &1288817733
 Transform:
   m_ObjectHideFlags: 0
