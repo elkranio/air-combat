@@ -255,7 +255,7 @@ def verify():
         require(not (ROOT / p).exists(), 'Retired review component still present: ' + p)
     require((ROOT / (EDITOR + 'Wall08JReferenceLock.cs')).is_file(), 'Missing editor guard.')
     require((ROOT / 'Docs/CLIFF_LOCK01.md').is_file(), 'Missing permanent workflow.')
-    require('CLIFF_LOCK01' in read('AGENTS.md') and 'WALL08J LOCKED' in read('HANDOFF.md'), 'Stale active instructions.')
+    require('CLIFF_LOCK01' in read('AGENTS.md') and 'WALL08J' in read('HANDOFF.md') and 'CLIFF_LOCK01.md' in read('HANDOFF.md'), 'Stale active instructions.')
     require('reviewCheats&&reviewCheats.NoClip' in read(SCRIPTS + 'Wall01Flight.cs'), 'WALL review NoClip fix missing.')
     print('CLIFF_LOCK01: exact pinned scene/mesh/roof material/baked data/generators and sole active WALL sandbox verified. Unity runtime/profile are separate tests.')
 
