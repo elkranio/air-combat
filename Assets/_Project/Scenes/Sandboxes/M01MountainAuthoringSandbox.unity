@@ -133686,6 +133686,19 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 017facb218ac3b64eb22e95ad910fc31, type: 2}
   - {fileID: 2100000, guid: 017facb218ac3b64eb22e95ad910fc31, type: 2}
   - {fileID: 2100000, guid: 017facb218ac3b64eb22e95ad910fc31, type: 2}
+  comparisonBase: {fileID: 4300000, guid: eeebbff43ea5a5a41ac5883769439479, type: 2}
+  comparisonFaces: {fileID: 4300000, guid: 371e1c76ee02de24eb4515c11c64193d, type: 2}
+  comparisonFlat: {fileID: 4300000, guid: 7ec3174d0c6d5e0488c4e7af70374277, type: 2}
+  comparisonAtlases:
+  - {fileID: 2100000, guid: d1b858630ae59cc4b810e39186181343, type: 2}
+  - {fileID: 2100000, guid: d47cbd5348f864b4eacff626e0228734, type: 2}
+  - {fileID: 2100000, guid: 376f84e753b07764891afdbb515bb73a, type: 2}
+  - {fileID: 2100000, guid: f343dad5f14e75e47849e32bcfe26f51, type: 2}
+  - {fileID: 2100000, guid: 7a0ca8c2eef878f4a97c061f31d3e94a, type: 2}
+  - {fileID: 2100000, guid: ae1cfdc7e80289340aa0422e35637cc0, type: 2}
+  - {fileID: 2100000, guid: c97e62c7cec324c42a36a13f3a25accb, type: 2}
+  - {fileID: 2100000, guid: cef7ac297e4f3a34d9e0f9d2201a2233, type: 2}
+  - {fileID: 2100000, guid: 68a9464b202212948bbe53a7ac7b270f, type: 2}
 --- !u!23 &1499383341
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -133711,9 +133724,9 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2ab7d118b26c12a4ea4b0f493b52d97c, type: 2}
-  - {fileID: 2100000, guid: 2ab7d118b26c12a4ea4b0f493b52d97c, type: 2}
-  - {fileID: 2100000, guid: 2ab7d118b26c12a4ea4b0f493b52d97c, type: 2}
+  - {fileID: 2100000, guid: f343dad5f14e75e47849e32bcfe26f51, type: 2}
+  - {fileID: 2100000, guid: f343dad5f14e75e47849e32bcfe26f51, type: 2}
+  - {fileID: 2100000, guid: f343dad5f14e75e47849e32bcfe26f51, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
