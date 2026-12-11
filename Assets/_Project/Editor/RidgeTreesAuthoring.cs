@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 namespace AirCombat
 {
     // Disposable visual comparison. Never edit the accepted reference or F banks.
-    public static class RidgeTreesAuthoring
+    public static partial class RidgeTreesAuthoring
     {
         const string Base = "Assets/_Project/";
         const string Source = Base + "Scenes/Sandboxes/RidgeAcceptedGreenDividerSandbox.unity";
