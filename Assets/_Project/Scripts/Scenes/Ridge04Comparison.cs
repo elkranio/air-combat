@@ -61,7 +61,8 @@ namespace AirCombat
                 else note="Enable NoClip to switch shape";
             }
             int color=k.digit1Key.wasPressedThisFrame?0:k.digit2Key.wasPressedThisFrame?1:k.digit3Key.wasPressedThisFrame?2:-1;
-            if(color>=0){palette=color;ApplyPalette();}
+            if(color<0)color=k.digit5Key.wasPressedThisFrame?3:k.digit6Key.wasPressedThisFrame?4:k.digit7Key.wasPressedThisFrame?5:k.digit8Key.wasPressedThisFrame?6:-1;
+            if(color>=0&&color<stone.Length&&color<transition.Length){palette=color;ApplyPalette();}
             if(k.digit4Key.wasPressedThisFrame){snow=!snow;ApplyPalette();}
         }
         private void OnDisable()
@@ -72,9 +73,9 @@ namespace AirCombat
         {
             if(Event.current.type!=EventType.Repaint||!started)return;
             string shape=new[]{"A / scaled","B / foothills","C / local relief"}[current];
-            string color=new[]{"A / slate","B / blue-violet","C / cool natural"}[palette];
+            string color=new[]{"A / slate","B / blue-violet","C / cool natural","B2 / cooler","B3 / deeper","B4 / iris","BC / blend"}[palette];
             GUI.Box(new Rect(12,65,475,48),GUIContent.none);
-            GUI.Label(new Rect(20,67,460,20),$"F6/F7/F8: {shape}   |   1/2/3: {color}");
+            GUI.Label(new Rect(20,67,460,20),$"F6/F7/F8: {shape}   |   1-3/5-8: {color}");
             GUI.Label(new Rect(20,88,460,20),$"4: snow {(snow?"ON":"OFF")}   {note}");
         }
     }

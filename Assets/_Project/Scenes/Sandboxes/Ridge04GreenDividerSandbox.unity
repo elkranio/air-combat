@@ -10143,10 +10143,18 @@ MonoBehaviour:
   - {fileID: 2100000, guid: cbf1029f4b83eb74d8f3b7de37632b51, type: 2}
   - {fileID: 2100000, guid: 9215ffd0f919ad047a05ef3c6ddcc2eb, type: 2}
   - {fileID: 2100000, guid: 397003c9818459c44b09865490c55fe5, type: 2}
+  - {fileID: 2100000, guid: f1ded2c5f83419b428f21fb28476d70a, type: 2}
+  - {fileID: 2100000, guid: c0604a80663f480429d4fc71ad0b07ec, type: 2}
+  - {fileID: 2100000, guid: 474ba94b41e0a3c4390aa752008ab268, type: 2}
+  - {fileID: 2100000, guid: 37b35d44467af3540adaf69be6ae49c3, type: 2}
   transition:
   - {fileID: 2100000, guid: 14467c816aad75d44bacbc7d0bbe7fae, type: 2}
   - {fileID: 2100000, guid: 231f9185790be1e459ae7ffd031f992e, type: 2}
   - {fileID: 2100000, guid: 191fba366974d9049a31a33d7f126031, type: 2}
+  - {fileID: 2100000, guid: a81f1c8f96515214b8d5c484bb62b784, type: 2}
+  - {fileID: 2100000, guid: 8eea44e1d033e0747bbf637e8ca3bb7c, type: 2}
+  - {fileID: 2100000, guid: b9c2392430d5a4c4a95c0105262620e0, type: 2}
+  - {fileID: 2100000, guid: 6c283ccbe2e660449b301fa228941e9e, type: 2}
   cheats: {fileID: 182645248}
 --- !u!4 &874059555
 Transform:
