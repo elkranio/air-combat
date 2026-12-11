@@ -144,10 +144,11 @@ namespace AirCombat
                 return q.p+new Vector2(q.t.y,-q.t.x)*offset;
             }
         }
-        static Data ReadAndMatch(Mesh mesh,int i)
+        static Data ReadAndMatch(Mesh mesh,int i,string path=null)
         {
-            var d=JsonUtility.FromJson<Data>(File.ReadAllText(SourcePath(i)));
-            Need(d!=null&&d.version==1&&d.vertices!=null&&d.faces!=null&&d.rim!=null&&d.rim.Length>20&&d.cornerUV?.Length==d.faces.Length*3,"invalid export: "+SourcePath(i));
+            path=path??SourcePath(i);
+            var d=JsonUtility.FromJson<Data>(File.ReadAllText(path));
+            Need(d!=null&&d.version==1&&d.vertices!=null&&d.faces!=null&&d.rim!=null&&d.rim.Length>20&&d.cornerUV?.Length==d.faces.Length*3,"invalid export: "+path);
             Need(mesh&&mesh.isReadable&&mesh.vertexCount==d.faces.Length*3&&mesh.uv.SequenceEqual(d.cornerUV),"native/JSON mismatch: "+OldNames[i]);
             var vertices=mesh.vertices;var slots=Enumerable.Range(0,mesh.subMeshCount).Select(_=>new List<int>()).ToArray();
             for(int f=0;f<d.faces.Length;f++)
@@ -246,14 +247,14 @@ namespace AirCombat
             }
             public bool Reaches(bool[] seen,Vector2 p){int i=Index(p);return i>=0&&seen[i];}
         }
-        static void CheckLayout(Scene s,Route route,Rect bounds,Vector2[] fill,TacticalMapView view)
+        static void CheckLayout(Scene s,Route route,Rect bounds,Vector2[] fill,TacticalMapView view,bool sharpenApex=false)
         {
             int probes=0;
             for(float a=0;a<=route.Length;a+=8f)
             {
                 var q=route.At(a);if(q.p.y<bounds.yMin-45f)continue;
                 var n=new Vector2(q.t.y,-q.t.x);
-                for(int k=-1;k<=1;k++){var p=q.p+n*(k*6f);Need(InFill(p,fill),"unblocked ridge core near "+p);probes++;}
+                for(int k=-1;k<=1;k++){var p=q.p+n*(k*6f);if(sharpenApex)p=SharpenApex(p);Need(InFill(p,fill),"unblocked ridge core near "+p);probes++;}
             }
             // Explicit southern crossings and north passage; no artificial north wall.
             foreach(float x in new[]{-265f,1429f})for(int k=-1;k<=1;k++)
@@ -345,6 +346,128 @@ namespace AirCombat
                     foreach(var mesh in derived)if(mesh&&!AssetDatabase.Contains(mesh))UnityEngine.Object.DestroyImmediate(mesh);
                 }
                 catch(Exception rollback){throw new InvalidOperationException("Layout failed: "+original+"\nRollback failed: "+rollback+"\nBackup: "+backup,original);}
+                throw;
+            }
+        }
+        // A local, strictly monotone XZ warp. X stays fixed; the shoulders move south,
+        // while the centre of the crown and all geometry below Z900 stay in place.
+        static Vector2 SharpenApex(Vector2 p)
+        {
+            float t=Mathf.Clamp01((p.y-900f)/300f);
+            float d=p.x-640f;
+            float soft=Mathf.Sqrt(d*d+144f)-12f;
+            float drop=Mathf.Min(d<0?115f:135f,soft*(d<0?1.05f:1.30f));
+            return new Vector2(p.x,p.y-t*t*(3f-2f*t)*drop);
+        }
+        const string ApexArt=Base+"Art/Environment/M01RidgeApex01";
+        const string ApexExports="Resources/Blender/M01_RIDGE_APEX01/";
+        static string ApexPath(int i)=>ApexArt+"/"+DerivedName(i)+".asset";
+        static bool ApexAffected(int i)=>i>=6&&i<=9; // Layout_09 through Layout_12
+        static Mesh DeriveApex(Mesh source,Data data,Func<Vector3,float> ground,int i)
+        {
+            var v=data.vertices;int moved=0;
+            for(int j=0;j<v.Length;j++)
+            {
+                var p=v[j];var q=SharpenApex(XZ(p));
+                if(q.Equals(XZ(p)))continue;
+                moved++;
+                var dst=new Vector3(q.x,p.y,q.y);
+                float h0=ground(p),h1=ground(dst);
+                Need(h0<70&&h1<70,"apex F ground too close to Y78: "+dst);
+                // Blend the extra burial margin with movement to avoid a skirt discontinuity.
+                float w=Mathf.Clamp01((FlightY-p.y)/(FlightY-h0));
+                dst.y+=(h1-h0-4f*Mathf.Clamp01(Mathf.Abs(q.y-p.z)/12f))*w;
+                v[j]=dst;
+            }
+            Need(moved>0,"no affected vertices in "+DerivedName(i));
+            for(int j=0;j<data.rim.Length;j++)
+            {
+                int k=data.rim[j],l=data.rim[(j+1)%data.rim.Length];
+                Need(k>=0&&l>=0&&k<v.Length&&l<v.Length,"invalid apex rim index");
+                var a=v[k];var b=v[l];int steps=Mathf.Max(1,Mathf.CeilToInt(Vector2.Distance(XZ(a),XZ(b))/3f));
+                for(int t=0;t<=steps;t++){var p=Vector3.Lerp(a,b,t/(float)steps);Need(p.y<ground(p)-2f,"apex rim not buried: "+DerivedName(i)+" / "+p);}
+            }
+            var original=source.vertices;var flat=new Vector3[data.faces.Length*3];
+            var normals=source.normals;Need(normals.Length==flat.Length,"expected flat source normals");
+            for(int f=0;f<data.faces.Length;f++)
+            {
+                var face=data.faces[f];int j=3*f;flat[j]=v[face.a];flat[j+1]=v[face.b];flat[j+2]=v[face.c];
+                if(flat[j].Equals(original[j])&&flat[j+1].Equals(original[j+1])&&flat[j+2].Equals(original[j+2]))continue;
+                var n=Vector3.Cross(flat[j+1]-flat[j],flat[j+2]-flat[j]);
+                Need(n.sqrMagnitude>1e-8f,"collapsed apex triangle: "+DerivedName(i)+" / "+f);
+                normals[j]=normals[j+1]=normals[j+2]=n.normalized;
+            }
+            var m=UnityEngine.Object.Instantiate(source);m.name=DerivedName(i)+"_Apex01";m.vertices=flat;m.normals=normals;
+            if(source.tangents.Length==source.vertexCount)m.RecalculateTangents();m.RecalculateBounds();
+            Need(m.uv.SequenceEqual(source.uv)&&m.subMeshCount==source.subMeshCount,"apex UV/slot mismatch");
+            for(int j=0;j<m.subMeshCount;j++)Need(m.GetTriangles(j).SequenceEqual(source.GetTriangles(j)),"apex index mismatch");
+            Debug.Log("RIDGE_APEX01: "+DerivedName(i)+" moved "+moved+" unique vertices.");return m;
+        }
+        [MenuItem("Air Combat/Authoring/Missions/M01 RIDGE_APEX01 - Sharpen installed route")]
+        public static void InstallApex()
+        {
+            Need(!EditorApplication.isPlayingOrWillChangePlaymode&&!EditorApplication.isCompiling&&!EditorApplication.isUpdating,"exit Play Mode and wait for compilation/imports");
+            var s=SceneManager.GetActiveScene();Need(SceneManager.sceneCount==1&&s.IsValid()&&s.isLoaded&&!s.isDirty&&s.path==Workbench,"open one clean saved M01MountainAuthoringSandbox scene");
+            var roots=s.GetRootGameObjects();var old=roots.SingleOrDefault(r=>r.name==OldRoot);var parent=roots.SingleOrDefault(r=>r.name==NewRoot);
+            Need(old&&!old.activeInHierarchy&&parent&&parent.activeInHierarchy&&parent.transform.localToWorldMatrix.Equals(Matrix4x4.identity),"install CORRECT02 first; expected original root inactive");
+            var review=parent.GetComponent<M01ChunkLayoutCorrect02Review>();Need(review&&review.enabled,"missing CORRECT02 review controller");
+            var children=Enumerable.Range(0,15).Select(i=>parent.transform.Cast<Transform>().SingleOrDefault(t=>t.name==DerivedName(i))).ToArray();
+            Need(children.All(t=>t&&t.gameObject.activeInHierarchy&&t.localToWorldMatrix.Equals(Matrix4x4.identity)),"unexpected CORRECT02 hierarchy");
+            var active=Active<RadarTerrainObstacle>(s);Need(active.Length==15&&children.All(t=>active.Any(o=>o.transform==t)),"expected 15 CORRECT02 obstacles");
+            var filters=children.Select(t=>t.GetComponent<MeshFilter>()).ToArray();Need(filters.All(f=>f&&f.sharedMesh),"missing CORRECT02 mesh filter");
+            var paths=filters.Select(f=>AssetDatabase.GetAssetPath(f.sharedMesh)).ToArray();
+            if(Enumerable.Range(0,15).All(i=>paths[i]==(ApexAffected(i)?ApexPath(i):Art+"/"+DerivedName(i)+".asset")))
+            {Debug.Log("RIDGE_APEX01 already installed; review Tab and flight.");return;}
+            Need(Enumerable.Range(0,15).All(i=>paths[i]==Art+"/"+DerivedName(i)+".asset")&&!Directory.Exists(ApexArt)&&!File.Exists(ApexArt+".meta")&&!Directory.Exists(ApexExports),"partial or non-CORRECT02 input; no changes made");
+            var data=Enumerable.Range(0,15).Select(i=>ReadAndMatch(filters[i].sharedMesh,i,Exports+DerivedName(i)+"_mesh.json")).ToArray();
+            for(int i=0;i<15;i++)Need(data[i].vertices.Any(p=>!SharpenApex(XZ(p)).Equals(XZ(p)))==ApexAffected(i),"unexpected apex support: "+DerivedName(i));
+            var protectedPaths=paths.Concat(Enumerable.Range(0,15).Select(i=>Exports+DerivedName(i)+"_mesh.json")).ToArray();var hashes=protectedPaths.Select(Hash).ToArray();
+            var view=Active<TacticalMapView>(s).Single();var map=view.GeographyData;var guid=AssetDatabase.AssetPathToGUID(Workbench);var mapPath=AssetDatabase.GetAssetPath(map);
+            Need(map&&map.SourceSceneGuid==guid&&map.ObstacleCount==15&&map.HasBakedTerrainSection&&mapPath==Base+"Generated/MissionMaps/"+s.name+"_"+guid.Substring(0,8)+".asset"&&File.Exists(mapPath),"invalid isolated CORRECT02 map");
+            var bounds=Active<Mission01LaunchSequence>(s).Single().OperationBounds;
+            Need(Mathf.Abs(bounds.xMin+1100)<.01f&&Mathf.Abs(bounds.xMax-2200)<.01f&&Mathf.Abs(bounds.yMin+1400)<.01f&&Mathf.Abs(bounds.yMax-2550)<.01f,"operation bounds changed");
+            var bank=Active<MissionGroundSurface>(s).Single().Data;Need(bank&&bank.IsValid,"missing valid F ground");
+            float Ground(Vector3 p){Need(bank.TrySample(p,out float h,out _,out _),"F sample missing at "+p);return h;}
+            var route=new Route();var derived=new Mesh[15];
+            var sceneBytes=File.ReadAllBytes(Workbench);var mapBytes=File.ReadAllBytes(mapPath);
+            string backup="Library/TridentElite/RidgeApex01_"+DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff");Directory.CreateDirectory(backup);File.WriteAllBytes(Path.Combine(backup,"Original.unity"),sceneBytes);File.WriteAllBytes(Path.Combine(backup,"OriginalMap.asset"),mapBytes);
+            bool saved=false,folder=false,exportFolder=false,mapTouched=false;
+            try
+            {
+                for(int i=0;i<15;i++)if(ApexAffected(i))
+                {
+                    var mesh=derived[i]=DeriveApex(filters[i].sharedMesh,data[i],Ground,i);
+                    filters[i].sharedMesh=mesh;
+                    new Wall02MeshSculpt(filters[i],filters[i].transform).Validate(DerivedName(i)+" apex closed exterior");
+                }
+                CheckLayout(s,route,bounds,Section(s,15),view,true);
+                Need(!string.IsNullOrEmpty(AssetDatabase.CreateFolder(Base+"Art/Environment","M01RidgeApex01")),"cannot create apex art folder");folder=true;
+                Directory.CreateDirectory(ApexExports);exportFolder=true;
+                for(int i=0;i<15;i++)if(ApexAffected(i))
+                {
+                    AssetDatabase.CreateAsset(derived[i],ApexPath(i));AssetDatabase.SaveAssetIfDirty(derived[i]);
+                    File.WriteAllText(ApexExports+DerivedName(i)+"_mesh.json",JsonUtility.ToJson(data[i]));
+                }
+                Need(Enumerable.Range(0,15).All(i=>AssetDatabase.GetAssetPath(filters[i].sharedMesh)==(ApexAffected(i)?ApexPath(i):paths[i])),"unexpected mesh reference change");
+                EditorSceneManager.MarkSceneDirty(s);mapTouched=true;MissionAutoMap.Refresh(view,true);
+                Need(view.GeographyData&&view.GeographyData.SourceSceneGuid==guid&&view.GeographyData.ObstacleCount==15&&view.GeographyData.HasBakedTerrainSection&&AssetDatabase.GetAssetPath(view.GeographyData)==mapPath,"isolated apex map rebake failed");
+                Need(protectedPaths.Select(Hash).SequenceEqual(hashes),"CORRECT02 source assets/exports changed");
+                review.MarkApexReview();EditorUtility.SetDirty(review);EditorSceneManager.MarkSceneDirty(s);
+                Need(EditorSceneManager.SaveScene(s),"apex save failed");saved=true;Selection.activeGameObject=parent;
+                Debug.Log("RIDGE_APEX01 INSTALLED: Layout_09–12 derived; other eleven mesh bindings unchanged. Backup: "+backup);
+            }
+            catch(Exception original)
+            {
+                if(!saved)try
+                {
+                    if(mapTouched){File.WriteAllBytes(mapPath,mapBytes);AssetDatabase.ImportAsset(mapPath,ImportAssetOptions.ForceUpdate);}
+                    if(!File.ReadAllBytes(Workbench).SequenceEqual(sceneBytes))File.WriteAllBytes(Workbench,sceneBytes);
+                    EditorSceneManager.OpenScene(Workbench,OpenSceneMode.Single);
+                    if(folder)Need(AssetDatabase.DeleteAsset(ApexArt),"could not remove apex assets");
+                    if(exportFolder)Directory.Delete(ApexExports,true);
+                    foreach(var mesh in derived)if(mesh&&!AssetDatabase.Contains(mesh))UnityEngine.Object.DestroyImmediate(mesh);
+                }
+                catch(Exception rollback){throw new InvalidOperationException("Apex failed: "+original+"\nRollback failed: "+rollback+"\nBackup: "+backup,original);}
                 throw;
             }
         }
