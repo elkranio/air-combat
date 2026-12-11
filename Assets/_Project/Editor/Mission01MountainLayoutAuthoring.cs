@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 namespace AirCombat
 {
     // Layout only: independent closed grey/green ridge proxies, not final RIDGE art.
-    public static class Mission01MountainLayoutAuthoring
+    public static partial class Mission01MountainLayoutAuthoring
     {
         const string Base = "Assets/_Project/";
         const string Source = Base + "Scenes/Missions/Mission01_FirstSortie.unity";
