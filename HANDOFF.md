@@ -2,12 +2,10 @@
 
 2026-12-11 | Unity 6000.6.10f1 / URP / Input System | master. M01–M05 playable prototype; Phase 01 polish and external playtest. Read [AGENTS](AGENTS.md); no recursive documentation load.
 
-## Resume: M01 mountain apex
-- Workbench: Assets/_Project/Scenes/Sandboxes/M01MountainAuthoringSandbox.unity. CORRECT02 installed/reviewed: restored inverted-V macro route, 15 derived obstacles, rounded northern join. User wants sharper plan-view join.
-- [APEX01](Docs/M01_RIDGE_APEX01.md) latest trial: AirCombat.Mission01MountainLayoutCorrect02Authoring.InstallApex() from clean saved CORRECT02 scene, only Layout_09–12 derived. Check whether already installed locally; actual compile/install/visual acceptance not independently confirmed. Do not reinstall CORRECT02 blindly.
-- Next: review apex in Tab and flight; preserve open north passage, both southern legs beyond Z=-1400, valley, actual actors/SAM routes and Y78. If accepted, local seam/foot/dressing polish, then separate PROD05 promotion. No production changes yet.
-- [Route contract](Docs/M01_RIDGE_LAYOUT_CORRECT01.md) and [CORRECT02](Docs/M01_RIDGE_LAYOUT_CORRECT02.md) on demand; actual mesh/map and source take precedence over old sketches. G3/04 accepted native sources and 12% noise stay intact. Original RIDGE baseline read-only.
-
+## Resume: M01 mountain polish
+- Workbench: Assets/_Project/Scenes/Sandboxes/M01MountainAuthoringSandbox.unity. CORRECT02 and APEX01 are installed. Preserve the accepted inverted-V route, sharp northern turn, north passage, clear valley and both southern crossings at Y78.
+- Layout_06, Layout_05 and Layout_04 local polish accepted. Continue along the remaining derivatives only. Use [ART_CAPTURE01](Docs/ART_CAPTURE01.md) in Edit Mode for seam and flight-scale review. Keep native meshes, Blender JSON and the isolated sandbox map in sync.
+- [Route contract](Docs/M01_RIDGE_LAYOUT_CORRECT01.md), [CORRECT02](Docs/M01_RIDGE_LAYOUT_CORRECT02.md) and [APEX01](Docs/M01_RIDGE_APEX01.md) on demand. Preserve original sources and 12% noise. PROD05 follows art/layout acceptance.
 ## Locked baseline
 - WALL08J desert reference immutable; [CLIFF_LOCK01.md](Docs/CLIFF_LOCK01.md). Green mountains separate. Shared F ground/forest/CL06 banks read-only. Original M01 PROD01–04/A installed; PROD05 derived mountains + closed-obstacle wreck contact pending, PROD06 regression/profile.
 - Fixed north-up ~50° camera, production URP 4x MSAA, approved daylight/airfield, Lynx L5 Trident navy/blue/gold, Watcher destruction accepted. No global retuning.
