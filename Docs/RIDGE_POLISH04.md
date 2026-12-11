@@ -1,0 +1,15 @@
+# RIDGE_POLISH04 — full lower green belt (optional, unapproved)
+
+2026-12-11 | User wants to see the POLISH03 bare grass grammar across the whole mountain. Earlier decorative pine studies do not solve the composition. Derive independently from saved RIDGE_ACCEPT01, not from already modified POLISH03 geometry. No trees, extra rocks, or new props. No changes to accepted source, older studies, WALL08J, shared F ground, camera, lighting, URP or M01. POLISH03 authoring primitives and POLISH02 helpers are compile-time prerequisites; leave their saved scenes/assets alone.
+
+Install from one clean saved Edit Mode scene using `AirCombat.RidgeTreesAuthoring.InstallGreenBelt()` after compile. Reinvocation opens `Assets/_Project/Scenes/Sandboxes/RidgePolishGreenBeltSandbox.unity` without rebuilding. Independent mutable mesh/material copies under `Assets/_Project/Art/Environment/RidgePolishGreenBelt/`.
+
+- F5 A (default): exact accepted bare mountain.
+- F6 B: same mountain, remeshed lower green belt on both sides and around ends. No vegetation in either variant.
+- F9/F10 actual collision probes, no-clip OFF. Both meshes must pass closed oriented shell validation and independent exact Y78 radar bake; exact outline signature and fill area must match. One real active obstacle, no runtime mesh generation/bake.
+
+## Geometry and safeguards
+
+Use all eligible upward green triangles in slots 0, 1 and 4 (117 on the saved source), not just center-south slot 0. Eligibility: all vertices Y -10..72 (upper bound exclusive), projected double area >50, normal.y >.30. High green facets, steep/thin faces and faces crossing Y78 remain unchanged. Preserve exact material interfaces and component rims; operate on edge-connected same-slot regions. Keep POLISH03 contour metric 18:8.5, constrained subdivision and quality-improving edge flips, coherent asymmetric depressions with north-side variation, and 4.2u max inward cut. Taper at component rims, low clearance above the real F ground and towards the upper edge. No raised relief or continuous new apron. The projected source-envelope and area checks run for every final facet, including seed subdivisions. Near-ground sample checks can reduce cut strength (1/.75/.5/.3) or retain an unsuitable component, with Console logs. Minimum coverage and both-side checks prevent a largely unchanged result. Exact rock/snow triangle positions and normals by slot stay unchanged; bounds and welded shell are checked. Inspect both end transitions in flight, not only central south. Upper green triangles are intentionally unchanged to preserve the collision section.
+
+Numerical double-precision port on the saved source coordinates with hypothetical flat floor heights -5, 5, 15, 20: 79–116 source green faces replaced, 1202–1414 total ridge triangles, no projected envelope/coverage/boundary failures. These are sensitivity tests, not the Unity C# or actual F ground. Unity compile, installation, exact radar registration, collision, appearance, flicker and profiling are local verification. User approval pending. Do not promote either variant or delete previous experiments until decision and dependency audit.
