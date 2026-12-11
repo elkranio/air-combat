@@ -54,7 +54,7 @@ namespace AirCombat
 
         static IEnumerable<T> Active<T>(Scene scene) where T : Behaviour =>
             scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<T>())
-                .Where(component => component.enabled);
+                .Where(component => component && component.enabled && component.gameObject.activeInHierarchy);
 
         static Context Open()
         {
@@ -69,7 +69,7 @@ namespace AirCombat
             var mass01 = roots.Single(root => root.name == "M01 / RIDGE_APEX_MASS01");
             var study = roots.SingleOrDefault(root => root.name == Name);
             var priorMesh = previous.GetComponent<MeshFilter>().sharedMesh;
-            Require(priorMesh && (priorMesh.name == "Apex02A_Massif" || priorMesh.name == "Apex02B_Massif") &&
+            Require(priorMesh && (AssetDatabase.GetAssetPath(priorMesh) == Project + "Art/Environment/M01RidgeApex02A/Apex02A.asset" || AssetDatabase.GetAssetPath(priorMesh) == Project + "Art/Environment/M01RidgeApex02B/Apex02B.asset") &&
                 previous.activeSelf != (study && study.activeSelf) && !mass01.activeSelf &&
                 !ridge.transform.Find("Layout_10").gameObject.activeSelf &&
                 !ridge.transform.Find("Layout_11").gameObject.activeSelf &&
