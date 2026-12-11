@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "sourceSha256": "eecc36be988fac8ee24843b4373fa8e9f23009de9a4b57be11ad99bc36877805",
+  "contextSha256": "d2baceaced5792e8a396c7a5e086e36750bb49b1a73a17f508a097b2e367d9c8",
+  "derivedSha256": [
+    "468c8427737c768d81f1810a6e112f9b2e6473781fc3f62b1315754f60e8309b",
+    "572f6308317624ecbcc68307ffd5ea1eff6dc4e70e3ae4d6e093770bf180dc49"
+  ],
+  "atlasSha256": [
+    "f2e52c3740d01644f814672322f8ec8e0fa79f5ea87e926650876b8911064cea",
+    "b1be5de855320fdcd08403bec3e4beaa47d4cc6a35f87a09fd9fe1afc762de6b",
+    "a700e2d310f900964696d05d2c2388b06e53b29131fc864c852baefab3f9f789"
+  ],
+  "topFaces": [
+    1672,
+    1804
+  ],
+  "totalFaces": [
+    3584,
+    3860
+  ],
+  "northBoundary": 2550.0
+}
