@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="1000" viewBox="0 0 920 1000" font-family="Arial, sans-serif">
+<rect width="920" height="1000" fill="#17201e"/>
+<text x="64" y="42" fill="#f2f1e9" font-size="25" font-weight="bold">M01 / RIDGE_LAYOUT_CORRECT01</text>
+<text x="64" y="69" fill="#a8b7b0" font-size="14">Y78 · north-up · equal X/Z scale · 2026-12-11</text>
+<rect x="64" y="112" width="594" height="711" fill="#a49a80"/>
+<rect x="64" y="823" width="594" height="48" fill="#7c7865"/>
+<defs><clipPath id="operation"><rect x="64" y="112" width="594" height="711"/></clipPath></defs>
+<path d="M118.00 112V823" stroke="#776f5c" stroke-opacity=".35"/>
+<path d="M190.00 112V823" stroke="#776f5c" stroke-opacity=".35"/>
+<path d="M262.00 112V823" stroke="#776f5c" stroke-opacity=".35"/>
+<path d="M334.00 112V823" stroke="#776f5c" stroke-opacity=".35"/>
+<path d="M406.00 112V823" stroke="#776f5c" stroke-opacity=".35"/>
+<path d="M478.00 112V823" stroke="#776f5c" stroke-opacity=".35"/>
+<path d="M550.00 112V823" stroke="#776f5c" stroke-opacity=".35"/>
+<path d="M622.00 112V823" stroke="#776f5c" stroke-opacity=".35"/>
+<path d="M64 787.00H658" stroke="#776f5c" stroke-opacity=".35"/><text x="55" y="791.00" fill="#afbab1" font-size="10" text-anchor="end">-1200</text>
+<path d="M64 715.00H658" stroke="#776f5c" stroke-opacity=".35"/><text x="55" y="719.00" fill="#afbab1" font-size="10" text-anchor="end">-800</text>
+<path d="M64 643.00H658" stroke="#776f5c" stroke-opacity=".35"/><text x="55" y="647.00" fill="#afbab1" font-size="10" text-anchor="end">-400</text>
+<path d="M64 571.00H658" stroke="#776f5c" stroke-opacity=".35"/><text x="55" y="575.00" fill="#afbab1" font-size="10" text-anchor="end">0</text>
+<path d="M64 499.00H658" stroke="#776f5c" stroke-opacity=".35"/><text x="55" y="503.00" fill="#afbab1" font-size="10" text-anchor="end">400</text>
+<path d="M64 427.00H658" stroke="#776f5c" stroke-opacity=".35"/><text x="55" y="431.00" fill="#afbab1" font-size="10" text-anchor="end">800</text>
+<path d="M64 355.00H658" stroke="#776f5c" stroke-opacity=".35"/><text x="55" y="359.00" fill="#afbab1" font-size="10" text-anchor="end">1200</text>
+<path d="M64 283.00H658" stroke="#776f5c" stroke-opacity=".35"/><text x="55" y="287.00" fill="#afbab1" font-size="10" text-anchor="end">1600</text>
+<path d="M64 211.00H658" stroke="#776f5c" stroke-opacity=".35"/><text x="55" y="215.00" fill="#afbab1" font-size="10" text-anchor="end">2000</text>
+<path d="M64 139.00H658" stroke="#776f5c" stroke-opacity=".35"/><text x="55" y="143.00" fill="#afbab1" font-size="10" text-anchor="end">2400</text>
+<g clip-path="url(#operation)">
+<circle cx="123.34" cy="570.48" r="76.80" fill="#c75846" fill-opacity=".15" stroke="#cf7760" stroke-width="1.5"/><rect x="120.34" y="567.48" width="6" height="6" fill="#bc4b40"/><text x="130.34" y="563.48" font-size="10" fill="#532d25">SAM A</text>
+<circle cx="278.10" cy="433.75" r="83.78" fill="#c75846" fill-opacity=".15" stroke="#cf7760" stroke-width="1.5"/><rect x="275.10" y="430.75" width="6" height="6" fill="#bc4b40"/><text x="285.10" y="426.75" font-size="10" fill="#532d25">SAM B</text>
+<circle cx="123.34" cy="304.00" r="76.80" fill="#c75846" fill-opacity=".15" stroke="#cf7760" stroke-width="1.5"/><rect x="120.34" y="301.00" width="6" height="6" fill="#bc4b40"/><text x="130.34" y="297.00" font-size="10" fill="#532d25">SAM C</text>
+<circle cx="472.41" cy="387.21" r="77.96" fill="#c75846" fill-opacity=".15" stroke="#cf7760" stroke-width="1.5"/><rect x="469.41" y="384.21" width="6" height="6" fill="#bc4b40"/><text x="479.41" y="380.21" font-size="10" fill="#532d25">SAM D</text>
+<circle cx="600.40" cy="387.21" r="80.87" fill="#c75846" fill-opacity=".15" stroke="#cf7760" stroke-width="1.5"/><rect x="597.40" y="384.21" width="6" height="6" fill="#bc4b40"/><text x="607.40" y="380.21" font-size="10" fill="#532d25">SAM E</text>
+<circle cx="567.82" cy="516.37" r="76.80" fill="#c75846" fill-opacity=".15" stroke="#cf7760" stroke-width="1.5"/><rect x="564.82" y="513.37" width="6" height="6" fill="#bc4b40"/><text x="574.82" y="509.37" font-size="10" fill="#532d25">SAM F</text>
+<polyline points="275.77,112.00 275.77,126.55 244.93,180.66 243.19,199.86 254.82,227.20 246.68,256.88 261.81,285.97 280.42,308.08 283.91,325.53 273.44,349.39 260.06,386.04 239.12,416.88 230.97,438.41 243.19,477.39 264.71,514.63 278.10,540.81 259.48,582.12 262.39,598.41 245.52,640.89 241.44,660.09 253.66,685.69 249.01,703.72 233.88,715.36 237.95,736.31 234.46,753.18 238.53,764.23 228.64,797.98 229.81,823.00" stroke="#403e36" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+</g>
+<polyline points="212.50,862.60 214.66,815.80 215.20,770.80 221.86,731.20 235.00,700.60 251.74,668.20 266.68,634.00 290.26,594.40 312.40,558.40 323.92,514.30 347.50,455.80 348.40,418.90 362.80,382.00 377.20,347.80 394.30,382.00 407.80,419.80 426.70,461.20 442.00,510.70 456.40,550.30 471.70,603.40 485.20,648.40 485.20,680.80 506.80,713.20 517.60,758.20 519.40,813.10 518.50,862.60" stroke="#b3dfc5" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" fill="none"/><polyline points="212.50,862.60 214.66,815.80 215.20,770.80 221.86,731.20 235.00,700.60 251.74,668.20 266.68,634.00 290.26,594.40 312.40,558.40 323.92,514.30 347.50,455.80 348.40,418.90 362.80,382.00 377.20,347.80 394.30,382.00 407.80,419.80 426.70,461.20 442.00,510.70 456.40,550.30 471.70,603.40 485.20,648.40 485.20,680.80 506.80,713.20 517.60,758.20 519.40,813.10 518.50,862.60" stroke="#35694e" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+<path d="M323.48 246.06l5 5 -5 5 -5 -5Z" fill="#f1ffff"/>
+<path d="M371.76 223.95l5 5 -5 5 -5 -5Z" fill="#f1ffff"/>
+<path d="M406.67 233.84l5 5 -5 5 -5 -5Z" fill="#f1ffff"/>
+<path d="M149.34 718.38l13 -22" stroke="#d5ffff" stroke-width="5"/><text x="166.34" y="712.38" fill="#e6ffff" font-size="11">AIRFIELD</text>
+<circle cx="377.2" cy="347.79999999999995" r="5" fill="#e9ffe8" stroke="#285b40"/><path d="M382.2 347.79999999999995h275.8" stroke="#35694e" stroke-dasharray="4 4"/>
+<rect x="64" y="112" width="594" height="711" stroke="#e9aa69" stroke-width="2" fill="none"/>
+<text x="72" y="105" fill="#e9aa69" font-size="12">Z +2550 / north operation edge</text>
+<text x="72" y="817" fill="#fff0c8" font-size="12">Z -1400 / south operation edge</text>
+<text x="72" y="888" fill="#a8b7b0" font-size="12">Off-map southern ends: Z -1620</text>
+<text x="672" y="341.79999999999995" fill="#b3dfc5" font-size="13" font-weight="bold">Apex (640, 1240)</text>
+<text x="672" y="360.79999999999995" fill="#a8b7b0" font-size="11">Turn back to south-east</text>
+<text x="677" y="140" fill="#f1f1e9" font-size="14" font-weight="bold">Rejected placement</text>
+<path d="M678 160h38" stroke="#403e36" stroke-width="10"/><text x="677" y="184" fill="#a8b7b0" font-size="12">Full-height north wall</text>
+<text x="677" y="222" fill="#f1f1e9" font-size="14" font-weight="bold">Target route layout</text>
+<path d="M678 242h38" stroke="#b3dfc5" stroke-width="9"/><text x="677" y="267" fill="#a8b7b0" font-size="12">Original station axis</text>
+<text x="677" y="295" fill="#e1ffff" font-size="12">◆ Watcher markers</text>
+<text x="677" y="320" fill="#a8b7b0" font-size="12">Keep north passage open.</text>
+<text x="677" y="341" fill="#a8b7b0" font-size="12">Keep interior valley.</text>
+<text x="677" y="362" fill="#a8b7b0" font-size="12">Both south ends blocked.</text>
+<text x="64" y="932" fill="#a8b7b0" font-size="12">Mint: exact historical station centerline; dark: approximate trace from actual Tab screenshot.</text>
+<text x="64" y="951" fill="#a8b7b0" font-size="12">Line thickness is schematic, not measured footprint. SAM/objective markers traced for context.</text>
+<text x="64" y="970" fill="#a8b7b0" font-size="12">Source: Mission01MountainLayoutAuthoring.Stations; observed Tab map 2026-12-11.</text>
+</svg>

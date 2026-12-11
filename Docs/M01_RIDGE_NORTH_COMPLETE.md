@@ -2,7 +2,9 @@
 
 2026-12-11. User accepts the 07/08 continuation and wants the rest in one batch, following the approved northward snake concept. Preserve G3, 04, 05, 06, 07 and 08, their native assets and editable Blender files. The earlier conceptual sketch used four northern blocks; actual CHUNK08 ends near Z=0 and the operation limit is Z=2550, so nine new pieces are needed to retain the accepted scale. This is completion of the **western ridge**, not the second branch or the complete production mission barrier.
 
-## Run once
+> **SUPERSEDED / macro layout rejected, 2026-12-11.** Actual Tab-map review shows the ridge runs north across the entire playable area. This blocks the intended north passage. Retain the editable meshes and offline tests as historical art/technical references; do not reinstall or polish this placement. Resume at [RIDGE_LAYOUT_CORRECT01](M01_RIDGE_LAYOUT_CORRECT01.md), with the [coordinate overlay](M01_RIDGE_LAYOUT_CORRECT01.svg). Installation and map appearance were observed locally; that is not route acceptance or full collision/performance verification.
+
+## Historical installation (do not rerun)
 
 Exit Play Mode; open the clean saved mountain workbench with all six accepted chunks active. Verify `python Tools/Geometry/Wall08J/lock_reference.py verify` before and after the terrain pass. From repository root:
 
