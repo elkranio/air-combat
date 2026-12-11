@@ -131011,7 +131011,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1485386522
 Transform:
   m_ObjectHideFlags: 0
@@ -133597,7 +133597,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1499383338
 Transform:
   m_ObjectHideFlags: 0
@@ -133650,6 +133650,18 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 5429a75d881f7704589130158bf34e8f, type: 2}
   - {fileID: 2100000, guid: 7fee4598d0c1a264c9c50296fd24bcbd, type: 2}
   - {fileID: 2100000, guid: fbf8c1761909eb14982f80ab9647b9c5, type: 2}
+  paintControl:
+  - {fileID: 2100000, guid: 89f9f92c616b8414692f2de884bd4ead, type: 2}
+  - {fileID: 2100000, guid: 89f9f92c616b8414692f2de884bd4ead, type: 2}
+  - {fileID: 2100000, guid: 89f9f92c616b8414692f2de884bd4ead, type: 2}
+  paintSubtle:
+  - {fileID: 2100000, guid: 77e698ae46bd45c4b9e8e015c46bff97, type: 2}
+  - {fileID: 2100000, guid: 77e698ae46bd45c4b9e8e015c46bff97, type: 2}
+  - {fileID: 2100000, guid: 77e698ae46bd45c4b9e8e015c46bff97, type: 2}
+  paintModerate:
+  - {fileID: 2100000, guid: 53513a6832f11f24b9bfaae563109de1, type: 2}
+  - {fileID: 2100000, guid: 53513a6832f11f24b9bfaae563109de1, type: 2}
+  - {fileID: 2100000, guid: 53513a6832f11f24b9bfaae563109de1, type: 2}
 --- !u!23 &1499383341
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -133675,9 +133687,9 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 71fea95ae9569ee4487919f65b39b635, type: 2}
-  - {fileID: 2100000, guid: 498a956f31ca26a42b9dd1bab0cc4f43, type: 2}
-  - {fileID: 2100000, guid: 578aa841738d9e54c8306e339ea7538a, type: 2}
+  - {fileID: 2100000, guid: 77e698ae46bd45c4b9e8e015c46bff97, type: 2}
+  - {fileID: 2100000, guid: 77e698ae46bd45c4b9e8e015c46bff97, type: 2}
+  - {fileID: 2100000, guid: 77e698ae46bd45c4b9e8e015c46bff97, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
