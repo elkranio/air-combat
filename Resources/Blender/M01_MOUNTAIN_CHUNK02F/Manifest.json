@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "shapeSha256": "1bbe70a6cd5ad6b9b778d7f04ca84c15369d05504495325c230ebbc485c368a9",
+  "uvSha256": "b0d3c92a7b606b7c0f0bf42babd4afc480f740453321ddacd0f4940794881c72",
+  "derivedSha256": "83ada02eb6b2816e5c9d4a136bba9ed6065b4b27fd1412814b36181f497e77ce",
+  "atlasSha256": [
+    "f2e52c3740d01644f814672322f8ec8e0fa79f5ea87e926650876b8911064cea",
+    "b1be5de855320fdcd08403bec3e4beaa47d4cc6a35f87a09fd9fe1afc762de6b",
+    "a700e2d310f900964696d05d2c2388b06e53b29131fc864c852baefab3f9f789"
+  ],
+  "splitEdges": 359,
+  "splitParents": 351,
+  "movedOld": 61,
+  "topFaces": 2434,
+  "totalFaces": 4386,
+  "repaintedChildren": 52
+}

@@ -133591,6 +133591,7 @@ GameObject:
   - component: {fileID: 1499383341}
   - component: {fileID: 1499383340}
   - component: {fileID: 1499383339}
+  - component: {fileID: 1499383343}
   m_Layer: 0
   m_Name: CHUNK02 / stepped alpine relief
   m_TagString: Untagged
@@ -133632,7 +133633,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1499383337}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 83135539e6244080a6d8522535a20b7f, type: 3}
   m_Name: 
@@ -133724,9 +133725,9 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f343dad5f14e75e47849e32bcfe26f51, type: 2}
-  - {fileID: 2100000, guid: f343dad5f14e75e47849e32bcfe26f51, type: 2}
-  - {fileID: 2100000, guid: f343dad5f14e75e47849e32bcfe26f51, type: 2}
+  - {fileID: 2100000, guid: 376f84e753b07764891afdbb515bb73a, type: 2}
+  - {fileID: 2100000, guid: 376f84e753b07764891afdbb515bb73a, type: 2}
+  - {fileID: 2100000, guid: 376f84e753b07764891afdbb515bb73a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -133757,7 +133758,26 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1499383337}
-  m_Mesh: {fileID: 4300000, guid: eeebbff43ea5a5a41ac5883769439479, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 8f231a2919a31a441b4c77d5d0f72e88, type: 2}
+--- !u!114 &1499383343
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1499383337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82549dbbbb364d949921c8d4e2916b8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.M01Chunk02FReview
+  target: {fileID: 1499383341}
+  baseline: {fileID: 4300000, guid: 371e1c76ee02de24eb4515c11c64193d, type: 2}
+  refined: {fileID: 4300000, guid: 8f231a2919a31a441b4c77d5d0f72e88, type: 2}
+  atlases:
+  - {fileID: 2100000, guid: d1b858630ae59cc4b810e39186181343, type: 2}
+  - {fileID: 2100000, guid: d47cbd5348f864b4eacff626e0228734, type: 2}
+  - {fileID: 2100000, guid: 376f84e753b07764891afdbb515bb73a, type: 2}
 --- !u!1001 &1499751366
 PrefabInstance:
   m_ObjectHideFlags: 0
