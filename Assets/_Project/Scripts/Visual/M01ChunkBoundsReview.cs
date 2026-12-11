@@ -17,6 +17,9 @@ namespace AirCombat
         {
             var s=SceneManager.GetActiveScene();if(s.path!=Sandbox)return;
             var root=s.GetRootGameObjects().SingleOrDefault(r=>r.name=="M01 / RIDGE_LAYOUT_CORRECT02");
+            var longRidge=root?root.transform.Find("Layout_05"):null;
+            var longMesh=longRidge?longRidge.GetComponent<MeshFilter>():null;
+            if(longMesh&&longMesh.sharedMesh&&longMesh.sharedMesh.name=="Layout_05_LongRidge"){Show("Layout_05");return;}
             var western=root?root.transform.Find("Layout_04"):null;
             var westernMesh=western?western.GetComponent<MeshFilter>():null;
             if(westernMesh&&westernMesh.sharedMesh&&(westernMesh.sharedMesh.name=="Layout_04_WesternRidge"||westernMesh.sharedMesh.name=="Layout_04_BrokenMassif"||westernMesh.sharedMesh.name=="Layout_04_AngularRidge"||westernMesh.sharedMesh.name=="Layout_04_CrestPolish")){Show("Layout_04");return;}
