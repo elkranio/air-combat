@@ -2,7 +2,7 @@
 
 Unity 6000.6.10f1 / URP / Input System. Stylized top-down arcade jet combat: responsive flight, readable threats, tactical sorties and authored missions. Gameplay before simulation realism.
 
-**Start here: [HANDOFF.md](HANDOFF.md).** M01–M05 form Phase 01, the prototype Good Enough first act. Active task: [Phase 01 visual polish and playtest preparation](Docs/PHASE01_POLISH.md). Desert wall geometry is [locked at WALL08J](Docs/CLIFF_LOCK01.md); the [natural green mountain separator baseline is accepted](Docs/RIDGE_ACCEPT01.md), with optional derived polish and technical acceptance before M01PROD05. Phase 02 Black Ops and canyon routes are [parked ideas](Docs/FUTURE_MISSIONS.md) until external playtest and go/no-go.
+**Start here: [AGENTS.md](AGENTS.md) + [HANDOFF.md](HANDOFF.md).** Read other docs only for the current task; do not recursively load Docs or raw geometry. M01–M05 form Phase 01, the prototype Good Enough first act. Active task: [Phase 01 visual polish and playtest preparation](Docs/PHASE01_POLISH.md). Desert wall geometry is [locked at WALL08J](Docs/CLIFF_LOCK01.md); the [natural green mountain separator baseline is accepted](Docs/RIDGE_ACCEPT01.md), with optional derived polish and technical acceptance before M01PROD05. Phase 02 Black Ops and canyon routes are [parked ideas](Docs/FUTURE_MISSIONS.md) until external playtest and go/no-go.
 
 ## Open and play
 
@@ -40,7 +40,7 @@ Open saved campaign scenes directly. CombatSandbox modes are selected before Pla
 
 ## Active documentation
 
-- [Handoff](HANDOFF.md) — read first for each new development chat.
+- [Handoff](HANDOFF.md) — read with AGENTS at startup; other docs only on demand.
 - [Phase 01 polish](Docs/PHASE01_POLISH.md) · [Military campaign narrative](Docs/CAMPAIGN_NARRATIVE.md) · [Crew dialogue](Docs/CREW_DIALOGUE.md).
 - [M01](Docs/MISSION_01.md) · [M02](Docs/MISSION_02.md) · [M03](Docs/MISSION_03.md) · [Next gameplay passes](Docs/NEXT_GAMEPLAY.md). [M04](Docs/MISSION_04.md) · [M04 water](Docs/MISSION_04_WATER.md) · [JDAM](Docs/JDAM01.md) · [Jackal](Docs/JACKAL_COMBAT.md) · [Viper](Docs/VIPER_COMBAT.md).
 - [IN02 interceptor trial](Docs/IN_02_INTERCEPTOR_PASS.md) — historical prototype and tuning reference; [Operations Sandbox](Docs/OPS01_OPERATIONS_SANDBOX.md).

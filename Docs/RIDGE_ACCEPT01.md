@@ -14,17 +14,17 @@
 
 | Study | Outcome / lesson |
 | --- | --- |
-| [RIDGE01](RIDGE01.md) | Real saved M01 F ground excerpt, isolated WALL-derived flight rig, first continuous ridge; initial scale too big and warm stone reads desert. Preserve ground and camera; no terrain generator reset. |
-| [RIDGE02](RIDGE02.md) | x0.65, cooler stone promising, dense parallel ribs rejected as radiator/accordion. More triangles alone do not create alpine terrain. |
-| [RIDGE03](RIDGE03.md) | Spatial triangulation with unequal peaks, divergent spurs and shared green feet; not transverse sections. Alpine valley reference, snow retained. User wants 0.8x of this scale. |
-| [RIDGE04](RIDGE04.md) / RIDGE04P | Three small geometry variants indistinguishable; A selected. Independent palette comparison; B3/deeper wins over gray, overly purple iris, and dull BC mix. |
-| [RIDGE05](RIDGE05.md) | C deep relief wins over A/B; actual secondary masses and valley shade, not merely colored triangles. Local test before full spread. |
-| [RIDGE06](RIDGE06.md) | F8 x1.45 Y only selected. Increase above local sampled ground, leave XZ and buried bottom unchanged; update flight section even if footprint unchanged. |
-| [RIDGE07](RIDGE07.md) | Secondary relief continued onto north and remaining south slopes. Preserve accepted areas/end routes; F9/F10 actual collision probes. |
-| [RIDGE08](RIDGE08.md) | Local oblique summit cuts, larger upper mass, some sharp peaks retained; reject needle-like scissors. Avoid cutting into core flight section. |
-| [RIDGE09](RIDGE09.md) | Local east terminal correction; original snow A wins over compact B (patchy) and broad C (too snowy). Low terminal cut can change the end section, not central barrier. |
-| [RIDGE10](RIDGE10.md) | Local green bumps did not improve perceived transition enough. Do not include them in accepted art. |
-| [RIDGE11](RIDGE11.md) | Added broad apron reads as artificial embankment with long seam; user rejected. F11/F12 valuable for diagnosing flicker, not final controls. |
+| [RIDGE01](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/RIDGE01.md) | Real saved M01 F ground excerpt, isolated WALL-derived flight rig, first continuous ridge; initial scale too big and warm stone reads desert. Preserve ground and camera; no terrain generator reset. |
+| [RIDGE02](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/RIDGE02.md) | x0.65, cooler stone promising, dense parallel ribs rejected as radiator/accordion. More triangles alone do not create alpine terrain. |
+| [RIDGE03](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/RIDGE03.md) | Spatial triangulation with unequal peaks, divergent spurs and shared green feet; not transverse sections. Alpine valley reference, snow retained. User wants 0.8x of this scale. |
+| [RIDGE04](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/RIDGE04.md) / RIDGE04P | Three small geometry variants indistinguishable; A selected. Independent palette comparison; B3/deeper wins over gray, overly purple iris, and dull BC mix. |
+| [RIDGE05](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/RIDGE05.md) | C deep relief wins over A/B; actual secondary masses and valley shade, not merely colored triangles. Local test before full spread. |
+| [RIDGE06](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/RIDGE06.md) | F8 x1.45 Y only selected. Increase above local sampled ground, leave XZ and buried bottom unchanged; update flight section even if footprint unchanged. |
+| [RIDGE07](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/RIDGE07.md) | Secondary relief continued onto north and remaining south slopes. Preserve accepted areas/end routes; F9/F10 actual collision probes. |
+| [RIDGE08](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/RIDGE08.md) | Local oblique summit cuts, larger upper mass, some sharp peaks retained; reject needle-like scissors. Avoid cutting into core flight section. |
+| [RIDGE09](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/RIDGE09.md) | Local east terminal correction; original snow A wins over compact B (patchy) and broad C (too snowy). Low terminal cut can change the end section, not central barrier. |
+| [RIDGE10](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/RIDGE10.md) | Local green bumps did not improve perceived transition enough. Do not include them in accepted art. |
+| [RIDGE11](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/RIDGE11.md) | Added broad apron reads as artificial embankment with long seam; user rejected. F11/F12 valuable for diagnosing flicker, not final controls. |
 
 Reproduce by using the saved meshes and `.meta` GUIDs. Per-study editor installers and `Tools/Geometry/Ridge*/` scripts are historical reproduction/validation tools; never rerun them over an accepted scene or shared F bank. Preserve one actual closed exterior, welded orientation and face-scale hierarchy; no collision-only wall, no flat top lid, no repeated parallel folds or random uniform subdivision. A natural divider for green/snow is not a recolored desert WALL. Adapt derived assets independently to mission geography and local ground; don't simply scale the locked exemplar or move its origin without rebaking collision/map data.
 

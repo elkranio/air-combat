@@ -103,7 +103,7 @@ Related sources: [WALL07](../Tools/Geometry/Wall07/README.md), [G](../Tools/Geom
 | WALL08I5 | Approved polish: selectively strengthen four dominant forms with no new polygons. Geometry language fixed. |
 | WALL08J | Full independent western extension + exact east retention. User accepted as final reference; **STOP** art iteration. No compulsory plateau props. |
 
-Prior details: [historical WALL01](WALL01.md), [WALL02](WALL02.md), [WALL02B](WALL02B.md), [WALL03](WALL03.md), [WALL04](WALL04.md), [pre-cleanup complete workflow](https://github.com/elkranio/air-combat/blob/39bedfcbd26e39d1f56afadc1c67e193c7d4b436/Docs/CLIFF_WORKFLOW.md), [archive](Archive/README.md). The old G sketch is conceptual and obsolete as a final design, retained for history only.
+Prior details: [historical WALL01](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/WALL01.md), [WALL02](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/WALL02.md), [WALL02B](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/WALL02B.md), [WALL03](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/WALL03.md), [WALL04](https://github.com/elkranio/air-combat/blob/c969e9f71c64fc80d1a1a3b04873646dd03eab7c/Docs/WALL04.md), [pre-cleanup complete workflow](https://github.com/elkranio/air-combat/blob/39bedfcbd26e39d1f56afadc1c67e193c7d4b436/Docs/CLIFF_WORKFLOW.md), [archive](Archive/README.md). The old G sketch is conceptual and obsolete as a final design, retained for history only.
 
 ### Actual game-camera review evidence (user screenshots)
 
