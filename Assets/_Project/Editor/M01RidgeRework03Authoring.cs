@@ -210,13 +210,14 @@ namespace AirCombat
             Check(b.Reaches(free,XZ(optional.position)),"optional target inaccessible");Check(!b.Reaches(raw,new Vector2(650,0)),"ridge gap into valley");
             Debug.Log("RIDGE_REWORK05C: "+changed+" changed 20u grid samples inside Layout_04; both joins, north/valley, south crossings and buffered actual routes verified (sampled).");
         }
-        internal static void ValidateLayout05Macro(Scene scene,Rect bounds,Vector2[] before,Vector2[] after,MeshFilter target,MeshFilter north,MeshFilter south,TacticalMapView view,Transform player)
+        internal static void ValidateLayout05Macro(Scene scene,Rect bounds,Vector2[] before,Vector2[] after,MeshFilter target,MeshFilter north,MeshFilter south,TacticalMapView view,Transform player,bool preserveSection=false)
         {
             void Check(bool condition,string message){if(!condition)throw new InvalidOperationException("RIDGE_REWORK06: "+message);}
             var a=new Grid(bounds,before);var b=new Grid(bounds,after);int changed=0;
             for(int i=0;i<a.raw.Length;i++)if(a.raw[i]!=b.raw[i])
             {
                 changed++;var p=a.Point(i);
+                Check(!preserveSection,"readability pass changed Y78 occupancy at "+p);
                 Check(p.x>=-280&&p.x<=0&&p.y>=-1080&&p.y<=-650,"section changed outside Layout_05 interior: "+p);
             }
             foreach(float x in new[]{-265f,1429f})for(int k=-1;k<=1;k++)Check(InFill(new Vector2(x+k*8,bounds.yMin),after),"southern crossing opened");
