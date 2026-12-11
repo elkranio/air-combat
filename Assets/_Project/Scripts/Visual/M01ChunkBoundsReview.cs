@@ -19,7 +19,7 @@ namespace AirCombat
             var root=s.GetRootGameObjects().SingleOrDefault(r=>r.name=="M01 / RIDGE_LAYOUT_CORRECT02");
             var western=root?root.transform.Find("Layout_04"):null;
             var westernMesh=western?western.GetComponent<MeshFilter>():null;
-            if(westernMesh&&westernMesh.sharedMesh&&(westernMesh.sharedMesh.name=="Layout_04_WesternRidge"||westernMesh.sharedMesh.name=="Layout_04_BrokenMassif")){Show("Layout_04");return;}
+            if(westernMesh&&westernMesh.sharedMesh&&(westernMesh.sharedMesh.name=="Layout_04_WesternRidge"||westernMesh.sharedMesh.name=="Layout_04_BrokenMassif"||westernMesh.sharedMesh.name=="Layout_04_AngularRidge")){Show("Layout_04");return;}
             var bend=root?root.transform.Find("Layout_02G3"):null;
             var bendMesh=bend?bend.GetComponent<MeshFilter>():null;
             if(bendMesh&&bendMesh.sharedMesh&&bendMesh.sharedMesh.name=="Layout_02G3_BendPolish"){Show("Layout_02G3");return;}
