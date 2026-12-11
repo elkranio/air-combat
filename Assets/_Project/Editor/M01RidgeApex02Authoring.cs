@@ -23,6 +23,11 @@ namespace AirCombat
         const string MeshPath = Art + "/Apex02A.asset";
         const string Export = "Resources/Blender/M01_RIDGE_APEX02A";
         const string ShapePath = "Tools/Geometry/M01Apex02/shape.json";
+        const string BArt = Base + "Art/Environment/M01RidgeApex02B";
+        const string BMeshPath = BArt + "/Apex02B.asset";
+        const string BExport = "Resources/Blender/M01_RIDGE_APEX02B";
+        const string BShapePath = "Tools/Geometry/M01Apex02B/shape.json";
+        const string BMenu = "Air Combat/Authoring/Missions/M01 RIDGE_APEX02B/";
         const string AtlasPath = "Resources/Blender/M01_RIDGE_APEX01/Layout_11_mesh.json";
         const string Menu = "Air Combat/Authoring/Missions/M01 RIDGE_APEX02A/";
         const float FlightY = 78f;
@@ -58,7 +63,11 @@ namespace AirCombat
             Need(ridge.GetComponentsInChildren<RadarTerrainObstacle>(true).Length==15,"expected fifteen known ridge obstacles");
             bool on=mass&&mass.activeSelf;
             Need(left.gameObject.activeSelf==!on&&right.gameObject.activeSelf==!on&&(!on||!old||!old.activeSelf),"unexpected partial crown switch");
-            if(mass)Need(AssetDatabase.GetAssetPath(mass.GetComponent<MeshFilter>().sharedMesh)==MeshPath,"unexpected APEX02 mesh");
+            if(mass)
+            {
+                var path=AssetDatabase.GetAssetPath(mass.GetComponent<MeshFilter>().sharedMesh);
+                Need(path==MeshPath||path==BMeshPath,"unexpected APEX02 mesh");
+            }
             int expected=on?14:15+(old&&old.activeSelf?1:0);
             var obstacles=Active<RadarTerrainObstacle>(s);
             Need(obstacles.Length==expected&&obstacles.Count(o=>o.transform.IsChildOf(ridge.transform))==(on?13:15),"unexpected active obstacle hierarchy; inspect before modifying");
@@ -77,10 +86,10 @@ namespace AirCombat
             Need(c.ground.Data.TrySample(new Vector3(x,0,z),out float h,out _,out _),"F ground sample missing at "+x+","+z);
             Need(h<70,"unexpected high F ground");return h;
         }
-        static Mesh Build(Context c,out Data d)
+        static Mesh Build(Context c,out Data d,bool branching=false)
         {
-            var shape=JsonUtility.FromJson<Shape>(File.ReadAllText(ShapePath));
-            Need(shape!=null&&shape.points!=null&&shape.points.Length>200&&shape.triangles!=null&&shape.triangles.Length%3==0&&shape.rim!=null&&shape.rim.Length>20,"invalid authored shape");
+            var shape=JsonUtility.FromJson<Shape>(File.ReadAllText(branching?BShapePath:ShapePath));
+            Need(shape!=null&&shape.points!=null&&shape.points.Length>(branching?100:200)&&shape.triangles!=null&&shape.triangles.Length%3==0&&shape.rim!=null&&shape.rim.Length>20,"invalid authored shape");
             var atlas=JsonUtility.FromJson<Data>(File.ReadAllText(AtlasPath));
             Need(atlas!=null&&atlas.faces!=null&&atlas.cornerUV!=null&&atlas.cornerUV.Length==atlas.faces.Length*3,"invalid accepted atlas source");
             var pools=Enumerable.Range(0,3).Select(label=>Enumerable.Range(0,atlas.faces.Length).Where(i=>atlas.faces[i].label==label).ToArray()).ToArray();Need(pools.All(p=>p.Length>0),"atlas label missing");
@@ -123,8 +132,8 @@ namespace AirCombat
             var flat=new Vector3[faces.Count*3];var indices=new int[flat.Length];
             for(int i=0;i<faces.Count;i++){var f=faces[i];flat[i*3]=verts[f.a];flat[i*3+1]=verts[f.b];flat[i*3+2]=verts[f.c];}
             for(int i=0;i<indices.Length;i++)indices[i]=i;
-            var m=new Mesh{name="Apex02A_Massif"};m.vertices=flat;m.uv=d.cornerUV;m.triangles=indices;m.RecalculateNormals();m.RecalculateTangents();m.RecalculateBounds();
-            Debug.Log($"RIDGE_APEX02A: {faces.Count} triangles; maximum Y{m.bounds.max.y:F1}; base Y{bottom:F1}.");return m;
+            var m=new Mesh{name=branching?"Apex02B_Massif":"Apex02A_Massif"};m.vertices=flat;m.uv=d.cornerUV;m.triangles=indices;m.RecalculateNormals();m.RecalculateTangents();m.RecalculateBounds();
+            Debug.Log($"RIDGE_APEX02{(branching?"B":"A")}: {faces.Count} triangles; maximum Y{m.bounds.max.y:F1}; base Y{bottom:F1}.");return m;
         }
         static Vector2[] Section(Context c,int count)
         {
@@ -200,7 +209,7 @@ namespace AirCombat
         static void ConfigureReview(Context c,bool on)
         {
             var list=c.ridge.GetComponentsInChildren<MeshRenderer>(false).ToList();if(c.oldMass&&c.oldMass.activeSelf)list.Add(c.oldMass.GetComponent<MeshRenderer>());if(on)list.Add(c.newMass.GetComponent<MeshRenderer>());
-            c.review.Configure(list.ToArray(),c.atlas);c.review.SetLayoutLabel(on?"M01 / RIDGE_APEX02A (14 solids)":c.oldMass&&c.oldMass.activeSelf?"M01 / RIDGE_APEX_MASS01 (16 solids)":"");EditorUtility.SetDirty(c.review);
+            c.review.Configure(list.ToArray(),c.atlas);c.review.SetLayoutLabel(on?(AssetDatabase.GetAssetPath(c.newMass.GetComponent<MeshFilter>().sharedMesh)==BMeshPath?"M01 / RIDGE_APEX02B (14 solids)":"M01 / RIDGE_APEX02A (14 solids)"):c.oldMass&&c.oldMass.activeSelf?"M01 / RIDGE_APEX_MASS01 (16 solids)":"");EditorUtility.SetDirty(c.review);
         }
         static void Switch(Context c,bool on)
         {
@@ -253,6 +262,50 @@ namespace AirCombat
             var c=Open();Need(c.newMass,"install APEX02A first");if(c.newMass.activeSelf==on){Debug.Log("RIDGE_APEX02A already "+(on?"ON":"OFF"));return;}
             var before=Section(c,c.count);var backup=Backup(c,out var scene,out var map);
             try{Switch(c,on);int count=Expected(c,on);Check(c,before,Section(c,count),on);SaveAndBake(c,count);Selection.activeGameObject=on?c.newMass:c.left;Debug.Log("RIDGE_APEX02A switched. Backup: "+backup);}
+            catch{Restore(c,scene,map);throw;}
+        }
+        // A/B comparison uses the same scene object, obstacle, atlas and camera.
+        // Never overwrite the original A asset. Both variants are authored independently.
+        [MenuItem(BMenu+"Install branching massif")]
+        public static void InstallB()
+        {
+            var c=Open();Need(c.newMass&&c.newMass.activeSelf,"show installed APEX02A first (New massif)");
+            var mf=c.newMass.GetComponent<MeshFilter>();
+            if(AssetDatabase.LoadAssetAtPath<Mesh>(BMeshPath)){SelectB(true);return;}
+            Need(AssetDatabase.GetAssetPath(mf.sharedMesh)==MeshPath,"expected active A mesh");
+            Need(!AssetDatabase.IsValidFolder(BArt)&&!File.Exists(BArt+".meta")&&!Directory.Exists(BExport),"partial B outputs exist; inspect before retry");
+            var before=Section(c,14);var backup=Backup(c,out var scene,out var map);Mesh mesh=null;bool folder=false,exportCreated=false;
+            try
+            {
+                mesh=Build(c,out var data,true);mf.sharedMesh=mesh;
+                new Wall02MeshSculpt(mf,c.newMass.transform).Validate("Apex02B closed exterior");
+                Check(c,before,Section(c,14),true);
+                Need(!string.IsNullOrEmpty(AssetDatabase.CreateFolder(Base+"Art/Environment","M01RidgeApex02B")),"could not create B art folder");folder=true;
+                AssetDatabase.CreateAsset(mesh,BMeshPath);AssetDatabase.SaveAssetIfDirty(mesh);
+                Directory.CreateDirectory(BExport);exportCreated=true;File.WriteAllText(BExport+"/Apex02B_mesh.json",JsonUtility.ToJson(data));
+                ConfigureReview(c,true);SaveAndBake(c,14);Selection.activeGameObject=c.newMass;
+                Debug.Log("RIDGE_APEX02B INSTALLED: explicit two-branch ridge topology. A, other 13 meshes and camera unchanged. Backup: "+backup);
+            }
+            catch
+            {
+                Restore(c,scene,map);if(folder)AssetDatabase.DeleteAsset(BArt);if(exportCreated&&Directory.Exists(BExport))Directory.Delete(BExport,true);
+                if(mesh&&!AssetDatabase.Contains(mesh))Object.DestroyImmediate(mesh);throw;
+            }
+        }
+        [MenuItem(BMenu+"Compare A")] public static void CompareA()=>SelectB(false);
+        [MenuItem(BMenu+"Compare B")] public static void CompareB()=>SelectB(true);
+        static void SelectB(bool branching)
+        {
+            var c=Open();Need(c.newMass&&c.newMass.activeSelf,"show installed APEX02 massif first");
+            var mf=c.newMass.GetComponent<MeshFilter>();var target=AssetDatabase.LoadAssetAtPath<Mesh>(branching?BMeshPath:MeshPath);
+            Need(target,"variant not installed");if(mf.sharedMesh==target){Debug.Log("APEX02 variant already active");return;}
+            var before=Section(c,14);var backup=Backup(c,out var scene,out var map);
+            try
+            {
+                mf.sharedMesh=target;new Wall02MeshSculpt(mf,c.newMass.transform).Validate("Apex02 variant closed exterior");
+                Check(c,before,Section(c,14),true);ConfigureReview(c,true);SaveAndBake(c,14);Selection.activeGameObject=c.newMass;
+                Debug.Log("APEX02 variant "+(branching?"B":"A")+" selected. Backup: "+backup);
+            }
             catch{Restore(c,scene,map);throw;}
         }
         [MenuItem(Menu+"Camera clearance only")] public static void FixCamera()
