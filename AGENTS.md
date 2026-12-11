@@ -1,9 +1,11 @@
 # Repository instructions
 
 ## Context budget — mandatory
-- Start a development chat with only AGENTS.md and HANDOFF.md. Follow current task links only on demand. No recursive Docs/repo/history reading.
-- Aim for <= 5–10k tokens of initial task context (working budget, not platform limit). Fetch targeted code ranges and metadata first. Process geometry exports, SVG, Unity YAML and long logs programmatically; return compact summaries, relevant excerpts or previews, not raw dumps or whole Git trees.
-- Active docs are contracts, not a reading checklist. [Historical archive](Docs/Archive/README.md) is not startup context. Update handoff in place after accepted atoms; avoid duplicate chronology and one new doc per minor trial.
+- L0/L1 startup: read only AGENTS.md + HANDOFF.md, once. Aim for <=8 KiB combined on disk and 3–5k tokens of initial task context including targeted excerpts; these are working budgets, not platform limits. Do not load repo/docs/history recursively or follow every link.
+- L2: read only the section/code needed for the task. Discover paths, sizes and headings first; fetch ranges or search exact symbols. README is an optional index, not startup reading. Prefer current saved scene/code and approved contracts over remembered or historical values.
+- L3: future ideas, rejected iterations, old logs and [archive](Docs/Archive/README.md) are cold storage. Open a specific item only if requested or needed to resolve the current task. SVG, JSON, base64, geometry, Unity YAML, screenshots and other raw resources stay in their own files; link to them, don't paste them into handoffs/docs or dump them into chat. Process large inputs outside the conversation and return compact findings or selected ranges; filter tool results before emitting them.
+- Update HANDOFF in place after accepted work: current state, unresolved risks, exact next step and relevant links. Replace superseded notes instead of accumulating chronology; archive valuable history in Git. Keep global rules here, local rules in topic docs, future ideas in backlog. Never remove a lock, an approved asset, or a required integration contract to save context.
+- Chat memory is not a second project database. Do not proactively reconstruct old chats or unrelated projects. At startup, use the repo as source of truth; retrieve prior discussion only when the current request needs it.
 
 ## Unity workflow
 - Use installed unity-pipeline skill and relevant references. Verify target editor/project, clean saved scene, imports and compile. No second Unity process or silent save/discard of unrelated edits.

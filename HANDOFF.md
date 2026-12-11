@@ -1,6 +1,6 @@
 # Trident Elite — current handoff
 
-2026-12-11 | Unity 6000.6.10f1 / URP / Input System | master. M01–M05 playable prototype; Phase 01 polish and external playtest. Read [AGENTS](AGENTS.md); no recursive documentation load.
+2026-12-11 | Unity 6000.6.10f1 / URP / Input System | master. M01–M05 playable prototype; Phase 01 polish and external playtest. Read [AGENTS](AGENTS.md) once; all links below are opt-in, not startup reading.
 
 ## Resume: M01 mountain polish
 - Workbench: `Assets/_Project/Scenes/Sandboxes/M01MountainAuthoringSandbox.unity`. APEX04D / A5 Left Rocky Shoulder accepted by user as the working crown art reference; keep its native mesh, JSON, GUID and material bindings unchanged. 14 active obstacles (13 retained chunks plus crown); final seams/snow/feet still pending.
@@ -13,4 +13,4 @@
 ## Read on demand
 - [M01 production](Docs/M01_PRODUCTION.md) · [Phase 01 polish](Docs/PHASE01_POLISH.md) · [scene layout](Docs/SCENE_LAYOUT.md).
 - Missions [01](Docs/MISSION_01.md), [02](Docs/MISSION_02.md), [03](Docs/MISSION_03.md), [04](Docs/MISSION_04.md), [05](Docs/MISSION_05.md). M05 combined carrier AA binding/test not independently confirmed. Results/checkpoints/menu/settings, audio, gamepad and full Windows build/regression pending; no external playtest readiness asserted.
-- [Architecture](GAMEPLAY_ARCHITECTURE.md) · [combat](GAMEPLAY_COMBAT.md) · [parked Phase 02](Docs/FUTURE_MISSIONS.md) · [archive](Docs/Archive/README.md). Historical links are not startup instructions.
+- [Architecture](GAMEPLAY_ARCHITECTURE.md) · [combat](GAMEPLAY_COMBAT.md) · [parked Phase 02](Docs/FUTURE_MISSIONS.md) · [archive](Docs/Archive/README.md). For other topics and raw resource paths, use the [optional index](README.md#active-documentation). Historical links are not startup instructions.
