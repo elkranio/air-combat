@@ -1,0 +1,16 @@
+# M01RIDGE_LAYOUT01 — mountain layout blockout (unapproved)
+
+2026-12-11. User considers POLISH04 marginally better and agrees to test a chain of separate green ridges instead of the old filled M01 massif. Explicit correction: the mountains continue south **beyond the operation boundary**, no route around the lower tips. This is a layout experiment, not final ridge modeling, art promotion, or PROD05 completion.
+
+## Install / review
+
+In one clean saved Edit Mode scene, compile and invoke `AirCombat.Mission01MountainLayoutAuthoring.Install()`. It copies the saved original M01 to `Assets/_Project/Scenes/Sandboxes/M01MountainLayoutSandbox.unity` for the temporary layout review only. Reinvocation opens the saved preview, not a rebuild. No Build Settings change. The original mission scene, existing mission map, original assets, approved ridge studies and WALL08J remain unchanged. The preview has its own generated mission-map asset and proxy mesh bank. Original M01 remains the production work surface after layout approval; do not promote the entire preview scene.
+
+Disable only the old outer wall, filled plateau, associated compact base debris and southern extension in the preview. Retain the small R1–R6 groups, original F ground and forest, field sites, original encounter, player, targets, SAMs, runway, lighting and operation bounds. Do not disable the misleadingly named `M01 / Rock layout v3 (visual only)` root under Objectives, which contains gameplay actors. No new trees or forest rebake in this layout atom.
+
+## Geometry and gameplay intent
+
+- Ten independent closed blockout mesh pieces follow the existing CL06 outside contour. Shared station cross sections match exactly at the internal joins, with opposed, internal cap faces; no random overlapping copy placement. Coarse variable width and height are for composition, not final POLISH04 geometry. Read-only POLISH04 palette. No final art claim.
+- Both south stations end at Z=-1620, beyond the operation boundary Z=-1400. Approximate center crossings at X=-265 and X=1429; the northern end connects the two branches. No in-bounds transverse southern cap across the valley, and no new central rock fill. The interior retains existing F ground; no planned entrance or lower bypass.
+- Editor checks welded closure/orientation, real Y78 union, three sampled lanes along the ridge and through each joint, both south crossings and four clear interior points. Bake and bind the preview's own tactical map. An independent double-precision geometry port found 560 triangles, one connected Y78 polygon and 3756 blocked core samples; actual Unity baker, float behavior, retained obstacle union, rendering and flight remain untested here. These are sampled checks, not a full gameplay proof.
+- In Play Mode review ordinary M01 controls, Tab map, south boundary near both ridges, western and eastern external corridors, northern route to the three Watchers, runway access and potential foliage intersections. Do not judge blockout snow/faceting as final art. Check actual no-clip OFF flight/collision; no change to existing debug flags. Keep the original M01 until layout is approved. Then derive individual final ridges from accepted RIDGE art and model real joint transitions; rebake authoritative geography and implement closed-cliff wreck contact as PROD05. Retire preview only after review.
