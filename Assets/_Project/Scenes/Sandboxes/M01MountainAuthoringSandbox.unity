@@ -133594,6 +133594,7 @@ GameObject:
   - component: {fileID: 1499383343}
   - component: {fileID: 1499383344}
   - component: {fileID: 1499383345}
+  - component: {fileID: 1499383346}
   m_Layer: 0
   m_Name: CHUNK02 / stepped alpine relief
   m_TagString: Untagged
@@ -133760,7 +133761,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1499383337}
-  m_Mesh: {fileID: 4300000, guid: 443ee1f9df2a7394da5a86879f7ec2b3, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 2a94ff8bf944939409a80ee49cfc1b19, type: 2}
 --- !u!114 &1499383343
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -133806,7 +133807,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1499383337}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 32ab97d4ad4d4be495ac4797047496bd, type: 3}
   m_Name: 
@@ -133814,6 +133815,26 @@ MonoBehaviour:
   target: {fileID: 1499383341}
   baseline: {fileID: 4300000, guid: 8f231a2919a31a441b4c77d5d0f72e88, type: 2}
   refined: {fileID: 4300000, guid: 443ee1f9df2a7394da5a86879f7ec2b3, type: 2}
+  atlases:
+  - {fileID: 2100000, guid: d1b858630ae59cc4b810e39186181343, type: 2}
+  - {fileID: 2100000, guid: d47cbd5348f864b4eacff626e0228734, type: 2}
+  - {fileID: 2100000, guid: 376f84e753b07764891afdbb515bb73a, type: 2}
+--- !u!114 &1499383346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1499383337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1df6cd8eecd744998ea0b97b12bcc8c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AirCombat.M01Chunk02G3Review
+  target: {fileID: 1499383341}
+  filter: {fileID: 1499383342}
+  baseline: {fileID: 4300000, guid: 443ee1f9df2a7394da5a86879f7ec2b3, type: 2}
+  refined: {fileID: 4300000, guid: 2a94ff8bf944939409a80ee49cfc1b19, type: 2}
   atlases:
   - {fileID: 2100000, guid: d1b858630ae59cc4b810e39186181343, type: 2}
   - {fileID: 2100000, guid: d47cbd5348f864b4eacff626e0228734, type: 2}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sourceSha256": "2bb576761f60d1459dcfb5855ff2d91ffa21883a23471119e4d79b2a9cb98710",
+  "derivedSha256": "eecc36be988fac8ee24843b4373fa8e9f23009de9a4b57be11ad99bc36877805",
+  "atlasSha256": [
+    "f2e52c3740d01644f814672322f8ec8e0fa79f5ea87e926650876b8911064cea",
+    "b1be5de855320fdcd08403bec3e4beaa47d4cc6a35f87a09fd9fe1afc762de6b",
+    "a700e2d310f900964696d05d2c2388b06e53b29131fc864c852baefab3f9f789"
+  ],
+  "totalFaces": 4386,
+  "changedFaces": 56,
+  "grassToRock": 56,
+  "rockToGrass": 0,
+  "projectedRockF": 8975.29034701305,
+  "projectedRockG2": 14150.010318694049,
+  "projectedRockG3": 19707.73968743898,
+  "targetGain": 5174.719971680999,
+  "actualGain": 5557.729368744934,
+  "boundaryG2": 975.9047417314109,
+  "boundaryG3": 629.5770287870826
+}
