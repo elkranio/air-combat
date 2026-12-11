@@ -4,7 +4,7 @@
 
 ## Resume: M01 mountain polish
 - Workbench: Assets/_Project/Scenes/Sandboxes/M01MountainAuthoringSandbox.unity. CORRECT02 and APEX01 are installed. Preserve the accepted inverted-V route, sharp northern turn, north passage, clear valley and both southern crossings at Y78.
-- Layout_06, Layout_05 and Layout_04 local polish accepted. Continue along the remaining derivatives only. Use [ART_CAPTURE01](Docs/ART_CAPTURE01.md) in Edit Mode for seam and flight-scale review. Keep native meshes, Blender JSON and the isolated sandbox map in sync.
+- Layout_06, Layout_05 and Layout_04 polish accepted. Local polish of the remaining 12 derivatives is committed in four groups, pending art review. [ART_CAPTURE01](Docs/ART_CAPTURE01.md) covers the before/after review. The sandbox bake matches all 15 native meshes and their JSON exports, including the final checked Y78 runtime cache. After reverting any geometry group, rebake the saved sandbox map in Edit Mode before the next flight.
 - [Route contract](Docs/M01_RIDGE_LAYOUT_CORRECT01.md), [CORRECT02](Docs/M01_RIDGE_LAYOUT_CORRECT02.md) and [APEX01](Docs/M01_RIDGE_APEX01.md) on demand. Preserve original sources and 12% noise. PROD05 follows art/layout acceptance.
 ## Locked baseline
 - WALL08J desert reference immutable; [CLIFF_LOCK01.md](Docs/CLIFF_LOCK01.md). Green mountains separate. Shared F ground/forest/CL06 banks read-only. Original M01 PROD01–04/A installed; PROD05 derived mountains + closed-obstacle wreck contact pending, PROD06 regression/profile.
