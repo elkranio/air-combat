@@ -211,7 +211,7 @@ namespace AirCombat
         sealed class Grid
         {
             const float Step=20f;readonly Rect b;readonly int nx,nz;readonly bool[] rock;
-            public Grid(Rect bounds,Vector2[] fill)
+            public Grid(Rect bounds,Vector2[] fill,bool bufferTerrain=true)
             {
                 b=bounds;nx=Mathf.FloorToInt(b.width/Step);nz=Mathf.FloorToInt(b.height/Step);rock=new bool[nx*nz];
                 var raw=new bool[rock.Length];
@@ -222,6 +222,7 @@ namespace AirCombat
                     int z0=Mathf.Clamp(Mathf.FloorToInt((Mathf.Min(a.y,c.y,d.y)-b.yMin)/Step),0,nz-1),z1=Mathf.Clamp(Mathf.FloorToInt((Mathf.Max(a.y,c.y,d.y)-b.yMin)/Step),0,nz-1);
                     for(int z=z0;z<=z1;z++)for(int x=x0;x<=x1;x++)if(InTriangle(Point(x,z),a,c,d))raw[z*nx+x]=true;
                 }
+                if(!bufferTerrain){rock=raw;return;}
                 for(int z=0;z<nz;z++)for(int x=0;x<nx;x++)if(raw[z*nx+x])
                     for(int dz=-1;dz<=1;dz++)for(int dx=-1;dx<=1;dx++)if(x+dx>=0&&x+dx<nx&&z+dz>=0&&z+dz<nz)rock[(z+dz)*nx+x+dx]=true;
             }
@@ -247,6 +248,11 @@ namespace AirCombat
             }
             public bool Reaches(bool[] seen,Vector2 p){int i=Index(p);return i>=0&&seen[i];}
         }
+        internal static void VerifyRetainedRoute(Scene scene, Rect bounds, Vector2[] fill, TacticalMapView view)
+        {
+            CheckAccess(scene, bounds, fill, view, true);
+        }
+
         static void CheckLayout(Scene s,Route route,Rect bounds,Vector2[] fill,TacticalMapView view,bool sharpenApex=false)
         {
             int probes=0;
@@ -256,6 +262,12 @@ namespace AirCombat
                 var n=new Vector2(q.t.y,-q.t.x);
                 for(int k=-1;k<=1;k++){var p=q.p+n*(k*6f);if(sharpenApex)p=SharpenApex(p);Need(InFill(p,fill),"unblocked ridge core near "+p);probes++;}
             }
+            CheckAccess(s,bounds,fill,view,false);
+            Debug.Log($"RIDGE_LAYOUT_CORRECT02: {probes} historical ridge core probes passed.");
+        }
+
+        static void CheckAccess(Scene s,Rect bounds,Vector2[] fill,TacticalMapView view,bool checkUnbufferedValley)
+        {
             // Explicit southern crossings and north passage; no artificial north wall.
             foreach(float x in new[]{-265f,1429f})for(int k=-1;k<=1;k++)
                 Need(InFill(new Vector2(x+k*8f,bounds.yMin),fill),"southern crossing open near X="+x);
@@ -274,7 +286,12 @@ namespace AirCombat
             foreach(var t in targets){var p=XZ(t.position);Need(grid.Reaches(free,p),"no terrain-clear route from runway to "+t.name+" "+p);Need(grid.Reaches(safe,p),"no sampled SAM-clear route to "+t.name+" "+p);}
             Need(grid.Reaches(free,XZ(optional.position)),"optional target inaccessible through terrain");
             Need(!grid.Reaches(free,new Vector2(650,0)),"interior valley has an unintended access gap");
-            Debug.Log($"RIDGE_LAYOUT_CORRECT02: {probes} core probes, both south crossings, open north, isolated valley; 20u grid reaches all actual Watchers outside all six SAM circles and optional target terrain-only. Return is the reverse connected route; flight/turn tests still required. Player {start}; SAMs "+string.Join("; ",threats.Select(t=>$"{t.name} {t.p} R{t.r}")));
+            if(checkUnbufferedValley)
+            {
+                var raw=new Grid(bounds,fill,false);
+                Need(!raw.Reaches(raw.Flood(start,Array.Empty<Threat>()),new Vector2(650,0)),"unbuffered valley accessible through a ridge gap");
+            }
+            Debug.Log($"M01 route: both south crossings, open north, isolated valley; 20u grid reaches all actual Watchers outside all six SAM circles and optional target terrain-only. Return is the reverse connected route; flight/turn tests still required. Player {start}; SAMs "+string.Join("; ",threats.Select(t=>$"{t.name} {t.p} R{t.r}")));
         }
         [MenuItem("Air Combat/Authoring/Missions/M01 RIDGE_LAYOUT_CORRECT02 - Install")]
         public static void Install()
