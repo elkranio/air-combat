@@ -164,7 +164,7 @@ namespace AirCombat
             }
             foreach(var edge in edges.Keys)Need(edges.ContainsKey((edge.Item2,edge.Item1)),"open edge");
         }
-        Mesh Build(int variant,Vector3[] p,Vector2[] uv,List<Plan> plans)
+        static Mesh Build(Mesh original,int variant,Vector3[] p,Vector2[] uv,List<Plan> plans)
         {
             int half=plans.Count/2;
             var selected=(variant==1?plans.Take(half):plans).ToDictionary(x=>x.Face);
@@ -197,7 +197,24 @@ namespace AirCombat
                 Need(mesh.bounds.Equals(original.bounds),"global bounds changed");
                 return mesh;
             }
-            catch{Object.Destroy(mesh);throw;}
+            catch
+            {
+                if(Application.isPlaying) Object.Destroy(mesh);
+                else Object.DestroyImmediate(mesh);
+                throw;
+            }
+        }
+
+        public static Mesh BuildCurrentC(Mesh source)
+        {
+            Need(source && source.name==SourceName && source.isReadable && source.subMeshCount==1 &&
+                 source.vertexCount==FaceCount*3,"unexpected POLISH02 source");
+            var points=source.vertices;
+            var uv=source.uv;
+            Need(source.GetTriangles(0).SequenceEqual(Enumerable.Range(0,points.Length)) &&
+                 uv.Length==points.Length,"flat source order changed");
+            CheckClosed(points);
+            return Build(source,3,points,uv,MakePlans(points,uv));
         }
         void Start()
         {
@@ -215,7 +232,7 @@ namespace AirCombat
                 CheckClosed(p);
                 var plans=MakePlans(p,uv);localCount=plans.Count;
                 Need(localCount>=120 && localCount<=250,"local face selection unexpectedly changed");
-                for(int i=1;i<=3;i++)meshes[i]=Build(i,p,uv,plans);
+                for(int i=1;i<=3;i++)meshes[i]=Build(original,i,p,uv,plans);
                 ready=true;mode=0;
                 Debug.Log($"ROCK_DETAIL01: {localCount} eligible parent faces, whole mesh faces: {string.Join(" / ",meshes.Select(m=>(m.vertexCount/3).ToString()))}. E cycles Original/A/B/C; original atlas retained.");
             }

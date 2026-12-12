@@ -33,7 +33,8 @@ namespace AirCombat
             path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02D2Sandbox.unity" ||
             path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02D3Sandbox.unity" ||
             path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02D2_POLISH01Sandbox.unity" ||
-            path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02D2_POLISH02Sandbox.unity";
+            path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02D2_POLISH02Sandbox.unity" ||
+            path == M01RockColor02Review.ScenePath;
 
         public void Configure(Vector2 point,float yaw) { spawnXZ=point; heading=yaw; }
         public bool Matches(Vector2 point,float yaw) => spawnXZ.Equals(point) && heading==yaw;
