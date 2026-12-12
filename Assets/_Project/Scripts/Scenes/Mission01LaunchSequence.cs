@@ -417,6 +417,11 @@ namespace AirCombat
         {
             statistics?.Begin();
             takeoff.PlaceAtEnd(flight.CruiseSpeed, rollSeconds, climbSeconds, cruiseAltitude);
+            // Editor-only, opt-in on the isolated art study; normal missions
+            // keep their scripted takeoff endpoint.
+            var massifReview = GetComponent<M01Massif02Review>();
+            if (massifReview != null && massifReview.isActiveAndEnabled)
+                massifReview.PlaceAircraft(aircraft, cruiseAltitude);
             EnterFlight();
             var camera = FindAnyObjectByType<ArcadeCameraFollow>();
             if (camera != null) camera.SnapToAircraft();
