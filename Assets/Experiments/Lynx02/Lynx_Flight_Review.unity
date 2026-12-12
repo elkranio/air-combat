@@ -92178,6 +92178,24 @@ MonoBehaviour:
   - {fileID: 1109986519}
   - {fileID: 1109986518}
   - {fileID: 1109986517}
+--- !u!114 &1060105921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1060105917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 220028644b204cdbb5724e76406d15e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Lynx02Study.LynxBellyReview
+  hull: {fileID: 1109986522}
+  choices:
+  - {fileID: 4300000, guid: 4cef9f670e3a1d14fad695f6bd3fc406, type: 2}
+  - {fileID: 4300000, guid: c8fc6e2d0c9de3949b7b87704439fa53, type: 2}
+  - {fileID: 4300000, guid: 7658eebb7ee573b489dcf805a555791b, type: 2}
+  - {fileID: 4300000, guid: a0380bf07c15e8747ab3f85bd887ff56, type: 2}
 --- !u!1 &1061805880
 GameObject:
   m_ObjectHideFlags: 0
@@ -96532,6 +96550,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1248977596490429895, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1060105920}
+    - targetCorrespondingSourceObject: {fileID: 1248977596490429895, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1060105921}
   m_SourcePrefab: {fileID: 100100000, guid: efb1f442fb29f73489904de4db7a7bc4, type: 3}
 --- !u!114 &1109986513 stripped
 MonoBehaviour:
@@ -178372,6 +178393,8 @@ MonoBehaviour:
   - {fileID: 412902720}
   - {fileID: 1287307453}
   groundY: 0
+  productionImpacts: {fileID: 0}
+  productionForest: {fileID: 0}
 --- !u!1001 &2020137435
 PrefabInstance:
   m_ObjectHideFlags: 0
