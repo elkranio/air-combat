@@ -37,7 +37,7 @@ namespace AirCombat
         Camera view;
         TacticalMapView map;
         GUIStyle titleStyle, detailStyle;
-        bool show = true;
+        bool show = false;
         bool Paused => MissionPause.IsOwnedBy(this, MissionPause.Reason.VisualReview);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -78,13 +78,14 @@ namespace AirCombat
                 .FirstOrDefault(m => m.isActiveAndEnabled);
             var rocks = roots.SelectMany(r => r.GetComponentsInChildren<RadarTerrainObstacle>())
                 .Where(r => r.isActiveAndEnabled).ToArray();
-            if (!view || !map || rocks.Length != 14 || !Enumerable.Range(12,6).All(i =>
+            if (!view || !map) { enabled=false; return; }
+            if (rocks.Length != 14 || !Enumerable.Range(12,6).All(i =>
                 rocks.Count(r => r.name == "Layout_"+i && r.GetComponent<MeshFilter>() &&
                     UnityEditor.AssetDatabase.GetAssetPath(r.GetComponent<MeshFilter>().sharedMesh) ==
                     "Assets/_Project/Art/Environment/M01EastRidgePolish01/Layout_"+i+".asset") == 1))
             {
-                Debug.LogWarning("EAST_RIDGE_REVIEW_ZONES01: expected installed east ridge and gameplay camera; overlay disabled.");
-                enabled=false; return;
+                Debug.Log("EAST_RIDGE_REVIEW_ZONES01: old sector annotations retired on revised geometry; Q pause retained.");
+                return;
             }
             // Fixed stations from the saved east ridge's validated join coordinates.
             // Flank points are resolved against the ACTUAL world-space Y78 mesh section,
@@ -186,7 +187,7 @@ namespace AirCombat
         }
         void OnGUI()
         {
-            if (!show || Event.current.type!=EventType.Repaint || !view || !view.isActiveAndEnabled || !map ||
+            if ((!show && !Paused) || Event.current.type!=EventType.Repaint || !view || !view.isActiveAndEnabled || !map ||
                 (Time.timeScale<=0f && !Paused) || MissionPause.IsOwnedBy(map,MissionPause.Reason.TacticalMap)) return;
             if (titleStyle==null)
             {
@@ -200,7 +201,7 @@ namespace AirCombat
             try
             {
                 frames.Clear(); visible.Clear(); used.Clear(); fallback.Clear();
-                foreach(var zone in zones) if(Project(zone,out Rect r)) { frames.Add(r); visible.Add(zone); }
+                if (show) foreach(var zone in zones) if(Project(zone,out Rect r)) { frames.Add(r); visible.Add(zone); }
                 for(int i=0;i<frames.Count;i++) Brackets(frames[i]);
                 for(int i=0;i<frames.Count;i++)
                     if (!Label(visible[i],frames[i])) fallback.Add(visible[i]);
