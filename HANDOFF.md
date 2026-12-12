@@ -2,9 +2,9 @@
 
 2026-12-12 | Unity 6000.6.10f1 / URP / Input System | master. M01–M05 playable prototype; Phase 01 polish and external playtest. Read [AGENTS](AGENTS.md) once; links are opt-in except the explicitly required active-task brief.
 
-## Resume: M01 / ALPINE_FREE01E review
-- Required: [ALPINE_FREE01E](Docs/ALPINE_FREE01E.md) and its saved D comparison [ALPINE_FREE01D](Docs/ALPINE_FREE01D.md). E flight feedback: improved, more natural mountain shape; keep geometry for the next warning experiment, not final art acceptance. [ALPINE_WARNING_RANGE01](Docs/ALPINE_WARNING_RANGE01.md) increases only E warning distance from 22.5u to 33.75u (query and projection together).
-- Next: review the extended warning with NoClip OFF, F10 OFF, Dotted mode 5, cruise and boost; collect `ALPINE_FREE01E HIT` / `impacts.csv` for surprises. Then profile startup and flight stalls. E pins Y78-crossing geometry; no physics, palette, topology or map changes in the warning pass. Material polish remains pending. No production promotion.
+## Resume: M01 / ALPINE_FREE01F review
+- Required: [ALPINE_FREE01F](Docs/ALPINE_FREE01F.md) and saved [E](Docs/ALPINE_FREE01E.md) comparison. E natural slopes and [33.75u warning](Docs/ALPINE_WARNING_RANGE01.md) improved flight; one remaining red #183 impact at local (-359.5,178.8), yaw 32.7. F targets visible red profiles; no production promotion.
+- Next: install/open F, review installer scores and F7 approximate approach with NoClip OFF, F10 OFF, Dotted mode 5. Capture remaining unexpected hits. Then profile startup and flight stalls; material polish pending. F pins both Y78 planes; no physics or topology changes.
 
 ## Pending: M01 / EAST_RIDGE_POLISH01 review
 - **Current: [EAST_RIDGE_POLISH01](Docs/EAST_RIDGE_POLISH01.md) — required.** Six independent derivatives (Layout_17 south through Layout_12 north) installed in the saved `M01MountainAuthoringSandbox.unity` and its own Y78 map. Rock surrounds Y78 across both flanks. Six joins, routes, live map/cache, projectile queries and 48 short approaches with NoClip OFF verified. Original scene/map backup, ArtCapture before/after, runtime pairs and rollback are linked in the pass report. User art acceptance pending.

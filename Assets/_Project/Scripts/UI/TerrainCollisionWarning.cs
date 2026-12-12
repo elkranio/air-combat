@@ -79,10 +79,11 @@ namespace AirCombat
             }
             Vector3 p = flight.transform.position;
             Vector2 origin = new Vector2(p.x, p.z);
-            // E-only experiment: one range drives query, urgency and projection.
+            // E/F experiment: one range drives query, urgency and projection.
             float clearance = SideClearance;
 #if UNITY_EDITOR
-            if (flight.gameObject.scene.path == AlpineFree01EReview.ScenePath)
+            if (flight.gameObject.scene.path == AlpineFree01EReview.ScenePath ||
+                flight.gameObject.scene.path == AlpineFree01FReview.ScenePath)
                 clearance *= 1.5f;
 #endif
             if (!FindDanger(origin, p.y, clearance, out Vector2 obstacle, out float urgency))
