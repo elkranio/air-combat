@@ -2,9 +2,9 @@
 
 2026-12-12 | Unity 6000.6.10f1 / URP / Input System | master. M01–M05 playable prototype; Phase 01 polish and external playtest. Read [AGENTS](AGENTS.md) once; links are opt-in except the explicitly required active-task brief.
 
-## Resume: M01 / D2_POLISH02 crown review
-- **Current: [D2_POLISH02](Docs/MASSIF_EAST02D2_POLISH02.md) — required.** User accepted [POLISH01](Docs/MASSIF_EAST02D2_POLISH01.md) outer wall as rough geometry after gameplay screenshots; rejected visible flat crown band. POLISH02 patch raises only the interior high bands, keeps the accepted outer wall and flight section exact. Installation and actual Unity visual acceptance pending. [D1/D2/D3 comparison](Docs/MASSIF_EAST02D_ART_TRIALS.md) retained.
-- Next: install and compare the saved POLISH01/POLISH02 in both flight directions, especially the former flat band, blend ends, shadows and clipping. Then color study with coherent warm/cool mineral groups and optional sparse grass; no geometry-wide noise, no global retuning. Separate promotion pending.
+## Resume: M01 / ROCK_DETAIL01 review
+- **Current: [ROCK_DETAIL01](Docs/MASSIF_EAST02D2_ROCK_DETAIL01.md) — required.** Saved [POLISH02](Docs/MASSIF_EAST02D2_POLISH02.md) is the working rough geometry control. User prefers original atlas to ROCK_COLOR01 B/C; A only at much lower intensity; reject sticker-like vegetation. Keep geometry architecture; compare three local tertiary-detail densities first. Patch prepared; Unity verification pending. E cycles Original/A/B/C; Q pause, R restart, F5–7 original atlas and Dotted 0/2 retained. Earlier color study remains available separately.
+- Next: open POLISH02 and compare paused game-scale frames and ordinary flight. Check live cache/projectile contact, no new repeating facets, no slivers or noise. Choose density before ROCK_COLOR02 subtle coherent color transitions, no grass initially. No promotion yet. [POLISH01](Docs/MASSIF_EAST02D2_POLISH01.md) · [D1/D2/D3](Docs/MASSIF_EAST02D_ART_TRIALS.md) retained.
 
 ## Pending: M01 / EAST_RIDGE_POLISH01 review
 - **Current: [EAST_RIDGE_POLISH01](Docs/EAST_RIDGE_POLISH01.md) — required.** Six independent derivatives (Layout_17 south through Layout_12 north) installed in the saved `M01MountainAuthoringSandbox.unity` and its own Y78 map. Rock surrounds Y78 across both flanks. Six joins, routes, live map/cache, projectile queries and 48 short approaches with NoClip OFF verified. Original scene/map backup, ArtCapture before/after, runtime pairs and rollback are linked in the pass report. User art acceptance pending.

@@ -71,7 +71,7 @@ namespace AirCombat
         static void OnSceneLoaded(Scene scene,LoadSceneMode _) => Attach(scene);
         static void Attach(Scene scene)
         {
-            if(!Application.isPlaying || scene.path!=Study) return;
+            if(!Application.isPlaying || scene.path!=Study || M01RockDetail01Review.EnabledFor(scene)) return;
             var obstacles=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<RadarTerrainObstacle>())
                 .Where(o=>o.enabled && o.gameObject.activeInHierarchy).ToArray();
             if(obstacles.Length!=1)
