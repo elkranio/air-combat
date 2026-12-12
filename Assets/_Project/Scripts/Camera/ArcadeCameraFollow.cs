@@ -31,6 +31,9 @@ namespace AirCombat
         private Vector3 leadVelocity;
         private bool initialized;
         private float shakeStarted, shakeDuration, shakeAmplitude;
+#if UNITY_EDITOR
+        private M01CameraBoundary01 boundaryReview;
+#endif
 
         // Translation only, in screen axes; never feeds back into follow smoothing.
         // A lesser hit cannot cut short an active stronger kill/received-hit impulse.
@@ -96,6 +99,9 @@ namespace AirCombat
             if (!Application.isPlaying || aircraft == null) return;
             ClearHitShake();
             if (!initialized) { Initialize(); return; }
+#if UNITY_EDITOR
+            if (boundaryReview) boundaryReview.ResetCorrection();
+#endif
             focus = aircraft.position;
             lead = DesiredLead();
             focusVelocity = Vector3.zero;
@@ -106,6 +112,9 @@ namespace AirCombat
         private void Initialize()
         {
             viewCamera = GetComponent<Camera>();
+#if UNITY_EDITOR
+            boundaryReview = GetComponent<M01CameraBoundary01>();
+#endif
             if (afterburner == null) afterburner = aircraft.GetComponent<Afterburner>();
             cameraHeight = Mathf.Max(20f, transform.position.y - aircraft.position.y);
             viewCamera.orthographic = true;
@@ -128,7 +137,11 @@ namespace AirCombat
             Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
             float distance = cameraHeight / Mathf.Sin(pitch * Mathf.Deg2Rad);
             transform.SetPositionAndRotation(focus - rotation * Vector3.forward * distance, rotation);
-            transform.position += lead * SafeLeadFraction(lead);
+            Vector3 appliedLead = lead * SafeLeadFraction(lead);
+            transform.position += appliedLead;
+#if UNITY_EDITOR
+            if (boundaryReview) boundaryReview.Apply(viewCamera, aircraft.position, appliedLead, aircraftViewportMargin);
+#endif
             float elapsed = Time.time - shakeStarted;
             if (shakeDuration > 0f && elapsed < shakeDuration)
             {

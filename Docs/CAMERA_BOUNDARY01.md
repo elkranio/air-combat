@@ -1,0 +1,9 @@
+# M01 / CAMERA_BOUNDARY01 — camera-only feasibility trial
+
+User proposes returning to manageable alpine geometry and restricting camera exposure of the inaccessible side of the ridge. No geometry, palette, flight input, collision or production changes. The current saved alpine sandbox is the source; copy to `M01CameraBoundary01Sandbox.unity` with its own map. The experiment is editor-only, opt-in on the copied camera; mode 1 is the original follow.
+
+1 = Original; 2 = Lead Clamp (limit only across-ridge look-ahead); 3 = Soft Boundary (can also shift the center). Warning controls use Num 1–3 and 0, Ctrl+F8 still cycles. Existing F5–7 atlas controls stay. Normal flight/retry unchanged. The HUD shows distance to core, wanted correction, applied correction and remaining projected excess (world units in screen plane, not pixels).
+
+The prototype uses the historical CORRECT01 station polyline, closest point and projected half-plane at Y78, with 28 screen-world units of allowed overlap, 25u soft onset, 0.15s smoothing. It is not a true crest visibility solution. It may underconstrain near bends/tips and overconstrain at narrow ridges. Camera corrections cannot exceed the existing aircraft viewport safety margin; if both requirements conflict, aircraft visibility wins and the excess remains. Hit shake remains independent. Test both sides, apex/corners, straight approach, parallel flight, sudden turn away, boost and retry, at actual aspect ratio; reject if camera lag/jerk or poor forward visibility impairs control. Compare modes at the same locations. No art acceptance or production promotion implied.
+
+Open via `AirCombat.M01CameraBoundary01Authoring.Install()` (creates once) or `.Open()` after installation; `.VerifySaved()` checks isolated map and live Y78 section and route. WALL08J verify before/after. Unity compile/install, actual camera behavior, gameplay feel and full regression pending. MOUNTAIN_FREE01 parked until this experiment is reviewed.
