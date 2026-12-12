@@ -11,6 +11,7 @@ namespace AirCombat
     {
 #if UNITY_EDITOR
         const string Sandbox = "Assets/_Project/Scenes/Sandboxes/M01Massif02Sandbox.unity";
+        const string EastTrial = "Assets/_Project/Scenes/Sandboxes/M01MassifEast02CTrial";
         [SerializeField] Vector2 spawnXZ;
         [SerializeField] float heading;
         bool IsStudy => gameObject.scene.path == Sandbox ||
@@ -19,8 +20,13 @@ namespace AirCombat
             gameObject.scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast01Sandbox.unity" ||
             gameObject.scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02Sandbox.unity" ||
             gameObject.scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02BSandbox.unity" ||
-            gameObject.scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02CSandbox.unity";
+            gameObject.scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02CSandbox.unity" ||
+            IsEast02CTrial(gameObject.scene.path);
         bool Paused => MissionPause.IsOwnedBy(this,MissionPause.Reason.VisualReview);
+
+        internal static bool IsEast02CTrial(string path) =>
+            path == EastTrial + "ASandbox.unity" || path == EastTrial + "BSandbox.unity" ||
+            path == EastTrial + "CSandbox.unity";
 
         public void Configure(Vector2 point,float yaw) { spawnXZ=point; heading=yaw; }
         public bool Matches(Vector2 point,float yaw) => spawnXZ.Equals(point) && heading==yaw;
