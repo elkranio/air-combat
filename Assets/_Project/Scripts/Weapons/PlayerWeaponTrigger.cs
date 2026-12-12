@@ -97,7 +97,8 @@ namespace AirCombat
 
         private void LateUpdate()
         {
-            if (MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            if (MissionPause.IsTacticalMapPausedFor(gameObject.scene) ||
+                MissionPause.IsVisualReviewPausedFor(gameObject.scene)) return;
             var mouse = Mouse.current;
             if (dualSlots)
             {

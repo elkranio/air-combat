@@ -66,7 +66,8 @@ namespace AirCombat
 
         private void LateUpdate()
         {
-            if (!Application.isPlaying || aircraft == null) return;
+            if (!Application.isPlaying || aircraft == null ||
+                MissionPause.IsVisualReviewPausedFor(gameObject.scene)) return;
             if (!initialized) Initialize();
 
             bool retry;

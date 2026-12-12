@@ -95,7 +95,8 @@ namespace AirCombat
 
         private void Update()
         {
-            if (MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            if (MissionPause.IsTacticalMapPausedFor(gameObject.scene) ||
+                MissionPause.IsVisualReviewPausedFor(gameObject.scene)) return;
             if (!Application.isFocused) return;
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.hKey.wasPressedThisFrame) showLegend = !showLegend;

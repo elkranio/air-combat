@@ -216,6 +216,8 @@ namespace AirCombat
 
         private void Update()
         {
+            // Review pause preserves boundary/landing state as well as aircraft pose.
+            if (MissionPause.IsVisualReviewPausedFor(gameObject.scene)) return;
             if (MissionPause.IsTacticalMapPausedFor(gameObject.scene))
             {
                 boundary?.Clear();
@@ -314,7 +316,8 @@ namespace AirCombat
 
         private void LateUpdate()
         {
-            if (MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            if (MissionPause.IsTacticalMapPausedFor(gameObject.scene) ||
+                MissionPause.IsVisualReviewPausedFor(gameObject.scene)) return;
             if (State == Phase.Flight)
             {
                 // Flight motor has already moved; camera and weapon LateUpdate

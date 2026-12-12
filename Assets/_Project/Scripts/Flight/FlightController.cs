@@ -69,7 +69,8 @@ namespace AirCombat
 
         private void Update()
         {
-            if (manualDrive || MissionPause.IsTacticalMapPausedFor(gameObject.scene)) return;
+            if (manualDrive || MissionPause.IsTacticalMapPausedFor(gameObject.scene) ||
+                MissionPause.IsVisualReviewPausedFor(gameObject.scene)) return;
             float dt = Time.deltaTime;
             FlightInput input = (InputSource ?? KeyboardFlightInputSource.Instance).Read(dt);
             TickVariableFlight(input, dt);

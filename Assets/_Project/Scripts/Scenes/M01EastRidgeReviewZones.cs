@@ -11,6 +11,7 @@ namespace AirCombat
     // Temporary, editor-play-only world-anchored review overlay. No scene assets,
     // renderers, colliders, map entries, camera changes or terrain mutations.
     [DisallowMultipleComponent]
+    [DefaultExecutionOrder(-1000)] // Capture Q before flight/mission input.
     public sealed class M01EastRidgeReviewZones : MonoBehaviour
     {
         const string Sandbox = "Assets/_Project/Scenes/Sandboxes/M01MountainAuthoringSandbox.unity";
@@ -37,6 +38,7 @@ namespace AirCombat
         TacticalMapView map;
         GUIStyle titleStyle, detailStyle;
         bool show = true;
+        bool Paused => MissionPause.IsOwnedBy(this, MissionPause.Reason.VisualReview);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -58,7 +60,12 @@ namespace AirCombat
         {
             if (instance) instance.show = value;
         }
-        void OnDestroy() { if (instance == this) instance = null; }
+        void OnDisable() => MissionPause.Release(this);
+        void OnDestroy()
+        {
+            MissionPause.Release(this);
+            if (instance == this) instance = null;
+        }
 
         void Start()
         {
@@ -148,7 +155,14 @@ namespace AirCombat
         void Update()
         {
             var k=Keyboard.current;
-            if(k!=null && Application.isFocused && (k.leftCtrlKey.isPressed||k.rightCtrlKey.isPressed) && k.f9Key.wasPressedThisFrame)
+            if (k==null || !Application.isFocused) return;
+            if (k.qKey.wasPressedThisFrame)
+            {
+                // Do not steal Tab/boundary pause, or resume a pause we do not own.
+                if (Paused) MissionPause.Release(this);
+                else if (Time.timeScale>0f) MissionPause.TryAcquire(this, MissionPause.Reason.VisualReview);
+            }
+            if ((k.leftCtrlKey.isPressed||k.rightCtrlKey.isPressed) && k.f9Key.wasPressedThisFrame)
                 show=!show;
         }
         bool Project(Zone zone,out Rect rect)
@@ -173,7 +187,7 @@ namespace AirCombat
         void OnGUI()
         {
             if (!show || Event.current.type!=EventType.Repaint || !view || !view.isActiveAndEnabled || !map ||
-                Time.timeScale<=0f || MissionPause.IsOwnedBy(map,MissionPause.Reason.TacticalMap)) return;
+                (Time.timeScale<=0f && !Paused) || MissionPause.IsOwnedBy(map,MissionPause.Reason.TacticalMap)) return;
             if (titleStyle==null)
             {
                 titleStyle=new GUIStyle(GUI.skin.label){fontSize=14,fontStyle=FontStyle.Bold,wordWrap=false};
@@ -191,6 +205,12 @@ namespace AirCombat
                 for(int i=0;i<frames.Count;i++)
                     if (!Label(visible[i],frames[i])) fallback.Add(visible[i]);
                 DrawFallback();
+                if (Paused)
+                {
+                    var status = new Rect(Screen.width*.5f-100f, Screen.height-82f, 200f, 24f);
+                    GUI.color=Color.white;
+                    GUI.Label(status, "PAUSED / Q resume", titleStyle);
+                }
             }
             finally { GUI.color=old; GUI.depth=oldDepth; GUI.matrix=oldMatrix; }
         }
