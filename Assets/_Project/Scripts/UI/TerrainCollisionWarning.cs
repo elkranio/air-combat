@@ -79,7 +79,13 @@ namespace AirCombat
             }
             Vector3 p = flight.transform.position;
             Vector2 origin = new Vector2(p.x, p.z);
-            if (!FindDanger(origin, p.y, out Vector2 obstacle, out float urgency))
+            // E-only experiment: one range drives query, urgency and projection.
+            float clearance = SideClearance;
+#if UNITY_EDITOR
+            if (flight.gameObject.scene.path == AlpineFree01EReview.ScenePath)
+                clearance *= 1.5f;
+#endif
+            if (!FindDanger(origin, p.y, clearance, out Vector2 obstacle, out float urgency))
             {
                 ClearWarning(); return;
             }
@@ -125,7 +131,7 @@ namespace AirCombat
             {
                 if (projectionReview == null) projectionReview = new TerrainWarningProjectionReview();
                 projectedThisFrame = projectionReview.Draw(flight.gameObject.scene, viewCamera,
-                    p, SideClearance, intensity, urgency);
+                    p, clearance, intensity, urgency);
             }
 #endif
             SetVerticesDirty();
@@ -133,7 +139,7 @@ namespace AirCombat
 
         // Pure spatial caution: pick the nearest boundary of any marked rock at
         // flight altitude. Heading, throttle and editor fast travel do not affect it.
-        private bool FindDanger(Vector2 origin, float altitude, out Vector2 point, out float urgency)
+        private bool FindDanger(Vector2 origin, float altitude, float clearance, out Vector2 point, out float urgency)
         {
             using (QueryMarker.Auto())
             {
@@ -141,26 +147,26 @@ namespace AirCombat
                 float best = float.PositiveInfinity;
                 var scene = flight.gameObject.scene;
                 if (TerrainSectionUnion.IsCached(scene, altitude))
-                    ScanEdges(origin, TerrainSectionUnion.Edges, ref best, ref point);
+                    ScanEdges(origin, TerrainSectionUnion.Edges, clearance, ref best, ref point);
                 else
                 {
                     foreach (var rock in RadarTerrainObstacle.Active)
                     {
                         if (rock == null || rock.gameObject.scene != scene ||
-                            !rock.IsNear(origin, SideClearance, altitude)) continue;
+                            !rock.IsNear(origin, clearance, altitude)) continue;
                         rock.Slice(altitude);
-                        ScanEdges(origin, rock.Edges, ref best, ref point);
+                        ScanEdges(origin, rock.Edges, clearance, ref best, ref point);
                     }
                 }
                 if (float.IsPositiveInfinity(best)) return false;
-                urgency = Mathf.Lerp(1f, .5f, Mathf.Sqrt(best) / SideClearance);
+                urgency = Mathf.Lerp(1f, .5f, Mathf.Sqrt(best) / clearance);
                 return true;
             }
         }
 
-        private static void ScanEdges(Vector2 origin, List<Vector2> edges, ref float best, ref Vector2 point)
+        private static void ScanEdges(Vector2 origin, List<Vector2> edges, float clearance, ref float best, ref Vector2 point)
         {
-            float limit = SideClearance;
+            float limit = clearance;
             for (int i = 0; i + 1 < edges.Count; i += 2)
             {
                 Vector2 a = edges[i], b = edges[i + 1];
@@ -170,7 +176,7 @@ namespace AirCombat
                     (a.y > origin.y+limit && b.y > origin.y+limit)) continue;
                 Vector2 nearest = Closest(origin, a, b);
                 float distanceSq = (origin - nearest).sqrMagnitude;
-                if (distanceSq > SideClearance * SideClearance || distanceSq >= best) continue;
+                if (distanceSq > clearance * clearance || distanceSq >= best) continue;
                 best = distanceSq;
                 point = nearest;
                 limit = Mathf.Sqrt(best);

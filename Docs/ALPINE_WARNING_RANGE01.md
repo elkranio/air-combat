@@ -1,0 +1,7 @@
+# ALPINE_WARNING_RANGE01 — E warning distance trial
+
+E flight feedback: lower-flank pass is an improvement; the natural mountain form is preferable to making every slope an obvious vertical wall. Some previous unexpected contacts may have been aggravated by a late warning. Hold geometry fixed and test earlier caution before profiling stalls.
+
+- Editor-only `AlpineFree01EReview.ScenePath`: center-to-Y78 contour warning distance 22.5u → 33.75u (+50%). The same range reaches cached-union and fallback per-rock edge scanning, urgency normalization and the projected marker disk. Existing pulse/chime limits, Dotted pattern, depth test and physical 3.5u sweep remain unchanged. Urgency progresses over the wider range. All other scenes and player builds retain 22.5u.
+- No rebake, scene regeneration, geometry change or new runtime component. Recompile in Edit Mode and play the saved E scene. Test cruise/boost, shallow/steep flanks, tangent flight and turn-away, especially where warning appeared late. Use F10 off, `2` Dotted, collision ON. Camera-occluded surface remains occluded; this trial does not guarantee visibility at every approach. Larger warning radius can increase the time the warning render pass is active; profile separately after flight review.
+- Source review and patch applicability checked against fetched excerpts; Unity compilation, rendering, flight and timing need local verification. Revert this patch to restore original range.
