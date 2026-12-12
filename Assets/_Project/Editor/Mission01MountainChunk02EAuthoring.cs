@@ -44,7 +44,7 @@ namespace AirCombat
             Need(ok&&count==1&&edges.Length>0&&fill.Length>0,$"Y78: ok={ok}, count={count}, edges={edges.Length}, fill={fill.Length}.");
         }
         static bool Matches(string path,string hash)=>File.Exists(path)&&Hash(File.ReadAllBytes(path))==hash;
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02E - Install paint comparison")]
+        
         public static void Install()
         {
             Need(!EditorApplication.isPlayingOrWillChangePlaymode,"exit Play Mode.");

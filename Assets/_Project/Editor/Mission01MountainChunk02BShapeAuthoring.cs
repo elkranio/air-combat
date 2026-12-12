@@ -106,7 +106,7 @@ namespace AirCombat
                 throw;
             }
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02B - Install broadened crown")]
+        
         public static void Install()
         {
             var mf=Resolve(out var scene,out var renderer,out var mapPath);
@@ -149,9 +149,9 @@ namespace AirCombat
             var a=Read(Export);var b=Read(Files+"chunk02b_mesh.json");CheckDelta(a,b);CheckMesh(mesh,path==Source?a:b);
             Apply(mf,renderer,scene,mapPath,mesh);
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02B - Select original shape")]
+        
         public static void SelectBase()=>Select(Source);
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02B - Select broadened crown")]
+        
         public static void SelectBroad()=>Select(Derived);
     }
 }

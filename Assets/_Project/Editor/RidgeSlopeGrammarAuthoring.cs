@@ -288,7 +288,7 @@ namespace AirCombat
             return mesh;
         }
 
-        [MenuItem("Air Combat/Authoring/Rocks/RIDGE_POLISH03 - Bare slope grammar")]
+        
         public static void InstallSlopeGrammar()
         {
             var initial=SceneManager.GetActiveScene();

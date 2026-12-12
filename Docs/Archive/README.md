@@ -22,3 +22,5 @@ Active docs describe the current baseline, not every intermediate installer. Ret
 - Retained conceptual references: [art direction](ART_DIRECTION.md), [base design](BASE_DESIGN.md), [airfield design](AIRFIELD_B1E.md). Not current installation instructions.
 
 Current: [README](../../README.md), [handoff](../../HANDOFF.md), [M01](../MISSION_01.md), [M02](../MISSION_02.md), [M03 design](../MISSION_03.md), [IN02](../IN_02_INTERCEPTOR_PASS.md).
+
+- [Pre-AUTHORING_CLEANUP02 snapshot](https://github.com/elkranio/air-combat/tree/786e898c7dd75a0f4103b4ad24ef97c24eb850fa) — retired MASSIF scene/map/authoring chain, including lighting and shoulder experiments. Restore in a separate checkout only; retained art and generators are not a reinstall queue. See [cleanup](../AUTHORING_CLEANUP02.md).

@@ -45,15 +45,9 @@ namespace AirCombat
         static void ResetReview() { Mode = 5; polledFrame = -1; }
 
         internal static bool IsReviewScene(Scene scene) => Application.isPlaying &&
-            (scene.path == Sandbox || scene.path == "Assets/_Project/Scenes/Sandboxes/M01Massif01Sandbox.unity" ||
-             scene.path == "Assets/_Project/Scenes/Sandboxes/M01Massif02Sandbox.unity" ||
-             scene.path == "Assets/_Project/Scenes/Sandboxes/M01Massif02BSandbox.unity" ||
-             scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifLayout01Sandbox.unity" ||
-             scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast01Sandbox.unity" ||
-             scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02Sandbox.unity" ||
-             scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02BSandbox.unity" ||
-             scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02CSandbox.unity" ||
-             M01Massif02Review.IsEast02CTrial(scene.path) || M01Massif02Review.IsEast02DStudy(scene.path));
+            (scene.path == Sandbox ||
+             scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02D2_POLISH02Sandbox.unity" ||
+             scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifStrip01Sandbox.unity");
 
         // Also callable from the Unity CLI in Play Mode, without touching saved assets.
         public static void SetMode(int mode)

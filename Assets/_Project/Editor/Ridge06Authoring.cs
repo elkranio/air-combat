@@ -301,7 +301,7 @@ namespace AirCombat
             var mesh=Object.Instantiate(source);mesh.name="RIDGE06 / "+label;
             mesh.vertices=v;mesh.normals=n;mesh.RecalculateBounds();return mesh;
         }
-        [MenuItem("Air Combat/Authoring/Rocks/RIDGE06 - Vertical scale comparison")]
+        
         public static void Install()
         {
             var initial=SceneManager.GetActiveScene();

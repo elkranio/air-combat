@@ -1,0 +1,11 @@
+# M01 / AUTHORING_CLEANUP02 — retire historical authoring
+
+Scope: the rejected/superseded MASSIF experimental scene chain (18 saved scenes and their dedicated 18 maps); not campaign, unrelated sandboxes or the current alpine ridge review. Preserve POLISH02 Original and STRIP01 as saved visual controls, WALL08J, accepted green divider, current M01MountainAuthoringSandbox, all art assets, native meshes, generators, runtime code and GUIDs of retained assets. No production changes. No geometry changes. Do not regenerate retired scenes in the current checkout.
+
+The 12 explicitly retired MASSIF editor installers are removed only if the Unity imported dependency scan and retained source identifier scan permit removal. Otherwise their obsolete MenuItem attributes are removed, subject to the menu caller check. Old CHUNK and previously retired RIDGE menu attributes are removed without deleting their implementation or public APIs; current route validator, active east-ridge tools, accepted refs and other missions are preserved. No new menu entry for the cleanup itself.
+
+Open saved STRIP01 in clean idle Edit Mode. Run `AirCombat.M01AuthoringCleanup02.Preview()` (no changes except Library report); then `AirCombat.M01AuthoringCleanup02.Apply()`. The tool repeats audit, checks Build Settings and loaded scene, validates imports and GUIDs, checks retained imported dependencies, verifies hashes immediately before writes, and saves byte backups in `Library/TridentElite/AuthoringCleanup02/Backup_*`. Abort on any scene/map dependency or unexpected source use; inspect report, do not bypass. After apply refresh/compile, reopen retained scene from disk, verify WALL08J, inspect Git diff and Console. Local Unity checks must actually run before calling cleanup complete. No auto commit/push.
+
+Recovery: `786e898c7dd75a0f4103b4ad24ef97c24eb850fa` (pre-cleanup saved repository) or exact local backup. Historical docs, mesh exports and generators remain for on-demand analysis only; archived installer sequences may refer to retired scenes. Do not restore the whole chain to resume work.
+
+Next: MOUNTAIN_FREE01, independent art-only sandbox and unconstrained mountain macroforms, at actual gameplay camera/scale. Build a mid-poly irregular mesh first, simplify deliberately; no production placement, radar or collision constraints until art is worth integrating.

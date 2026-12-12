@@ -61,7 +61,7 @@ namespace AirCombat
             bool ok=TerrainSectionUnion.TryBakeForAuthoring(s,78f,out edges,out fill,out int count);
             Need(ok&&count==1&&edges.Length>0&&fill.Length>0,$"Y78: ok={ok}, count={count}, edges={edges.Length}, fill={fill.Length}.");
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02A - Install continuous paint")]
+        
         public static void Install()
         {
             Need(!EditorApplication.isPlayingOrWillChangePlaymode,"exit Play Mode.");

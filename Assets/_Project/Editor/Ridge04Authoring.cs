@@ -280,7 +280,7 @@ namespace AirCombat
             materials=mats.ToArray();return mesh;
         }
 
-        [MenuItem("Air Combat/Authoring/Rocks/RIDGE04 - Alpine divider comparison")]
+        
         public static void Install()
         {
             var initial=SceneManager.GetActiveScene();

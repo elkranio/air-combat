@@ -175,7 +175,7 @@ namespace AirCombat
             var mesh=new Mesh{name=name};mesh.SetVertices(p);mesh.SetNormals(n);mesh.subMeshCount=4;
             for(int s=0;s<4;s++)mesh.SetTriangles(slots[s],s,false);mesh.RecalculateBounds();return mesh;
         }
-        [MenuItem("Air Combat/Authoring/Rocks/RIDGE_POLISH01 - Pine clusters")]
+        
         public static void Install()
         {
             var initial=SceneManager.GetActiveScene();

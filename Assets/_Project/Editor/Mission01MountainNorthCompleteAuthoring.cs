@@ -54,7 +54,7 @@ namespace AirCombat
             view=One<TacticalMapView>(s);var map=view.GeographyData;var guid=AssetDatabase.AssetPathToGUID(Workbench);mapPath=AssetDatabase.GetAssetPath(map);
             Need(map&&map.SourceSceneGuid==guid&&map.ObstacleCount==PriorCount&&map.HasBakedTerrainSection&&mapPath==Base+"Generated/MissionMaps/"+s.name+"_"+guid.Substring(0,8)+".asset"&&File.Exists(mapPath),"invalid isolated six-obstacle map.");return s;
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 North Complete - Export F context")]
+        
         public static void Prepare()
         {
             var s=Resolve(out _,out var prior,out _,out _,out float boundary);
@@ -86,7 +86,7 @@ namespace AirCombat
             for(int i=0;i<src.faces.Length;i++){var f=src.faces[i];int[] ids={f.a,f.b,f.c};Need(f.slot>=0&&f.slot<submeshes&&ids.All(k=>k>=0&&k<src.vertices.Length),"bad accepted face: "+target.name);for(int j=0;j<3;j++){int k=3*i+j;Need(v[k].Equals(src.vertices[ids[j]]),"native positions differ: "+target.name);slots[f.slot].Add(k);}}
             for(int i=0;i<submeshes;i++)Need(mesh.GetTriangles(i).SequenceEqual(slots[i]),"native index order differs: "+target.name);
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 North Complete - Install CHUNK09 through 17")]
+        
         public static void Install()
         {
             var s=Resolve(out var root,out var prior,out var view,out var mapPath,out float boundary);

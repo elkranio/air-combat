@@ -130,7 +130,7 @@ namespace AirCombat
                 Need(!InFill(p,fill),"interior valley unexpectedly blocked at "+p);
             Debug.Log($"M01RIDGE_LAYOUT01: {probes} core samples blocked at Y78, both south crossings blocked, interior samples clear; {solids} active solids. Not a curved-route proof.");
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01RIDGE_LAYOUT01 - Mountain layout preview")]
+        
         public static void Install()
         {
             var initial=SceneManager.GetActiveScene();

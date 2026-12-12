@@ -112,7 +112,7 @@ namespace AirCombat
             var mesh=new Mesh{name="M01 CHUNK02F localized rock refinement"};mesh.SetVertices(v);mesh.SetNormals(n);mesh.SetUVs(0,uv);mesh.subMeshCount=3;for(int i=0;i<3;i++)mesh.SetTriangles(slots[i],i,false);mesh.RecalculateBounds();
             Need(mesh.bounds.Equals(baseline.bounds),"overall bounds changed.");return mesh;
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02F - Install local rock refinement")]
+        
         public static void Install()
         {
             var mf=Resolve(out var s,out var renderer,out var old,out var mapPath);
@@ -159,9 +159,9 @@ namespace AirCombat
             }
             catch(Exception original){if(!saved){try{EditorSceneManager.OpenScene(Workbench,OpenSceneMode.Single);}catch(Exception rollback){throw new InvalidOperationException("CHUNK02F selection failed: "+original+"\nRollback failed: "+rollback,original);}}throw;}
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02F - Select B plus E baseline")]
+        
         public static void SelectBase()=>Select(false);
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02F - Select local refinement")]
+        
         public static void SelectRefined()=>Select(true);
     }
 }

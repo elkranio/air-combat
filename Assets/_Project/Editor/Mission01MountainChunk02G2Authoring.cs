@@ -75,7 +75,7 @@ namespace AirCombat
             Need(mesh.vertexCount==baseline.vertexCount&&mesh.subMeshCount==baseline.subMeshCount&&mesh.bounds.Equals(baseline.bounds),"mesh clone mismatch.");
             return mesh;
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02G2 - Install rock exposure")]
+        
         public static void Install()
         {
             var mf=Resolve(out var s,out var renderer,out var old,out var previous,out var mapPath);
@@ -127,9 +127,9 @@ namespace AirCombat
                 throw;
             }
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02G2 - Select F baseline")]
+        
         public static void SelectBase()=>Select(false);
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02G2 - Select rock exposure")]
+        
         public static void SelectExposure()=>Select(true);
     }
 }

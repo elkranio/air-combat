@@ -2,10 +2,9 @@
 
 2026-12-12 | Unity 6000.6.10f1 / URP / Input System | master. M01–M05 playable prototype; Phase 01 polish and external playtest. Read [AGENTS](AGENTS.md) once; links are opt-in except the explicitly required active-task brief.
 
-## Resume: M01 / MASSIF_LIGHT_DEBUG01
-- **Current: [MASSIF_LIGHT_DEBUG01](Docs/MASSIF_LIGHT_DEBUG01.md) — required.** Installed and verified a separate seven-mode sandbox. The same west-facing strip occurs in POLISH02. Sampled west normals exclude direct sunlight, leaving weak blue ambient SH. Bypassing shadows and SSAO changes none of the sampled faces. Mode 7 adds shadowless fill on the massif rendering layer only.
-- Next: in `M01MassifLightDebug01Sandbox.unity`, compare `1` and `7` with `Q` at the inner valley face and the outer west flank, then review both at normal flight speed. User art acceptance pending. Diagnostic reference frames, camera poses, opening commands and measurements are in the report.
-- [MASSIF_STRIP01](Docs/MASSIF_STRIP01.md) is installed as the separate composition study. Unpainted POLISH02 Original remains the working art reference. North/south composition flights and footing review are pending. [ROCK_COLOR02 report](Docs/MASSIF_EAST02D2_ROCK_COLOR02.md) and the earlier studies remain available.
+## Resume: M01 / MOUNTAIN_FREE01 (next)
+- [AUTHORING_CLEANUP02](Docs/AUTHORING_CLEANUP02.md) retired the old MASSIF scene chain; POLISH02 Original and STRIP01 remain saved visual references only. SHOULDER01 rejected (sheet folds); LIGHT_DEBUG01 mode 7 rejected (still a flat gray strip). Lighting diagnosis retained in the report.
+- Next: a separate art-first sandbox, model independent mountain volumes with irregular topology at mid-poly then simplify intentionally. Use actual flight camera, aircraft and existing daylight/ground; no M01 contour, collision/map integration or production promotion in the visual trial. Preserve locked WALL08J and current alpine sandbox.
 
 ## Pending: M01 / EAST_RIDGE_POLISH01 review
 - **Current: [EAST_RIDGE_POLISH01](Docs/EAST_RIDGE_POLISH01.md) — required.** Six independent derivatives (Layout_17 south through Layout_12 north) installed in the saved `M01MountainAuthoringSandbox.unity` and its own Y78 map. Rock surrounds Y78 across both flanks. Six joins, routes, live map/cache, projectile queries and 48 short approaches with NoClip OFF verified. Original scene/map backup, ArtCapture before/after, runtime pairs and rollback are linked in the pass report. User art acceptance pending.

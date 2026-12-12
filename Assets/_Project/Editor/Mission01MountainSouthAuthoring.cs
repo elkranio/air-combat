@@ -42,7 +42,7 @@ namespace AirCombat
             view=One<TacticalMapView>(s);var map=view.GeographyData;var guid=AssetDatabase.AssetPathToGUID(Workbench);mapPath=AssetDatabase.GetAssetPath(map);
             Need(map&&map.SourceSceneGuid==guid&&mapPath==Base+"Generated/MissionMaps/"+s.name+"_"+guid.Substring(0,8)+".asset"&&File.Exists(mapPath),"invalid isolated map.");return s;
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 South - Export F context")]
+        
         public static void Prepare()
         {
             var s=Resolve(out _,out _,out var four,out _,out _,out float boundary);
@@ -70,7 +70,7 @@ namespace AirCombat
             var mesh=four.GetComponent<MeshFilter>().sharedMesh;Need(src!=null&&src.version==1&&src.vertices!=null&&src.faces!=null&&src.cornerUV!=null&&mesh&&mesh.isReadable&&mesh.vertexCount==src.faces.Length*3&&mesh.uv.SequenceEqual(src.cornerUV)&&mesh.subMeshCount==1,"04 native/source mismatch.");
             var v=mesh.vertices;for(int i=0;i<src.faces.Length;i++){var f=src.faces[i];int[] ids={f.a,f.b,f.c};Need(ids.All(k=>k>=0&&k<src.vertices.Length),"bad 04 face.");for(int j=0;j<3;j++)Need(v[3*i+j].Equals(src.vertices[ids[j]]),"04 native positions differ.");}Need(mesh.GetTriangles(0).SequenceEqual(Enumerable.Range(0,v.Length)),"04 native index order differs.");
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 South - Install CHUNK05 and CHUNK06")]
+        
         public static void Install()
         {
             var s=Resolve(out var root,out var g3,out var four,out var view,out var mapPath,out float boundary);

@@ -55,7 +55,7 @@ namespace AirCombat
             foreach (var child in children) child.gameObject.SetActive(child.name == show);
         }
 
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK03 - Export Blender context")]
+        
         public static void Prepare()
         {
             var s = Open(); LegacyOff(s);
@@ -105,7 +105,7 @@ namespace AirCombat
             return false;
         }
 
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK03 - Import Blender mesh")]
+        
         public static void Install()
         {
             var s = Open(); LegacyOff(s); var parent = Root(s).transform;
@@ -227,11 +227,11 @@ namespace AirCombat
                 throw;
             }
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK03 - Show only CHUNK03")]
+        
         public static void Select03() => Select(Chunk);
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK03 - Show only CHUNK02")]
+        
         public static void Select02() => Select(Chunk02);
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK03 - Show only CHUNK01")]
+        
         public static void Select01() => Select(Chunk01);
     }
 }

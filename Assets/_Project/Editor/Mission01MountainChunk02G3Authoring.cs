@@ -91,7 +91,7 @@ namespace AirCombat
             var mesh=UnityEngine.Object.Instantiate(baseline); mesh.name="M01 CHUNK02G3 rock exposure"; mesh.uv=d.cornerUV;
             Need(SameGeometry(baseline,mesh),"mesh clone geometry changed."); return mesh;
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02G3 - Install rock exposure")]
+        
         public static void Install()
         {
             var mf=Resolve(out var s,out var renderer,out var old,out var mapPath);
@@ -146,9 +146,9 @@ namespace AirCombat
                 throw;
             }
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02G3 - Select G2 baseline")]
+        
         public static void SelectBase()=>Select(false);
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02G3 - Select rock exposure")]
+        
         public static void SelectExposure()=>Select(true);
     }
 }

@@ -37,7 +37,7 @@ namespace AirCombat
             foreach(var name in new[]{"Mission01 / CL06 rock layout v3","Mission01 / Southern massif extension"})
                 Need(!scene.GetRootGameObjects().Single(r=>r.name==name).activeSelf,"legacy mountains must remain disabled.");
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK01 - Export Blender context")]
+        
         public static void Prepare()
         {
             var s=Open();LegacyOff(s);Need(Root(s).transform.childCount==0,"first chunk requires empty workbench.");
@@ -72,7 +72,7 @@ namespace AirCombat
             float Cross(Vector2 a,Vector2 b)=>a.x*b.y-a.y*b.x;
             for(int i=0;i<fill.Length;i+=3){var a=fill[i];var b=fill[i+1];var c=fill[i+2];if(Mathf.Abs(Cross(b-a,c-a))<.0001f)continue;float u=Cross(b-a,p-a),v=Cross(c-b,p-b),w=Cross(a-c,p-c);if((u>=-.05f&&v>=-.05f&&w>=-.05f)||(u<=.05f&&v<=.05f&&w<=.05f))return true;}return false;
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK01 - Import Blender mesh")]
+        
         public static void Install()
         {
             var s=Open();LegacyOff(s);var parent=Root(s);var existing=parent.transform.Cast<Transform>().SingleOrDefault(t=>t.name==Chunk);

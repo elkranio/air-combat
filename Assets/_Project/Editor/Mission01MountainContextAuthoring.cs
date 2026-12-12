@@ -117,7 +117,7 @@ namespace AirCombat
             double sum=0;for(int i=0;i<fill.Length;i+=3)sum+=Math.Abs((double)Cross(fill[i+1]-fill[i],fill[i+2]-fill[i]))*.5;
             return sum;
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01RIDGE_ART02 - Local context B")]
+        
         public static void InstallRidge02Context()
         {
             var initial=SceneManager.GetActiveScene();
@@ -177,7 +177,7 @@ namespace AirCombat
                 throw;
             }
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01RIDGE_ART02 - Open control A")]
+        
         public static void OpenRidge02ContextControl()
         {
             var s=SceneManager.GetActiveScene();

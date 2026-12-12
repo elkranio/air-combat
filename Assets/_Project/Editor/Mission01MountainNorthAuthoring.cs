@@ -42,7 +42,7 @@ namespace AirCombat
             view=One<TacticalMapView>(s);var map=view.GeographyData;var guid=AssetDatabase.AssetPathToGUID(Workbench);mapPath=AssetDatabase.GetAssetPath(map);
             Need(map&&map.SourceSceneGuid==guid&&mapPath==Base+"Generated/MissionMaps/"+s.name+"_"+guid.Substring(0,8)+".asset"&&File.Exists(mapPath),"invalid isolated map.");return s;
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 North - Export F context")]
+        
         public static void Prepare()
         {
             var s=Resolve(out _,out var g3,out _,out _,out _,out _,out _,out float boundary);
@@ -70,7 +70,7 @@ namespace AirCombat
             var mesh=target.GetComponent<MeshFilter>().sharedMesh;Need(src!=null&&src.version==1&&src.vertices!=null&&src.faces!=null&&src.cornerUV!=null&&mesh&&mesh.isReadable&&mesh.vertexCount==src.faces.Length*3&&mesh.uv.SequenceEqual(src.cornerUV)&&mesh.subMeshCount==3,"G3 native/source mismatch.");
             var v=mesh.vertices;var slots=new[]{new List<int>(),new List<int>(),new List<int>()};for(int i=0;i<src.faces.Length;i++){var f=src.faces[i];int[] ids={f.a,f.b,f.c};Need(f.slot>=0&&f.slot<3&&ids.All(k=>k>=0&&k<src.vertices.Length),"bad G3 face.");for(int j=0;j<3;j++){int k=3*i+j;Need(v[k].Equals(src.vertices[ids[j]]),"G3 native positions differ.");slots[f.slot].Add(k);}}for(int i=0;i<3;i++)Need(mesh.GetTriangles(i).SequenceEqual(slots[i]),"G3 native index order differs.");
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 North - Install CHUNK07 and CHUNK08")]
+        
         public static void Install()
         {
             var s=Resolve(out var root,out var g3,out var four,out var five,out var six,out var view,out var mapPath,out float boundary);

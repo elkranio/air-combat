@@ -148,7 +148,7 @@ namespace AirCombat
             Debug.Log($"M01RIDGE_ART01: {coreFaces} actual POLISH04 core faces plus {triangles.Count-coreFaces} seam/cap faces; length {length:F0}u.");
             return mesh;
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01RIDGE_ART01 - Ridge 02 alpine")]
+        
         public static void InstallRidge02Art()
         {
             var initial=SceneManager.GetActiveScene();

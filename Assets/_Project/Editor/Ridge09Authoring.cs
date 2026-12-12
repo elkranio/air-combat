@@ -179,7 +179,7 @@ namespace AirCombat
             var mesh=new Mesh{name=name};mesh.SetVertices(p);mesh.SetNormals(n);mesh.subMeshCount=slots;
             for(int i=0;i<slots;i++)mesh.SetTriangles(sub[i],i,false);mesh.RecalculateBounds();return mesh;
         }
-        [MenuItem("Air Combat/Authoring/Rocks/RIDGE09 - Terminal tip and snow comparison")]
+        
         public static void Install()
         {
             var initial=SceneManager.GetActiveScene();

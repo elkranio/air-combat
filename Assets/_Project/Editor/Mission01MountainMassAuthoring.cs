@@ -137,7 +137,7 @@ namespace AirCombat
             Debug.Log($"M01RIDGE_ART03: {checkedLines} occupied Y78 scanlines retain outside edge and main interval; max inward section growth {maxInner:F1}u.");
         }
 
-        [MenuItem("Air Combat/Authoring/Missions/M01RIDGE_ART03 - Macro mass")]
+        
         public static void InstallRidge02Mass()
         {
             var initial=SceneManager.GetActiveScene();

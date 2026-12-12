@@ -276,7 +276,7 @@ namespace AirCombat
         }
 
 
-        [MenuItem("Air Combat/Authoring/Rocks/RIDGE_POLISH04 - Full green belt")]
+        
         public static void InstallGreenBelt()
         {
             var initial=SceneManager.GetActiveScene();

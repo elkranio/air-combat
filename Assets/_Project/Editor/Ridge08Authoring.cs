@@ -414,7 +414,7 @@ namespace AirCombat
             Debug.Log($"RIDGE08: {clipped} summit bevels; {changed} source faces split; {faces.Count} total triangles; {original.f.Length-changed} source faces unchanged.");
             return mesh;
         }
-        [MenuItem("Air Combat/Authoring/Rocks/RIDGE08 - Peak polish comparison")]
+        
         public static void Install()
         {
             var initial=SceneManager.GetActiveScene();

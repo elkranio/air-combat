@@ -81,7 +81,7 @@ namespace AirCombat
             var chosen=weights.OrderByDescending(p=>p.Value).ThenBy(p=>AssetDatabase.GetAssetPath(p.Key),StringComparer.Ordinal).First().Key;
             return new Palette{grass=ColorUtility.ToHtmlStringRGB(chosen.GetColor("_BaseColor")),source=AssetDatabase.GetAssetPath(chosen)};
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02 - Export Blender context")]
+        
         public static void Prepare()
         {
             var s=Open();Root(s);Need(!File.Exists(Files+"M01_Mountain_Chunk02.blend"),"editable CHUNK02 already exists; preserve it.");
@@ -134,7 +134,7 @@ namespace AirCombat
         {
             EditorSceneManager.OpenScene(Workbench,OpenSceneMode.Single);File.WriteAllBytes(path,oldMap);AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceUpdate);
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK02 - Import Blender mesh")]
+        
         public static void Install()
         {
             var s=Open();var parent=Root(s);var old=ChildByName(parent.transform,Old);var existing=ChildByName(parent.transform,New);
@@ -197,9 +197,9 @@ namespace AirCombat
                 throw;
             }
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK review - Select CHUNK01")]
+        
         public static void Select01()=>Select(Old);
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK review - Select CHUNK02")]
+        
         public static void Select02()=>Select(New);
         static void Select(string name)
         {

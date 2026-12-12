@@ -288,7 +288,7 @@ namespace AirCombat
             materials=mats.ToArray();alternative=(Material[])materials.Clone();alternative[1]=transitionC;alternative[2]=rockC;return mesh;
         }
 
-        [MenuItem("Air Combat/Authoring/Rocks/RIDGE02 - Ribbed divider flight sandbox")]
+        
         public static void Install()
         {
             var initial=SceneManager.GetActiveScene();

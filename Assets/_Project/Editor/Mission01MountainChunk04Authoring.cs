@@ -38,7 +38,7 @@ namespace AirCombat
             view=One<TacticalMapView>(s);var map=view.GeographyData;var guid=AssetDatabase.AssetPathToGUID(Workbench);mapPath=AssetDatabase.GetAssetPath(map);
             Need(map&&map.SourceSceneGuid==guid&&mapPath==Base+"Generated/MissionMaps/"+s.name+"_"+guid.Substring(0,8)+".asset"&&File.Exists(mapPath),"invalid isolated map.");return s;
         }
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK04 - Export south context")]
+        
         public static void Prepare()
         {
             var s=Resolve(out var root,out var old,out _,out _);Need(!Child(root,NewName)&&Active(s).Length==1,"expected standalone G3 before prepare.");
@@ -55,7 +55,7 @@ namespace AirCombat
         }
         static Vector2[] Section(Scene s,int expected){bool ok=TerrainSectionUnion.TryBakeForAuthoring(s,78f,out var e,out var f,out int n);Need(ok&&n==expected&&e.Length>0&&f.Length>0,$"Y78: ok={ok}, count={n}, edges={e.Length}, fill={f.Length}");return f;}
         static void Probes(Vector3[] p,Vector2[] fill,string label){Need(p!=null&&p.Length>0&&p.All(q=>InFill(new Vector2(q.x,q.z),fill)),label+" failed at Y78.");}
-        [MenuItem("Air Combat/Authoring/Missions/M01 CHUNK04 - Install southern continuation")]
+        
         public static void Install()
         {
             var s=Resolve(out var root,out var old,out var view,out var mapPath);Need(!Child(root,NewName)&&Active(s).Length==1,"expected G3 alone; CHUNK04 may already be installed.");

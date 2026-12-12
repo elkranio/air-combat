@@ -244,7 +244,7 @@ namespace AirCombat
         static double FillArea(Vector2[] p)
         { double area=0;for(int i=0;i<p.Length;i+=3){var a=p[i+1]-p[i];var b=p[i+2]-p[i];area+=Math.Abs((double)a.x*b.y-(double)a.y*b.x)*.5;}return area; }
 
-        [MenuItem("Air Combat/Authoring/Rocks/RIDGE_POLISH02 - Scale hierarchy")]
+        
         public static void InstallHierarchy()
         {
             var initial=SceneManager.GetActiveScene();

@@ -35,7 +35,7 @@ namespace AirCombat
             Require(mat && EditorUtility.IsPersistent(mat) && mat.HasProperty("_BaseColor"), "missing persistent base material at " + index);
             return mat;
         }
-        [MenuItem("Air Combat/Authoring/Rocks/RIDGE04 - Extend palette comparison")]
+        
         public static void Install()
         {
             var initial = SceneManager.GetActiveScene();

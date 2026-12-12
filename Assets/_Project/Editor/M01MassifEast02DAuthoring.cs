@@ -309,7 +309,7 @@ namespace AirCombat
             }
         }
 
-        [MenuItem(Menu+"Install all from saved B")]
+        
         public static void InstallAll()
         {
             var scene=Clean();
@@ -340,13 +340,13 @@ namespace AirCombat
             EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
         }
 
-        [MenuItem(Menu+"Open D1")] public static void OpenD1()=>Open(1);
-        [MenuItem(Menu+"Open D2")] public static void OpenD2()=>Open(2);
-        [MenuItem(Menu+"Open D3")] public static void OpenD3()=>Open(3);
-        [MenuItem(Menu+"Open D2 POLISH01")] public static void OpenPolish01()=>Open(Polish01);
-        [MenuItem(Menu+"Open D2 POLISH02")] public static void OpenPolish02()=>Open(Polish02);
+         public static void OpenD1()=>Open(1);
+         public static void OpenD2()=>Open(2);
+         public static void OpenD3()=>Open(3);
+         public static void OpenPolish01()=>Open(Polish01);
+         public static void OpenPolish02()=>Open(Polish02);
 
-        [MenuItem(Menu+"Install D2 POLISH01 from saved D2")]
+        
         public static void InstallPolish01()
         {
             var scene=Clean();
@@ -369,7 +369,7 @@ namespace AirCombat
             Debug.Log("D2_POLISH01 installed/verified; visual acceptance pending");
         }
 
-        [MenuItem(Menu+"Install D2 POLISH02 from saved POLISH01")]
+        
         public static void InstallPolish02()
         {
             var scene=Clean();
@@ -388,7 +388,7 @@ namespace AirCombat
             Debug.Log("D2_POLISH02 installed/verified; visual acceptance pending");
         }
 
-        [MenuItem(Menu+"Verify current study")]
+        
         public static void VerifySaved()
         {
             var scene=Clean();

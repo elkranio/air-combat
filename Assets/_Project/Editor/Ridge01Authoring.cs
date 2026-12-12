@@ -338,7 +338,7 @@ namespace AirCombat
             materials=mats.ToArray();return mesh;
         }
 
-        [MenuItem("Air Combat/Authoring/Rocks/RIDGE01 - Green divider flight sandbox")]
+        
         public static void Install()
         {
             var initial=SceneManager.GetActiveScene();

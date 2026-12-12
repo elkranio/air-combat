@@ -286,7 +286,7 @@ namespace AirCombat
             materials=mats.ToArray();alternative=(Material[])materials.Clone();alternative[3]=rock;return mesh;
         }
 
-        [MenuItem("Air Combat/Authoring/Rocks/RIDGE03 - Alpine divider flight sandbox")]
+        
         public static void Install()
         {
             var initial=SceneManager.GetActiveScene();
