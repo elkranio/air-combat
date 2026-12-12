@@ -9,7 +9,7 @@
 - Keep original sources, 12% noise and local map isolation. PROD05 requires user art acceptance and separate promotion, including player/rocket/closed-obstacle wreck contact, then PROD06 profiling and full regression.
 ## Locked baseline
 - WALL08J desert reference immutable; [CLIFF_LOCK01.md](Docs/CLIFF_LOCK01.md). Green mountains separate. Shared F ground/forest/CL06 banks read-only. Original M01 PROD01–04/A installed; PROD05 derived mountains + closed-obstacle wreck contact pending, PROD06 regression/profile.
-- Fixed north-up ~50° camera, production URP 4x MSAA, approved daylight/airfield, Lynx L5 Trident navy/blue/gold, Watcher destruction accepted. No global retuning.
+- Fixed north-up ~50° camera, production URP 4x MSAA, approved daylight/airfield, Lynx L5 Trident navy/blue/gold (C60 belly accepted; [LYNXPROD02](Docs/LYNX_PRODUCTION.md#lynxprod02--accepted-c60-belly) local promotion/flight verification pending), Watcher destruction accepted. No global retuning.
 
 ## Read on demand
 - [M01 production](Docs/M01_PRODUCTION.md) · [Phase 01 polish](Docs/PHASE01_POLISH.md) · [scene layout](Docs/SCENE_LAYOUT.md).

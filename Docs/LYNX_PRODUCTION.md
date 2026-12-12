@@ -6,16 +6,20 @@ Status: user confirmed the production promotion works; full M01–M05 regression
 
 | Part | Source |
 | --- | --- |
-| Airframe | L5 Vandal; 808 triangles, five slots |
+| Airframe | L5 Vandal / C60 belly; 808 triangles, five slots (user accepted, production install pending local check) |
 | Paint | A2 Refined (RaptorA2), 512×512, dark navy / blue / gold D1 |
 | W | ENGINE04, warm nozzle-first radiance |
 | Cruise / S | ENGINE05, cold nozzle-first radiance |
 | AC-01 tracer | TRACER03, two lines, hot tip |
 | AC-01 muzzle | MUZZLE01, pooled flash and subtle gas |
 
+## LYNXPROD02 — accepted C60 belly
+
+2026-12-12. User selected C (+60% lower shell depth, tapered at nose and rear) from LYNX_BELLY01 in flight. Upper deck, X/Z silhouette, UVs, indices, all other meshes and sockets stay unchanged. Local minimum hull Y -0.60 -> -0.96, same 808 triangles. The production-only atom changes the existing `Production/L5_Hull.asset` in place, keeping its GUID/fileID, prefab bindings, materials, flight and effects. In clean saved Edit Mode compile and call `AirCombat.LynxProductionAuthoring.PromoteBelly();`. `Verify()` now also checks the accepted geometry, and the full `Install()` bakes C60 rather than reverting it. Original A/B/C/D flight review assets stay intact. Repo inspection confirmed C60 and original production UVs/indices match and the 210 moved vertices agree with the reviewed deformation; Unity compile/install and normal M01-M05 flight/build checks remain local. To undo, revert this atom's code/docs and the production Hull asset together, without reverting unrelated scene changes.
+
 ## Install
 
-In saved Edit Mode, apply the patch, compile, then call `AirCombat.LynxProductionAuthoring.Install()` via Unity CLI. The authoring menu entry is also available. The installer performs a one-time production bake (repeatable with existing generated asset GUIDs), not a scene rebuild.
+In saved Edit Mode, apply the patch, compile, then call `AirCombat.LynxProductionAuthoring.Install()` via Unity CLI. The authoring menu entry is also available. The installer performs a one-time production bake (repeatable with existing generated asset GUIDs), not a scene rebuild. For an existing LYNXPROD01 install, use the smaller `PromoteBelly()` atom above instead.
 
 - Copies A2 texture/material and bakes the five reviewed UV meshes to `Assets/_Project/Art/Aircraft/PF02_Lynx/Production/`. Both `_BaseMap` and legacy `_MainTex` point at the production texture. Dark/glass retain their original production materials.
 - Updates existing `PF02_Lynx.prefab` and `PlayerLynx_Combat.prefab` in place; retains their paths/GUIDs, existing root hierarchy and sockets. Only the two engine socket positions change to the accepted L5 coordinates. Gun/gauss/missile sockets, flight, resource, HP, colliders, audio and weapon parameters are unchanged.

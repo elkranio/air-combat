@@ -134,6 +134,15 @@ namespace AirCombat
         [MenuItem("Air Combat/Authoring/Phase 01/Verify production Lynx bindings")]
         public static void Verify()
         {
+            VerifyBindings();
+            HullGeometry(out var mesh, out _, out var accepted);
+            if (!SameVertices(mesh.vertices, accepted))
+                throw new InvalidOperationException("LYNXPROD02: production Hull is not accepted C60; run PromoteBelly().");
+            Debug.Log("LYNXPROD02: verified accepted C60 hull geometry.");
+        }
+
+        static void VerifyBindings()
+        {
             Guard();
             var visual = Require<GameObject>(VisualPrefab);
             var filters = FindSlots(visual.transform);
@@ -209,7 +218,7 @@ namespace AirCombat
 
         static Mesh Bake(Mesh source, Matrix4x4 matrix, string slot)
         {
-            var vertices = source.vertices;
+            var vertices = slot == "Hull" ? BuildBellyVertices(source) : source.vertices;
             var triangles = source.triangles;
             for (int i = 0; i < vertices.Length; i++) vertices[i] = matrix.MultiplyPoint3x4(vertices[i]);
             if (matrix.determinant < 0f)
@@ -224,6 +233,134 @@ namespace AirCombat
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
             EditorUtility.SetDirty(mesh);
             return mesh;
+        }
+
+        // The user selected C from LYNX_BELLY01. Keep the existing production
+        // Hull asset/fileID and all five prefab bindings. No scene save or rebuild.
+        [MenuItem("Air Combat/Authoring/Phase 01/Promote Lynx C60 belly")]
+        public static void PromoteBelly()
+        {
+            VerifyBindings();
+            HullGeometry(out var mesh, out var baseline, out var accepted);
+            var previous = mesh.vertices;
+            if (SameVertices(previous, accepted))
+            {
+                Verify();
+                Debug.Log("LYNXPROD02: C60 already installed; no asset writes.");
+                return;
+            }
+            if (!SameVertices(previous, baseline))
+                throw new InvalidOperationException("LYNXPROD02: unexpected production hull; refusing to overwrite.");
+            var normals = mesh.normals;
+            var tangents = mesh.tangents;
+            var bounds = mesh.bounds;
+            try
+            {
+                mesh.vertices = accepted;
+                mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+                if (tangents.Length == mesh.vertexCount) mesh.RecalculateTangents();
+                EditorUtility.SetDirty(mesh);
+                AssetDatabase.SaveAssetIfDirty(mesh);
+                Verify();
+            }
+            catch
+            {
+                mesh.vertices = previous;
+                mesh.normals = normals;
+                if (tangents.Length == mesh.vertexCount) mesh.tangents = tangents;
+                mesh.bounds = bounds;
+                EditorUtility.SetDirty(mesh);
+                AssetDatabase.SaveAssetIfDirty(mesh);
+                throw;
+            }
+            Debug.Log("LYNXPROD02: C60 installed in existing L5_Hull asset. Run normal mission flight review.");
+        }
+
+        static void HullGeometry(out Mesh mesh, out Vector3[] baseline, out Vector3[] accepted)
+        {
+            var visual = Require<GameObject>(VisualPrefab);
+            var filter = FindSlots(visual.transform)[0];
+            mesh = filter.sharedMesh;
+            var source = Require<Mesh>(Paint + "L5_Hull_UV.asset");
+            var matrix = filter.transform.worldToLocalMatrix * visual.transform.localToWorldMatrix;
+            if (Mathf.Abs(matrix.determinant) < 1e-8f)
+                throw new InvalidOperationException("LYNXPROD02: invalid hull transform.");
+            baseline = source.vertices;
+            accepted = BuildBellyVertices(source);
+            var indices = source.triangles;
+            if (matrix.determinant < 0f)
+                for (int i = 0; i < indices.Length; i += 3)
+                { int swap = indices[i+1]; indices[i+1] = indices[i+2]; indices[i+2] = swap; }
+            if (mesh.vertexCount != baseline.Length || !mesh.triangles.SequenceEqual(indices) ||
+                !mesh.uv.SequenceEqual(source.uv))
+                throw new InvalidOperationException("LYNXPROD02: production hull topology or UV differs from approved L5.");
+            for (int i = 0; i < baseline.Length; i++)
+            {
+                baseline[i] = matrix.MultiplyPoint3x4(baseline[i]);
+                accepted[i] = matrix.MultiplyPoint3x4(accepted[i]);
+            }
+        }
+
+        static bool SameVertices(Vector3[] a, Vector3[] b)
+        {
+            if (a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++)
+                if (!Finite(a[i]) || !Finite(b[i]) || (a[i]-b[i]).sqrMagnitude > 1e-10f) return false;
+            return true;
+        }
+
+        // Same seven lower shell stations and C deformation as the accepted
+        // review, evaluated in the original L5 chassis-local UV mesh space.
+        static readonly Vector4[] BellyStations = {
+            new Vector4(-4.80f,2.29f,-.60f,.65f), new Vector4(-2.28f,2.33f,-.60f,1f),
+            new Vector4(-.10f,2.14f,-.48f,1f), new Vector4(1.72f,1.71f,-.40f,.95f),
+            new Vector4(2.90f,1.12f,-.29f,.90f), new Vector4(5.03f,.62f,-.18f,.72f),
+            new Vector4(7.27f,.26f,-.09f,.25f)
+        };
+
+        static Vector3[] BuildBellyVertices(Mesh source)
+        {
+            var original = source.vertices;
+            var indices = source.triangles;
+            if (original.Length != 1158 || indices.Length != 1158 || source.uv.Length != 1158)
+                throw new InvalidOperationException("LYNXPROD02: expected exact painted L5 hull reference.");
+            var vertices = (Vector3[])original.Clone();
+            var unique = new System.Collections.Generic.HashSet<Vector3>();
+            int changed = 0;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                var p = original[i];
+                if (!Finite(p)) throw new InvalidOperationException("LYNXPROD02: nonfinite source vertex.");
+                foreach (var s in BellyStations)
+                {
+                    if (Mathf.Abs(p.z-s.x) >= .0001f || p.y >= 0f) continue;
+                    float x = Mathf.Abs(p.x);
+                    bool bottom = Mathf.Abs(p.y-s.z) < .0001f &&
+                        (x < .0001f || Mathf.Abs(x-.55f*s.y) < .0001f);
+                    bool chine = Mathf.Abs(p.y-.68f*s.z) < .0001f && Mathf.Abs(x-.86f*s.y) < .0001f;
+                    if (!bottom && !chine) continue;
+                    if (i >= 202*3) throw new InvalidOperationException("LYNXPROD02: non-shell vertex selected.");
+                    float gain = .60f;
+                    if (chine) gain *= .60f;
+                    p.y *= 1f + gain*s.w;
+                    vertices[i] = p;
+                    unique.Add(original[i]);
+                    changed++;
+                    break;
+                }
+            }
+            if (changed != 210 || unique.Count != 35)
+                throw new InvalidOperationException("LYNXPROD02: accepted C60 must move exactly 35 lower ring points / 210 vertices.");
+            for (int i = 0; i < indices.Length; i += 3)
+            {
+                int a = indices[i], b = indices[i+1], c = indices[i+2];
+                var n = Vector3.Cross(original[b]-original[a], original[c]-original[a]);
+                var m = Vector3.Cross(vertices[b]-vertices[a], vertices[c]-vertices[a]);
+                if (m.sqrMagnitude <= 1e-20f || Vector3.Dot(n,m) <= 0f)
+                    throw new InvalidOperationException("LYNXPROD02: degenerate or reversed face.");
+            }
+            return vertices;
         }
 
         static T CopyOnce<T>(T source, string destination) where T : Object
