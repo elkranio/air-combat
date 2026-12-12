@@ -2,9 +2,10 @@
 
 2026-12-12 | Unity 6000.6.10f1 / URP / Input System | master. M01–M05 playable prototype; Phase 01 polish and external playtest. Read [AGENTS](AGENTS.md) once; links are opt-in except the explicitly required active-task brief.
 
-## Resume: M01 / ALPINE_FREE01F review
-- Required: [ALPINE_FREE01F](Docs/ALPINE_FREE01F.md) and saved [E](Docs/ALPINE_FREE01E.md) comparison. E natural slopes and [33.75u warning](Docs/ALPINE_WARNING_RANGE01.md) improved flight; one remaining red #183 impact at local (-359.5,178.8), yaw 32.7. F targets visible red profiles; no production promotion.
-- Next: install/open F, review installer scores and F7 approximate approach with NoClip OFF, F10 OFF, Dotted mode 5. Capture remaining unexpected hits. Then profile startup and flight stalls; material polish pending. F pins both Y78 planes; no physics or topology changes.
+## Resume: M01 / ALPINE_FREE01F accepted and profiled
+- Required: [F working contract](Docs/ALPINE_FREE01F.md) and [ALPINE_PERF01](Docs/ALPINE_PERF01.md). User accepted saved F as the geometry/gameplay base. Extreme-close height ambiguity is acceptable. Keep the 33.75u Dotted range and 3.5u sweep. Park foothill/material boundary polish. Open the saved F scene and retain the independent E comparison.
+- Baseline on Unity 6000.6.10f1: Edit → Play transition 149–154 ms, obstacle initialization 25–28 ms, first FlightSession bind spike. Y78 primed before first queries. Radar draw costs ~4.6 ms near, ~2.0 ms far. A 60 s flight and the triggered timeline confirm GC contributes to some periodic hitches. The 20.08 ms maximum needs its own Timeline. F9 captures CSV/TXT in the sandbox.
+- Next: use the audit's [reproduction procedure](Docs/ALPINE_PERF01.md#воспроизведение) for the observed manual stutter and cold startup. First optimization candidate is **ALPINE_RADAR_PERF02** on the saved F comparison path. Production promotion remains a separate decision.
 
 ## Pending: M01 / EAST_RIDGE_POLISH01 review
 - **Current: [EAST_RIDGE_POLISH01](Docs/EAST_RIDGE_POLISH01.md) — required.** Six independent derivatives (Layout_17 south through Layout_12 north) installed in the saved `M01MountainAuthoringSandbox.unity` and its own Y78 map. Rock surrounds Y78 across both flanks. Six joins, routes, live map/cache, projectile queries and 48 short approaches with NoClip OFF verified. Original scene/map backup, ArtCapture before/after, runtime pairs and rollback are linked in the pass report. User art acceptance pending.

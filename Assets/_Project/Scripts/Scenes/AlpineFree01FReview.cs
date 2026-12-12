@@ -1,5 +1,6 @@
 using UnityEngine;
 #if UNITY_EDITOR
+using Unity.Profiling;
 using UnityEngine.InputSystem;
 using System;
 using System.IO;
@@ -14,6 +15,14 @@ namespace AirCombat
     public sealed class AlpineFree01FReview : MonoBehaviour, IFlightSessionEncounter
     {
         public const string ScenePath = "Assets/_Project/Scenes/Sandboxes/AlpineFree01FSandbox.unity";
+#if UNITY_EDITOR
+        static readonly ProfilerMarker BindMarker = new ProfilerMarker("AirCombat.AlpineFree01F.Bind");
+        static readonly ProfilerMarker WarningSetupMarker = new ProfilerMarker("AirCombat.AlpineFree01F.WarningSetup");
+        static readonly ProfilerMarker RegisterMarker = new ProfilerMarker("AirCombat.AlpineFree01F.RegisterSection");
+        static readonly ProfilerMarker PrimeMarker = new ProfilerMarker("AirCombat.AlpineFree01F.PrimeObstacle");
+        static readonly ProfilerMarker UnionMarker = new ProfilerMarker("AirCombat.AlpineFree01F.RegisterUnion");
+        static readonly ProfilerMarker ProfileOverlayMarker = new ProfilerMarker("AirCombat.AlpineFree01F.ProfileOverlay");
+#endif
         [SerializeField] Transform aircraft;
         [SerializeField] ArcadeCameraFollow follow;
         [SerializeField] RadarTerrainObstacle rock;
@@ -50,6 +59,9 @@ namespace AirCombat
         public void Bind(JetAssembly jet,Camera camera,AircraftRadar radar,PlayerHitPoints health,float halfExtent)
         {
             if(!IsStudy)return;
+#if UNITY_EDITOR
+            using var bindSample = BindMarker.Auto();
+#endif
             if(jet.transform!=aircraft||!HasSavedSection(rock,filter))
                 throw new System.InvalidOperationException("ALPINE_FREE01F: saved source/section mismatch");
             flight=jet.GetComponent<FlightController>();boost=jet.GetComponent<Afterburner>();
@@ -62,6 +74,9 @@ namespace AirCombat
                 if(hud)throw new System.InvalidOperationException("ALPINE_FREE01F: multiple HUD roots");hud=candidate;
             }
             if(!hud)throw new System.InvalidOperationException("ALPINE_FREE01F: missing HUD");
+#if UNITY_EDITOR
+            using var warningSample = WarningSetupMarker.Auto();
+#endif
             TerrainCollisionWarning.Create(hud.transform,flight,camera);
         }
         public void Restart()
@@ -100,13 +115,6 @@ namespace AirCombat
             noClip=value;if(value&&crashed)Restart();previous=aircraft.position;
             if(!value&&Inside(previous))Crash(previous,"noclip_off_inside");
         }
-        void RegisterSection()
-        {
-            if(!HasSavedSection(rock,filter)||!rock.PrimeExactSection(78f,edges,fill)||
-                !TerrainSectionUnion.RegisterSandboxBaked(gameObject.scene,78f,edges,fill,1))
-                Debug.LogError("ALPINE_FREE01F: baked section rejected; normal per-rock queries remain available. Reinstall before profiling.",this);
-            else Debug.Log("ALPINE_FREE01F: exact Y78 collision/warning/radar cache loaded (no runtime bake).",this);
-        }
         void LateUpdate()
         {
             if(!IsStudy||!flight||crashed||Paused||MissionPause.IsTacticalMapPausedFor(gameObject.scene))return;
@@ -115,6 +123,25 @@ namespace AirCombat
         }
 #if UNITY_EDITOR
         string lastHit="";
+        void RegisterSection()
+        {
+            using var registration = RegisterMarker.Auto();
+            bool registered = false;
+            if (HasSavedSection(rock, filter))
+            {
+                bool primed;
+                using (PrimeMarker.Auto())
+                    primed = rock.PrimeExactSection(78f, edges, fill);
+                if (primed)
+                {
+                    using (UnionMarker.Auto())
+                        registered = TerrainSectionUnion.RegisterSandboxBaked(gameObject.scene, 78f, edges, fill, 1);
+                }
+            }
+            if (!registered)
+                Debug.LogError("ALPINE_FREE01F: baked section rejected; normal per-rock queries remain available. Reinstall before profiling.", this);
+            else Debug.Log("ALPINE_FREE01F: exact Y78 collision/warning/radar cache loaded (no runtime bake).", this);
+        }
         void Start(){if(IsStudy&&flight){RegisterSection();TerrainWarningProjectionReview.SetMode(5);}}
         void LogImpact(Vector3 at,Vector3 from,Vector3 attempted,string cause)
         {
@@ -179,6 +206,7 @@ namespace AirCombat
             else if(k.f5Key.wasPressedThisFrame)Go(5);
             else if(k.f6Key.wasPressedThisFrame)Go(6);
             else if(k.f7Key.wasPressedThisFrame)Go(7);
+            if(k.f9Key.wasPressedThisFrame)AlpinePerf01.Toggle();
             if(k.f10Key.wasPressedThisFrame)showDiagnostic=!showDiagnostic;
             if(k.nKey.wasPressedThisFrame)SetNoClip(!noClip);
             if(k.qKey.wasPressedThisFrame)
@@ -191,6 +219,7 @@ namespace AirCombat
         void OnDestroy()=>MissionPause.Release(this);
         void DrawDiagnostic()
         {
+            using var sample = ProfileOverlayMarker.Auto();
             var camera=follow.GetComponent<Camera>();
             if(!camera||diagnosticEdges==null||diagnosticColors==null)return;
             var old=GUI.color;var matrix=GUI.matrix;
@@ -217,7 +246,7 @@ namespace AirCombat
             if(!IsStudy||Event.current.type!=EventType.Repaint)return;
             if(showDiagnostic)DrawDiagnostic();
             GUI.Box(new Rect(8,Screen.height-112,630,88),"ALPINE_FREE01F / Targeted repair / "+viewName+
-                "\nF1-F6 views | F7 hit approach | F10 profile diagnostic\nN collision: "+(noClip?"OFF":"ON")+" | Q pause | R reset"+
+                "\nF1-F6 views | F7 hit approach | F9 perf | F10 profile\nN collision: "+(noClip?"OFF":"ON")+" | Q pause | R reset"+
                 (crashed?"\n"+lastHit:"")+(Paused?" | PAUSED":""));
         }
 #endif
