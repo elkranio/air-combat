@@ -46,7 +46,7 @@ namespace AirCombat
 
         internal static bool IsReviewScene(Scene scene) => Application.isPlaying &&
             (scene.path == Sandbox || scene.path == M01CameraBoundary01.ScenePath ||
-             scene.path == AlpineFree01BReview.ScenePath ||
+             scene.path == AlpineFree01BReview.ScenePath || scene.path == AlpineFree01CReview.ScenePath ||
              scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02D2_POLISH02Sandbox.unity" ||
              scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifStrip01Sandbox.unity");
 

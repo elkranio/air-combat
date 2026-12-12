@@ -159,6 +159,30 @@ namespace AirCombat
 
         private void OnDisable() { if (Active.Remove(this)) Revision++; }
 
+#if UNITY_EDITOR
+        // ALPINE_FREE01C: the explicit editor union bake has already read and
+        // sliced this single obstacle. Preserve its exact raw flight contour.
+        public Vector2[] CopyExactOutlineForAuthoring(float altitude)
+        {
+            if (Application.isPlaying || float.IsNaN(cachedHeight) ||
+                Mathf.Abs(cachedHeight - altitude) >= .001f || Edges.Count == 0 || Fill.Count == 0)
+                throw new System.InvalidOperationException("No valid editor-baked obstacle section.");
+            return Edges.ToArray();
+        }
+#endif
+        // Opt-in for the immutable single-mesh C sandbox. The authoring pass
+        // bakes the raw outline from this actual mesh and the matching union
+        // fill. Other obstacles and altitudes retain their existing slice path.
+        internal bool PrimeExactSection(float altitude, Vector2[] edges, Vector2[] fill)
+        {
+            if (!Application.isPlaying || !Active.Contains(this) || !ContainsHeight(altitude) ||
+                edges == null || edges.Length == 0 || edges.Length % 2 != 0 ||
+                fill == null || fill.Length == 0 || fill.Length % 3 != 0) return false;
+            Edges.Clear(); Edges.AddRange(edges); Fill.Clear(); Fill.AddRange(fill);
+            cachedHeight = altitude; warned = false;
+            return true;
+        }
+
         internal void Slice(float altitude)
         {
             if (!float.IsNaN(cachedHeight) && Mathf.Abs(cachedHeight - altitude) < .001f) return;
