@@ -2,9 +2,9 @@
 
 2026-12-12 | Unity 6000.6.10f1 / URP / Input System | master. M01–M05 playable prototype; Phase 01 polish and external playtest. Read [AGENTS](AGENTS.md) once; links are opt-in except the explicitly required active-task brief.
 
-## Resume: M01 / ROCK_COLOR02 review
-- **Current: [ROCK_COLOR02](Docs/MASSIF_EAST02D2_ROCK_COLOR02.md) — required.** Independent saved review. E cycles Original → exact Detail C → Natural → Painterly → Art Directed. Keep [POLISH02](Docs/MASSIF_EAST02D2_POLISH02.md) Original as the gameplay recommendation. Painterly is the strongest painted still after refinement, but the finer fans remain busier through motion. [Brief and references](Docs/MASSIF_EAST02D2_ROCK_COLOR02_BRIEF.md).
-- Next: review the matched hero/flyby, motion and Dotted captures before a user decision. Q/R, F5–7, exact Y78 cache, identical contacts and ordinary north/south flybys verified. Existing [ROCK_DETAIL01](Docs/MASSIF_EAST02D2_ROCK_DETAIL01.md), ROCK_COLOR01, [POLISH01](Docs/MASSIF_EAST02D2_POLISH01.md) and [D1/D2/D3](Docs/MASSIF_EAST02D_ART_TRIALS.md) retained. No promotion. A longer contiguous wall study would be separate if requested.
+## Resume: M01 / MASSIF_STRIP01
+- **Current: [MASSIF_STRIP01](Docs/MASSIF_STRIP01.md) — required.** Matched ROCK_COLOR02 stills and flight sequences reviewed; unpainted POLISH02 Original chosen as the working art reference for a longer wall, not final landscape acceptance. Close local paint/detail research. [ROCK_COLOR02 report](Docs/MASSIF_EAST02D2_ROCK_COLOR02.md) and all prior studies retained.
+- Next: generate/install the independent longer strip, then review north/south flybys at normal game scale. Three new asymmetrical sections around the unchanged hero, continued inner high mass, exact Y78/Y78.001 crossing. No paint, extra facets, new props or production promotion. Unity compile/install, visual acceptance and flight tests pending. Footing dressing is a later pass after geometry composition review.
 
 ## Pending: M01 / EAST_RIDGE_POLISH01 review
 - **Current: [EAST_RIDGE_POLISH01](Docs/EAST_RIDGE_POLISH01.md) — required.** Six independent derivatives (Layout_17 south through Layout_12 north) installed in the saved `M01MountainAuthoringSandbox.unity` and its own Y78 map. Rock surrounds Y78 across both flanks. Six joins, routes, live map/cache, projectile queries and 48 short approaches with NoClip OFF verified. Original scene/map backup, ArtCapture before/after, runtime pairs and rollback are linked in the pass report. User art acceptance pending.
