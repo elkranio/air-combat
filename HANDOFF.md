@@ -2,9 +2,9 @@
 
 2026-12-12 | Unity 6000.6.10f1 / URP / Input System | master. M01–M05 playable prototype; Phase 01 polish and external playtest. Read [AGENTS](AGENTS.md) once; links are opt-in except the explicitly required active-task brief.
 
-## Resume: M01 / MASSIF_EAST02D review
-- **Current: [MASSIF_EAST02D D1/D2/D3](Docs/MASSIF_EAST02D_ART_TRIALS.md) — required.** Three independent B derivatives installed and visually revised, local east-facing rows 125–133. [Art brief](Docs/MASSIF_EAST02D_ART_BRIEF.md) carries the references and secondary-form direction. D2 has the strongest broad interlocking forms in the gameplay camera. EAST02C and [A/B/C](Docs/MASSIF_EAST02C_TRIALS.md) remain the protected comparison controls.
-- Next: review the matched hero/flyby and north/south Game View frames, then choose a direction in flight. D2 leads the recommendation. D1 has a small dark pinch and softer reads at distance, D3 has a harder upper fracture group. Exact Y78 signatures, isolated maps/routes, Dotted 0/2, live NoClip OFF contact and two short D2 passes verified. User art acceptance and separate promotion pending.
+## Resume: M01 / D2_POLISH02 crown review
+- **Current: [D2_POLISH02](Docs/MASSIF_EAST02D2_POLISH02.md) — required.** User accepted [POLISH01](Docs/MASSIF_EAST02D2_POLISH01.md) outer wall as rough geometry after gameplay screenshots; rejected visible flat crown band. POLISH02 patch raises only the interior high bands, keeps the accepted outer wall and flight section exact. Installation and actual Unity visual acceptance pending. [D1/D2/D3 comparison](Docs/MASSIF_EAST02D_ART_TRIALS.md) retained.
+- Next: install and compare the saved POLISH01/POLISH02 in both flight directions, especially the former flat band, blend ends, shadows and clipping. Then color study with coherent warm/cool mineral groups and optional sparse grass; no geometry-wide noise, no global retuning. Separate promotion pending.
 
 ## Pending: M01 / EAST_RIDGE_POLISH01 review
 - **Current: [EAST_RIDGE_POLISH01](Docs/EAST_RIDGE_POLISH01.md) — required.** Six independent derivatives (Layout_17 south through Layout_12 north) installed in the saved `M01MountainAuthoringSandbox.unity` and its own Y78 map. Rock surrounds Y78 across both flanks. Six joins, routes, live map/cache, projectile queries and 48 short approaches with NoClip OFF verified. Original scene/map backup, ArtCapture before/after, runtime pairs and rollback are linked in the pass report. User art acceptance pending.

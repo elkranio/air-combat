@@ -31,7 +31,8 @@ namespace AirCombat
         }
 
         const int Polish01 = 4;
-        static string VariantName(int variant) => variant==Polish01 ? "D2_POLISH01" : $"D{variant}";
+        const int Polish02 = 5;
+        static string VariantName(int variant) => variant==Polish02 ? "D2_POLISH02" : variant==Polish01 ? "D2_POLISH01" : $"D{variant}";
         static string ScenePath(int variant) => Scenes + $"M01MassifEast02{VariantName(variant)}Sandbox.unity";
         static string MeshPath(int variant) => Art + $"/MASSIF_EAST02{VariantName(variant)}_Exterior.asset";
         static string ExportPath(int variant) => $"Resources/Blender/MASSIF_EAST02D/{VariantName(variant)}_mesh.json";
@@ -93,12 +94,28 @@ namespace AirCombat
             return flat;
         }
 
-        static void CompareExports(Export source, Export target)
+        static void CompareExports(Export source, Export target, bool raisedCrown=false)
         {
             Need(source.rim.SequenceEqual(target.rim) && source.vertices.Length==target.vertices.Length &&
-                 source.faces.Length==target.faces.Length && source.vertices.Max(p=>p.y)==target.vertices.Max(p=>p.y),
+                 source.faces.Length==target.faces.Length && (raisedCrown || source.vertices.Max(p=>p.y)==target.vertices.Max(p=>p.y)),
                  "source topology, rim or crest changed");
             int half=source.vertices.Length/2;
+            if(raisedCrown)
+            {
+                Need(source.cornerUV.SequenceEqual(target.cornerUV),"POLISH02 UVs changed");
+                int moved=0;
+                for(int i=0;i<source.vertices.Length;i++)
+                {
+                    var a=source.vertices[i]; var b=target.vertices[i];
+                    if(a.Equals(b)) continue;
+                    int row=i/14, col=i%14;
+                    Need(i<half && row>=117 && row<=150 && (col==8 || col==9) &&
+                         a.x==b.x && a.z==b.z && a.y>300f && b.y>a.y && b.y<600f,
+                         "POLISH02 changed a protected point: "+i);
+                    moved++;
+                }
+                Need(moved==68 && target.vertices.Max(p=>p.y)>500f,"unexpected POLISH02 crown extent");
+            }
             foreach(int i in source.rim)
                 Need(source.vertices[i].Equals(target.vertices[i]) &&
                      source.vertices[i+half].Equals(target.vertices[i+half]),"buried rim moved");
@@ -204,14 +221,42 @@ namespace AirCombat
                  mesh.GetTriangles(0).SequenceEqual(Enumerable.Range(0,mesh.vertexCount)),
                  "native mesh does not match the saved export");
 
+        // Orthographic framing is invariant under translation along the optical axis.
+        // Expand depth range only in the new scene, never the shared camera settings.
+        static void ExtendCrownCamera(Scene scene,Mesh mesh)
+        {
+            var follow=Active<ArcadeCameraFollow>(scene);
+            var camera=follow.GetComponent<Camera>();
+            var so=new SerializedObject(follow);
+            float pitch=so.FindProperty("pitch").floatValue;
+            float yaw=so.FindProperty("yaw").floatValue;
+            float size=so.FindProperty("orthographicSize").floatValue;
+            var rotation=Quaternion.Euler(pitch,yaw,0);
+            var forward=rotation*Vector3.forward;
+            float down=-forward.y;
+            float upY=Mathf.Abs((rotation*Vector3.up).y);
+            Need(camera && camera.orthographic && down>.1f && size>0f,"unexpected review camera");
+            var player=new SerializedObject(Active<TacticalMapView>(scene)).FindProperty("player").objectReferenceValue as Transform;
+            Need(player,"missing review aircraft");
+            // Same height convention as ArcadeCameraFollow.Initialize; leave pose
+            // projection unchanged and include margin for either flight heading.
+            float height=Mathf.Max(20f,camera.transform.position.y-player.position.y);
+            float required=mesh.bounds.max.y-Altitude+size*upY+(camera.nearClipPlane+18f)*down;
+            float extra=Mathf.Max(0f,required-height)/down;
+            camera.transform.position-=forward*extra;
+            camera.farClipPlane=Mathf.Max(camera.farClipPlane+extra,
+                (Mathf.Max(height,required)+Altitude-mesh.bounds.min.y+size*upY)/down+20f);
+            Debug.Log($"POLISH02 camera depth: +{extra:F1}u; fixed pitch/yaw/size retained");
+        }
+
         static void Install(int variant,Export source,Vector2[] baselineEdges,Vector2[] baselineFill)
         {
-            string sourcePath=variant==Polish01 ? ScenePath(2) : Source;
+            string sourcePath=variant==Polish02 ? ScenePath(Polish01) : variant==Polish01 ? ScenePath(2) : Source;
             string path=ScenePath(variant), target=MeshPath(variant);
             Need(new[]{path,target}.All(p=>!File.Exists(p) && !File.Exists(p+".meta")),
                  "study already exists or partial outputs are present: "+path);
             var data=Read(ExportPath(variant));
-            CompareExports(source,data);
+            CompareExports(source,data,variant==Polish02);
             Mesh mesh=null;
             string mapPath=null;
             bool sceneCreated=false, mapOwned=false, artCreated=false;
@@ -230,6 +275,7 @@ namespace AirCombat
                 var filter=Filter(scene);
                 filter.sharedMesh=mesh;
                 new Wall02MeshSculpt(filter,filter.transform).Validate(mesh.name);
+                if(variant==Polish02) ExtendCrownCamera(scene,mesh);
                 var (edges,fill)=Section(scene);
                 Need(edges.SequenceEqual(baselineEdges) && fill.SequenceEqual(baselineFill),
                      "live section differs from saved source");
@@ -298,6 +344,7 @@ namespace AirCombat
         [MenuItem(Menu+"Open D2")] public static void OpenD2()=>Open(2);
         [MenuItem(Menu+"Open D3")] public static void OpenD3()=>Open(3);
         [MenuItem(Menu+"Open D2 POLISH01")] public static void OpenPolish01()=>Open(Polish01);
+        [MenuItem(Menu+"Open D2 POLISH02")] public static void OpenPolish02()=>Open(Polish02);
 
         [MenuItem(Menu+"Install D2 POLISH01 from saved D2")]
         public static void InstallPolish01()
@@ -322,15 +369,35 @@ namespace AirCombat
             Debug.Log("D2_POLISH01 installed/verified; visual acceptance pending");
         }
 
+        [MenuItem(Menu+"Install D2 POLISH02 from saved POLISH01")]
+        public static void InstallPolish02()
+        {
+            var scene=Clean();
+            Need(scene.path==ScenePath(Polish01),"open saved POLISH01 first");
+            VerifySaved();
+            var source=Read(ExportPath(Polish01));
+            var (edges,fill)=Section(scene);
+            if(File.Exists(ScenePath(Polish02)))
+            {
+                OpenPolish02();
+                VerifySaved();
+                var (targetEdges,targetFill)=Section(SceneManager.GetActiveScene());
+                Need(targetEdges.SequenceEqual(edges) && targetFill.SequenceEqual(fill),"POLISH02 differs from POLISH01 section");
+            }
+            else Install(Polish02,source,edges,fill);
+            Debug.Log("D2_POLISH02 installed/verified; visual acceptance pending");
+        }
+
         [MenuItem(Menu+"Verify current study")]
         public static void VerifySaved()
         {
             var scene=Clean();
-            int variant=Enumerable.Range(1,4).Single(i=>scene.path==ScenePath(i));
+            int variant=Enumerable.Range(1,5).Single(i=>scene.path==ScenePath(i));
             var mesh=Filter(scene);
             Need(AssetDatabase.GetAssetPath(mesh.sharedMesh)==MeshPath(variant),"wrong isolated mesh");
             var data=Read(ExportPath(variant));
-            CompareExports(Read(variant==Polish01 ? ExportPath(2) : SourceExport),data);
+            string parent=variant==Polish02 ? ExportPath(Polish01) : variant==Polish01 ? ExportPath(2) : SourceExport;
+            CompareExports(Read(parent),data,variant==Polish02);
             Match(mesh.sharedMesh,data);
             new Wall02MeshSculpt(mesh,mesh.transform).Validate(mesh.sharedMesh.name);
             var (edges,fill)=Section(scene);
