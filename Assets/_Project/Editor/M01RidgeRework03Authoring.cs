@@ -235,6 +235,31 @@ namespace AirCombat
             Check(b.Reaches(free,XZ(optional.position)),"optional target inaccessible");Check(!b.Reaches(raw,new Vector2(650,0)),"ridge gap into valley");
             Debug.Log("RIDGE_REWORK06: "+changed+" changed 20u grid samples inside Layout_05; both joins, north/valley, south crossings and buffered actual routes verified (sampled).");
         }
+        internal static void ValidateLayout06Macro(Scene scene,Rect bounds,Vector2[] before,Vector2[] after,MeshFilter target,MeshFilter north,TacticalMapView view,Transform player)
+        {
+            void Check(bool condition,string message){if(!condition)throw new InvalidOperationException("RIDGE_REWORK07: "+message);}
+            var a=new Grid(bounds,before);var b=new Grid(bounds,after);int changed=0;
+            for(int i=0;i<a.raw.Length;i++)if(a.raw[i]!=b.raw[i])
+            {
+                changed++;var p=a.Point(i);
+                Check(p.x>=-340&&p.x<=-150&&p.y>=-1545&&p.y<=-1060,"section changed outside Layout_06 local envelope: "+p);
+            }
+            foreach(float x in new[]{-265f,1429f})for(int k=-1;k<=1;k++)Check(InFill(new Vector2(x+k*8,bounds.yMin),after),"southern crossing opened");
+            for(int k=-1;k<=1;k++)Check(Covers(target,-265f+k*8,bounds.yMin),"Layout_06 southern barrier lost");
+            foreach(var p in new[]{new Vector2(600,-900),new Vector2(700,-450),new Vector2(650,0),new Vector2(670,500),new Vector2(640,1500),new Vector2(640,2100)})Check(!InFill(p,after),"valley/north passage blocked near "+p);
+            foreach(var join in new[]{(other:north,x:-260f,z:-1040f)})
+                for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)
+                {
+                    float x=join.x+dx*6,z=join.z+dz*6;
+                    Check(Covers(target,x,z)&&Covers(join.other,x,z),"open attachment near "+x+","+z);
+                }
+            var so=new SerializedObject(view);var recon=so.FindProperty("recon");var optional=so.FindProperty("optionalTarget").objectReferenceValue as Transform;
+            Check(recon.arraySize==3&&optional,"unexpected map target bindings");var threats=Active<SurfaceToAirLauncher>(scene);Check(threats.Length==6&&threats.All(t=>t.RadarThreatRadius>0),"expected six actual SAMs");
+            var start=XZ(player.position);var free=b.Flood(start,Array.Empty<SurfaceToAirLauncher>(),1);var safe=b.Flood(start,threats,1);var raw=b.Flood(start,Array.Empty<SurfaceToAirLauncher>(),0);
+            for(int i=0;i<recon.arraySize;i++){var t=recon.GetArrayElementAtIndex(i).objectReferenceValue as Transform;Check(t&&b.Reaches(free,XZ(t.position))&&b.Reaches(safe,XZ(t.position)),"Watcher route lost "+i);}
+            Check(b.Reaches(free,XZ(optional.position)),"optional target inaccessible");Check(!b.Reaches(raw,new Vector2(650,0)),"ridge gap into valley");
+            Debug.Log("RIDGE_REWORK07: "+changed+" changed 20u grid samples inside Layout_06; north join, north/valley, south crossings and buffered actual routes verified (sampled).");
+        }
         static bool Covers(MeshFilter filter,float x,float z)
         {
             var v=filter.sharedMesh.vertices.Select(filter.transform.TransformPoint).ToArray();var tri=filter.sharedMesh.triangles;var p=new Vector2(x,z);

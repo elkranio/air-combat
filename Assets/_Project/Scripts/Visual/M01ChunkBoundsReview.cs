@@ -17,6 +17,11 @@ namespace AirCombat
         {
             var s=SceneManager.GetActiveScene();if(s.path!=Sandbox)return;
             var root=s.GetRootGameObjects().SingleOrDefault(r=>r.name=="M01 / RIDGE_LAYOUT_CORRECT02");
+            // Do not add diagnostic end bars to the art-first blind flight test.
+            // Toggle Layout_06 explicitly via M01RidgeRework07Authoring.ToggleBounds().
+            var trial=root?root.transform.Find("Layout_06"):null;
+            var trialMesh=trial?trial.GetComponent<MeshFilter>():null;
+            if(trialMesh&&trialMesh.sharedMesh&&trialMesh.sharedMesh.name=="Layout_06_ArtFirst")return;
             var longRidge=root?root.transform.Find("Layout_05"):null;
             var longMesh=longRidge?longRidge.GetComponent<MeshFilter>():null;
             if(longMesh&&longMesh.sharedMesh&&(longMesh.sharedMesh.name=="Layout_05_LongRidge"||longMesh.sharedMesh.name=="Layout_05_FlightReadability"||longMesh.sharedMesh.name=="Layout_05_CoherentFlank")){Show("Layout_05");return;}

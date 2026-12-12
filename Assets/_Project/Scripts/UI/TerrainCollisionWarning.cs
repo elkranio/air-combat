@@ -55,7 +55,17 @@ namespace AirCombat
         {
 #if UNITY_EDITOR
             if (flight != null && TerrainWarningProjectionReview.IsReviewScene(flight.gameObject.scene))
+            {
                 TerrainWarningProjectionReview.PollMode();
+                // Blind art/flight comparison: disable caution visuals and sound,
+                // not aircraft collision. Restore normal behavior by selecting a style.
+                if (TerrainWarningProjectionReview.Mode == TerrainWarningProjectionReview.OffMode)
+                {
+                    ClearWarning();
+                    if (speaker != null && speaker.isPlaying) speaker.Stop();
+                    return;
+                }
+            }
 #endif
             if (wallReviewCheats != null && wallReviewCheats.NoClip)
             {
