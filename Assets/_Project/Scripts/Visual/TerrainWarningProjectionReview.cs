@@ -44,7 +44,8 @@ namespace AirCombat
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetReview() { Mode = 5; polledFrame = -1; }
 
-        internal static bool IsReviewScene(Scene scene) => Application.isPlaying && scene.path == Sandbox;
+        internal static bool IsReviewScene(Scene scene) => Application.isPlaying &&
+            (scene.path == Sandbox || scene.path == "Assets/_Project/Scenes/Sandboxes/M01Massif01Sandbox.unity");
 
         // Also callable from the Unity CLI in Play Mode, without touching saved assets.
         public static void SetMode(int mode)
