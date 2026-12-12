@@ -71,10 +71,11 @@ namespace AirCombat
             polledFrame = Time.frameCount;
             var keyboard = Keyboard.current;
             if (!Application.isFocused || keyboard == null) return;
+            bool lightDebug = SceneManager.GetActiveScene().path == M01MassifLightDebug01.ScenePath;
             if (keyboard.digit0Key.wasPressedThisFrame || keyboard.numpad0Key.wasPressedThisFrame) SetMode(OffMode);
-            else if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) SetMode(4);
-            else if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) SetMode(5);
-            else if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) SetMode(6);
+            else if (keyboard.numpad1Key.wasPressedThisFrame || !lightDebug && keyboard.digit1Key.wasPressedThisFrame) SetMode(4);
+            else if (keyboard.numpad2Key.wasPressedThisFrame || !lightDebug && keyboard.digit2Key.wasPressedThisFrame) SetMode(5);
+            else if (keyboard.numpad3Key.wasPressedThisFrame || !lightDebug && keyboard.digit3Key.wasPressedThisFrame) SetMode(6);
             else if (keyboard.f8Key.wasPressedThisFrame &&
                 (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed))
                 SetMode((Mode + 1) % Names.Length);
