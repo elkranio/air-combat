@@ -2,9 +2,9 @@
 
 2026-12-12 | Unity 6000.6.10f1 / URP / Input System | master. M01–M05 playable prototype; Phase 01 polish and external playtest. Read [AGENTS](AGENTS.md) once; links are opt-in except the explicitly required active-task brief.
 
-## Resume: M01 / MOUNTAIN_FREE01 (next)
-- [AUTHORING_CLEANUP02](Docs/AUTHORING_CLEANUP02.md) retired the old MASSIF scene chain; POLISH02 Original and STRIP01 remain saved visual references only. SHOULDER01 rejected (sheet folds); LIGHT_DEBUG01 mode 7 rejected (still a flat gray strip). Lighting diagnosis retained in the report.
-- Next: a separate art-first sandbox, model independent mountain volumes with irregular topology at mid-poly then simplify intentionally. Use actual flight camera, aircraft and existing daylight/ground; no M01 contour, collision/map integration or production promotion in the visual trial. Preserve locked WALL08J and current alpine sandbox.
+## Resume: M01 / ALPINE_FREE01E review
+- Required: [ALPINE_FREE01E](Docs/ALPINE_FREE01E.md) and its saved D comparison [ALPINE_FREE01D](Docs/ALPINE_FREE01D.md). D installed in master but another visually unexpected collision occurred with a mostly green slope diagnostic. E is a separate lower-profile experiment; not visually accepted, installed or compiled as of patch creation.
+- Next: install/open E, compare D/E using the actual flight camera and NoClip OFF; collect F10 screenshot and `ALPINE_FREE01E HIT` / `impacts.csv` for unexpected collisions. E pins Y78-crossing geometry; no physics, palette or topology optimization in this pass. Material polish and performance profiling remain pending. No production promotion.
 
 ## Pending: M01 / EAST_RIDGE_POLISH01 review
 - **Current: [EAST_RIDGE_POLISH01](Docs/EAST_RIDGE_POLISH01.md) — required.** Six independent derivatives (Layout_17 south through Layout_12 north) installed in the saved `M01MountainAuthoringSandbox.unity` and its own Y78 map. Rock surrounds Y78 across both flanks. Six joins, routes, live map/cache, projectile queries and 48 short approaches with NoClip OFF verified. Original scene/map backup, ArtCapture before/after, runtime pairs and rollback are linked in the pass report. User art acceptance pending.
