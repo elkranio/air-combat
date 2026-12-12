@@ -261,14 +261,157 @@ namespace AirCombat
         private static readonly List<Vector2> BufferA = new List<Vector2>(64);
         private static readonly List<Vector2> BufferB = new List<Vector2>(64);
 
+#if UNITY_EDITOR
+        private static readonly ProfilerMarker IndexBuildMarker = new ProfilerMarker("AirCombat.TerrainRadar.IndexBuild");
+        private static readonly ProfilerMarker SelectMarker = new ProfilerMarker("AirCombat.TerrainRadar.Select");
+        private static readonly ProfilerMarker FillMarker = new ProfilerMarker("AirCombat.TerrainRadar.Fill");
+        private static readonly ProfilerMarker OutlineMarker = new ProfilerMarker("AirCombat.TerrainRadar.Outline");
+        private static SectionIndex fillIndex, edgeIndex;
+        private static int indexedGeneration;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetIndex()
+        {
+            fillIndex = null; edgeIndex = null; indexedGeneration = -1;
+        }
+
+        private static void EnsureIndex()
+        {
+            if (fillIndex != null && edgeIndex != null && indexedGeneration == TerrainSectionUnion.CacheGeneration) return;
+            using (IndexBuildMarker.Auto())
+            {
+                fillIndex = new SectionIndex(TerrainSectionUnion.Fill, 3);
+                edgeIndex = new SectionIndex(TerrainSectionUnion.Edges, 2);
+                indexedGeneration = TerrainSectionUnion.CacheGeneration;
+            }
+        }
+
+        // Contiguous-range bounding volume hierarchy: preserve original primitive
+        // order and exploit the baked union's scanline ordering. No spatial grid
+        // quantization, duplicate primitives, per-frame sorting or geometry changes.
+        private sealed class SectionIndex
+        {
+            private struct Bounds2
+            {
+                public float x0, y0, x1, y1;
+                public static Bounds2 At(Vector2 p) => new Bounds2 { x0=p.x, y0=p.y, x1=p.x, y1=p.y };
+                public void Include(Bounds2 b)
+                {
+                    x0=Mathf.Min(x0,b.x0); y0=Mathf.Min(y0,b.y0);
+                    x1=Mathf.Max(x1,b.x1); y1=Mathf.Max(y1,b.y1);
+                }
+                public bool Overlaps(Bounds2 b) => x0<=b.x1 && x1>=b.x0 && y0<=b.y1 && y1>=b.y0;
+                public bool Within(Bounds2 b) => x0>=b.x0 && x1<=b.x1 && y0>=b.y0 && y1<=b.y1;
+            }
+            private struct Node
+            {
+                public Bounds2 bounds;
+                public int start, count, left, right;
+            }
+            private readonly Bounds2[] primitives;
+            private readonly List<Node> nodes;
+            private readonly List<int> results;
+            private readonly int stride;
+            public SectionIndex(List<Vector2> points, int stride)
+            {
+                this.stride=stride;
+                int count=points.Count/stride;
+                primitives=new Bounds2[count]; results=new List<int>(count);
+                nodes=new List<Node>(Mathf.Max(1, count/4));
+                for(int i=0;i<count;i++)
+                {
+                    int start=i*stride; var bounds=Bounds2.At(points[start]);
+                    for(int j=1;j<stride;j++) bounds.Include(Bounds2.At(points[start+j]));
+                    primitives[i]=bounds;
+                }
+                if(count>0) Build(0,count);
+            }
+            private int Build(int start,int count)
+            {
+                int slot=nodes.Count; nodes.Add(default);
+                var node=new Node { start=start, count=count, left=-1, right=-1, bounds=primitives[start] };
+                if(count<=16)
+                {
+                    for(int i=start+1;i<start+count;i++) node.bounds.Include(primitives[i]);
+                }
+                else
+                {
+                    int half=count/2; node.left=Build(start,half); node.right=Build(start+half,count-half);
+                    node.bounds=nodes[node.left].bounds; node.bounds.Include(nodes[node.right].bounds);
+                }
+                nodes[slot]=node; return slot;
+            }
+            public List<int> Query(Vector2 origin,float range)
+            {
+                results.Clear();
+                // Pad against floating-point rounding in the original relative
+                // world-square reject. It remains authoritative in DrawSection.
+                float pad=range+.02f;
+                var query=new Bounds2 { x0=origin.x-pad,y0=origin.y-pad,x1=origin.x+pad,y1=origin.y+pad };
+                if(nodes.Count>0) Visit(0,query);
+                return results;
+            }
+            private void Visit(int slot,Bounds2 query)
+            {
+                var node=nodes[slot];
+                if(!node.bounds.Overlaps(query)) return;
+                if(node.bounds.Within(query))
+                {
+                    for(int i=node.start;i<node.start+node.count;i++) results.Add(i*stride);
+                }
+                else if(node.left<0)
+                {
+                    for(int i=node.start;i<node.start+node.count;i++)
+                        if(primitives[i].Overlaps(query)) results.Add(i*stride);
+                }
+                else { Visit(node.left,query); Visit(node.right,query); }
+            }
+        }
+
+        private static bool VerifyOutput(AircraftRadar sensor,Vector2 center,float radius,Vector2 right,Vector2 up,float opacity)
+        {
+            // Explicit one-frame diagnostic only; exclude this frame from performance captures.
+            using(var baseline=new VertexHelper())
+            using(var candidate=new VertexHelper())
+            {
+                DrawCore(baseline,sensor,center,radius,right,up,opacity,false);
+                DrawCore(candidate,sensor,center,radius,right,up,opacity,true);
+                var a=new List<UIVertex>(); var b=new List<UIVertex>();
+                baseline.GetUIVertexStream(a); candidate.GetUIVertexStream(b);
+                bool same=baseline.currentVertCount==candidate.currentVertCount &&
+                    baseline.currentIndexCount==candidate.currentIndexCount && a.Count==b.Count;
+                int mismatch=-1;
+                for(int i=0;same&&i<a.Count;i++)
+                    if(!a[i].position.Equals(b[i].position)||!a[i].color.Equals(b[i].color)||!a[i].uv0.Equals(b[i].uv0))
+                    { same=false; mismatch=i; }
+                string report=$"ALPINE_RADAR_PERF02 geometry parity: {(same?"PASS":"FAIL")} | baseline {baseline.currentVertCount}/{baseline.currentIndexCount}, optimized {candidate.currentVertCount}/{candidate.currentIndexCount} vertices/indices; stream mismatch {mismatch}";
+                if(same) Debug.Log(report); else Debug.LogError(report+"; returning to baseline.");
+                return same;
+            }
+        }
+#endif
+
         internal static void Draw(VertexHelper mesh, AircraftRadar sensor, Vector2 center,
             float radius, Vector2 right, Vector2 up, float opacity)
         {
-            using (DrawMarker.Auto()) DrawCore(mesh, sensor, center, radius, right, up, opacity);
+            using (DrawMarker.Auto())
+            {
+                bool optimized=false;
+#if UNITY_EDITOR
+                if (AlpineRadarPerf02.IsStudy(sensor.gameObject.scene) &&
+                    TerrainSectionUnion.TryGet(sensor.gameObject.scene,sensor.transform.position.y))
+                {
+                    if(AlpineRadarPerf02.VerifyPending)
+                        AlpineRadarPerf02.CompleteVerification(VerifyOutput(sensor,center,radius,right,up,opacity));
+                    optimized=AlpineRadarPerf02.Optimized;
+                }
+#endif
+                DrawCore(mesh, sensor, center, radius, right, up, opacity, optimized);
+            }
         }
 
         private static void DrawCore(VertexHelper mesh, AircraftRadar sensor, Vector2 center,
-            float radius, Vector2 right, Vector2 up, float opacity)
+            float radius, Vector2 right, Vector2 up, float opacity, bool optimized)
         {
             if (RadarTerrainObstacle.Active.Count == 0 || radius < 3f) return;
             Vector3 origin = sensor.transform.position;
@@ -278,7 +421,23 @@ namespace AirCombat
             Color32 fill = new Color(.66f, .61f, .54f, .70f * opacity);
             Color32 edge = new Color(.86f, .81f, .72f, .92f * opacity);
             if (TerrainSectionUnion.TryGet(sensor.gameObject.scene, origin.y))
-                DrawSection(TerrainSectionUnion.Fill, TerrainSectionUnion.Edges);
+            {
+#if UNITY_EDITOR
+                if (optimized)
+                {
+                    EnsureIndex();
+                    List<int> fillCandidates, edgeCandidates;
+                    using (SelectMarker.Auto())
+                    {
+                        fillCandidates=fillIndex.Query(originXZ,sensor.Range);
+                        edgeCandidates=edgeIndex.Query(originXZ,sensor.Range);
+                    }
+                    DrawSection(TerrainSectionUnion.Fill,TerrainSectionUnion.Edges,fillCandidates,edgeCandidates,true);
+                }
+                else
+#endif
+                    DrawSection(TerrainSectionUnion.Fill, TerrainSectionUnion.Edges);
+            }
             else
             {
                 foreach (var obstacle in RadarTerrainObstacle.Active)
@@ -290,24 +449,35 @@ namespace AirCombat
                 }
             }
 
-            void DrawSection(List<Vector2> points, List<Vector2> edges)
+            void DrawSection(List<Vector2> points, List<Vector2> edges,
+                List<int> fillCandidates=null, List<int> edgeCandidates=null, bool fastClip=false)
             {
-                for (int i = 0; i < points.Count; i += 3)
+                int fills=fillCandidates==null?points.Count/3:fillCandidates.Count;
+#if UNITY_EDITOR
+                using (FillMarker.Auto())
+#endif
+                for (int j=0;j<fills;j++)
                 {
+                    int i=fillCandidates==null?j*3:fillCandidates[j];
                     Vector2 a = points[i] - originXZ, b = points[i+1] - originXZ, c = points[i+2] - originXZ;
                     if (SameOutside(a.x,b.x,c.x,c.x,sensor.Range) || SameOutside(a.y,b.y,c.y,c.y,sensor.Range)) continue;
-                    DrawPolygon(mesh, center, clipRadius, fill, Project(points[i]), Project(points[i+1]), Project(points[i+2]), default, false);
+                    DrawPolygon(mesh, center, clipRadius, fill, Project(points[i]), Project(points[i+1]), Project(points[i+2]), default, false, fastClip);
                 }
                 points = edges;
-                for (int i = 0; i < points.Count; i += 2)
+                int outlines=edgeCandidates==null?points.Count/2:edgeCandidates.Count;
+#if UNITY_EDITOR
+                using (OutlineMarker.Auto())
+#endif
+                for (int j=0;j<outlines;j++)
                 {
+                    int i=edgeCandidates==null?j*2:edgeCandidates[j];
                     Vector2 wa = points[i] - originXZ, wb = points[i+1] - originXZ;
                     if (SameOutside(wa.x,wb.x,wb.x,wb.x,sensor.Range) || SameOutside(wa.y,wb.y,wb.y,wb.y,sensor.Range)) continue;
                     Vector2 a = Project(points[i]), b = Project(points[i+1]);
                     Vector2 delta = b - a;
                     if (delta.sqrMagnitude < 1e-8f) continue;
                     Vector2 n = new Vector2(-delta.y, delta.x).normalized * .6f;
-                    DrawPolygon(mesh, center, clipRadius, edge, a-n, b-n, b+n, a+n, true);
+                    DrawPolygon(mesh, center, clipRadius, edge, a-n, b-n, b+n, a+n, true, fastClip);
                 }
             }
             Vector2 Project(Vector2 p)
@@ -329,7 +499,7 @@ namespace AirCombat
         }
 
         private static void DrawPolygon(VertexHelper mesh, Vector2 center, float radius, Color32 tint,
-            Vector2 a, Vector2 b, Vector2 c, Vector2 d, bool quad)
+            Vector2 a, Vector2 b, Vector2 c, Vector2 d, bool quad, bool fastClip)
         {
             // Fast reject against the enclosing square, then convex disc clipping.
             if (SameOutside(a.x,b.x,c.x,quad?d.x:c.x,radius) ||
@@ -353,10 +523,31 @@ namespace AirCombat
                 }
                 return;
             }
+            // Clip planes wholly containing the original convex polygon cannot
+            // change it; earlier clips only remove points. Keep a conservative
+            // margin for floating-point interpolation near the actual boundary.
+            ulong activePlanes=ulong.MaxValue;
+#if UNITY_EDITOR
+            if(fastClip)
+            {
+                activePlanes=0;
+                const float margin=.002f;
+                for(int i=0;i<Normals.Length;i++)
+                {
+                    var n=Normals[i];
+                    float da=limit-Vector2.Dot(a,n), db=limit-Vector2.Dot(b,n),
+                        dc=limit-Vector2.Dot(c,n), dd=quad?limit-Vector2.Dot(d,n):dc;
+                    if(da < -margin && db < -margin && dc < -margin && dd < -margin) return;
+                    if(da <= margin || db <= margin || dc <= margin || dd <= margin) activePlanes|=1UL<<i;
+                }
+            }
+#endif
             var input = BufferA; var output = BufferB;
             input.Clear(); input.Add(a); input.Add(b); input.Add(c); if (quad) input.Add(d);
-            foreach (var normal in Normals)
+            for(int plane=0;plane<Normals.Length;plane++)
             {
+                if((activePlanes&(1UL<<plane))==0) continue;
+                var normal=Normals[plane];
                 output.Clear();
                 Vector2 prev = input[input.Count - 1];
                 float pd = limit - Vector2.Dot(prev, normal);
@@ -381,4 +572,36 @@ namespace AirCombat
         private static bool SameOutside(float a, float b, float c, float d, float r) =>
             (a > r && b > r && c > r && d > r) || (a < -r && b < -r && c < -r && d < -r);
     }
+
+#if UNITY_EDITOR
+    // F-only review switch. No saved scene, mesh, radar data or build changes.
+    public static class AlpineRadarPerf02
+    {
+        internal static bool Optimized { get; private set; } = true;
+        internal static bool VerifyPending { get; private set; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Reset() { Optimized=true; VerifyPending=false; }
+        internal static bool IsStudy(UnityEngine.SceneManagement.Scene scene) => Application.isPlaying && scene.path==AlpineFree01FReview.ScenePath;
+        private static void RequireStudy()
+        {
+            if(!IsStudy(UnityEngine.SceneManagement.SceneManager.GetActiveScene()))
+                throw new System.InvalidOperationException("ALPINE_RADAR_PERF02 requires saved F in Play Mode");
+        }
+        public static void SetOptimized(bool value)
+        {
+            RequireStudy(); Optimized=value;
+            Debug.Log("ALPINE_RADAR_PERF02: "+(value?"optimized":"baseline"));
+        }
+        public static void VerifyNextDraw() { RequireStudy(); VerifyPending=true; }
+        internal static void CompleteVerification(bool passed)
+        { VerifyPending=false; if(!passed) Optimized=false; }
+        [UnityEditor.MenuItem("Air Combat/Diagnostics/ALPINE_RADAR_PERF02 Toggle algorithm")]
+        private static void Toggle() => SetOptimized(!Optimized);
+        [UnityEditor.MenuItem("Air Combat/Diagnostics/ALPINE_RADAR_PERF02 Verify current radar")]
+        private static void VerifyMenu() => VerifyNextDraw();
+        [UnityEditor.MenuItem("Air Combat/Diagnostics/ALPINE_RADAR_PERF02 Toggle algorithm",true)]
+        [UnityEditor.MenuItem("Air Combat/Diagnostics/ALPINE_RADAR_PERF02 Verify current radar",true)]
+        private static bool CanUse() => IsStudy(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+    }
+#endif
 }

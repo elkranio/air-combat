@@ -22,12 +22,19 @@ namespace AirCombat
         private static float height = float.NaN;
         private static bool ready;
         private static bool radarOnly;
+#if UNITY_EDITOR
+        // Cache identity, including re-registration within a single scene/revision.
+        internal static int CacheGeneration { get; private set; }
+#endif
 
         // Register once at scene Start, after all authored obstacles have enabled.
         // Never reconstruct a global union in gameplay, even on a cache miss.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetCache()
         {
+#if UNITY_EDITOR
+            unchecked { CacheGeneration++; }
+#endif
             ready = false; radarOnly = false; version = -1; height = float.NaN; cachedScene = default;
             Edges.Clear(); Fill.Clear();
         }
