@@ -48,7 +48,9 @@ namespace AirCombat
             (scene.path == Sandbox || scene.path == "Assets/_Project/Scenes/Sandboxes/M01Massif01Sandbox.unity" ||
              scene.path == "Assets/_Project/Scenes/Sandboxes/M01Massif02Sandbox.unity" ||
              scene.path == "Assets/_Project/Scenes/Sandboxes/M01Massif02BSandbox.unity" ||
-             scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifLayout01Sandbox.unity");
+             scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifLayout01Sandbox.unity" ||
+             scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast01Sandbox.unity" ||
+             scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02Sandbox.unity");
 
         // Also callable from the Unity CLI in Play Mode, without touching saved assets.
         public static void SetMode(int mode)

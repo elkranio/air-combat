@@ -15,7 +15,9 @@ namespace AirCombat
         [SerializeField] float heading;
         bool IsStudy => gameObject.scene.path == Sandbox ||
             gameObject.scene.path == "Assets/_Project/Scenes/Sandboxes/M01Massif02BSandbox.unity" ||
-            gameObject.scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifLayout01Sandbox.unity";
+            gameObject.scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifLayout01Sandbox.unity" ||
+            gameObject.scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast01Sandbox.unity" ||
+            gameObject.scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02Sandbox.unity";
         bool Paused => MissionPause.IsOwnedBy(this,MissionPause.Reason.VisualReview);
 
         public void Configure(Vector2 point,float yaw) { spawnXZ=point; heading=yaw; }
