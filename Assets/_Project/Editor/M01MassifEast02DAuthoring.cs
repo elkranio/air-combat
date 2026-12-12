@@ -30,9 +30,11 @@ namespace AirCombat
             public int[] rim;
         }
 
-        static string ScenePath(int variant) => Scenes + $"M01MassifEast02D{variant}Sandbox.unity";
-        static string MeshPath(int variant) => Art + $"/MASSIF_EAST02D{variant}_Exterior.asset";
-        static string ExportPath(int variant) => $"Resources/Blender/MASSIF_EAST02D/D{variant}_mesh.json";
+        const int Polish01 = 4;
+        static string VariantName(int variant) => variant==Polish01 ? "D2_POLISH01" : $"D{variant}";
+        static string ScenePath(int variant) => Scenes + $"M01MassifEast02{VariantName(variant)}Sandbox.unity";
+        static string MeshPath(int variant) => Art + $"/MASSIF_EAST02{VariantName(variant)}_Exterior.asset";
+        static string ExportPath(int variant) => $"Resources/Blender/MASSIF_EAST02D/{VariantName(variant)}_mesh.json";
         static string MapPath(Scene scene) => Base + "Generated/MissionMaps/" + scene.name + "_" +
             AssetDatabase.AssetPathToGUID(scene.path).Substring(0,8) + ".asset";
 
@@ -118,7 +120,7 @@ namespace AirCombat
         static Mesh Build(Export data, int variant)
         {
             var flat=Flat(data);
-            var mesh=new Mesh {name=$"MASSIF_EAST02D{variant}_Exterior"};
+            var mesh=new Mesh {name=Path.GetFileNameWithoutExtension(MeshPath(variant))};
             try
             {
                 mesh.vertices=flat;mesh.uv=data.cornerUV;
@@ -204,6 +206,7 @@ namespace AirCombat
 
         static void Install(int variant,Export source,Vector2[] baselineEdges,Vector2[] baselineFill)
         {
+            string sourcePath=variant==Polish01 ? ScenePath(2) : Source;
             string path=ScenePath(variant), target=MeshPath(variant);
             Need(new[]{path,target}.All(p=>!File.Exists(p) && !File.Exists(p+".meta")),
                  "study already exists or partial outputs are present: "+path);
@@ -214,7 +217,7 @@ namespace AirCombat
             bool sceneCreated=false, mapOwned=false, artCreated=false;
             try
             {
-                Need(AssetDatabase.CopyAsset(Source,path),"could not copy saved B scene");
+                Need(AssetDatabase.CopyAsset(sourcePath,path),"could not copy saved source scene");
                 sceneCreated=true;
                 var scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
                 mapPath=MapPath(scene);
@@ -229,7 +232,7 @@ namespace AirCombat
                 new Wall02MeshSculpt(filter,filter.transform).Validate(mesh.name);
                 var (edges,fill)=Section(scene);
                 Need(edges.SequenceEqual(baselineEdges) && fill.SequenceEqual(baselineFill),
-                     "live section differs from B");
+                     "live section differs from saved source");
                 if(!AssetDatabase.IsValidFolder(Art))
                 {
                     artCreated=!string.IsNullOrEmpty(AssetDatabase.CreateFolder(Base+"Art/Environment","M01MassifEast02D"));
@@ -237,7 +240,7 @@ namespace AirCombat
                 }
                 AssetDatabase.CreateAsset(mesh,target);
                 AssetDatabase.SaveAssetIfDirty(mesh);
-                Active<M01ChunkLayoutCorrect02Review>(scene).SetLayoutLabel($"M01 / MASSIF_EAST02D{variant}");
+                Active<M01ChunkLayoutCorrect02Review>(scene).SetLayoutLabel($"M01 / MASSIF_EAST02{VariantName(variant)}");
                 EditorSceneManager.MarkSceneDirty(scene);
                 var view=Active<TacticalMapView>(scene);
                 MissionAutoMap.Refresh(view,true);
@@ -249,8 +252,8 @@ namespace AirCombat
             }
             catch
             {
-                if(SceneManager.GetActiveScene().path!=Source)
-                    EditorSceneManager.OpenScene(Source,OpenSceneMode.Single);
+                if(SceneManager.GetActiveScene().path!=sourcePath)
+                    EditorSceneManager.OpenScene(sourcePath,OpenSceneMode.Single);
                 if(sceneCreated && File.Exists(path)) AssetDatabase.DeleteAsset(path);
                 if(mapOwned && File.Exists(mapPath)) AssetDatabase.DeleteAsset(mapPath);
                 if(AssetDatabase.GetAssetPath(mesh)==target) AssetDatabase.DeleteAsset(target);
@@ -294,16 +297,40 @@ namespace AirCombat
         [MenuItem(Menu+"Open D1")] public static void OpenD1()=>Open(1);
         [MenuItem(Menu+"Open D2")] public static void OpenD2()=>Open(2);
         [MenuItem(Menu+"Open D3")] public static void OpenD3()=>Open(3);
+        [MenuItem(Menu+"Open D2 POLISH01")] public static void OpenPolish01()=>Open(Polish01);
+
+        [MenuItem(Menu+"Install D2 POLISH01 from saved D2")]
+        public static void InstallPolish01()
+        {
+            var scene=Clean();
+            Need(scene.path==ScenePath(2),"open the saved D2 source first");
+            var filter=Filter(scene);
+            Need(AssetDatabase.GetAssetPath(filter.sharedMesh)==MeshPath(2),"unexpected D2 source mesh");
+            var source=Read(ExportPath(2));
+            Match(filter.sharedMesh,source);
+            CompareExports(Read(SourceExport),source);
+            var (edges,fill)=Section(scene);
+            CheckMap(scene,edges,fill);
+            if(File.Exists(ScenePath(Polish01)))
+            {
+                OpenPolish01();
+                VerifySaved();
+                var (targetEdges,targetFill)=Section(SceneManager.GetActiveScene());
+                Need(targetEdges.SequenceEqual(edges) && targetFill.SequenceEqual(fill),"POLISH01 differs from D2 section");
+            }
+            else Install(Polish01,source,edges,fill);
+            Debug.Log("D2_POLISH01 installed/verified; visual acceptance pending");
+        }
 
         [MenuItem(Menu+"Verify current study")]
         public static void VerifySaved()
         {
             var scene=Clean();
-            int variant=Enumerable.Range(1,3).Single(i=>scene.path==ScenePath(i));
+            int variant=Enumerable.Range(1,4).Single(i=>scene.path==ScenePath(i));
             var mesh=Filter(scene);
             Need(AssetDatabase.GetAssetPath(mesh.sharedMesh)==MeshPath(variant),"wrong isolated mesh");
             var data=Read(ExportPath(variant));
-            CompareExports(Read(SourceExport),data);
+            CompareExports(Read(variant==Polish01 ? ExportPath(2) : SourceExport),data);
             Match(mesh.sharedMesh,data);
             new Wall02MeshSculpt(mesh,mesh.transform).Validate(mesh.sharedMesh.name);
             var (edges,fill)=Section(scene);
