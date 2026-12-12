@@ -53,7 +53,7 @@ namespace AirCombat
              scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02Sandbox.unity" ||
              scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02BSandbox.unity" ||
              scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02CSandbox.unity" ||
-             M01Massif02Review.IsEast02CTrial(scene.path));
+             M01Massif02Review.IsEast02CTrial(scene.path) || M01Massif02Review.IsEast02DStudy(scene.path));
 
         // Also callable from the Unity CLI in Play Mode, without touching saved assets.
         public static void SetMode(int mode)

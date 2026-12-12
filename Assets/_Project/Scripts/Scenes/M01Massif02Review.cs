@@ -21,12 +21,17 @@ namespace AirCombat
             gameObject.scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02Sandbox.unity" ||
             gameObject.scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02BSandbox.unity" ||
             gameObject.scene.path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02CSandbox.unity" ||
-            IsEast02CTrial(gameObject.scene.path);
+            IsEast02CTrial(gameObject.scene.path) || IsEast02DStudy(gameObject.scene.path);
         bool Paused => MissionPause.IsOwnedBy(this,MissionPause.Reason.VisualReview);
 
         internal static bool IsEast02CTrial(string path) =>
             path == EastTrial + "ASandbox.unity" || path == EastTrial + "BSandbox.unity" ||
             path == EastTrial + "CSandbox.unity";
+
+        internal static bool IsEast02DStudy(string path) =>
+            path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02D1Sandbox.unity" ||
+            path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02D2Sandbox.unity" ||
+            path == "Assets/_Project/Scenes/Sandboxes/M01MassifEast02D3Sandbox.unity";
 
         public void Configure(Vector2 point,float yaw) { spawnXZ=point; heading=yaw; }
         public bool Matches(Vector2 point,float yaw) => spawnXZ.Equals(point) && heading==yaw;
