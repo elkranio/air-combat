@@ -10,6 +10,8 @@
 
 ## Candidate
 
+**POC accepted and retained as base profile:** user confirms mass and height work in gameplay. EAST02B was rejected because its lower shoulders/indentation weakened the monolithic wall. Next candidate: [EAST02C](MASSIF_EAST02C.md), upper-third shoulders and selectively folded facets, derived directly from EAST02. Keep saved EAST02 and EAST02B as comparisons.
+
 Independent derivative from exact installed MASSIF_LAYOUT01 export; no dependency on the rejected EAST01 mesh. Raise the unfinished continuous backbone of the whole layout to approximately Y390–400; its nonlocal flank at Y78 is retained exactly. First art region east, station rows 119–138. Three unequal steep masses, oblique/angular shoulders and two broad retreats, local toe offsets -16..+16u (not a fixed collision section in this local region). Keep southern ends/ground, camera yaw/pitch/scale, actors, PVO, runway, operation bounds, palette and existing lighting. Conforming local subdivision; one authoritative closed exterior, no overlapping decorative rocks or separate colliders. Global high backbone outside east is a placeholder, not approved art. Do not auto-expand this sculpt to all sides. Maximum height Y399.8 is a trial value, not a future restriction. Next: review in normal game camera; only if accepted proceed to secondary shapes or next orientation.
 
 ## Install/review
