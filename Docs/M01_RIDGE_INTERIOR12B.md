@@ -1,0 +1,5 @@
+# M01 / RIDGE_INTERIOR12B — local retopology trial
+
+12A is the working width and A7 join reference. User rejected the stretched diagonal/horizontal bands on the visible interior slope. 12B derives an independent asset from 12A: conforming shared-edge splits, local anisotropic diagonal flips, individually placed secondary ribs and gullies. No added solids; no whole-mass fill, noise, or external slope changes. Protected faces and the complete Y78.001 section remain identical; A7, Layout_13–17, rim and ground stay unchanged. Keep Q pause. The hidden inner center is not an art target.
+
+Install from saved 12A: `AirCombat.M01RidgeInterior12BAuthoring.Install();`. `Original()` selects 12A, `Refined()` selects 12B, `VerifySaved()` checks the active geometry and exact map. `Capture()` outputs six images to `Library/TridentElite/RidgeInterior12B/Review_*`. Compare 03_A7_Join, 04_Outside and 06_InnerRelief at gameplay scale, then fly exterior. No radar-only fill yet. Advance to Layout_13 only after user art acceptance. Unity runtime, installation, and art not verified remotely.

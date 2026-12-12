@@ -81085,7 +81085,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 899973817}
-  m_Mesh: {fileID: 4300000, guid: 419a6e24933644c479adc4ff4aa1ea53, type: 2}
+  m_Mesh: {fileID: 4300000, guid: a0b08b297bee41b44bd99e9097fe0c04, type: 2}
 --- !u!4 &899973821
 Transform:
   m_ObjectHideFlags: 0
@@ -113845,7 +113845,7 @@ MonoBehaviour:
   - {fileID: 2100000, guid: d47cbd5348f864b4eacff626e0228734, type: 2}
   - {fileID: 2100000, guid: 376f84e753b07764891afdbb515bb73a, type: 2}
   apex: 1
-  layoutLabel: M01 / INTERIOR12A + A7 (14 solids)
+  layoutLabel: M01 / INTERIOR12B + A7 (14 solids)
 --- !u!4 &1288817733
 Transform:
   m_ObjectHideFlags: 0
